@@ -40,9 +40,10 @@
     font-weight:600; cursor:pointer; border-left:3px solid transparent; user-select:none;
   }
   .nav-item .icn{width:18px; text-align:center; flex-shrink:0; font-size:15px;}
-  .nav-item:hover{background:#F0F0F5;}
-  .nav-item.active{background:var(--violet-soft); border-left-color:var(--violet); color:var(--violet);}
-  .nav-item .caret{margin-left:auto; font-size:9px; color:#9CA3AF;}
+  .nav-item:hover{background:#F4F2FB;}
+  /* Nivel 1 activo: fondo color suave, texto violeta, borde izquierdo marcado */
+  .nav-item.active{background:#EDE9FB; border-left-color:#7C3AED; color:#5B21B6; font-weight:700;}
+  .nav-item .caret{margin-left:auto; font-size:9px; color:#9CA3AF; display:inline-block; transition:transform .15s;}
   .nav-item.new-badge::after{
     content:'NUEVO'; margin-left:auto; font-size:8.5px; font-weight:800; letter-spacing:.04em;
     background:var(--green-soft); color:var(--green); padding:2px 6px; border-radius:5px;
@@ -357,6 +358,210 @@
   .kri-glass-tag{font-size:9.5px; font-weight:800; letter-spacing:.04em; color:var(--red); text-transform:uppercase;}
   .kri-ilustrativo{font-size:9px; color:var(--amber); font-weight:700; margin-top:4px;}
 
+  /* ---- Menú acordeón de Facturación (patrón Nubox) ---- */
+  .fact-section-header{
+    display:flex; align-items:center; gap:9px; padding:13px 18px; background:#F5F5F8; cursor:pointer;
+    font-weight:700; font-size:13px; border-bottom:1px solid var(--border); user-select:none;
+  }
+  .fact-section-header:hover{background:#EFEFF3;}
+  .fact-section-header .chev{margin-left:auto; font-size:11px; color:var(--muted); transition:transform .15s;}
+  .fact-section-header.open .chev{transform:rotate(90deg);}
+  .fact-section-items{display:none; border-bottom:1px solid var(--border);}
+  .fact-section-items.open{display:block;}
+  .fact-item{
+    padding:10px 18px 10px 40px; font-size:12.5px; color:var(--ink); cursor:pointer; border-bottom:1px solid #F5F5F8;
+  }
+  .fact-item:last-child{border-bottom:none;}
+  .fact-item:hover{background:#FAFAFB; color:var(--violet);}
+  .fact-item.active{background:var(--violet-soft); color:var(--violet); font-weight:700; border-left:3px solid var(--violet); padding-left:37px;}
+
+  /* ---- Variante del acordeón anidada en el sidebar principal, bajo "Facturación" ---- */
+  /* Nivel 2: group wrapper — sin márgenes laterales para que los ítems ocupen todo el ancho */
+  .fact-sb-group{margin:1px 0; border-radius:0; border:none; transition:background .15s;}
+  .fact-sb-group.open{background:transparent; padding-bottom:2px; margin-bottom:0;}
+
+  /* Nivel 2: header (Cotizaciones, Notas de Venta, Ventas…) — sangría 44px desde el borde */
+  .fact-sb-header{
+    display:flex; align-items:center; gap:9px;
+    padding:9px 20px 9px 44px;  /* nivel 1 arranca en 20px → nivel 2 en 44px = +24px visible */
+    cursor:pointer; font-weight:500; font-size:13px; color:#6B7280;
+    user-select:none; border-radius:0;
+  }
+  .fact-sb-header:hover{background:#F4F4F6; color:#374151;}
+  .fact-sb-header.open{color:#374151; font-weight:600; background:transparent;}
+  .fact-sb-header .chev{margin-left:auto; font-size:9px; color:#C4C4D0; transition:transform .15s;}
+  .fact-sb-header.open .chev{transform:rotate(90deg); color:#9CA3AF;}
+
+  /* Nivel 3: sub-ítems — sangría 62px desde el borde + línea vertical tenue */
+  .fact-sb-items{
+    display:none;
+    margin-left:62px;            /* 44px del header + 18px extra = profundidad de nivel 3 */
+    border-left:1.5px solid #E5E5EA;
+    padding-left:0; margin-right:12px; margin-top:1px;
+  }
+  .fact-sb-items.open{display:block;}
+  .fact-sb-item{
+    padding:7px 10px 7px 14px;
+    font-size:12px; color:#6B7280;
+    cursor:pointer; border-radius:0 8px 8px 0; margin-top:1px;
+    font-weight:400;
+  }
+  .fact-sb-item:hover{background:#F4F4F6; color:#374151;}
+  /* Nivel 3 activo: gris suave — el violeta es exclusivo del nivel 1 */
+  .fact-sb-item.active{
+    background:#EFEFF2;
+    color:#374151; font-weight:600;
+    border-left:2px solid #9CA3AF; padding-left:12px; margin-left:-2px;
+  }
+
+  /* ---- Módulo Configuración ---- */
+  .cfg-shell{display:flex; height:100%; min-height:500px;}
+  .cfg-sidebar{width:196px; border-right:1px solid var(--border); padding:12px 0; flex-shrink:0; background:#FAFAFC;}
+  .cfg-nav-item{
+    display:flex; align-items:center; gap:9px; padding:10px 18px;
+    font-size:13px; color:#4B5563; cursor:pointer; border-left:3px solid transparent;
+    font-weight:500; user-select:none;
+  }
+  .cfg-nav-item:hover{background:#F4F2FB; color:#374151;}
+  .cfg-nav-item.active{background:#EDE9FB; border-left-color:#7C3AED; color:#5B21B6; font-weight:700;}
+  .cfg-panel{flex:1; padding:0;}
+  .cfg-panel-header{display:flex; align-items:center; justify-content:space-between; margin-bottom:24px;}
+  .cfg-panel-title{font-size:18px; font-weight:800; letter-spacing:-0.01em; margin:0;}
+  .cfg-panel-sub{font-size:12.5px; color:var(--muted); margin-top:3px;}
+  .cfg-edit-btn{
+    display:flex; align-items:center; gap:6px; padding:9px 16px; border:1px solid var(--border);
+    border-radius:9px; background:#fff; font-size:12.5px; font-weight:700; color:var(--violet);
+    cursor:pointer; transition:all .12s;
+  }
+  .cfg-edit-btn:hover{background:var(--violet); color:#fff; border-color:var(--violet);}
+  .cfg-section{background:#fff; border:1px solid var(--border); border-radius:14px; padding:20px 24px; margin-bottom:18px;}
+  .cfg-section-title{font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin:0 0 14px 0; padding-bottom:10px; border-bottom:1px solid var(--border);}
+  .cfg-grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .cfg-grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px;}
+  .cfg-field{margin-bottom:0;}
+  .cfg-field label{display:block; font-size:11.5px; font-weight:600; color:var(--muted); margin-bottom:5px;}
+  .cfg-field .cfg-val{font-size:13.5px; font-weight:600; color:var(--ink); padding:9px 12px; background:#F8F8FC; border:1px solid var(--border); border-radius:8px; min-height:38px;}
+  .cfg-field input, .cfg-field select, .cfg-field textarea{
+    width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:8px;
+    font-size:13px; font-family:var(--sans); background:#fcfcfd; color:var(--ink);
+  }
+  .cfg-field input:focus, .cfg-field select:focus{outline:none; border-color:var(--violet); box-shadow:0 0 0 3px rgba(109,40,217,.08);}
+  .cfg-bank-card{background:#F8FAFC; border:1px solid var(--border); border-radius:10px; padding:14px 18px; margin-bottom:12px;}
+  .cfg-bank-card h4{margin:0 0 8px 0; font-size:13px; color:var(--violet); font-weight:700;}
+  .cfg-bank-fields{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .cfg-logo-area{
+    border:2px dashed var(--border); border-radius:12px; padding:24px; text-align:center;
+    background:#FAFAFC; cursor:pointer; transition:border-color .15s;
+  }
+  .cfg-logo-area:hover{border-color:var(--violet);}
+  .cfg-logo-preview{max-height:60px; max-width:180px; object-fit:contain; margin-bottom:8px;}
+  .cfg-logo-hint{font-size:12px; color:var(--muted);}
+  .cfg-ppm-row{display:flex; align-items:center; gap:16px; flex-wrap:wrap;}
+  .cfg-ppm-field{display:flex; flex-direction:column; gap:5px;}
+  .cfg-ppm-field label{font-size:11.5px; font-weight:600; color:var(--muted);}
+  .cfg-ppm-field input{width:110px; padding:9px 12px; border:1px solid var(--border); border-radius:8px; font-size:14px; font-family:var(--mono); font-weight:700; color:var(--ink);}
+  .cfg-ppm-hint{font-size:12px; color:var(--muted); margin-top:6px; line-height:1.6;}
+  .cfg-users-table{width:100%; border-collapse:collapse; font-size:13px;}
+  .cfg-users-table th{text-align:left; color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.04em; padding:6px 10px; border-bottom:1px solid var(--border);}
+  .cfg-users-table td{padding:10px 10px; border-bottom:1px solid #F0F0F4; vertical-align:middle;}
+  .cfg-role-badge{display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700;}
+  .cfg-role-badge.admin{background:var(--violet-soft); color:var(--violet);}
+  .cfg-role-badge.vendedor{background:var(--teal-soft); color:var(--teal);}
+  .cfg-role-badge.contador{background:var(--amber-soft); color:var(--amber);}
+  .cfg-role-badge.bodeguero{background:var(--green-soft); color:var(--green);}
+  .cfg-role-badge.lectura{background:#F3F4F6; color:#6B7280;}
+  .cfg-save-row{display:flex; justify-content:flex-end; gap:10px; margin-top:20px;}
+  .cfg-btn-cancel{padding:9px 18px; border:1px solid var(--border); border-radius:9px; background:#fff; font-size:13px; font-weight:600; color:var(--muted); cursor:pointer;}
+  .cfg-btn-save{padding:9px 18px; border:1px solid var(--violet); border-radius:9px; background:var(--violet); color:#fff; font-size:13px; font-weight:600; cursor:pointer;}
+  .cfg-admin-only{font-size:11px; color:var(--amber); font-weight:600; display:flex; align-items:center; gap:4px; margin-top:6px;}
+
+  /* ---- Modal overlay: popup grande para Cotización y Nota de Venta ---- */
+  .modal-overlay{
+    display:none; position:fixed; inset:0; background:rgba(28,27,41,.55);
+    backdrop-filter:blur(4px); z-index:200; align-items:flex-start; justify-content:center;
+    padding:20px; overflow-y:auto;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal-box{
+    background:#fff; border-radius:18px; box-shadow:0 24px 64px rgba(0,0,0,.22);
+    width:100%; max-width:860px; margin:auto; display:flex; flex-direction:column;
+  }
+  .modal-header{
+    padding:18px 24px; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between; flex-shrink:0;
+    position:sticky; top:0; background:#fff; z-index:1; border-radius:18px 18px 0 0;
+  }
+  .modal-header h2{margin:0; font-size:17px; font-weight:800; letter-spacing:-0.01em;}
+  .modal-close{
+    width:32px; height:32px; border-radius:8px; border:1px solid var(--border);
+    background:#fff; font-size:18px; cursor:pointer; display:flex; align-items:center;
+    justify-content:center; color:var(--muted); flex-shrink:0; line-height:1;
+  }
+  .modal-close:hover{background:#FEE2E2; color:var(--red);}
+  .modal-body{padding:24px;}
+  .modal-footer{
+    padding:16px 24px; border-top:1px solid var(--border); background:#FAFAFB;
+    display:flex; justify-content:flex-end; gap:12px; border-radius:0 0 18px 18px;
+    position:sticky; bottom:0;
+  }
+  .cot-section{margin-bottom:24px;}
+  .cot-section-title{
+    font-size:13px; font-weight:800; color:var(--ink); margin-bottom:12px;
+    display:flex; align-items:center; gap:7px; padding-bottom:8px; border-bottom:1px solid var(--border);
+  }
+  .cot-company-header{
+    display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:14px;
+    padding:16px 20px; background:#F8F8FC; border:1px solid var(--border); border-radius:12px; margin-bottom:20px;
+  }
+  .cot-company-name{font-size:17px; font-weight:800; color:var(--ink); margin:0 0 2px 0;}
+  .cot-company-meta{font-size:11.5px; color:var(--muted); line-height:1.7; margin-top:4px;}
+  .cot-badge-doc{
+    text-align:center; padding:10px 20px; border:2px solid var(--violet);
+    border-radius:10px; color:var(--violet); font-size:10.5px; font-weight:800; letter-spacing:.05em;
+    min-width:160px;
+  }
+  .cot-badge-doc .cot-num{font-size:19px; margin-top:4px; font-family:var(--mono);}
+  .cot-bank-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .cot-bank-card{background:#F8FAFC; border:1px solid var(--border); border-radius:10px; padding:12px 16px;}
+  .cot-bank-card h4{margin:0 0 6px 0; font-size:12.5px; color:var(--violet); font-weight:700;}
+  .cot-bank-card p{margin:0; font-size:12px; color:var(--muted); line-height:1.7;}
+  .cot-field{margin-bottom:12px;}
+  .cot-field label{font-size:11.5px; font-weight:600; color:var(--muted); margin-bottom:4px; display:block;}
+  .cot-field input,.cot-field select,.cot-field textarea{
+    width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:8px;
+    font-size:13px; font-family:var(--sans); background:#fcfcfd; color:var(--ink); box-sizing:border-box;
+  }
+  .cot-field input:focus,.cot-field select:focus,.cot-field textarea:focus{
+    outline:none; border-color:var(--violet); box-shadow:0 0 0 3px rgba(109,40,217,.08);
+  }
+  .cot-client-grid{display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;}
+  .cot-client-grid2{display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-top:-4px;}
+  .cot-products-row{display:flex; gap:10px; align-items:flex-end;}
+  .cot-products-row .cot-field{flex:1; margin-bottom:0;}
+  .cot-add-btn{
+    padding:10px 16px; background:var(--green); color:#fff; border:none;
+    border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer; white-space:nowrap; height:38px;
+  }
+  .cot-add-btn:hover{background:#166534;}
+  .cot-product-table{width:100%; border-collapse:collapse; margin-top:12px; font-size:12.5px;}
+  .cot-product-table th{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.04em; padding:6px 10px; border-bottom:1px solid var(--border); text-align:left;}
+  .cot-product-table td{padding:9px 10px; border-bottom:1px solid #F0F0F4;}
+  .cot-product-empty{text-align:center; color:var(--muted); padding:20px; font-size:13px;}
+  .cot-descuento-row{display:grid; grid-template-columns:1fr auto auto auto; gap:10px; align-items:flex-end;}
+  .cot-descuento-row .cot-field{margin-bottom:0;}
+  .cot-resumen{background:#F8F8FC; border:1px solid var(--border); border-radius:12px; padding:16px 20px;}
+  .cot-resumen-row{display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid #EBEBF0; font-size:13px;}
+  .cot-resumen-row:last-child{border-bottom:none; font-weight:800; font-size:15px; padding-top:10px; color:var(--ink);}
+  .cot-resumen-row .amt{font-family:var(--mono); font-weight:700;}
+  .cot-vencimiento-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .cot-vencimiento-row input[type=number]{
+    width:80px; padding:9px 10px; border:1px solid var(--border);
+    border-radius:8px; font-size:13px; font-family:var(--mono); text-align:center;
+  }
+  .cot-vencimiento-row select{
+    padding:9px 12px; border:1px solid var(--border); border-radius:8px; font-size:13px;
+  }
+
   /* ---- Glass genérico reutilizable para el resto del módulo KPI's (KBO, OKR, chart, ranking) ---- */
   .glass-card{
     background:rgba(255,255,255,0.68); backdrop-filter:blur(18px) saturate(110%); -webkit-backdrop-filter:blur(18px) saturate(110%);
@@ -429,11 +634,13 @@
     <div class="nav-scroll">
       <div class="nav-item" data-view="caja"><span class="icn">🏠</span>Caja</div>
       <div class="nav-item" data-view="caja"><span class="icn">📦</span>Inventario<span class="caret">▾</span></div>
-      <div class="nav-item" data-view="caja"><span class="icn">🧾</span>Facturación<span class="caret">▾</span></div>
+      <div class="nav-item new-badge" data-view="facturacion" id="navFacturacion"><span class="icn">🧾</span>Comercial<span class="caret" id="facturacionCaret">▾</span></div>
+      <div id="facturacionSidebarMenu" style="display:none;"></div>
       <div class="nav-item new-badge" data-view="egresos"><span class="icn">💸</span>Egresos</div>
-      <div class="nav-item" data-view="caja"><span class="icn">⚙️</span>Configuración</div>
-      <div class="nav-item" data-view="kpis"><span class="icn">📈</span>KPI's</div>
-      <div class="nav-item" data-view="resultados"><span class="icn">📊</span>Estado de Resultados</div>
+      <div class="nav-item new-badge" data-view="kpis"><span class="icn">📈</span>KPI's</div>
+      <div class="nav-item new-badge" data-view="resultados"><span class="icn">📊</span>Estado de Resultados</div>
+      <div class="nav-item new-badge" data-view="configuracion" id="navConfiguracion"><span class="icn">⚙️</span>Configuración<span class="caret" id="configuracionCaret">▾</span></div>
+      <div id="configuracionSidebarMenu" style="display:none;"></div>
     </div>
 
     <div class="sidebar-footer">
@@ -470,24 +677,27 @@
       <!-- ===================== VISTA: CAJA (dashboard) ===================== -->
       <div id="view-caja">
         <div class="eyebrow2">✦ Resumen diario</div>
-        <div class="summary-grid">
-          <div class="summary-card cream">
+        <div style="display:flex; border:2px solid var(--ink); border-radius:16px; overflow:hidden; background:#fff; position:relative;">
+          <div class="summary-card cream" style="flex:1.3; border-radius:0; display:flex; flex-direction:column; justify-content:center; position:relative; padding:22px 24px;">
             <div class="eyebrow3">Ventas Totales Hoy</div>
-            <div class="big">1.480.000</div>
-            <div class="small">9 ventas hoy</div>
+            <div class="big" style="font-size:36px;">1.480.000</div>
+            <div class="small">9 ventas hoy — Efectivo + Débito/Crédito/Web</div>
             <div class="badge-icon">🧾</div>
           </div>
-          <div class="summary-card blue">
-            <div class="eyebrow3">Débito / Crédito / Web</div>
-            <div class="big">1.120.000</div>
-            <div class="small">6 ventas hoy</div>
-            <div class="badge-icon">💳</div>
-          </div>
-          <div class="summary-card green">
-            <div class="eyebrow3">Efectivo</div>
-            <div class="big">360.000</div>
-            <div class="small">3 ventas hoy</div>
-            <div class="badge-icon">💵</div>
+          <div style="flex:1; display:flex; flex-direction:column; position:relative; border-left:2px solid var(--ink);">
+            <div class="summary-card green" style="border-radius:0; flex:1; padding:14px 18px; border-bottom:1px solid rgba(0,0,0,.1);">
+              <div class="eyebrow3">Efectivo</div>
+              <div class="big" style="font-size:20px;">360.000</div>
+              <div class="small">3 ventas hoy</div>
+              <div class="badge-icon" style="width:26px; height:26px; font-size:12px;">💵</div>
+            </div>
+            <div class="summary-card blue" style="border-radius:0; flex:1; padding:14px 18px;">
+              <div class="eyebrow3">Débito / Crédito / Web</div>
+              <div class="big" style="font-size:20px;">1.120.000</div>
+              <div class="small">6 ventas hoy</div>
+              <div class="badge-icon" style="width:26px; height:26px; font-size:12px;">💳</div>
+            </div>
+            <div style="position:absolute; left:-17px; top:50%; transform:translateY(-50%); width:34px; height:34px; border-radius:50%; background:var(--ink); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:17px; box-shadow:0 2px 8px rgba(0,0,0,.25); z-index:2;">+</div>
           </div>
         </div>
 
@@ -498,7 +708,7 @@
           <div>
             <div class="mini-stat"><div class="ic">🧾</div><div><div class="label">Boletas Emitidas</div><div class="val">780</div></div></div>
             <div class="mini-stat"><div class="ic">🧾</div><div><div class="label">Facturas Emitidas</div><div class="val">12</div></div></div>
-            <div class="mini-stat"><div class="ic">🧾</div><div><div class="label">Ticket promedio</div><div class="val">$36.538</div></div></div>
+            <div class="mini-stat"><div class="ic">📊</div><div><div class="label">Margen Bruto (KPI)</div><div class="val" id="cajaMargenBruto">—</div></div></div>
           </div>
           <div class="gauge-card">
             <div class="gtitle">Ventas del Mes VS Meta</div>
@@ -513,7 +723,7 @@
           <div>
             <div class="mini-stat"><div class="ic">$</div><div><div class="label">Depósitos bancarios de hoy (o pendientes): 6</div><div class="val">$850.000</div></div></div>
             <div class="mini-stat"><div class="ic">$</div><div><div class="label">Ventas de hoy: 9</div><div class="val">$1.480.000</div></div></div>
-            <div class="mini-stat"><div class="ic">$</div><div><div class="label">Ventas del mes: 780</div><div class="val">$28.500.000</div></div></div>
+            <div class="mini-stat"><div class="ic">🧾</div><div><div class="label">Ticket promedio</div><div class="val">$36.538</div></div></div>
           </div>
         </div>
       </div>
@@ -777,7 +987,16 @@
         </div>
       </div>
 
-      <!-- ===================== VISTA: EGRESOS (nuestro módulo) ===================== -->
+      <!-- ===================== VISTA: COMERCIAL (Cotizaciones + esqueleto Ventas/Compras, referencia Nubox/Haulmer) ===================== -->
+      <div id="view-facturacion" style="display:none;">
+        <div class="eyebrow2">🧾 Comercial</div>
+        <div class="section-title" style="margin-top:0;">Comercial</div>
+        <div style="color:var(--muted); font-size:13px; margin-bottom:20px;">Tienda: DESI AVOCCO — cotizaciones, ventas y compras. La parte de facturación electrónica es un esqueleto de referencia, estructurado sobre el sistema real (Nubox/Haulmer) que ya usan en Clínica Jánica.</div>
+
+        <!-- ---- Panel de contenido (el menú vive desplegado en el sidebar, bajo "Comercial") ---- -->
+        <div class="card" id="facturacionContent" style="min-height:420px;"></div>
+      </div>
+
       <div id="view-egresos" style="display:none;">
         <div class="eyebrow2">💸 Egresos</div>
         <div class="section-title" style="margin-top:0;">Agregar y clasificar un gasto</div>
@@ -981,35 +1200,636 @@
 
       </div><!-- /view-egresos content wrapper closes below after grid+preview -->
 
+      <!-- ===================== VISTA: CONFIGURACIÓN ===================== -->
+      <div id="view-configuracion" style="display:none;">
+        <div id="cfgPanel"><!-- Renderizado por JS --></div>
+      </div>
+
     </div><!-- /content -->
   </div><!-- /main -->
 </div><!-- /app -->
 
+<!-- ===================== MODAL: NUEVA COTIZACIÓN ===================== -->
+<div class="modal-overlay" id="modalCotizacion" onclick="if(event.target===this)closeModal('modalCotizacion')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>📋 Nueva Cotización</h2>
+      <button class="modal-close" onclick="closeModal('modalCotizacion')">×</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Encabezado empresa + N° doc -->
+      <div class="cot-company-header">
+        <div>
+          <p class="cot-company-name" id="cotEmpNombre">DESI AVOCCO</p>
+          <p class="cot-company-meta" id="cotEmpMeta">
+            VENTA AL POR MAYOR DE VESTUARIO, CALZADO, TECNOLOGÍA Y ACCESORIOS<br>
+            🏢 Almargo 593, Purén, La Araucanía<br>
+            ✉️ alejandro.contreras@d3si.cl
+          </p>
+          <p style="font-size:12px; color:var(--muted); margin:8px 0 0 0;">📅 Emisión: <b id="cotFechaEmision"></b></p>
+        </div>
+        <div class="cot-badge-doc">
+          <span id="cotRutBadge">R.U.T.: 77.058.146-K</span><br>COTIZACIÓN ELECTRÓNICA
+          <div class="cot-num" id="cotNumero">N° 5101</div>
+        </div>
+      </div>
+
+      <!-- Datos de transferencia bancaria -->
+      <div class="cot-section">
+        <div class="cot-section-title">🏦 Datos de Transferencia Bancaria</div>
+        <div class="cot-bank-grid" id="cotBancosGrid">
+          <div class="cot-bank-card">
+            <h4>Banco Chile</h4>
+            <p>Cta Cte: 144 032 6403<br>Razón Social: D3SI SpA<br>RUT: 77.058.146-K<br>Email: alejandro.contreras@d3si.cl</p>
+          </div>
+          <div class="cot-bank-card">
+            <h4>Banco Estado</h4>
+            <p>Cta Cte: 629 0034 9276<br>Razón Social: D3SI SpA<br>RUT: 77.058.146-K<br>Email: alejandro.contreras@d3si.cl</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vencimiento -->
+      <div class="cot-section">
+        <div class="cot-section-title">📅 Vencimiento</div>
+        <div class="cot-vencimiento-row">
+          <span style="font-size:13px; color:var(--muted);">Esta cotización tiene validez de</span>
+          <input type="number" id="cotVencimientoDias" value="30" min="1" max="365" onchange="recalcCotVencimiento()">
+          <select onchange="recalcCotVencimiento()" id="cotVencimientoUnidad">
+            <option value="dias">Días</option>
+            <option value="semanas">Semanas</option>
+          </select>
+          <span style="font-size:13px; color:var(--muted);">— vence el <b id="cotFechaVencimiento"></b></span>
+        </div>
+      </div>
+
+      <!-- Datos del cliente -->
+      <div class="cot-section">
+        <div class="cot-section-title">👤 Datos del Cliente</div>
+        <div class="cot-client-grid">
+          <div class="cot-field"><label>RUT</label><input type="text" id="cotRut" placeholder="76.123.456-7" oninput="autocompletarCliente()"></div>
+          <div class="cot-field"><label>Razón Social</label><input type="text" id="cotRazonSocial" placeholder="Empresa SpA"></div>
+          <div class="cot-field"><label>Giro</label><input type="text" id="cotGiro" placeholder="Comercio al por mayor"></div>
+        </div>
+        <div class="cot-client-grid2">
+          <div class="cot-field"><label>Comuna</label><input type="text" id="cotComuna" placeholder="Temuco"></div>
+          <div class="cot-field"><label>Email</label><input type="email" id="cotEmail" placeholder="cliente@empresa.cl"></div>
+          <div class="cot-field"><label>Teléfono</label><input type="text" id="cotTelefono" placeholder="+56 9 1234 5678"></div>
+        </div>
+      </div>
+
+      <!-- Agregar productos -->
+      <div class="cot-section">
+        <div class="cot-section-title">📦 Agregar Productos</div>
+        <div class="cot-products-row">
+          <div class="cot-field" style="flex:2;">
+            <label>Producto / Descripción</label>
+            <select id="cotProductoSelect">
+              <option value="">Buscar producto existente…</option>
+              <option value="Zapatilla Trail Pucón">Zapatilla Trail Pucón — $49.990</option>
+              <option value="Bota Trekking Araucanía">Bota Trekking Araucanía — $89.990</option>
+              <option value="Chaqueta Cortavientos">Chaqueta Cortavientos — $59.990</option>
+              <option value="Mochila 20L">Mochila 20L — $35.990</option>
+              <option value="Polerón Merino">Polerón Merino — $44.990</option>
+              <option value="Pantalón Trekking">Pantalón Trekking — $39.990</option>
+            </select>
+          </div>
+          <div class="cot-field" style="width:90px;">
+            <label>Cantidad</label>
+            <input type="number" id="cotCantidad" value="1" min="1" style="text-align:center;">
+          </div>
+          <div class="cot-field" style="width:130px;">
+            <label>Precio unit. neto</label>
+            <input type="text" id="cotPrecioUnit" placeholder="$0" style="font-family:var(--mono);">
+          </div>
+          <button class="cot-add-btn" onclick="agregarProductoCot()">+ Agregar</button>
+        </div>
+        <table class="cot-product-table">
+          <thead><tr><th>#</th><th>Descripción</th><th style="text-align:right;">Cant.</th><th style="text-align:right;">P. Unit. Neto</th><th style="text-align:right;">Total Neto</th><th></th></tr></thead>
+          <tbody id="cotProductoBody"><tr><td colspan="6" class="cot-product-empty">Sin productos agregados todavía.</td></tr></tbody>
+        </table>
+      </div>
+
+      <!-- Descuentos / Cargos -->
+      <div class="cot-section">
+        <div class="cot-section-title">% Descuentos / Cargos</div>
+        <div class="cot-descuento-row">
+          <div class="cot-field"><label>Descripción</label><input type="text" id="cotDescuentoDesc" placeholder="Ej: descuento por volumen"></div>
+          <div class="cot-field" style="width:140px;"><label>Tipo</label>
+            <select id="cotDescuentoTipo"><option value="desc">Descuento</option><option value="cargo">Cargo</option></select>
+          </div>
+          <div class="cot-field" style="width:110px;"><label>Porcentaje</label>
+            <input type="number" id="cotDescuentoPct" placeholder="0-100" min="0" max="100" style="font-family:var(--mono);">
+          </div>
+          <button class="cot-add-btn" onclick="agregarDescuentoCot()">Agregar</button>
+        </div>
+        <div id="cotDescuentosList" style="margin-top:8px;"></div>
+      </div>
+
+      <!-- Observaciones -->
+      <div class="cot-section">
+        <div class="cot-section-title">📝 Otras Observaciones</div>
+        <div class="cot-field cot-obs">
+          <textarea id="cotObservaciones" placeholder="Observaciones adicionales sobre la cotización…"></textarea>
+        </div>
+      </div>
+
+      <!-- Resumen financiero -->
+      <div class="cot-section" style="margin-bottom:0;">
+        <div class="cot-section-title">$ Resumen Financiero</div>
+        <div class="cot-resumen">
+          <div class="cot-resumen-row"><span>Monto Neto:</span><span class="amt" id="cotResMneto">$0</span></div>
+          <div class="cot-resumen-row"><span>Subtotal:</span><span class="amt" id="cotResSubtotal">$0</span></div>
+          <div class="cot-resumen-row"><span>IVA (19%):</span><span class="amt" id="cotResIva">$0</span></div>
+          <div class="cot-resumen-row"><span>Monto Total:</span><span class="amt" id="cotResTotal">$0</span></div>
+        </div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalCotizacion')">Cancelar</button>
+      <button class="btn btn-primary" onclick="generarCotizacion()">Generar Cotización</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: NUEVA NOTA DE VENTA ===================== -->
+<div class="modal-overlay" id="modalNotaVenta" onclick="if(event.target===this)closeModal('modalNotaVenta')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>📓 Nueva Nota de Venta</h2>
+      <button class="modal-close" onclick="closeModal('modalNotaVenta')">×</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Encabezado -->
+      <div class="cot-company-header">
+        <div>
+          <p class="cot-company-name" id="nvEmpNombre">DESI AVOCCO</p>
+          <p class="cot-company-meta" id="nvEmpMeta">
+            VENTA AL POR MAYOR DE VESTUARIO, CALZADO, TECNOLOGÍA Y ACCESORIOS<br>
+            🏢 Almargo 593, Purén, La Araucanía
+          </p>
+          <p style="font-size:12px; color:var(--muted); margin:8px 0 0 0;">📅 Fecha: <b id="nvFechaEmision"></b></p>
+        </div>
+        <div class="cot-badge-doc" style="border-color:var(--teal); color:var(--teal);">
+          <span id="nvRutBadge">R.U.T.: 77.058.146-K</span><br>NOTA DE VENTA
+          <div class="cot-num" id="nvNumero" style="color:var(--teal);">N° NV-1006</div>
+        </div>
+      </div>
+
+      <!-- Datos del cliente -->
+      <div class="cot-section">
+        <div class="cot-section-title">👤 Datos del Cliente</div>
+        <div class="cot-client-grid">
+          <div class="cot-field"><label>RUT</label><input type="text" id="nvRut" placeholder="76.123.456-7"></div>
+          <div class="cot-field"><label>Nombre / Razón Social</label><input type="text" id="nvNombre" placeholder="Juan Pérez / Empresa SpA"></div>
+          <div class="cot-field"><label>Giro</label><input type="text" id="nvGiro" placeholder="Comercio"></div>
+        </div>
+        <div class="cot-client-grid2">
+          <div class="cot-field"><label>Email</label><input type="email" id="nvEmail" placeholder="cliente@email.cl"></div>
+          <div class="cot-field"><label>Teléfono</label><input type="text" id="nvTelefono" placeholder="+56 9 …"></div>
+          <div class="cot-field"><label>Forma de pago</label>
+            <select id="nvFormaPago">
+              <option>Efectivo</option>
+              <option>Transferencia</option>
+              <option>Débito</option>
+              <option>Crédito</option>
+              <option>Crédito 30 días</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Productos -->
+      <div class="cot-section">
+        <div class="cot-section-title">📦 Productos</div>
+        <div class="cot-products-row">
+          <div class="cot-field" style="flex:2;">
+            <label>Producto</label>
+            <select id="nvProductoSelect">
+              <option value="">Buscar producto existente…</option>
+              <option value="Zapatilla Trail Pucón">Zapatilla Trail Pucón — $49.990</option>
+              <option value="Bota Trekking Araucanía">Bota Trekking Araucanía — $89.990</option>
+              <option value="Chaqueta Cortavientos">Chaqueta Cortavientos — $59.990</option>
+              <option value="Mochila 20L">Mochila 20L — $35.990</option>
+              <option value="Polerón Merino">Polerón Merino — $44.990</option>
+            </select>
+          </div>
+          <div class="cot-field" style="width:90px;"><label>Cantidad</label><input type="number" id="nvCantidad" value="1" min="1" style="text-align:center;"></div>
+          <div class="cot-field" style="width:130px;"><label>Precio unit.</label><input type="text" id="nvPrecioUnit" placeholder="$0" style="font-family:var(--mono);"></div>
+          <button class="cot-add-btn" onclick="agregarProductoNV()">+ Agregar</button>
+        </div>
+        <table class="cot-product-table">
+          <thead><tr><th>#</th><th>Descripción</th><th style="text-align:right;">Cant.</th><th style="text-align:right;">P. Unit.</th><th style="text-align:right;">Total</th><th></th></tr></thead>
+          <tbody id="nvProductoBody"><tr><td colspan="6" class="cot-product-empty">Sin productos agregados.</td></tr></tbody>
+        </table>
+      </div>
+
+      <!-- Observaciones -->
+      <div class="cot-section">
+        <div class="cot-section-title">📝 Observaciones</div>
+        <div class="cot-field cot-obs">
+          <textarea id="nvObservaciones" placeholder="Observaciones…"></textarea>
+        </div>
+      </div>
+
+      <!-- Resumen -->
+      <div class="cot-section" style="margin-bottom:0;">
+        <div class="cot-section-title">$ Resumen Financiero</div>
+        <div class="cot-resumen">
+          <div class="cot-resumen-row"><span>Monto Neto:</span><span class="amt" id="nvResMneto">$0</span></div>
+          <div class="cot-resumen-row"><span>IVA (19%):</span><span class="amt" id="nvResIva">$0</span></div>
+          <div class="cot-resumen-row"><span>Monto Total:</span><span class="amt" id="nvResTotal">$0</span></div>
+        </div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalNotaVenta')">Cancelar</button>
+      <button class="btn btn-primary" style="background:var(--teal); border-color:var(--teal);" onclick="generarNotaVenta()">Crear Nota de Venta</button>
+    </div>
+  </div>
+</div>
+
 <script>
+  // ===================== CONFIG_EMPRESA — fuente única de verdad =====================
+  const CONFIG_EMPRESA = {
+    nombre: 'DESI AVOCCO',
+    razonSocial: 'D3SI SpA',
+    rut: '77.058.146-K',
+    giro: 'VENTA AL POR MAYOR DE VESTUARIO, CALZADO, TECNOLOGÍA Y ACCESORIOS',
+    direccion: 'Almargo 593',
+    ciudad: 'Purén, La Araucanía',
+    telefono: '',
+    email: 'alejandro.contreras@d3si.cl',
+    logo: null,   // base64 tras subir imagen
+    m2: 500,
+    diasHabiles: 22,
+    bancos: [
+      {nombre:'Banco Chile',  tipo:'Cta Cte', numero:'144 032 6403', titular:'D3SI SpA', rut:'77.058.146-K', email:'alejandro.contreras@d3si.cl'},
+      {nombre:'Banco Estado', tipo:'Cta Cte', numero:'629 0034 9276', titular:'D3SI SpA', rut:'77.058.146-K', email:'alejandro.contreras@d3si.cl'}
+    ],
+    ppm: 1.0,
+    provisionPrimeraCat: 25,
+    usuarioActual: {nombre:'Alejandro Contreras', rol:'admin'}
+  };
+
+  const USUARIOS_MOCK = [
+    {nombre:'Alejandro Contreras', email:'alejandro.contreras@d3si.cl', rol:'admin',     activo:true},
+    {nombre:'Mariana Soto',        email:'mariana.soto@desiavocco.cl',   rol:'vendedor',  activo:true},
+    {nombre:'Carlos Fuentes',      email:'carlos.f@desiavocco.cl',       rol:'bodeguero', activo:true},
+    {nombre:'Valentina Ríos',      email:'valentina.r@desiavocco.cl',    rol:'contador',  activo:false},
+  ];
+
   // ---- Navegación del sidebar ----
   const TOPBAR_TEXT = {
-    caja: {title:'Bienvenido, Alejandro Contreras', sub:'Tienda: DESI AVOCCO'},
-    resultados: {title:'Estado de Resultados', sub:'Tienda: DESI AVOCCO'},
-    egresos: {title:'Egresos', sub:'Tienda: DESI AVOCCO'},
-    kpis: {title:"KPI's", sub:'Tienda: DESI AVOCCO'}
+    caja:          {title:'Bienvenido, Alejandro Contreras', sub:'Tienda: DESI AVOCCO'},
+    resultados:    {title:'Estado de Resultados',            sub:'Tienda: DESI AVOCCO'},
+    egresos:       {title:'Egresos',                         sub:'Tienda: DESI AVOCCO'},
+    kpis:          {title:"KPI's",                           sub:'Tienda: DESI AVOCCO'},
+    facturacion:   {title:'Comercial',                       sub:'Tienda: DESI AVOCCO'},
+    configuracion: {title:'Configuración',                   sub:'Administración del sistema'}
   };
+
+  const ALL_VIEWS = ['caja','resultados','egresos','kpis','facturacion','configuracion'];
+
   document.querySelectorAll('.nav-item').forEach(item=>{
     item.addEventListener('click', ()=>{
       document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
       item.classList.add('active');
       const view = item.dataset.view;
-      document.getElementById('view-caja').style.display = view==='caja' ? 'block':'none';
-      document.getElementById('view-resultados').style.display = view==='resultados' ? 'block':'none';
-      document.getElementById('view-egresos').style.display = view==='egresos' ? 'block':'none';
-      document.getElementById('view-kpis').style.display = view==='kpis' ? 'block':'none';
+
+      // Ocultar todas las vistas normales
+      ALL_VIEWS.forEach(v=>{
+        const el = document.getElementById('view-'+v);
+        if(el) el.style.display = 'none';
+      });
+
+      // Mostrar la vista activa
+      const target = document.getElementById('view-'+view);
+      if(target) target.style.display = 'block';
+
       document.getElementById('filterbarCaja').style.display = view==='caja' ? 'flex':'none';
       const txt = TOPBAR_TEXT[view] || TOPBAR_TEXT.caja;
       document.getElementById('topbarTitle').textContent = txt.title;
       document.getElementById('topbarSub').textContent = txt.sub;
+
+      if(view==='facturacion'){
+        const menu = document.getElementById('facturacionSidebarMenu');
+        const caret = document.getElementById('facturacionCaret');
+        const yaAbierto = menu.style.display === 'block';
+        menu.style.display = yaAbierto ? 'none' : 'block';
+        caret.style.transform = yaAbierto ? 'rotate(0deg)' : 'rotate(180deg)';
+        document.getElementById('configuracionSidebarMenu').style.display = 'none';
+        document.getElementById('configuracionCaret').style.transform = 'rotate(0deg)';
+      } else if(view==='configuracion'){
+        const menu = document.getElementById('configuracionSidebarMenu');
+        const caret = document.getElementById('configuracionCaret');
+        const yaAbierto = menu.style.display === 'block';
+        menu.style.display = yaAbierto ? 'none' : 'block';
+        caret.style.transform = yaAbierto ? 'rotate(0deg)' : 'rotate(180deg)';
+        document.getElementById('facturacionSidebarMenu').style.display = 'none';
+        document.getElementById('facturacionCaret').style.transform = 'rotate(0deg)';
+        if(!yaAbierto){ renderCfgSidebarMenu(); renderCfgPanel(cfgSeccionActiva); }
+      } else {
+        document.getElementById('facturacionSidebarMenu').style.display = 'none';
+        document.getElementById('facturacionCaret').style.transform = 'rotate(0deg)';
+        document.getElementById('configuracionSidebarMenu').style.display = 'none';
+        document.getElementById('configuracionCaret').style.transform = 'rotate(0deg)';
+      }
     });
   });
   // set initial active state
   document.querySelector('.nav-item[data-view="caja"]').classList.add('active');
+
+  // ===================== MÓDULO CONFIGURACIÓN =====================
+  let cfgSeccionActiva = 'empresa';
+  let cfgModoEdicion = false;
+
+  const CFG_MENU = [
+    {key:'empresa',  icon:'🏢', label:'Empresa'},
+    {key:'usuarios', icon:'👤', label:'Usuarios'},
+    {key:'bancos',   icon:'🏦', label:'Datos Bancarios'},
+    {key:'ppm',      icon:'📋', label:'PPM e Impuestos'},
+  ];
+
+  function renderCfgSidebarMenu(){
+    const el = document.getElementById('configuracionSidebarMenu');
+    if(!el) return;
+    el.innerHTML = CFG_MENU.map(item=>{
+      const isActive = cfgSeccionActiva === item.key;
+      const activeStyle = isActive
+        ? 'color:#374151;font-weight:600;background:#EFEFF2;border-left:2px solid #9CA3AF;padding-left:42px;border-radius:0;'
+        : 'color:#4B5563;';
+      return `<div class="fact-sb-group${isActive?' open':''}">
+        <div class="fact-sb-header${isActive?' open':''}" style="${activeStyle}" onclick="switchCfgSection('${item.key}')">
+          <span>${item.icon}</span><span>${item.label}</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  window.switchCfgSection = function(sec){
+    cfgSeccionActiva = sec;
+    cfgModoEdicion = false;
+    renderCfgSidebarMenu();
+    renderCfgPanel(sec);
+  };
+
+  function isAdmin(){ return CONFIG_EMPRESA.usuarioActual.rol === 'admin'; }
+
+  function renderCfgPanel(sec){
+    const panel = document.getElementById('cfgPanel');
+    if(!panel) return;
+    if(sec==='empresa')   panel.innerHTML = renderCfgEmpresa();
+    if(sec==='bancos')    panel.innerHTML = renderCfgBancos();
+    if(sec==='ppm')       panel.innerHTML = renderCfgPPM();
+    if(sec==='usuarios')  panel.innerHTML = renderCfgUsuarios();
+  }
+
+  // ---- Sección Empresa ----
+  function renderCfgEmpresa(){
+    const e = CONFIG_EMPRESA;
+    const editando = cfgModoEdicion && isAdmin();
+    const v = (val, id) => editando
+      ? `<input id="${id}" value="${val||''}">`
+      : `<div class="cfg-val">${val||'—'}</div>`;
+    const logoHtml = editando
+      ? `<div class="cfg-logo-area" onclick="document.getElementById('logoInput').click()">
+           ${e.logo ? `<img class="cfg-logo-preview" src="${e.logo}">` : '<div style="font-size:28px; margin-bottom:8px;">🖼️</div>'}
+           <div class="cfg-logo-hint">Haz clic para subir el logo de la empresa<br><span style="font-size:11px;">(PNG o JPG, max 2MB)</span></div>
+           <input type="file" id="logoInput" accept="image/*" style="display:none" onchange="previewLogo(this)">
+         </div>`
+      : e.logo
+        ? `<img class="cfg-logo-preview" src="${e.logo}" style="max-height:70px; border-radius:8px;">`
+        : `<div class="cfg-logo-area" style="pointer-events:none;"><div style="font-size:28px; margin-bottom:6px;">🖼️</div><div class="cfg-logo-hint">Sin logo cargado</div></div>`;
+    return `
+      <div class="cfg-panel-header">
+        <div>
+          <h2 class="cfg-panel-title">Empresa</h2>
+          <div class="cfg-panel-sub">Datos de identidad de la empresa</div>
+        </div>
+        ${isAdmin() && !editando ? `<button class="cfg-edit-btn" onclick="cfgModoEdicion=true; renderCfgPanel('empresa')">✏️ Editar</button>` : ''}
+      </div>
+      <div class="cfg-section">
+        <div class="cfg-section-title">Logo</div>
+        ${logoHtml}
+      </div>
+      <div class="cfg-section">
+        <div class="cfg-section-title">Identificación</div>
+        <div class="cfg-grid2" style="margin-bottom:14px;">
+          <div class="cfg-field"><label>Nombre de Fantasía</label>${v(e.nombre,'cfgNombre')}</div>
+          <div class="cfg-field"><label>Razón Social</label>${v(e.razonSocial,'cfgRazonSocial')}</div>
+        </div>
+        <div class="cfg-grid2" style="margin-bottom:14px;">
+          <div class="cfg-field"><label>RUT</label>${v(e.rut,'cfgRut')}</div>
+          <div class="cfg-field"><label>Email corporativo</label>${v(e.email,'cfgEmail')}</div>
+        </div>
+        <div class="cfg-field"><label>Giro SII</label>${v(e.giro,'cfgGiro')}</div>
+      </div>
+      <div class="cfg-section">
+        <div class="cfg-section-title">Ubicación y Local</div>
+        <div class="cfg-grid3" style="margin-bottom:14px;">
+          <div class="cfg-field"><label>Dirección</label>${v(e.direccion,'cfgDireccion')}</div>
+          <div class="cfg-field"><label>Ciudad / Región</label>${v(e.ciudad,'cfgCiudad')}</div>
+          <div class="cfg-field"><label>Teléfono</label>${v(e.telefono||'—','cfgTelefono')}</div>
+        </div>
+        <div class="cfg-grid2">
+          <div class="cfg-field"><label>M² sala de ventas</label>${editando ? `<input id="cfgM2" type="number" value="${e.m2}" style="font-family:var(--mono);">` : `<div class="cfg-val" style="font-family:var(--mono);">${e.m2} m²</div>`}</div>
+          <div class="cfg-field"><label>Días hábiles / mes (default)</label>${editando ? `<input id="cfgDias" type="number" value="${e.diasHabiles}" style="font-family:var(--mono);">` : `<div class="cfg-val" style="font-family:var(--mono);">${e.diasHabiles} días</div>`}</div>
+        </div>
+      </div>
+      ${editando ? `<div class="cfg-save-row"><button class="cfg-btn-cancel" onclick="cfgModoEdicion=false; renderCfgPanel('empresa')">Cancelar</button><button class="cfg-btn-save" onclick="guardarEmpresa()">Guardar cambios</button></div>` : ''}
+    `;
+  }
+
+  window.previewLogo = function(input){
+    if(!input.files || !input.files[0]) return;
+    const reader = new FileReader();
+    reader.onload = e => { CONFIG_EMPRESA.logo = e.target.result; renderCfgPanel('empresa'); };
+    reader.readAsDataURL(input.files[0]);
+  };
+
+  window.guardarEmpresa = function(){
+    const get = id => { const el=document.getElementById(id); return el ? el.value : null; };
+    if(get('cfgNombre'))      CONFIG_EMPRESA.nombre       = get('cfgNombre');
+    if(get('cfgRazonSocial')) CONFIG_EMPRESA.razonSocial  = get('cfgRazonSocial');
+    if(get('cfgRut'))         CONFIG_EMPRESA.rut          = get('cfgRut');
+    if(get('cfgEmail'))       CONFIG_EMPRESA.email        = get('cfgEmail');
+    if(get('cfgGiro'))        CONFIG_EMPRESA.giro         = get('cfgGiro');
+    if(get('cfgDireccion'))   CONFIG_EMPRESA.direccion    = get('cfgDireccion');
+    if(get('cfgCiudad'))      CONFIG_EMPRESA.ciudad       = get('cfgCiudad');
+    if(get('cfgTelefono'))    CONFIG_EMPRESA.telefono     = get('cfgTelefono');
+    if(get('cfgM2'))          CONFIG_EMPRESA.m2           = parseFloat(get('cfgM2'))||500;
+    if(get('cfgDias'))        CONFIG_EMPRESA.diasHabiles  = parseInt(get('cfgDias'))||22;
+    cfgModoEdicion = false;
+    renderCfgPanel('empresa');
+    // Sincronizar topbar
+    document.getElementById('topbarSub').textContent = 'Tienda: '+CONFIG_EMPRESA.nombre;
+  };
+
+  // ---- Sección Datos Bancarios ----
+  function renderCfgBancos(){
+    const editando = cfgModoEdicion && isAdmin();
+    const bancosHtml = CONFIG_EMPRESA.bancos.map((b,i)=>`
+      <div class="cfg-bank-card">
+        <h4>${editando ? `<input id="bNombre${i}" value="${b.nombre}" style="font-weight:700; color:var(--violet); border:1px solid var(--border); border-radius:6px; padding:4px 8px; font-size:13px; width:auto;">` : b.nombre}</h4>
+        <div class="cfg-bank-fields">
+          <div class="cfg-field"><label>Tipo de Cuenta</label>${editando ? `<input id="bTipo${i}" value="${b.tipo}">` : `<div class="cfg-val">${b.tipo}</div>`}</div>
+          <div class="cfg-field"><label>Número</label>${editando ? `<input id="bNum${i}" value="${b.numero}" style="font-family:var(--mono);">` : `<div class="cfg-val" style="font-family:var(--mono);">${b.numero}</div>`}</div>
+          <div class="cfg-field"><label>Titular</label>${editando ? `<input id="bTit${i}" value="${b.titular}">` : `<div class="cfg-val">${b.titular}</div>`}</div>
+          <div class="cfg-field"><label>RUT Titular</label>${editando ? `<input id="bRut${i}" value="${b.rut}" style="font-family:var(--mono);">` : `<div class="cfg-val" style="font-family:var(--mono);">${b.rut}</div>`}</div>
+          <div class="cfg-field" style="grid-column:1/-1"><label>Email Transferencia</label>${editando ? `<input id="bEmail${i}" value="${b.email}">` : `<div class="cfg-val">${b.email}</div>`}</div>
+        </div>
+      </div>
+    `).join('');
+    const adminWarning = !isAdmin() ? `<div class="cfg-admin-only">🔒 Solo el Administrador puede editar estos datos</div>` : '';
+    return `
+      <div class="cfg-panel-header">
+        <div>
+          <h2 class="cfg-panel-title">Datos Bancarios</h2>
+          <div class="cfg-panel-sub">Cuentas para transferencias en cotizaciones y notas de venta</div>
+        </div>
+        ${isAdmin() && !editando ? `<button class="cfg-edit-btn" onclick="cfgModoEdicion=true; renderCfgPanel('bancos')">✏️ Editar</button>` : ''}
+      </div>
+      ${adminWarning}
+      <div class="cfg-section">
+        <div class="cfg-section-title">Cuentas Registradas</div>
+        ${bancosHtml}
+      </div>
+      ${editando ? `<div class="cfg-save-row"><button class="cfg-btn-cancel" onclick="cfgModoEdicion=false; renderCfgPanel('bancos')">Cancelar</button><button class="cfg-btn-save" onclick="guardarBancos()">Guardar cambios</button></div>` : ''}
+    `;
+  }
+
+  window.guardarBancos = function(){
+    CONFIG_EMPRESA.bancos.forEach((b,i)=>{
+      const g = id => { const el=document.getElementById(id); return el ? el.value : null; };
+      if(g('bNombre'+i))  b.nombre = g('bNombre'+i);
+      if(g('bTipo'+i))    b.tipo   = g('bTipo'+i);
+      if(g('bNum'+i))     b.numero = g('bNum'+i);
+      if(g('bTit'+i))     b.titular= g('bTit'+i);
+      if(g('bRut'+i))     b.rut    = g('bRut'+i);
+      if(g('bEmail'+i))   b.email  = g('bEmail'+i);
+    });
+    cfgModoEdicion = false;
+    renderCfgPanel('bancos');
+  };
+
+  // ---- Sección PPM e Impuestos ----
+  function renderCfgPPM(){
+    const e = CONFIG_EMPRESA;
+    const editando = cfgModoEdicion && isAdmin();
+    const adminWarning = !isAdmin() ? `<div class="cfg-admin-only">🔒 Solo el Administrador puede editar estos valores</div>` : '';
+    return `
+      <div class="cfg-panel-header">
+        <div>
+          <h2 class="cfg-panel-title">PPM e Impuestos</h2>
+          <div class="cfg-panel-sub">Provisiones fiscales mensuales</div>
+        </div>
+        ${isAdmin() && !editando ? `<button class="cfg-edit-btn" onclick="cfgModoEdicion=true; renderCfgPanel('ppm')">✏️ Editar</button>` : ''}
+      </div>
+      ${adminWarning}
+      <div class="cfg-section">
+        <div class="cfg-section-title">PPM — Pago Provisional Mensual</div>
+        <div class="cfg-ppm-row">
+          <div class="cfg-ppm-field">
+            <label>% sobre ventas brutas del mes</label>
+            ${editando
+              ? `<input id="cfgPpm" type="number" step="0.1" min="0" max="10" value="${e.ppm}">`
+              : `<div class="cfg-val" style="font-family:var(--mono); font-size:22px; font-weight:800; color:var(--violet); border:none; background:transparent; padding:0;">${e.ppm.toFixed(1)}%</div>`}
+          </div>
+        </div>
+        <div class="cfg-ppm-hint">
+          El PPM es un <b>anticipo mensual del Impuesto de Primera Categoría</b>: se calcula sobre las ventas brutas y se paga el <b>día 20 de cada mes</b> junto con el IVA.<br>
+          En abril de cada año, al hacer la declaración anual (F22), los PPM pagados durante el año se descuentan del impuesto final — si pagaste de más, el SII te devuelve; si pagaste de menos, pagas la diferencia.<br>
+          Rango habitual: <b>1% a 5%</b> según el historial tributario de la empresa (el SII lo fija anualmente).
+        </div>
+      </div>
+      <div class="cfg-section">
+        <div class="cfg-section-title">Provisión Impuesto de Primera Categoría</div>
+        <div class="cfg-ppm-row">
+          <div class="cfg-ppm-field">
+            <label>% sobre utilidad neta mensual estimada</label>
+            ${editando
+              ? `<input id="cfgPrimCat" type="number" step="1" min="0" max="40" value="${e.provisionPrimeraCat}">`
+              : `<div class="cfg-val" style="font-family:var(--mono); font-size:22px; font-weight:800; color:var(--teal); border:none; background:transparent; padding:0;">${e.provisionPrimeraCat}%</div>`}
+          </div>
+        </div>
+        <div class="cfg-ppm-hint">
+          <b>¿No es lo mismo que el PPM?</b> No exactamente. El PPM se calcula sobre ventas brutas (base fácil de medir mes a mes). La Primera Categoría se calcula sobre la <b>utilidad neta anual</b>, que es una base distinta y solo se conoce al cierre del ejercicio.<br>
+          Este % permite que el Estado de Resultados muestre mensualmente cuánto de la utilidad ya está comprometida con ese impuesto anual — es una provisión contable interna, no un pago adicional.<br>
+          Tasa vigente SII: <b>27%</b> contabilidad completa · <b>25%</b> PYME acogida a régimen 14D.
+        </div>
+      </div>
+      <div class="cfg-section">
+        <div class="cfg-section-title">IVA</div>
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div class="cfg-val" style="font-family:var(--mono); font-size:22px; font-weight:800; color:#374151; border:none; background:transparent; padding:0; width:auto;">19%</div>
+          <div class="cfg-ppm-hint" style="margin-top:0;">Tasa fija establecida por el SII. No configurable.<br>Aplica sobre todas las ventas afectas a IVA.</div>
+        </div>
+      </div>
+      ${editando ? `<div class="cfg-save-row"><button class="cfg-btn-cancel" onclick="cfgModoEdicion=false; renderCfgPanel('ppm')">Cancelar</button><button class="cfg-btn-save" onclick="guardarPPM()">Guardar cambios</button></div>` : ''}
+    `;
+  }
+
+  window.guardarPPM = function(){
+    const pEl = document.getElementById('cfgPpm');
+    const cEl = document.getElementById('cfgPrimCat');
+    if(pEl) CONFIG_EMPRESA.ppm = parseFloat(pEl.value)||1;
+    if(cEl) CONFIG_EMPRESA.provisionPrimeraCat = parseFloat(cEl.value)||25;
+    cfgModoEdicion = false;
+    renderCfgPanel('ppm');
+  };
+
+  // ---- Sección Usuarios ----
+  function renderCfgUsuarios(){
+    const rolBadge = r => `<span class="cfg-role-badge ${r}">${r.charAt(0).toUpperCase()+r.slice(1)}</span>`;
+    const rows = USUARIOS_MOCK.map(u=>`
+      <tr>
+        <td><b>${u.nombre}</b></td>
+        <td style="color:var(--muted); font-size:12px;">${u.email}</td>
+        <td>${rolBadge(u.rol)}</td>
+        <td>${u.activo ? '<span style="color:var(--green); font-weight:700; font-size:12px;">● Activo</span>' : '<span style="color:var(--muted); font-size:12px;">○ Inactivo</span>'}</td>
+        ${isAdmin() ? `<td><button style="padding:4px 10px; border:1px solid var(--border); border-radius:6px; background:#fff; font-size:11.5px; color:var(--muted); cursor:pointer;">Editar</button></td>` : '<td></td>'}
+      </tr>
+    `).join('');
+    return `
+      <div class="cfg-panel-header">
+        <div>
+          <h2 class="cfg-panel-title">Usuarios del Sistema</h2>
+          <div class="cfg-panel-sub">Acceso y roles de los usuarios internos</div>
+        </div>
+        ${isAdmin() ? `<button class="cfg-edit-btn" onclick="alert('Crear usuario — próximamente')">+ Nuevo Usuario</button>` : ''}
+      </div>
+      <div class="cfg-section">
+        <div class="cfg-section-title">Usuarios registrados</div>
+        <table class="cfg-users-table">
+          <thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      <div class="cfg-section" style="background:#FAFAFB;">
+        <div class="cfg-section-title">Roles disponibles</div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:4px;">
+          <span class="cfg-role-badge admin">Admin</span><span style="font-size:12px; color:var(--muted); align-self:center;">— acceso total, puede editar configuración</span>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
+          <span class="cfg-role-badge vendedor">Vendedor</span><span style="font-size:12px; color:var(--muted); align-self:center;">— Caja, Comercial, KPI's (solo lectura en Config)</span>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
+          <span class="cfg-role-badge contador">Contador</span><span style="font-size:12px; color:var(--muted); align-self:center;">— Egresos, Estado de Resultados, KPI's</span>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
+          <span class="cfg-role-badge bodeguero">Bodeguero</span><span style="font-size:12px; color:var(--muted); align-self:center;">— Inventario</span>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
+          <span class="cfg-role-badge lectura">Solo Lectura</span><span style="font-size:12px; color:var(--muted); align-self:center;">— visualiza sin editar</span>
+        </div>
+      </div>
+    `;
+  }
 
   // ---- Selector de período en Estado de Resultados ----
   const PERIODO_LABELS = {
@@ -1050,7 +1870,7 @@
         ...MES_VACIO, ...RECURRENTES_ANUALES,
         ventas,
         costoMerc: ventas/3,                 // markup x3: costo neto mercadería = venta bruta ÷ 3
-        comisionVentasPct: ventas*0.0144,    // comisión AraucoPro, 1,44% precargada
+        comisionVentasPct: ventas*0.0149,    // comisión AraucoPro, 1,49% precargada
         comisionBoletas: 1000*80, boletasEmitidas: 1000,
         fletes: i===0 ? 1500000 : 0,          // $1.500.000 IVA incluido, puntual, enero
         viaticos: i===0 ? 10000000 : 0,       // $10.000.000, puntual, enero
@@ -1242,7 +2062,7 @@
     document.getElementById('plUtilidadBruta').textContent = fmtPL(utilidadBruta);
 
     renderGlosas('gastosVentaGlosas', [
-      {label:'Comisión AraucoPro (cobro CRM/POS)', sub:'1,44% neto sobre venta total bruta (IVA incluido)', monto:S.comisionVentasPct, locked:true},
+      {label:'Comisión AraucoPro (cobro CRM/POS)', sub:'1,49% neto sobre venta total bruta (IVA incluido)', monto:S.comisionVentasPct, locked:true},
       {label:'Comisión documentos emitidos (boletas y facturas)', sub:'$80.- neto × '+S.boletasEmitidas+' documentos emitidos en el período', monto:S.comisionBoletas, locked:true},
       {label:'Fletes', sub:'Prorrateo · $1.200.000.-/6 meses (ene–jun 2026)', monto:S.fletes, locked:false},
       {label:'Viáticos', sub:'Prorrateo · $10.000.000.-/6 meses (ene–jun 2026)', monto:S.viaticos, locked:false},
@@ -2140,6 +2960,12 @@
 
   renderKpiGlassGrid();
 
+  // widget de Caja "Margen Bruto (KPI)" — mismo cálculo que el módulo KPI's, para que nunca se desincronicen
+  (function(){
+    const el = document.getElementById('cajaMargenBruto');
+    if(el) el.textContent = margenBrutoMes(getMesReferencia()).toFixed(1)+'%';
+  })();
+
   // ==================== Sección KRI: 4 widgets glass (fila única) ====================
   function inventarioRestanteMes(i){
     let acumulado=0; for(let k=0;k<=i;k++) acumulado += MESES_DATA[k].costoMerc;
@@ -2229,6 +3055,529 @@
   };
 
   renderKriGlassGrid();
+
+  // ==================== FACTURACIÓN: esqueleto de referencia (estructura Nubox/Haulmer) ====================
+  const FACTURACION_MENU = [
+    {key:'cotizaciones', icon:'📋', label:'Cotizaciones', direct:'ver-cotizaciones', items:[]},
+    {key:'notas-venta', icon:'📓', label:'Notas de Venta', direct:'ver-notas-venta', items:[]},
+    {key:'ventas', icon:'💲', label:'Ventas', items:[
+      {key:'nueva-venta', label:'Nueva Venta'},
+      {key:'ventas-electronicas', label:'Ventas Electrónicas'},
+      {key:'ventas-manuales', label:'Ventas Manuales'},
+      {key:'cesiones', label:'Cesiones'},
+      {key:'notificaciones-sii', label:'Notificaciones SII'},
+      {key:'nueva-recaudacion', label:'Nueva Recaudación'},
+      {key:'recaudaciones-recibidas', label:'Recaudaciones Recibidas'}
+    ]},
+    {key:'compras', icon:'🛒', label:'Compras', items:[
+      {key:'nueva-compra', label:'Nueva Compra'},
+      {key:'lista-compras', label:'Compras'},
+      {key:'nuevo-pago', label:'Nuevo Pago'},
+      {key:'pagos-realizados', label:'Pagos Realizados'}
+    ]},
+    {key:'libros', icon:'📖', label:'Libros Electrónicos', items:[
+      {key:'cierre-periodos', label:'Cierre de Períodos'},
+      {key:'libros-electronicos', label:'Libros Electrónicos'},
+      {key:'reportes-libros', label:'Reportes'},
+      {key:'registros-compra-venta', label:'Registros de Compra y Venta'}
+    ]},
+    {key:'administracion', icon:'📝', label:'Administración', items:[
+      {key:'clientes', label:'Clientes'},
+      {key:'proveedores', label:'Proveedores'},
+      {key:'productos-servicios', label:'Productos y Servicios'},
+      {key:'folios', label:'Folios'},
+      {key:'sucursales', label:'Sucursales'}
+    ]},
+    {key:'configuracion', icon:'⚙️', label:'Configuración', items:[
+      {key:'empresa', label:'Empresa'},
+      {key:'correos-clientes', label:'Correos a Clientes'},
+      {key:'correos-proveedores', label:'Correos a Proveedores'},
+      {key:'documentos-venta', label:'Documentos de Venta'},
+      {key:'impuestos-venta', label:'Impuestos de Venta'},
+      {key:'impuestos-compra', label:'Impuestos de Compra'},
+      {key:'notificaciones', label:'Notificaciones'}
+    ]}
+  ];
+
+  const FACTURACION_DESC = {
+    'ventas': 'Sección raíz: acceso a todo lo relacionado con documentos de venta y cobranza.',
+    'nueva-venta': 'Formulario para emitir un documento nuevo: cliente, tipo de documento (Factura Afecta/Exenta, Boleta, Nota de Crédito/Débito), líneas de producto (cantidad, precio, descuento, impuesto, indicación de exención), referencias a otros documentos, y totales (Neto / Exento / IVA / Total).',
+    'ventas-electronicas': 'Listado de documentos emitidos, con pestañas por estado: Borrador, En Espera Respuesta SII, Emitido, Rechazado, Anulado. Cada fila permite Enviar a Cliente, Copiar a Nuevo, Crear Nota de Crédito, Anular, Descargar XML, Ver y Adjuntos.',
+    'ventas-manuales': 'Registro de ventas que no pasan por el flujo electrónico (documentos físicos o cargados retroactivamente).',
+    'cesiones': 'Gestión de facturas cedidas a terceros — factoring de cuentas por cobrar.',
+    'notificaciones-sii': 'Alertas y comunicaciones recibidas desde el Servicio de Impuestos Internos sobre los documentos emitidos.',
+    'nueva-recaudacion': 'Registro de un cobro recibido de un cliente, para conciliarlo contra las ventas emitidas.',
+    'recaudaciones-recibidas': 'Historial de cobros ya recibidos y su estado de conciliación.',
+    'compras': 'Sección raíz: acceso a todo lo relacionado con documentos de compra a proveedores.',
+    'nueva-compra': 'Registro manual de una factura de proveedor: distribución del IVA, activo fijo, e impuestos adicionales (Ley de Impuestos Específicos: alcoholes, bebidas azucaradas, diesel, artículos de lujo).',
+    'lista-compras': 'Listado de compras recibidas: folio, proveedor, montos Exento / Neto / IVA / Total, con estados (Recibido, Agregado al Libro, Rechazado, Sacado del Libro, Recibido en SII) y acciones: Editar, Acuse de Recibo, Rechazar, Ver, Adjuntos.',
+    'nuevo-pago': 'Registro de un pago realizado a un proveedor.',
+    'pagos-realizados': 'Historial de pagos ya realizados a proveedores.',
+    'factoring': 'Gestión de financiamiento de facturas con entidades de factoring — anticipo de cuentas por cobrar.',
+    'libros': 'Sección raíz: cierre contable y libros electrónicos exigidos por el SII.',
+    'cierre-periodos': 'Cierre contable mensual o anual de los libros de compra y venta.',
+    'libros-electronicos': 'Libros de Compra y Venta electrónicos, tal como se envían al SII.',
+    'reportes-libros': 'Reportes consolidados derivados de los libros electrónicos.',
+    'registros-compra-venta': 'Detalle línea por línea de todos los documentos registrados en el período, base de los libros.',
+    'reportes': 'Reportes consolidados de ventas, compras e IVA — vista ejecutiva del período.',
+    'administracion': 'Sección raíz: maestros de datos que alimentan todo el módulo de facturación.',
+    'clientes': 'Maestro de clientes: RUT, razón social, giro, contacto, dirección, comuna, y si se envía PDF por correo.',
+    'proveedores': 'Maestro de proveedores, con los mismos datos que Clientes.',
+    'productos-servicios': 'Catálogo de productos y servicios facturables: código, nombre, precio, y tratamiento de IVA (afecto/exento).',
+    'folios': 'Administración de los rangos de folios (CAF) autorizados por el SII para cada tipo de documento — sin esto no se puede emitir.',
+    'sucursales': 'Puntos de venta o sucursales habilitados para emitir documentos, cada uno con su propio folio si corresponde.',
+    'configuracion': 'Sección raíz: parámetros generales de la empresa emisora y de cómo se emiten/envían los documentos.',
+    'empresa': 'Datos de la empresa emisora: RUT, razón social, giro, dirección legal, comuna, actividad económica — la ficha que usa el SII para validar cada documento.',
+    'correos-clientes': 'Plantilla del correo automático enviado al cliente junto con cada documento: remitente, copia, asunto y mensaje.',
+    'correos-proveedores': 'Plantilla del correo enviado a proveedores (ej. acuses de recibo), con opción de dirección de recepción de mercaderías.',
+    'documentos-venta': 'Campos opcionales a incluir en los documentos (despacho, prestaciones periódicas, comisiones, vendedor) y cálculos opcionales (descuento global, exenciones especiales).',
+    'impuestos-venta': 'Catálogo de impuestos adicionales específicos chilenos aplicables a la venta (alcoholes, bebidas azucaradas, artículos de lujo, pirotecnia) — se activan según el giro del negocio.',
+    'impuestos-compra': 'Mismo catálogo de impuestos específicos, pero aplicable a las compras — determina si generan crédito fiscal.',
+    'notificaciones': 'Qué eventos disparan notificación (ej: nuevas compras detectadas en el SII no informadas aún al sistema).'
+  };
+
+  let facturacionActivo = 'ver-cotizaciones';
+
+  function renderFacturacionMenu(){
+    const el = document.getElementById('facturacionSidebarMenu');
+    el.innerHTML = FACTURACION_MENU.map(sec=>{
+      // Módulos directos (sin sub-items): el header navega directamente, sin acordeón
+      if(sec.direct){
+        const isActive = facturacionActivo===sec.direct;
+        return '<div class="fact-sb-group'+(isActive?' open':'')+'">'+
+          '<div class="fact-sb-header'+(isActive?' open':'')+'" style="'+(isActive?'color:var(--violet);background:#EAE7F8;':'')+'" onclick="selectFacturacionItem(\''+sec.direct+'\')">'+
+            '<span>'+sec.icon+'</span><span>'+sec.label+'</span>'+
+          '</div>'+
+        '</div>';
+      }
+      // Módulos con sub-items: acordeón normal
+      const itemsHtml = sec.items.map(it=>
+        '<div class="fact-sb-item'+(it.key===facturacionActivo?' active':'')+'" onclick="selectFacturacionItem(\''+it.key+'\')">'+it.label+'</div>'
+      ).join('');
+      return '<div class="fact-sb-group'+(sec.open?' open':'')+'">'+
+        '<div class="fact-sb-header'+(sec.open?' open':'')+'" onclick="toggleFacturacionSection(\''+sec.key+'\')">'+
+          '<span>'+sec.icon+'</span><span>'+sec.label+'</span><span class="chev">▸</span>'+
+        '</div>'+
+        '<div class="fact-sb-items'+(sec.open?' open':'')+'" id="factSection-'+sec.key+'">'+itemsHtml+'</div>'+
+      '</div>';
+    }).join('');
+  }
+
+  window.toggleFacturacionSection = function(key){
+    const sec = FACTURACION_MENU.find(s=>s.key===key);
+    const yaAbierto = sec.open;
+    // Acordeón: cierra todos los demás antes de abrir el nuevo
+    FACTURACION_MENU.forEach(s=>s.open=false);
+    sec.open = !yaAbierto;
+    if(!yaAbierto){ facturacionActivo = null; } // limpia el ítem activo al cambiar de grupo
+    renderFacturacionMenu();
+  };
+
+  window.selectFacturacionItem = function(key){
+    // Los items "nueva-*" abren popup en lugar de cambiar la vista activa
+    if(key==='nueva-cotizacion'){ openModal('modalCotizacion'); return; }
+    if(key==='nueva-nota-venta'){ openModal('modalNotaVenta'); return; }
+    facturacionActivo = key;
+    renderFacturacionMenu();
+    renderFacturacionContent();
+    // asegurar que estemos parados en la vista Facturación
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    document.getElementById('navFacturacion').classList.add('active');
+    document.getElementById('view-caja').style.display = 'none';
+    document.getElementById('view-resultados').style.display = 'none';
+    document.getElementById('view-egresos').style.display = 'none';
+    document.getElementById('view-kpis').style.display = 'none';
+    document.getElementById('view-facturacion').style.display = 'block';
+    document.getElementById('filterbarCaja').style.display = 'none';
+    document.getElementById('topbarTitle').textContent = TOPBAR_TEXT.facturacion.title;
+    document.getElementById('topbarSub').textContent = TOPBAR_TEXT.facturacion.sub;
+    document.getElementById('facturacionSidebarMenu').style.display = 'block';
+    document.getElementById('facturacionCaret').style.transform = 'rotate(180deg)';
+  };
+
+  function facturacionItemLabel(key){
+    for(const sec of FACTURACION_MENU){
+      if(sec.key===key) return sec.label;
+      const it = sec.items.find(i=>i.key===key);
+      if(it) return it.label;
+    }
+    return key;
+  }
+
+  const COTIZACIONES_DATA = [
+    {numero:'COT-0001', cliente:'Comercial Andina SpA', fecha:'05-07-2026', vigencia:'20-07-2026', monto:4500000, estado:'Pendiente'},
+    {numero:'COT-0002', cliente:'Tienda Outdoor Temuco', fecha:'02-07-2026', vigencia:'17-07-2026', monto:1200000, estado:'Aceptada'},
+    {numero:'COT-0003', cliente:'Distribuidora Sur Ltda.', fecha:'28-06-2026', vigencia:'13-07-2026', monto:2800000, estado:'Vencida'},
+    {numero:'COT-0004', cliente:'Colegio San Ignacio (uniformes deportivos)', fecha:'10-07-2026', vigencia:'25-07-2026', monto:6300000, estado:'Pendiente'},
+    {numero:'COT-0005', cliente:'Municipalidad de Purén', fecha:'01-07-2026', vigencia:'16-07-2026', monto:980000, estado:'Rechazada'}
+  ];
+  const COT_ESTADO_STYLE = {
+    Pendiente:{bg:'var(--amber-soft)', fg:'var(--amber)'},
+    Aceptada:{bg:'var(--green-soft)', fg:'var(--green)'},
+    Rechazada:{bg:'var(--red-soft)', fg:'var(--red)'},
+    Vencida:{bg:'#F0F0F4', fg:'var(--muted)'}
+  };
+
+  function renderCotizacionesContent(){
+    const el = document.getElementById('facturacionContent');
+    const pendientes = COTIZACIONES_DATA.filter(c=>c.estado==='Pendiente').length;
+    el.innerHTML =
+      '<div style="display:flex; justify-content:space-between; align-items:center; gap:14px; margin-bottom:6px; flex-wrap:wrap;">'+
+        '<h2 style="margin:0;">Cotizaciones</h2>'+
+        '<div style="display:flex; gap:10px; align-items:center;">'+
+          '<input type="text" id="cotizacionSearch" placeholder="🔍 Buscar por cliente o N° cotización" style="padding:9px 14px; border:1px solid var(--border); border-radius:9px; font-size:12.5px; width:260px; background:#fcfcfd;">'+
+          '<div class="btn btn-primary" style="padding:9px 16px; margin:0;" onclick="openModal(\'modalCotizacion\')">+ Cotizar</div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="hint" style="margin-bottom:16px;">'+COTIZACIONES_DATA.length+' cotizaciones registradas — '+pendientes+' pendientes por responder.</div>'+
+      '<table>'+
+        '<thead><tr><th style="padding-left:0;">N° Cotización</th><th>Cliente</th><th>Fecha</th><th>Vigente hasta</th><th>Monto</th><th>Estado</th><th>Acción</th></tr></thead>'+
+        '<tbody id="cotizacionesBody"></tbody>'+
+      '</table>';
+    renderCotizacionesRows(COTIZACIONES_DATA);
+    document.getElementById('cotizacionSearch').addEventListener('input', (e)=>{
+      const q = e.target.value.toLowerCase();
+      renderCotizacionesRows(COTIZACIONES_DATA.filter(c=> c.cliente.toLowerCase().includes(q) || c.numero.toLowerCase().includes(q)));
+    });
+  }
+
+  function renderCotizacionesRows(rows){
+    const tbody = document.getElementById('cotizacionesBody');
+    if(rows.length===0){
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:20px;">Sin resultados para esa búsqueda.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(c=>{
+      const st = COT_ESTADO_STYLE[c.estado];
+      return '<tr>'+
+        '<td style="padding-left:0; font-weight:600;">'+c.numero+'</td>'+
+        '<td>'+c.cliente+'</td>'+
+        '<td>'+c.fecha+'</td>'+
+        '<td>'+c.vigencia+'</td>'+
+        '<td>'+fmtTabla(c.monto)+'</td>'+
+        '<td><span style="background:'+st.bg+'; color:'+st.fg+'; font-size:11px; font-weight:700; padding:3px 10px; border-radius:20px;">'+c.estado+'</span></td>'+
+        '<td><span style="color:var(--violet); font-weight:600; cursor:pointer;">Ver</span></td>'+
+      '</tr>';
+    }).join('');
+  }
+
+  const NOTAS_VENTA_DATA = [
+    {numero:'NV-1001', cliente:'Juan Pérez (venta mostrador)', fecha:'12-07-2026', monto:89990, estado:'Facturada'},
+    {numero:'NV-1002', cliente:'María Soto', fecha:'13-07-2026', monto:145000, estado:'Pendiente de facturar'},
+    {numero:'NV-1003', cliente:'Tienda Outdoor Temuco', fecha:'13-07-2026', monto:320000, estado:'Facturada'},
+    {numero:'NV-1004', cliente:'Pedro Muñoz', fecha:'14-07-2026', monto:59990, estado:'Pendiente de facturar'},
+    {numero:'NV-1005', cliente:'Carla Reyes', fecha:'14-07-2026', monto:210000, estado:'Anulada'}
+  ];
+  const NV_ESTADO_STYLE = {
+    'Facturada':{bg:'var(--green-soft)', fg:'var(--green)'},
+    'Pendiente de facturar':{bg:'var(--amber-soft)', fg:'var(--amber)'},
+    'Anulada':{bg:'#F0F0F4', fg:'var(--muted)'}
+  };
+
+  function renderNotasVentaContent(){
+    const el = document.getElementById('facturacionContent');
+    const pendientes = NOTAS_VENTA_DATA.filter(n=>n.estado==='Pendiente de facturar').length;
+    el.innerHTML =
+      '<div style="display:flex; justify-content:space-between; align-items:center; gap:14px; margin-bottom:6px; flex-wrap:wrap;">'+
+        '<h2 style="margin:0;">Notas de Venta</h2>'+
+        '<div style="display:flex; gap:10px; align-items:center;">'+
+          '<input type="text" id="notaVentaSearch" placeholder="🔍 Buscar por cliente o N° nota" style="padding:9px 14px; border:1px solid var(--border); border-radius:9px; font-size:12.5px; width:260px; background:#fcfcfd;">'+
+          '<div class="btn btn-primary" style="padding:9px 16px; margin:0; white-space:nowrap; background:var(--teal); border-color:var(--teal);" onclick="openModal(\'modalNotaVenta\')">+ Crear Nota de Venta</div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="hint" style="margin-bottom:16px;">Diario de notas de venta ya registradas — '+NOTAS_VENTA_DATA.length+' en total, '+pendientes+' pendientes de facturar.</div>'+
+      '<table>'+
+        '<thead><tr><th style="padding-left:0;">N° Nota</th><th>Cliente</th><th>Fecha</th><th>Monto</th><th>Estado</th><th>Acción</th></tr></thead>'+
+        '<tbody id="notasVentaBody"></tbody>'+
+      '</table>';
+    renderNotasVentaRows(NOTAS_VENTA_DATA);
+    document.getElementById('notaVentaSearch').addEventListener('input', (e)=>{
+      const q = e.target.value.toLowerCase();
+      renderNotasVentaRows(NOTAS_VENTA_DATA.filter(n=> n.cliente.toLowerCase().includes(q) || n.numero.toLowerCase().includes(q)));
+    });
+  }
+
+  function renderNotasVentaRows(rows){
+    const tbody = document.getElementById('notasVentaBody');
+    if(rows.length===0){
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:20px;">Sin resultados para esa búsqueda.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(n=>{
+      const st = NV_ESTADO_STYLE[n.estado];
+      return '<tr>'+
+        '<td style="padding-left:0; font-weight:600;">'+n.numero+'</td>'+
+        '<td>'+n.cliente+'</td>'+
+        '<td>'+n.fecha+'</td>'+
+        '<td>'+fmtTabla(n.monto)+'</td>'+
+        '<td><span style="background:'+st.bg+'; color:'+st.fg+'; font-size:11px; font-weight:700; padding:3px 10px; border-radius:20px; white-space:nowrap;">'+n.estado+'</span></td>'+
+        '<td><span style="color:var(--violet); font-weight:600; cursor:pointer;">Ver</span></td>'+
+      '</tr>';
+    }).join('');
+  }
+
+  function renderFacturacionContent(){
+    if(facturacionActivo==='cotizaciones'||facturacionActivo==='ver-cotizaciones'){ renderCotizacionesContent(); return; }
+    if(facturacionActivo==='notas-venta'||facturacionActivo==='ver-notas-venta'){ renderNotasVentaContent(); return; }
+    const el = document.getElementById('facturacionContent');
+    const label = facturacionItemLabel(facturacionActivo);
+    const desc = FACTURACION_DESC[facturacionActivo] || 'Sin descripción todavía.';
+    el.innerHTML =
+      '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:14px; margin-bottom:14px;">'+
+        '<h2 style="margin:0;">'+label+'</h2>'+
+        '<span style="background:var(--amber-soft); color:var(--amber); font-size:10.5px; font-weight:800; padding:4px 10px; border-radius:20px; white-space:nowrap;">🚧 Pendiente de construir</span>'+
+      '</div>'+
+      '<div style="border:1px dashed var(--border); border-radius:12px; padding:18px 20px; background:#FAFAFB;">'+
+        '<div class="hint" style="margin:0; line-height:1.6;">'+desc+'</div>'+
+      '</div>'+
+      '<div class="hint" style="margin-top:16px;">📎 Referencia: pantalla equivalente en el sistema real de facturación (Nubox/Haulmer) usado hoy en Clínica Jánica.</div>';
+  }
+
+  // Abrir cotizaciones por defecto
+  FACTURACION_MENU[0].open = true;
+  renderFacturacionMenu();
+  renderFacturacionContent();
+
+  // ==================== MODALES: Cotización y Nota de Venta ====================
+  const PRECIOS_PRODUCTOS = {
+    'Zapatilla Trail Pucón': 49990,
+    'Bota Trekking Araucanía': 89990,
+    'Chaqueta Cortavientos': 59990,
+    'Mochila 20L': 35990,
+    'Polerón Merino': 44990,
+    'Pantalón Trekking': 39990
+  };
+
+  let cotProductos = [];
+  let cotDescuentos = [];
+  let nvProductos = [];
+  let cotNextNum = 5101;
+  let nvNextNum = 1006;
+
+  function openModal(id){
+    const today = new Date();
+    const fmtDate = d => d.toLocaleDateString('es-CL', {day:'2-digit', month:'long', year:'numeric'});
+    const e = CONFIG_EMPRESA;
+    // Sincronizar encabezado de empresa desde CONFIG_EMPRESA
+    ['cotEmpNombre','nvEmpNombre'].forEach(elId=>{
+      const el = document.getElementById(elId);
+      if(el) el.textContent = e.nombre;
+    });
+    ['cotEmpMeta','nvEmpMeta'].forEach(elId=>{
+      const el = document.getElementById(elId);
+      if(el) el.innerHTML = `${e.giro}<br>🏢 ${e.direccion}, ${e.ciudad}`;
+    });
+    // Sincronizar RUT en badge
+    ['cotRutBadge','nvRutBadge'].forEach(elId=>{
+      const el = document.getElementById(elId);
+      if(el) el.textContent = 'R.U.T.: '+e.rut;
+    });
+    // Sincronizar datos bancarios en cotización
+    const bancosEl = document.getElementById('cotBancosGrid');
+    if(bancosEl){
+      bancosEl.innerHTML = e.bancos.map(b=>`
+        <div class="cot-bank-card">
+          <h4>${b.nombre}</h4>
+          <p>${b.tipo}: ${b.numero}<br>Razón Social: ${b.titular}<br>RUT: ${b.rut}<br>Email: ${b.email}</p>
+        </div>
+      `).join('');
+    }
+    if(id==='modalCotizacion'){
+      document.getElementById('cotFechaEmision').textContent = fmtDate(today);
+      document.getElementById('cotNumero').textContent = 'N° '+cotNextNum;
+      cotProductos=[]; cotDescuentos=[];
+      renderCotProductoBody();
+      document.getElementById('cotDescuentosList').innerHTML='';
+      recalcCotVencimiento();
+    }
+    if(id==='modalNotaVenta'){
+      document.getElementById('nvFechaEmision').textContent = fmtDate(today);
+      document.getElementById('nvNumero').textContent = 'N° NV-'+(999+nvNextNum);
+      nvProductos=[];
+      renderNVProductoBody();
+    }
+    document.getElementById(id).classList.add('open');
+  }
+  window.openModal = openModal;
+
+  function closeModal(id){
+    document.getElementById(id).classList.remove('open');
+  }
+  window.closeModal = closeModal;
+
+  function recalcCotVencimiento(){
+    const dias = parseInt(document.getElementById('cotVencimientoDias').value)||30;
+    const unidad = document.getElementById('cotVencimientoUnidad').value;
+    const today = new Date();
+    const venc = new Date(today);
+    venc.setDate(venc.getDate() + (unidad==='semanas' ? dias*7 : dias));
+    document.getElementById('cotFechaVencimiento').textContent =
+      venc.toLocaleDateString('es-CL', {day:'2-digit', month:'long', year:'numeric'});
+  }
+  window.recalcCotVencimiento = recalcCotVencimiento;
+
+  function fmtCLP(n){ return '$' + Math.round(n||0).toLocaleString('es-CL'); }
+
+  function recalcCotResumen(){
+    let neto = cotProductos.reduce((s,p)=>s+p.total, 0);
+    // aplicar descuentos/cargos
+    cotDescuentos.forEach(d=>{
+      if(d.tipo==='desc') neto = neto * (1 - d.pct/100);
+      else neto = neto * (1 + d.pct/100);
+    });
+    const iva = neto * 0.19;
+    const total = neto + iva;
+    document.getElementById('cotResMneto').textContent = fmtCLP(neto);
+    document.getElementById('cotResSubtotal').textContent = fmtCLP(neto);
+    document.getElementById('cotResIva').textContent = fmtCLP(iva);
+    document.getElementById('cotResTotal').textContent = fmtCLP(total);
+  }
+
+  function renderCotProductoBody(){
+    const tbody = document.getElementById('cotProductoBody');
+    if(cotProductos.length===0){
+      tbody.innerHTML='<tr><td colspan="6" class="cot-product-empty">Sin productos agregados todavía.</td></tr>';
+    } else {
+      tbody.innerHTML = cotProductos.map((p,i)=>
+        '<tr><td>'+(i+1)+'</td><td>'+p.desc+'</td>'+
+        '<td style="text-align:right;">'+p.qty+'</td>'+
+        '<td style="text-align:right; font-family:var(--mono);">'+fmtCLP(p.precio)+'</td>'+
+        '<td style="text-align:right; font-family:var(--mono); font-weight:700;">'+fmtCLP(p.total)+'</td>'+
+        '<td><span style="color:var(--red); cursor:pointer; font-weight:700;" onclick="eliminarProductoCot('+i+')">×</span></td></tr>'
+      ).join('');
+    }
+    recalcCotResumen();
+  }
+
+  window.agregarProductoCot = function(){
+    const sel = document.getElementById('cotProductoSelect');
+    const desc = sel.value || 'Producto personalizado';
+    const qty = parseInt(document.getElementById('cotCantidad').value)||1;
+    const rawPrecio = document.getElementById('cotPrecioUnit').value;
+    let precio = rawPrecio ? parseInt(rawPrecio.replace(/[^\d]/g,'')) : (PRECIOS_PRODUCTOS[desc]||0);
+    if(!precio && PRECIOS_PRODUCTOS[sel.value]) precio = PRECIOS_PRODUCTOS[sel.value];
+    cotProductos.push({desc, qty, precio, total:qty*precio});
+    renderCotProductoBody();
+    document.getElementById('cotProductoSelect').value='';
+    document.getElementById('cotCantidad').value='1';
+    document.getElementById('cotPrecioUnit').value='';
+  };
+
+  window.eliminarProductoCot = function(i){
+    cotProductos.splice(i,1);
+    renderCotProductoBody();
+  };
+
+  window.agregarDescuentoCot = function(){
+    const desc = document.getElementById('cotDescuentoDesc').value||'Descuento';
+    const tipo = document.getElementById('cotDescuentoTipo').value;
+    const pct = parseFloat(document.getElementById('cotDescuentoPct').value)||0;
+    if(!pct) return;
+    cotDescuentos.push({desc, tipo, pct});
+    const el = document.getElementById('cotDescuentosList');
+    el.innerHTML = cotDescuentos.map((d,i)=>
+      '<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 10px; background:#F5F5F8; border-radius:8px; margin-top:6px; font-size:12.5px;">'+
+      '<span>'+(d.tipo==='desc'?'↓':'↑')+' '+d.desc+' · '+d.pct+'%</span>'+
+      '<span style="color:var(--red); cursor:pointer; font-weight:700;" onclick="eliminarDescuentoCot('+i+')">×</span></div>'
+    ).join('');
+    document.getElementById('cotDescuentoDesc').value='';
+    document.getElementById('cotDescuentoPct').value='';
+    recalcCotResumen();
+  };
+
+  window.eliminarDescuentoCot = function(i){
+    cotDescuentos.splice(i,1);
+    document.getElementById('cotDescuentosList').innerHTML = cotDescuentos.map((d,i)=>
+      '<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 10px; background:#F5F5F8; border-radius:8px; margin-top:6px; font-size:12.5px;">'+
+      '<span>'+(d.tipo==='desc'?'↓':'↑')+' '+d.desc+' · '+d.pct+'%</span>'+
+      '<span style="color:var(--red); cursor:pointer; font-weight:700;" onclick="eliminarDescuentoCot('+i+')">×</span></div>'
+    ).join('');
+    recalcCotResumen();
+  };
+
+  window.generarCotizacion = function(){
+    if(cotProductos.length===0){alert('Agrega al menos un producto antes de generar.'); return;}
+    const cliente = document.getElementById('cotRazonSocial').value||'Cliente no especificado';
+    const neto = cotProductos.reduce((s,p)=>s+p.total,0);
+    const total = neto*1.19;
+    COTIZACIONES_DATA.unshift({
+      numero:'COT-'+String(cotNextNum).padStart(4,'0'),
+      cliente, fecha:new Date().toLocaleDateString('es-CL'),
+      vigencia: document.getElementById('cotFechaVencimiento').textContent,
+      monto:Math.round(total), estado:'Pendiente'
+    });
+    cotNextNum++;
+    cotProductos=[]; cotDescuentos=[];
+    closeModal('modalCotizacion');
+    facturacionActivo='ver-cotizaciones';
+    renderFacturacionMenu();
+    renderFacturacionContent();
+  };
+  window.generarCotizacion = generarCotizacion;
+
+  // ---- Nota de Venta ----
+  function recalcNVResumen(){
+    const neto = nvProductos.reduce((s,p)=>s+p.total,0);
+    const iva = neto*0.19;
+    document.getElementById('nvResMneto').textContent = fmtCLP(neto);
+    document.getElementById('nvResIva').textContent = fmtCLP(iva);
+    document.getElementById('nvResTotal').textContent = fmtCLP(neto+iva);
+  }
+
+  function renderNVProductoBody(){
+    const tbody = document.getElementById('nvProductoBody');
+    if(nvProductos.length===0){
+      tbody.innerHTML='<tr><td colspan="6" class="cot-product-empty">Sin productos agregados.</td></tr>';
+    } else {
+      tbody.innerHTML = nvProductos.map((p,i)=>
+        '<tr><td>'+(i+1)+'</td><td>'+p.desc+'</td>'+
+        '<td style="text-align:right;">'+p.qty+'</td>'+
+        '<td style="text-align:right; font-family:var(--mono);">'+fmtCLP(p.precio)+'</td>'+
+        '<td style="text-align:right; font-family:var(--mono); font-weight:700;">'+fmtCLP(p.total)+'</td>'+
+        '<td><span style="color:var(--red); cursor:pointer; font-weight:700;" onclick="eliminarProductoNV('+i+')">×</span></td></tr>'
+      ).join('');
+    }
+    recalcNVResumen();
+  }
+
+  window.agregarProductoNV = function(){
+    const sel = document.getElementById('nvProductoSelect');
+    const desc = sel.value||'Producto';
+    const qty = parseInt(document.getElementById('nvCantidad').value)||1;
+    const rawPrecio = document.getElementById('nvPrecioUnit').value;
+    let precio = rawPrecio ? parseInt(rawPrecio.replace(/[^\d]/g,'')) : (PRECIOS_PRODUCTOS[desc]||0);
+    nvProductos.push({desc, qty, precio, total:qty*precio});
+    renderNVProductoBody();
+    document.getElementById('nvProductoSelect').value='';
+    document.getElementById('nvCantidad').value='1';
+    document.getElementById('nvPrecioUnit').value='';
+  };
+
+  window.eliminarProductoNV = function(i){
+    nvProductos.splice(i,1);
+    renderNVProductoBody();
+  };
+
+  window.generarNotaVenta = function(){
+    if(nvProductos.length===0){alert('Agrega al menos un producto.'); return;}
+    const cliente = document.getElementById('nvNombre').value||'Cliente';
+    const neto = nvProductos.reduce((s,p)=>s+p.total,0);
+    NOTAS_VENTA_DATA.unshift({
+      numero:'NV-'+String(999+nvNextNum).padStart(4,'0'),
+      cliente, fecha:new Date().toLocaleDateString('es-CL'),
+      monto:Math.round(neto*1.19), estado:'Pendiente de facturar'
+    });
+    nvNextNum++;
+    nvProductos=[];
+    closeModal('modalNotaVenta');
+    facturacionActivo='ver-notas-venta';
+    renderFacturacionMenu();
+    renderFacturacionContent();
+  };
+
+  // Cerrar modal con Escape
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeModal('modalCotizacion'); closeModal('modalNotaVenta'); } });
+
 
 </script>
 </body>

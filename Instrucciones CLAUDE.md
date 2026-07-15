@@ -25,6 +25,7 @@ SPA en un único archivo HTML autocontenido. Sin framework JS, sin dependencias 
 | `view-egresos` | Egresos | Clasificación de gastos, diario contable |
 | `view-facturacion` | Comercial | Cotizaciones, Notas de Venta, esqueleto módulos |
 | `view-configuracion` | Configuración | Empresa, Usuarios, Datos Bancarios, PPM |
+| `view-prebalance` | Pre-Balance | Activos, Pasivos (créditos), Informes |
 
 ---
 
@@ -42,6 +43,10 @@ SPA en un único archivo HTML autocontenido. Sin framework JS, sin dependencias 
     📝 Administración          ▾ (esqueleto)
     ⚙️  Configuración (Comercial) ▾ (esqueleto)
 💸 Egresos                  NUEVO
+⚖️  Pre-Balance              ▾  NUEVO
+    🏗️ Activos
+    💳 Pasivos
+    📑 Informes
 📈 KPI's                    NUEVO
 📊 Estado de Resultados     NUEVO
 ⚙️  Configuración            ▾  NUEVO
@@ -51,7 +56,7 @@ SPA en un único archivo HTML autocontenido. Sin framework JS, sin dependencias 
     📋 PPM e Impuestos
 ```
 
-Acordeón exclusivo: Comercial y Configuración cierran uno al otro al abrirse.
+Acordeón exclusivo: Comercial, Pre-Balance y Configuración se cierran mutuamente al abrirse.
 
 ---
 
@@ -71,6 +76,51 @@ const CONFIG_EMPRESA = {
   usuarioActual: {nombre, rol}
 }
 ```
+
+---
+
+## Módulo Pre-Balance
+
+### Estructura de datos
+
+```js
+INVENTARIO_MOCK = {
+  totalValorCosto: Number,
+  categorias: [{nombre, valor}]
+}
+
+PREBALANCE_DATA = {
+  activos: [{nombre, valor, vida_util}],   // activos fijos manuales
+  pasivos: [{banco, cuenta, capital, cuota, nCuotas, tasa, tasaTipo, fechaInicio}]
+}
+```
+
+### Amortización francesa (sistema francés)
+
+- `tasaMensual = (1 + CAE_anual/100)^(1/12) − 1`  (si tipo = 'anual')
+- `tasaMensual = tasa/100`                          (si tipo = 'mensual')
+- Por cada cuota i: `interes = saldo × tm; capital = cuota − interes; saldo -= capital`
+- `cuotaActualNum(fechaInicio)` = meses transcurridos desde 1ª cuota
+
+### Doble punto de entrada para créditos
+
+1. Egresos → Pregunta 1 → botón "Registrar cuota de crédito bancario → Pre-Balance" → `openModal('modalCredito')`
+2. Pre-Balance → Pasivos → botón "Agregar Crédito" → `openModal('modalCredito')`
+
+Ambos escriben en `PREBALANCE_DATA.pasivos`.
+
+### Tratamiento en Estado de Resultados
+
+- **Flujo / Diario Mensual de Egresos**: cuota completa (capital + interés)
+- **Estado de Resultados detallado**: separado en "Gastos Financieros" (interés) y "Amortización" (capital)
+
+### Secciones
+
+| Sección | Contenido |
+|---|---|
+| Activos | KPI total activos, activos fijos (manual), inventario (desde INVENTARIO_MOCK) |
+| Pasivos | KPI saldo/cuota total, cards por crédito con progreso y desglose interés/capital |
+| Informes | Skeleton: Balance General, Tabla Amortización, Flujo Proyectado, Informe Pasivos |
 
 ---
 
@@ -96,6 +146,7 @@ const CONFIG_EMPRESA = {
 
 - `#modalCotizacion` — cotización con: encabezado empresa (lee CONFIG_EMPRESA), banco, vencimiento, cliente, productos, descuentos, observaciones, resumen IVA
 - `#modalNotaVenta` — nota de venta (mismo patrón, más simple)
+- `#modalCredito` — crédito bancario con amortización francesa en tiempo real
 
 Variables de estado: `cotProductos[]`, `cotDescuentos[]`, `nvProductos[]`, `cotNextNum`, `nvNextNum`
 
@@ -117,7 +168,7 @@ Variables de estado: `cotProductos[]`, `cotDescuentos[]`, `nvProductos[]`, `cotN
 - [ ] Enviar cotización por email desde modal
 - [ ] Vista detalle al hacer clic en "Ver" en tabla cotizaciones/NV
 - [ ] Módulo Clientes (cliente final + cliente mayorista/tercero)
-- [ ] Módulo Pasivos (créditos bancarios / mutuos → alimenta KRI)
+- [ ] Estado de Resultados: separar "Gastos Financieros" vs "Amortización" cuando hay créditos en PREBALANCE_DATA
 - [ ] Ventas, Compras, Libros Electrónicos (esqueletos pendientes)
 - [ ] Inventario (placeholder en sidebar)
 - [ ] Integración SII / DTE electrónico (campo reservado en Configuración)
@@ -127,4 +178,4 @@ Variables de estado: `cotProductos[]`, `cotDescuentos[]`, `nvProductos[]`, `cotN
 
 ## Última versión
 
-`araucopro_app_shell_v3.html` — sesión julio 2026
+`araucopro_app_shell_v3.html` — sesión julio 2026 (Pre-Balance completo: Activos, Pasivos con amortización francesa, modal crédito)

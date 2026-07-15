@@ -475,6 +475,59 @@
   .cfg-btn-save{padding:9px 18px; border:1px solid var(--violet); border-radius:9px; background:var(--violet); color:#fff; font-size:13px; font-weight:600; cursor:pointer;}
   .cfg-admin-only{font-size:11px; color:var(--amber); font-weight:600; display:flex; align-items:center; gap:4px; margin-top:6px;}
 
+  /* ---- Módulo Pre-Balance ---- */
+  .pb-section{background:#fff; border:1px solid var(--border); border-radius:14px; padding:20px 24px; margin-bottom:18px;}
+  .pb-section-title{font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin:0 0 16px 0; padding-bottom:10px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between;}
+  .pb-kpi-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:18px;}
+  .pb-kpi{background:#fff; border:1px solid var(--border); border-radius:12px; padding:16px 18px;}
+  .pb-kpi .label{font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em;}
+  .pb-kpi .value{font-size:22px; font-weight:800; font-family:var(--mono); margin-top:4px; color:var(--ink);}
+  .pb-kpi .value.red{color:var(--red);}
+  .pb-kpi .value.green{color:var(--green);}
+  .pb-kpi .sub{font-size:11.5px; color:var(--muted); margin-top:2px;}
+  .pb-activo-row{display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid #F0F0F4; font-size:13px;}
+  .pb-activo-row:last-child{border-bottom:none;}
+  .pb-activo-tag{font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:10px; background:var(--teal-soft); color:var(--teal); margin-left:8px;}
+  .pb-activo-tag.inventario{background:var(--green-soft); color:var(--green);}
+  .pb-credito-card{background:#F8F8FC; border:1px solid var(--border); border-radius:12px; padding:16px 20px; margin-bottom:12px;}
+  .pb-credito-header{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+  .pb-credito-nombre{font-size:14px; font-weight:800; color:var(--ink);}
+  .pb-credito-badge{font-size:11px; font-weight:700; padding:3px 10px; border-radius:20px; background:var(--amber-soft); color:var(--amber);}
+  .pb-credito-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:12px;}
+  .pb-credito-item .label{font-size:11px; color:var(--muted); font-weight:600; margin-bottom:2px;}
+  .pb-credito-item .val{font-size:14px; font-weight:800; font-family:var(--mono); color:var(--ink);}
+  .pb-progress{height:8px; background:#E5E7EB; border-radius:20px; margin-top:10px; overflow:hidden;}
+  .pb-progress-fill{height:100%; background:var(--violet); border-radius:20px; transition:width .4s;}
+  .pb-progress-label{font-size:11px; color:var(--muted); margin-top:4px; display:flex; justify-content:space-between;}
+  .pb-add-btn{display:flex; align-items:center; gap:6px; padding:8px 16px; border:1.5px dashed var(--violet); border-radius:9px; color:var(--violet); font-size:13px; font-weight:700; background:transparent; cursor:pointer; width:100%; justify-content:center; margin-top:4px;}
+  .pb-add-btn:hover{background:var(--violet-soft);}
+  .pb-informe-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .pb-informe-card{border:1px solid var(--border); border-radius:12px; padding:18px 20px; cursor:pointer; transition:all .12s; background:#fff;}
+  .pb-informe-card:hover{border-color:var(--violet); background:var(--violet-soft);}
+  .pb-informe-icon{font-size:26px; margin-bottom:8px;}
+  .pb-informe-title{font-size:13.5px; font-weight:700; color:var(--ink);}
+  .pb-informe-sub{font-size:12px; color:var(--muted); margin-top:3px;}
+  .pb-informe-badge{display:inline-block; font-size:10px; font-weight:700; padding:2px 7px; border-radius:6px; background:var(--amber-soft); color:var(--amber); margin-top:6px;}
+  /* Modal Crédito */
+  .cred-grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px;}
+  .cred-grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin-bottom:14px;}
+  .cred-field label{display:block; font-size:11.5px; font-weight:600; color:var(--muted); margin-bottom:5px;}
+  .cred-field input, .cred-field select{width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:8px; font-size:13px; font-family:var(--sans); background:#fcfcfd; color:var(--ink);}
+  .cred-field input:focus, .cred-field select:focus{outline:none; border-color:var(--violet); box-shadow:0 0 0 3px rgba(109,40,217,.08);}
+  .cred-resumen{background:#F4F2FB; border:1px solid #DDD9F5; border-radius:12px; padding:16px 20px; margin-top:6px;}
+  .cred-resumen-title{font-size:12px; font-weight:700; color:var(--violet); text-transform:uppercase; letter-spacing:.05em; margin-bottom:12px;}
+  .cred-resumen-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px;}
+  .cred-resumen-item .label{font-size:11px; color:var(--muted); font-weight:600;}
+  .cred-resumen-item .val{font-size:16px; font-weight:800; font-family:var(--mono); color:var(--violet); margin-top:2px;}
+  .cred-tabla-wrap{max-height:220px; overflow-y:auto; margin-top:14px; border:1px solid var(--border); border-radius:8px;}
+  .cred-tabla{width:100%; border-collapse:collapse; font-size:12px;}
+  .cred-tabla th{position:sticky; top:0; background:#F8F8FC; padding:6px 10px; text-align:right; font-size:10.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); border-bottom:1px solid var(--border);}
+  .cred-tabla th:first-child{text-align:left;}
+  .cred-tabla td{padding:7px 10px; text-align:right; border-bottom:1px solid #F5F5F8; font-family:var(--mono);}
+  .cred-tabla td:first-child{text-align:left; font-family:var(--sans); font-weight:600;}
+  .cred-tabla tr.current-row{background:#EDE9FB;}
+  .cred-tabla tr.current-row td{color:var(--violet); font-weight:700;}
+
   /* ---- Modal overlay: popup grande para Cotización y Nota de Venta ---- */
   .modal-overlay{
     display:none; position:fixed; inset:0; background:rgba(28,27,41,.55);
@@ -639,6 +692,8 @@
       <div class="nav-item new-badge" data-view="egresos"><span class="icn">💸</span>Egresos</div>
       <div class="nav-item new-badge" data-view="kpis"><span class="icn">📈</span>KPI's</div>
       <div class="nav-item new-badge" data-view="resultados"><span class="icn">📊</span>Estado de Resultados</div>
+      <div class="nav-item new-badge" data-view="prebalance" id="navPrebalance"><span class="icn">⚖️</span>Pre-Balance<span class="caret" id="prebalanceCaret">▾</span></div>
+      <div id="prebalanceSidebarMenu" style="display:none;"></div>
       <div class="nav-item new-badge" data-view="configuracion" id="navConfiguracion"><span class="icn">⚙️</span>Configuración<span class="caret" id="configuracionCaret">▾</span></div>
       <div id="configuracionSidebarMenu" style="display:none;"></div>
     </div>
@@ -1013,12 +1068,13 @@
         <button class="opt" data-nat="admin">Pagar personal y mantener el negocio (arriendo, luz, internet, dominio, emails, ERP)</button>
         <button class="opt" data-nat="venta">Vender o promocionar mis productos (viáticos, radio, redes sociales)</button>
         <button class="opt" data-nat="fin">Pagar créditos o intereses</button>
+        <button class="opt" data-nat="fin" style="border-color:var(--violet); color:var(--violet); font-weight:700;" onclick="openModal('modalCredito')">🏦 Registrar cuota de crédito bancario → Pre-Balance</button>
         <button class="opt perdida" data-nat="perdida">Es una pérdida de este mes (garantía, merma, robo)</button>
       </div>
 
       <div class="step">
-        <div class="step-label"><span class="step-num">2</span> ¿Cambia si vendo más o menos este mes?</div>
-        <button class="opt" data-comp="fijo">Siempre es el mismo monto</button>
+        <div class="step-label"><span class="step-num">2</span> ¿Con qué frecuencia ocurre este gasto?</div>
+        <button class="opt" data-comp="fijo">Es de todos los meses</button>
         <button class="opt" data-comp="puntual">Es puntual (pasó una sola vez)</button>
       </div>
 
@@ -1068,7 +1124,7 @@
         <div class="tab" data-tab="prorrateo">Prorrateo</div>
         <div class="tab" data-tab="unico">Pago único</div>
       </div>
-      <div class="field-hint" id="vigenciaHint">Si eliges "Puntual" en la guía, esto se fija solo en Pago único. Si eliges "Siempre es el mismo monto", puedes elegir entre Recurrente o Prorrateo.</div>
+      <div class="field-hint" id="vigenciaHint">Si eliges "Es puntual", la vigencia se fija automáticamente en Pago único. Si eliges "Es de todos los meses", puedes elegir entre Recurrente o Prorrateo.</div>
 
       <div class="vigencia-panel" id="panel-unico" style="display:none;">
         <div class="desc">Impacta un solo mes. Ej: robo puntual, garantía de un cliente, reparación.</div>
@@ -1199,6 +1255,11 @@
 
 
       </div><!-- /view-egresos content wrapper closes below after grid+preview -->
+
+      <!-- ===================== VISTA: PRE-BALANCE ===================== -->
+      <div id="view-prebalance" style="display:none;">
+        <div id="pbPanel"><!-- Renderizado por JS --></div>
+      </div>
 
       <!-- ===================== VISTA: CONFIGURACIÓN ===================== -->
       <div id="view-configuracion" style="display:none;">
@@ -1453,6 +1514,62 @@
   </div>
 </div>
 
+<!-- ===================== MODAL: CRÉDITO BANCARIO ===================== -->
+<div class="modal-overlay" id="modalCredito" onclick="if(event.target===this)closeModal('modalCredito')">
+  <div class="modal-box" style="max-width:720px;">
+    <div class="modal-header">
+      <h2>🏦 Registrar Crédito Bancario</h2>
+      <button class="modal-close" onclick="closeModal('modalCredito')">×</button>
+    </div>
+    <div class="modal-body">
+      <!-- Institución -->
+      <div class="cred-grid2">
+        <div class="cred-field"><label>Institución bancaria</label><input id="credBanco" placeholder="Ej: Banco Chile, Scotiabank…"></div>
+        <div class="cred-field"><label>Cuenta corriente de pago</label><input id="credCuenta" placeholder="Ej: Cta Cte 144 032 6403"></div>
+      </div>
+      <!-- Montos -->
+      <div class="cred-grid3">
+        <div class="cred-field"><label>Capital solicitado ($)</label><input id="credCapital" type="number" placeholder="0" oninput="recalcCredito()"></div>
+        <div class="cred-field"><label>Cuota mensual pactada ($)</label><input id="credCuota" type="number" placeholder="0" oninput="recalcCredito()"></div>
+        <div class="cred-field"><label>N° de cuotas total</label><input id="credNCuotas" type="number" placeholder="Ej: 48" oninput="recalcCredito()"></div>
+      </div>
+      <!-- Tasa -->
+      <div class="cred-grid2" style="margin-bottom:14px;">
+        <div class="cred-field">
+          <label>Tasa de interés</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input id="credTasa" type="number" step="0.01" placeholder="Ej: 18" style="flex:1;" oninput="recalcCredito()">
+            <select id="credTasaTipo" style="width:130px;" onchange="recalcCredito()">
+              <option value="anual">% anual (CAE)</option>
+              <option value="mensual">% mensual</option>
+            </select>
+          </div>
+        </div>
+        <div class="cred-field"><label>Fecha de 1ª cuota</label><input id="credFechaInicio" type="date" oninput="recalcCredito()"></div>
+      </div>
+
+      <!-- Resumen calculado -->
+      <div class="cred-resumen" id="credResumen" style="display:none;">
+        <div class="cred-resumen-title">📊 Resumen calculado</div>
+        <div class="cred-resumen-grid">
+          <div class="cred-resumen-item"><div class="label">Cuota actual</div><div class="val" id="credCuotaActual">—</div></div>
+          <div class="cred-resumen-item"><div class="label">Saldo pendiente</div><div class="val" id="credSaldo">—</div></div>
+          <div class="cred-resumen-item"><div class="label">Capital amortizado</div><div class="val" id="credCapitalPagado">—</div></div>
+          <div class="cred-resumen-item"><div class="label">Interés este mes</div><div class="val" id="credInteresMes">—</div></div>
+          <div class="cred-resumen-item"><div class="label">Capital este mes</div><div class="val" id="credCapitalMes">—</div></div>
+          <div class="cred-resumen-item"><div class="label">Total interés pagado</div><div class="val" id="credTotalInteres">—</div></div>
+        </div>
+        <!-- Tabla amortización -->
+        <div class="cred-tabla-wrap" id="credTablaWrap"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalCredito')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarCredito()">Guardar en Pre-Balance</button>
+    </div>
+  </div>
+</div>
+
 <script>
   // ===================== CONFIG_EMPRESA — fuente única de verdad =====================
   const CONFIG_EMPRESA = {
@@ -1490,10 +1607,11 @@
     egresos:       {title:'Egresos',                         sub:'Tienda: DESI AVOCCO'},
     kpis:          {title:"KPI's",                           sub:'Tienda: DESI AVOCCO'},
     facturacion:   {title:'Comercial',                       sub:'Tienda: DESI AVOCCO'},
-    configuracion: {title:'Configuración',                   sub:'Administración del sistema'}
+    configuracion: {title:'Configuración',                   sub:'Administración del sistema'},
+    prebalance:    {title:'Pre-Balance',                     sub:'Tienda: DESI AVOCCO'}
   };
 
-  const ALL_VIEWS = ['caja','resultados','egresos','kpis','facturacion','configuracion'];
+  const ALL_VIEWS = ['caja','resultados','egresos','kpis','facturacion','configuracion','prebalance'];
 
   document.querySelectorAll('.nav-item').forEach(item=>{
     item.addEventListener('click', ()=>{
@@ -1516,28 +1634,49 @@
       document.getElementById('topbarTitle').textContent = txt.title;
       document.getElementById('topbarSub').textContent = txt.sub;
 
+      // Helper: cerrar todos los acordeones del sidebar
+      function closeAllAccordions(){
+        document.getElementById('facturacionSidebarMenu').style.display = 'none';
+        document.getElementById('facturacionCaret').style.transform = 'rotate(0deg)';
+        document.getElementById('configuracionSidebarMenu').style.display = 'none';
+        document.getElementById('configuracionCaret').style.transform = 'rotate(0deg)';
+        document.getElementById('prebalanceSidebarMenu').style.display = 'none';
+        document.getElementById('prebalanceCaret').style.transform = 'rotate(0deg)';
+      }
+
       if(view==='facturacion'){
         const menu = document.getElementById('facturacionSidebarMenu');
         const caret = document.getElementById('facturacionCaret');
         const yaAbierto = menu.style.display === 'block';
-        menu.style.display = yaAbierto ? 'none' : 'block';
-        caret.style.transform = yaAbierto ? 'rotate(0deg)' : 'rotate(180deg)';
-        document.getElementById('configuracionSidebarMenu').style.display = 'none';
-        document.getElementById('configuracionCaret').style.transform = 'rotate(0deg)';
+        closeAllAccordions();
+        if(!yaAbierto){
+          menu.style.display = 'block';
+          caret.style.transform = 'rotate(180deg)';
+        }
       } else if(view==='configuracion'){
         const menu = document.getElementById('configuracionSidebarMenu');
         const caret = document.getElementById('configuracionCaret');
         const yaAbierto = menu.style.display === 'block';
-        menu.style.display = yaAbierto ? 'none' : 'block';
-        caret.style.transform = yaAbierto ? 'rotate(0deg)' : 'rotate(180deg)';
-        document.getElementById('facturacionSidebarMenu').style.display = 'none';
-        document.getElementById('facturacionCaret').style.transform = 'rotate(0deg)';
-        if(!yaAbierto){ renderCfgSidebarMenu(); renderCfgPanel(cfgSeccionActiva); }
+        closeAllAccordions();
+        if(!yaAbierto){
+          menu.style.display = 'block';
+          caret.style.transform = 'rotate(180deg)';
+          renderCfgSidebarMenu(); renderCfgPanel(cfgSeccionActiva);
+        }
+      } else if(view==='prebalance'){
+        const menu = document.getElementById('prebalanceSidebarMenu');
+        const caret = document.getElementById('prebalanceCaret');
+        const yaAbierto = menu.style.display === 'block';
+        closeAllAccordions();
+        if(!yaAbierto){
+          menu.style.display = 'block';
+          caret.style.transform = 'rotate(180deg)';
+          renderPBSidebarMenu(); renderPBPanel(pbSeccionActiva);
+        } else {
+          renderPBPanel(pbSeccionActiva);
+        }
       } else {
-        document.getElementById('facturacionSidebarMenu').style.display = 'none';
-        document.getElementById('facturacionCaret').style.transform = 'rotate(0deg)';
-        document.getElementById('configuracionSidebarMenu').style.display = 'none';
-        document.getElementById('configuracionCaret').style.transform = 'rotate(0deg)';
+        closeAllAccordions();
       }
     });
   });
@@ -1830,6 +1969,324 @@
       </div>
     `;
   }
+
+  // ===================== MÓDULO PRE-BALANCE =====================
+
+  // --- Datos mock de inventario (origen: Módulo Inventario) ---
+  const INVENTARIO_MOCK = {
+    totalValorCosto: 18450000,  // suma de (stock × costo unitario) por categoría
+    categorias: [
+      {nombre:'Vestuario',   valor: 8200000},
+      {nombre:'Calzado',     valor: 5100000},
+      {nombre:'Tecnología',  valor: 3150000},
+      {nombre:'Accesorios',  valor: 2000000},
+    ]
+  };
+
+  // --- Data store Pre-Balance ---
+  let PREBALANCE_DATA = {
+    activos: [
+      {nombre:'Estanterías y exhibidores', valor: 3200000, vida_util: 60},
+      {nombre:'POS y cajas registradoras', valor: 980000,  vida_util: 36},
+      {nombre:'Computadores',              valor: 1200000, vida_util: 36},
+    ],
+    pasivos: []
+  };
+
+  // --- Amortización francesa ---
+  function calcTasaMensual(tasa, tipo){
+    return tipo === 'anual'
+      ? Math.pow(1 + tasa / 100, 1/12) - 1
+      : tasa / 100;
+  }
+
+  function calcAmortizacion(capital, tasaMensual, cuotaMensual, numCuotas){
+    const tabla = [];
+    let saldo = capital;
+    for(let i = 1; i <= numCuotas; i++){
+      const interes  = saldo * tasaMensual;
+      const capAm    = cuotaMensual - interes;
+      saldo          = Math.max(0, saldo - capAm);
+      tabla.push({ n: i, cuota: cuotaMensual, interes, capital: capAm, saldo });
+    }
+    return tabla;
+  }
+
+  function cuotaActualNum(fechaInicio){
+    if(!fechaInicio) return 1;
+    const inicio = new Date(fechaInicio);
+    const hoy    = new Date();
+    const meses  = (hoy.getFullYear() - inicio.getFullYear()) * 12 + (hoy.getMonth() - inicio.getMonth()) + 1;
+    return Math.max(1, meses);
+  }
+
+  function fmtPeso(n){ return '$' + Math.round(n).toLocaleString('es-CL'); }
+  function fmtPct(n){ return n.toFixed(2) + '%'; }
+
+  // --- Sidebar Pre-Balance ---
+  let pbSeccionActiva = 'activos';
+  const PB_MENU = [
+    {key:'activos',  icon:'🏗️', label:'Activos'},
+    {key:'pasivos',  icon:'💳', label:'Pasivos'},
+    {key:'informes', icon:'📑', label:'Informes'},
+  ];
+
+  function renderPBSidebarMenu(){
+    const el = document.getElementById('prebalanceSidebarMenu');
+    if(!el) return;
+    el.innerHTML = PB_MENU.map(item=>{
+      const isActive = pbSeccionActiva === item.key;
+      const activeStyle = isActive
+        ? 'color:#374151;font-weight:600;background:#EFEFF2;border-left:2px solid #9CA3AF;padding-left:42px;border-radius:0;'
+        : 'color:#4B5563;';
+      return `<div class="fact-sb-group${isActive?' open':''}">
+        <div class="fact-sb-header${isActive?' open':''}" style="${activeStyle}" onclick="switchPBSection('${item.key}')">
+          <span>${item.icon}</span><span>${item.label}</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  window.switchPBSection = function(sec){
+    pbSeccionActiva = sec;
+    renderPBSidebarMenu();
+    renderPBPanel(sec);
+  };
+
+  // --- Render panel principal Pre-Balance ---
+  function renderPBPanel(sec){
+    const panel = document.getElementById('pbPanel');
+    if(!panel) return;
+    if(sec==='activos')  panel.innerHTML = renderPBActivos();
+    if(sec==='pasivos')  panel.innerHTML = renderPBPasivos();
+    if(sec==='informes') panel.innerHTML = renderPBInformes();
+  }
+
+  // --- Sección ACTIVOS ---
+  function renderPBActivos(){
+    const totalFijos = PREBALANCE_DATA.activos.reduce((s,a)=>s+a.valor, 0);
+    const totalInv   = INVENTARIO_MOCK.totalValorCosto;
+    const totalActivos = totalFijos + totalInv;
+
+    const filasFijos = PREBALANCE_DATA.activos.map((a,i)=>`
+      <div class="pb-activo-row">
+        <span style="font-weight:500; color:#374151;">${a.nombre}</span>
+        <span style="color:#6B7280; font-size:12px;">Vida útil: ${a.vida_util} meses</span>
+        <span style="font-weight:600; color:#374151; text-align:right;">${fmtPeso(a.valor)}</span>
+      </div>`).join('');
+
+    const filasInv = INVENTARIO_MOCK.categorias.map(c=>`
+      <div class="pb-activo-row">
+        <span style="font-weight:500; color:#374151;">${c.nombre}</span>
+        <span class="pb-activo-tag inventario">Inventario</span>
+        <span style="font-weight:600; color:#374151; text-align:right;">${fmtPeso(c.valor)}</span>
+      </div>`).join('');
+
+    return `
+      <div class="pb-section">
+        <div class="pb-kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+          <div class="pb-kpi"><div class="label">Total Activos</div><div class="value">${fmtPeso(totalActivos)}</div><div class="sub">activos + inventario</div></div>
+          <div class="pb-kpi"><div class="label">Activos Fijos</div><div class="value">${fmtPeso(totalFijos)}</div><div class="sub">${PREBALANCE_DATA.activos.length} ítems registrados</div></div>
+          <div class="pb-kpi"><div class="label">Inventario (costo)</div><div class="value">${fmtPeso(totalInv)}</div><div class="sub">Fuente: Módulo Inventario</div></div>
+        </div>
+      </div>
+
+      <div class="pb-section">
+        <div class="pb-section-title">Activos Fijos</div>
+        ${filasFijos}
+        <button class="pb-add-btn" onclick="alert('Agregar activo fijo — próximamente')">+ Agregar activo fijo</button>
+      </div>
+
+      <div class="pb-section">
+        <div class="pb-section-title">Inventario <span style="font-size:11px; font-weight:400; color:#9CA3AF; margin-left:6px;">Datos sincronizados desde Módulo Inventario</span></div>
+        ${filasInv}
+        <div class="pb-activo-row" style="border-top:2px solid #E5E7EB; margin-top:4px; padding-top:10px;">
+          <span style="font-weight:700; color:#374151;">Total Inventario</span>
+          <span></span>
+          <span style="font-weight:700; color:#374151; text-align:right;">${fmtPeso(totalInv)}</span>
+        </div>
+      </div>`;
+  }
+
+  // --- Sección PASIVOS ---
+  function renderPBPasivos(){
+    if(PREBALANCE_DATA.pasivos.length === 0){
+      return `
+        <div class="pb-section" style="text-align:center; padding:48px 24px;">
+          <div style="font-size:40px; margin-bottom:12px;">💳</div>
+          <div style="font-weight:600; color:#374151; margin-bottom:6px;">Sin créditos registrados</div>
+          <div style="color:#9CA3AF; font-size:13px; margin-bottom:20px;">Registra los créditos bancarios y mutuos para calcular saldo, intereses y amortización</div>
+          <button class="pb-add-btn" onclick="openModal('modalCredito')">+ Agregar Crédito</button>
+        </div>`;
+    }
+
+    let totalSaldo = 0, totalCuotasMes = 0;
+    PREBALANCE_DATA.pasivos.forEach(p=>{
+      const tm = calcTasaMensual(p.tasa, p.tasaTipo);
+      const tabla = calcAmortizacion(p.capital, tm, p.cuota, p.nCuotas);
+      const cuotaN = cuotaActualNum(p.fechaInicio);
+      const idx = Math.min(cuotaN - 1, tabla.length - 1);
+      totalSaldo   += tabla[idx] ? tabla[idx].saldo : 0;
+      totalCuotasMes += p.cuota;
+    });
+
+    const cards = PREBALANCE_DATA.pasivos.map((p,i)=>{
+      const tm    = calcTasaMensual(p.tasa, p.tasaTipo);
+      const tabla = calcAmortizacion(p.capital, tm, p.cuota, p.nCuotas);
+      const cuotaN  = cuotaActualNum(p.fechaInicio);
+      const idx   = Math.min(cuotaN - 1, tabla.length - 1);
+      const fila  = tabla[idx] || tabla[tabla.length - 1];
+      const pct   = Math.round((cuotaN / p.nCuotas) * 100);
+
+      return `<div class="pb-credito-card">
+        <div class="pb-credito-header">
+          <span class="pb-credito-nombre">${p.banco || 'Crédito'}</span>
+          <span class="pb-credito-badge">${cuotaN}/${p.nCuotas} cuotas</span>
+        </div>
+        <div class="pb-credito-grid">
+          <div class="pb-credito-item"><div class="label">Saldo pendiente</div><div class="val">${fmtPeso(fila.saldo)}</div></div>
+          <div class="pb-credito-item"><div class="label">Cuota mensual</div><div class="val">${fmtPeso(p.cuota)}</div></div>
+          <div class="pb-credito-item"><div class="label">Interés este mes</div><div class="val">${fmtPeso(fila.interes)}</div></div>
+          <div class="pb-credito-item"><div class="label">Capital este mes</div><div class="val">${fmtPeso(fila.capital)}</div></div>
+        </div>
+        <div class="pb-progress-label">${pct}% amortizado</div>
+        <div class="pb-progress"><div class="pb-progress-fill" style="width:${pct}%"></div></div>
+      </div>`;
+    }).join('');
+
+    return `
+      <div class="pb-section">
+        <div class="pb-kpi-grid" style="grid-template-columns:repeat(2,1fr);">
+          <div class="pb-kpi"><div class="label">Saldo total deuda</div><div class="value">${fmtPeso(totalSaldo)}</div><div class="sub">${PREBALANCE_DATA.pasivos.length} crédito(s) activo(s)</div></div>
+          <div class="pb-kpi"><div class="label">Cuota total mensual</div><div class="value">${fmtPeso(totalCuotasMes)}</div><div class="sub">compromiso fijo este mes</div></div>
+        </div>
+      </div>
+      <div class="pb-section">
+        <div class="pb-section-title">Créditos activos</div>
+        ${cards}
+        <button class="pb-add-btn" onclick="openModal('modalCredito')" style="margin-top:12px;">+ Agregar Crédito</button>
+      </div>`;
+  }
+
+  // --- Sección INFORMES ---
+  function renderPBInformes(){
+    const informes = [
+      {icon:'📊', title:'Balance General',        sub:'Activos vs Pasivos vs Patrimonio',       badge:'Próximamente'},
+      {icon:'📉', title:'Tabla de Amortización',  sub:'Desglose cuota por cuota de cada crédito', badge:'Próximamente'},
+      {icon:'💰', title:'Flujo de Caja Proyectado', sub:'Proyección 6–12 meses con compromisos',  badge:'Próximamente'},
+      {icon:'📋', title:'Informe de Pasivos',      sub:'Resumen de deudas y vencimientos',        badge:'Próximamente'},
+    ];
+    return `
+      <div class="pb-section">
+        <div class="pb-section-title">Informes disponibles</div>
+        <div class="pb-informe-grid">
+          ${informes.map(inf=>`
+            <div class="pb-informe-card">
+              <div class="pb-informe-icon">${inf.icon}</div>
+              <div class="pb-informe-title">${inf.title}</div>
+              <div class="pb-informe-sub">${inf.sub}</div>
+              <span class="pb-informe-badge">${inf.badge}</span>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  // --- Modal Crédito: recalc y guardar ---
+  window.recalcCredito = function(){
+    const capital  = parseFloat(document.getElementById('credCapital').value)  || 0;
+    const cuota    = parseFloat(document.getElementById('credCuota').value)    || 0;
+    const nCuotas  = parseInt(document.getElementById('credNCuotas').value)    || 0;
+    const tasa     = parseFloat(document.getElementById('credTasa').value)     || 0;
+    const tasaTipo = document.getElementById('credTasaTipo').value;
+    const fecha    = document.getElementById('credFechaInicio').value;
+
+    if(!capital || !cuota || !nCuotas || !tasa){
+      document.getElementById('credResumen').style.display = 'none';
+      return;
+    }
+
+    const tm    = calcTasaMensual(tasa, tasaTipo);
+    const tabla = calcAmortizacion(capital, tm, cuota, nCuotas);
+    const cuotaN = cuotaActualNum(fecha);
+    const idx   = Math.min(cuotaN - 1, tabla.length - 1);
+    const fila  = tabla[idx];
+
+    const totalInteres = tabla.reduce((s,f)=>s+f.interes, 0);
+    const capitalPagado = tabla.slice(0, idx).reduce((s,f)=>s+f.capital, 0);
+
+    document.getElementById('credCuotaActual').textContent  = `${cuotaN} / ${nCuotas}`;
+    document.getElementById('credSaldo').textContent        = fmtPeso(fila.saldo);
+    document.getElementById('credCapitalPagado').textContent= fmtPeso(capitalPagado);
+    document.getElementById('credInteresMes').textContent   = fmtPeso(fila.interes);
+    document.getElementById('credCapitalMes').textContent   = fmtPeso(fila.capital);
+    document.getElementById('credTotalInteres').textContent = fmtPeso(totalInteres);
+    document.getElementById('credResumen').style.display    = 'block';
+
+    // Tabla amortización (últimas 5 + actuales + primeras 5)
+    const mostrar = [];
+    if(tabla.length <= 12){
+      tabla.forEach(f=>mostrar.push(f));
+    } else {
+      for(let i=0; i<Math.min(3, tabla.length); i++) mostrar.push({...tabla[i], grupo:'inicio'});
+      mostrar.push(null); // separador
+      for(let i=Math.max(3, idx-1); i<=Math.min(idx+1, tabla.length-1); i++) mostrar.push({...tabla[i], grupo:'actual'});
+      if(idx + 2 < tabla.length - 2) mostrar.push(null);
+      for(let i=Math.max(tabla.length-2, idx+2); i<tabla.length; i++) mostrar.push({...tabla[i], grupo:'fin'});
+    }
+
+    const filas = mostrar.map(f=>{
+      if(!f) return `<tr><td colspan="5" style="text-align:center; color:#9CA3AF; padding:4px 0; font-size:11px;">···</td></tr>`;
+      const esCurrent = f.n === cuotaN;
+      return `<tr class="${esCurrent ? 'current-row' : ''}">
+        <td>${f.n}</td>
+        <td>${fmtPeso(f.cuota)}</td>
+        <td>${fmtPeso(f.interes)}</td>
+        <td>${fmtPeso(f.capital)}</td>
+        <td>${fmtPeso(f.saldo)}</td>
+      </tr>`;
+    }).join('');
+
+    document.getElementById('credTablaWrap').innerHTML = `
+      <div class="cred-resumen-title" style="margin-top:16px;">Tabla de amortización</div>
+      <div class="cred-tabla-wrap"><table class="cred-tabla">
+        <thead><tr><th>N°</th><th>Cuota</th><th>Interés</th><th>Capital</th><th>Saldo</th></tr></thead>
+        <tbody>${filas}</tbody>
+      </table></div>`;
+  };
+
+  window.guardarCredito = function(){
+    const banco    = document.getElementById('credBanco').value.trim();
+    const cuenta   = document.getElementById('credCuenta').value.trim();
+    const capital  = parseFloat(document.getElementById('credCapital').value)  || 0;
+    const cuota    = parseFloat(document.getElementById('credCuota').value)    || 0;
+    const nCuotas  = parseInt(document.getElementById('credNCuotas').value)    || 0;
+    const tasa     = parseFloat(document.getElementById('credTasa').value)     || 0;
+    const tasaTipo = document.getElementById('credTasaTipo').value;
+    const fecha    = document.getElementById('credFechaInicio').value;
+
+    if(!capital || !cuota || !nCuotas || !tasa){
+      alert('Completa capital, cuota, N° de cuotas y tasa antes de guardar.');
+      return;
+    }
+
+    PREBALANCE_DATA.pasivos.push({banco, cuenta, capital, cuota, nCuotas, tasa, tasaTipo, fechaInicio: fecha});
+    closeModal('modalCredito');
+
+    // Limpiar campos
+    ['credBanco','credCuenta','credCapital','credCuota','credNCuotas','credTasa','credFechaInicio'].forEach(id=>{
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('credResumen').style.display = 'none';
+
+    // Si el panel de pre-balance está abierto en Pasivos, refrescarlo
+    if(pbSeccionActiva === 'pasivos') renderPBPanel('pasivos');
+    // Si no, navegar a Pre-Balance → Pasivos
+    else {
+      pbSeccionActiva = 'pasivos';
+      const navPB = document.getElementById('navPrebalance');
+      if(navPB) navPB.click();
+    }
+  };
 
   // ---- Selector de período en Estado de Resultados ----
   const PERIODO_LABELS = {
@@ -3576,7 +4033,7 @@
   };
 
   // Cerrar modal con Escape
-  document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeModal('modalCotizacion'); closeModal('modalNotaVenta'); } });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeModal('modalCotizacion'); closeModal('modalNotaVenta'); closeModal('modalCredito'); } });
 
 
 </script>

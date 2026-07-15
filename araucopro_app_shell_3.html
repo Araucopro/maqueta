@@ -275,6 +275,102 @@
   .b-perdida{background:var(--red-soft); color:var(--red);}
   footer{margin-top:28px; text-align:center; color:var(--muted); font-size:11.5px;}
 
+  /* ---- Ícono de lentes: tooltip con sigla / significado / qué hacer, en cada widget de KPI's ---- */
+  .info-glasses{
+    position:absolute; top:16px; right:16px; font-size:17px; cursor:help; user-select:none; line-height:1;
+  }
+  .info-glasses .tooltip-box{
+    display:none; position:absolute; top:26px; right:0; width:270px; background:#1C1B29; color:#fff;
+    padding:12px 15px; border-radius:10px; font-size:11.5px; line-height:1.55; z-index:50;
+    box-shadow:0 10px 24px rgba(0,0,0,.28); text-align:left; font-weight:400;
+  }
+  .info-glasses .tooltip-box b{color:#fff;}
+  .info-glasses .tooltip-box .qh{color:#B9C4FF; display:block; margin-top:6px;}
+  .info-glasses:hover .tooltip-box{display:block;}
+
+
+  /* ---- Ranking por canal: tarjeta con efecto de vuelta (categoría <-> productos) ---- */
+  .flip-card{perspective:1200px; height:300px;}
+  .flip-card-inner{position:relative; width:100%; height:100%; transition:transform .5s; transform-style:preserve-3d;}
+  .flip-card-inner.flipped{transform:rotateY(180deg);}
+  .flip-face{
+    position:absolute; inset:0; backface-visibility:hidden; border-radius:16px;
+    background:rgba(255,255,255,0.68); backdrop-filter:blur(18px) saturate(110%); -webkit-backdrop-filter:blur(18px) saturate(110%);
+    border:1px solid rgba(255,255,255,0.75); box-shadow:0 10px 28px rgba(31,41,55,.10);
+    padding:18px 20px; overflow-y:auto;
+  }
+  .flip-face.back{transform:rotateY(180deg);}
+  .rank-row{display:flex; align-items:center; gap:10px; padding:9px 0; cursor:pointer; border-bottom:1px solid rgba(0,0,0,.05);}
+  .rank-row:hover .rank-label{color:var(--violet);}
+  .rank-label{font-size:12.5px; font-weight:600; width:110px; flex-shrink:0;}
+  .rank-track{flex:1; height:9px; background:rgba(255,255,255,.6); border-radius:20px; overflow:hidden;}
+  .rank-fill{height:100%; border-radius:20px;}
+  .rank-pct{font-size:11px; font-weight:800; padding:3px 9px; border-radius:20px; background:var(--green-soft); color:var(--green); flex-shrink:0; min-width:38px; text-align:center;}
+  .rank-row:not(.no-click) .rank-track{cursor:pointer;}
+  .rank-back-btn{
+    display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; color:var(--muted);
+    cursor:pointer; margin-bottom:10px; background:none; border:none; padding:0;
+  }
+  .rank-back-btn:hover{color:var(--violet);}
+
+  /* ---- Paneles con degradado + tarjeta glass, para uniformar todo el módulo KPI's ---- */
+  .glass-card{
+    background:rgba(255,255,255,0.68); backdrop-filter:blur(18px) saturate(110%); -webkit-backdrop-filter:blur(18px) saturate(110%);
+    border:1px solid rgba(255,255,255,0.75); box-shadow:0 10px 28px rgba(31,41,55,.10); border-radius:16px;
+  }
+  .kbo-panel-wrap{background:linear-gradient(135deg,#F5F6FC 0%,#F3F7FC 100%); border-radius:20px; padding:18px; margin-bottom:2px;}
+  .okr-panel-wrap{background:linear-gradient(135deg,#F7F6FC 0%,#F8F6FC 100%); border-radius:20px; padding:18px; margin-bottom:20px; margin-left:20px;}
+  .chart-panel-wrap{background:linear-gradient(135deg,#F4F7FB 0%,#F4F9FA 50%,#F3F9F6 100%); border-radius:20px; padding:18px;}
+  .ranking-panel-wrap{background:linear-gradient(135deg,#DCFCE7 0%,#FFEDD5 50%,#DBEAFE 100%); border-radius:20px; padding:18px; margin-top:18px;}
+
+  /* ---- Sección KPI: widgets rectangulares "glass" (estilo Apple), 3x3, con flip a evolución 6 meses ---- */
+  .kpi-glass-panel{
+    background:linear-gradient(135deg,#F6F5FC 0%,#F4F8FB 50%,#F3F9F6 100%);
+    border-radius:20px; padding:26px 28px; margin-top:20px;
+  }
+  .kpi-glass-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:16px;}
+  .kpi-glass-card{perspective:1300px; height:158px;}
+  .kpi-glass-inner{position:relative; width:100%; height:100%; transition:transform .5s cubic-bezier(.4,.2,.2,1); transform-style:preserve-3d;}
+  .kpi-glass-inner.flipped{transform:rotateY(180deg);}
+  .kpi-glass-face{
+    position:absolute; inset:0; backface-visibility:hidden; border-radius:16px;
+    background:rgba(255,255,255,0.68); backdrop-filter:blur(18px) saturate(110%); -webkit-backdrop-filter:blur(18px) saturate(110%);
+    border:1px solid rgba(255,255,255,0.75); box-shadow:0 10px 28px rgba(31,41,55,.12);
+    padding:16px 18px;
+  }
+  .kpi-glass-face.front{cursor:pointer;}
+  .kpi-glass-face.back{transform:rotateY(180deg);}
+  .kpi-glass-tag{font-size:9.5px; font-weight:800; letter-spacing:.04em; color:var(--violet); text-transform:uppercase;}
+  .kpi-glass-title{font-size:12.5px; font-weight:700; color:var(--ink); margin-top:2px;}
+  .kpi-glass-value{font-size:22px; font-weight:800; margin-top:6px; color:var(--ink); font-family:var(--mono);}
+  .kpi-glass-trend{font-size:11px; font-weight:700; margin-top:4px;}
+  .kpi-glass-trend.up{color:var(--green);}
+  .kpi-glass-trend.down{color:var(--red);}
+  .kpi-glass-hint{font-size:10px; color:var(--muted); margin-top:8px;}
+
+  .kri-glass-panel{
+    background:linear-gradient(135deg,#FBF6EE 0%,#FBEFEF 100%);
+    border-radius:20px; padding:26px 28px; margin-top:20px;
+  }
+  .kri-glass-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-top:16px;}
+  .kri-glass-card{perspective:1300px; height:158px;}
+  .kri-glass-tag{font-size:9.5px; font-weight:800; letter-spacing:.04em; color:var(--red); text-transform:uppercase;}
+  .kri-ilustrativo{font-size:9px; color:var(--amber); font-weight:700; margin-top:4px;}
+
+  /* ---- Glass genérico reutilizable para el resto del módulo KPI's (KBO, OKR, chart, ranking) ---- */
+  .glass-card{
+    background:rgba(255,255,255,0.68); backdrop-filter:blur(18px) saturate(110%); -webkit-backdrop-filter:blur(18px) saturate(110%);
+    border:1px solid rgba(255,255,255,0.75); box-shadow:0 10px 28px rgba(31,41,55,.12); border-radius:16px;
+  }
+  .glass-panel{border-radius:20px; padding:18px;}
+  .glass-panel-violet{background:linear-gradient(135deg,#F6F5FC 0%,#F4F6FC 100%);}
+  .glass-panel-blue{background:linear-gradient(135deg,#F8FAFC 0%,#F7FAFD 100%);}
+  .glass-panel-teal{background:linear-gradient(135deg,#F1FAF6 0%,#F0FAFB 100%);}
+  .glass-panel-green{background:linear-gradient(135deg,#F8FBF9 0%,#F7FAF8 100%);}
+  .glass-panel-orange{background:linear-gradient(135deg,#FCFAF6 0%,#FBF9F5 100%);}
+  .glass-panel-neutral{background:linear-gradient(135deg,#F6F7F9 0%,#F5F6F8 100%);}
+
+
   /* ---- Diario Contable ---- */
   .mes-divider td{
     background:#E7E9F0; color:var(--ink); font-weight:800; font-size:11.5px; text-transform:uppercase;
@@ -428,10 +524,76 @@
         <div class="section-title" style="margin-top:0;">Indicadores clave</div>
         <div style="color:var(--muted); font-size:13px; margin-bottom:20px;">Tienda: DESI AVOCCO</div>
 
-        <div class="card" style="padding:24px 28px;">
+        <!-- ===== Fila 1: KBO — objetivo de negocio, editable ===== -->
+        <div class="kbo-panel-wrap">
+        <div class="glass-card" style="padding:24px 28px; position:relative;">
+          <span class="info-glasses">👓
+            <div class="tooltip-box">
+              <b>KBO</b> — Key Business Objective<br>
+              La dirección estratégica de más alto nivel del negocio. No se mide directo: es la brújula que guía todo lo demás.
+              <span class="qh">Qué hacer: revísalo y ajústalo solo cuando cambie la estrategia anual — no en el día a día.</span>
+            </div>
+          </span>
+          <div class="eyebrow2" style="margin-bottom:6px;">🎯 Objetivo de Negocio (KBO)</div>
+          <div class="hint" style="margin-bottom:12px;">La brújula de más alto nivel — todo lo demás en este módulo debería apuntar hacia acá.</div>
+          <div contenteditable="true" id="kboText" style="font-size:16px; font-weight:700; line-height:1.5; padding:14px 16px; border:1px dashed rgba(255,255,255,.9); border-radius:10px; background:rgba(255,255,255,.4); outline:none; color:var(--ink);">Ser la marca líder en calzado y vestuario outdoor de La Araucanía, reconocida por su autenticidad y su anclaje en la identidad sureña.</div>
+          <div class="hint" style="margin-top:8px;">✏️ Haz clic en el texto para editarlo.</div>
+        </div>
+        </div>
+
+        <div style="display:flex; justify-content:center; margin:2px 0;"><div style="font-size:20px; color:var(--muted); line-height:1;">⌄</div></div>
+
+        <!-- ===== Fila 2: OKR — objetivos trimestrales, se desprenden del KBO ===== -->
+        <div class="okr-panel-wrap">
+        <div class="glass-card" style="padding:24px 28px; position:relative; border-left:4px solid var(--violet);">
+          <span class="info-glasses">👓
+            <div class="tooltip-box">
+              <b>OKR</b> — Objectives and Key Results<br>
+              Un Objetivo (cualitativo, inspirador) + 3-4 Key Results (medibles) que prueban si se logró. Conecta el KBO con el día a día.
+              <span class="qh">Qué hacer: revisar el avance cada semana. Si un Key Result no se mueve en un mes, es señal de replantear el objetivo, no de esperar.</span>
+            </div>
+          </span>
+          <div class="eyebrow2" style="margin-bottom:6px; color:var(--violet);">🧭 Objetivos del Trimestre (OKR)</div>
+          <div class="hint" style="margin-bottom:14px;">Se desprenden del KBO de arriba. Todo el equipo los debería tener presentes, no solo el administrador.</div>
+
+          <label style="display:block; font-size:12px; font-weight:600; margin-bottom:5px;">Objetivo</label>
+          <div contenteditable="true" id="okrObjetivo" style="font-size:14px; font-weight:700; padding:10px 14px; border:1px dashed rgba(255,255,255,.9); border-radius:9px; background:rgba(255,255,255,.4); outline:none; margin-bottom:14px;">Consolidar el canal mayorista sin perder la identidad de marca en tienda física.</div>
+
+          <label style="display:block; font-size:12px; font-weight:600; margin-bottom:5px;">Resultados clave (medibles)</label>
+          <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px;">
+            <div style="width:20px; height:20px; border-radius:50%; background:var(--violet-soft); color:var(--violet); font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0;">1</div>
+            <div contenteditable="true" class="okr-kr" style="flex:1; font-size:13px; padding:8px 12px; border:1px dashed rgba(255,255,255,.9); border-radius:8px; background:rgba(255,255,255,.4); outline:none;">Subir Canal Mayorista de 20% a 30% de la venta total</div>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px;">
+            <div style="width:20px; height:20px; border-radius:50%; background:var(--violet-soft); color:var(--violet); font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0;">2</div>
+            <div contenteditable="true" class="okr-kr" style="flex:1; font-size:13px; padding:8px 12px; border:1px dashed rgba(255,255,255,.9); border-radius:8px; background:rgba(255,255,255,.4); outline:none;">Mantener margen de ganancia sobre 30% durante el trimestre</div>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px;">
+            <div style="width:20px; height:20px; border-radius:50%; background:var(--violet-soft); color:var(--violet); font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0;">3</div>
+            <div contenteditable="true" class="okr-kr" style="flex:1; font-size:13px; padding:8px 12px; border:1px dashed rgba(255,255,255,.9); border-radius:8px; background:rgba(255,255,255,.4); outline:none;">Reducir mermas de inventario bajo 2% de las ventas del mes</div>
+          </div>
+
+          <div style="margin-top:14px; background:rgba(255,255,255,.45); border-radius:10px; padding:12px 16px; display:flex; gap:10px; align-items:flex-start;">
+            <span style="font-size:16px;">📅</span>
+            <div class="hint" style="margin:0; color:var(--violet);">Reunión de <b>30 minutos, una vez por semana</b>, liderada por el administrador, con todo el equipo revisando el avance de estos 3 resultados.</div>
+          </div>
+        </div>
+        </div>
+
+        <div class="chart-panel-wrap">
+        <div class="glass-card" style="padding:24px 28px; position:relative;">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:14px; margin-bottom:4px;">
-            <h2 style="margin:0;">Evolución de Ventas Totales — últimos 12 meses + 3 meses futuros</h2>
-            <div style="display:flex; gap:10px; flex-wrap:wrap;" id="canalSummaryBoxes"></div>
+            <h2 style="margin:0; flex:1 1 320px; min-width:0;">Evolución de Ventas Totales — últimos 12 meses + 3 meses futuros</h2>
+            <div style="display:flex; gap:10px; flex-wrap:nowrap; align-items:flex-start; flex-shrink:0;">
+              <div style="display:flex; gap:10px; flex-wrap:wrap;" id="canalSummaryBoxes"></div>
+              <span class="info-glasses" style="position:relative; top:0; right:0;">👓
+                <div class="tooltip-box">
+                  <b>KPI</b> — Key Performance Indicator<br>
+                  Mide desempeño continuo contra un objetivo operacional. Es el termómetro del día a día del negocio.
+                  <span class="qh">Qué hacer: revisarlo seguido (semanal/mensual) y usarlo para decidir — si un número no cambiaría ninguna decisión tuya, no vale la pena seguir midiéndolo.</span>
+                </div>
+              </span>
+            </div>
           </div>
           <div class="hint" style="margin-bottom:16px;">Pasa el mouse sobre el gráfico para ver la distribución de ventas por canal en cada mes.</div>
 
@@ -441,6 +603,23 @@
           </div>
 
           <div style="display:flex; gap:24px; margin-top:14px; flex-wrap:wrap;" id="canalLegend"></div>
+        </div>
+        </div>
+
+        <div class="ranking-panel-wrap">
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px;" id="rankingCards"></div>
+        </div>
+
+        <div class="kpi-glass-panel">
+          <div class="section-title" style="margin:0;">KPI</div>
+          <div class="hint" style="margin-top:2px;">Clic en cualquier tarjeta para ver su evolución de los últimos 6 meses.</div>
+          <div class="kpi-glass-grid" id="kpiGlassGrid"></div>
+        </div>
+
+        <div class="kri-glass-panel">
+          <div class="section-title" style="margin:0; color:var(--red);">KRI</div>
+          <div class="hint" style="margin-top:2px;">Señales de riesgo — no miden desempeño, miden qué tan expuesto queda el negocio. Clic para ver su evolución.</div>
+          <div class="kri-glass-grid" id="kriGlassGrid"></div>
         </div>
       </div>
 
@@ -475,7 +654,10 @@
         <div class="card" style="margin-top:18px; padding:22px 26px;">
           <h2 style="margin:0 0 4px 0;">Evolución mensual de Ventas Brutas</h2>
           <div class="hint" style="margin-bottom:16px;">Una barra por mes del período elegido, para ver cómo evoluciona el negocio en el tiempo.</div>
-          <div id="monthlyChart" style="display:flex; align-items:flex-end; gap:8px; height:210px; border-bottom:2px solid var(--ink); padding-top:10px;"></div>
+          <div id="monthlyChartWrap" style="position:relative;">
+            <div id="monthlyChart" style="display:flex; align-items:flex-end; gap:8px; height:210px; border-bottom:2px solid var(--ink); padding-top:10px;"></div>
+            <div id="monthlyChartTooltip" style="display:none; position:absolute; background:#1C1B29; color:#fff; padding:10px 14px; border-radius:9px; font-size:12px; line-height:1.6; pointer-events:none; z-index:10; box-shadow:0 8px 20px rgba(0,0,0,.25); white-space:nowrap;"></div>
+          </div>
           <div id="compLegend" style="display:flex; gap:24px; margin-top:14px; flex-wrap:wrap;"></div>
         </div>
 
@@ -562,7 +744,7 @@
           <div style="padding:20px 24px 14px 24px; display:flex; justify-content:space-between; align-items:baseline;">
             <div>
               <h2 style="margin:0;">Detalle mensual</h2>
-              <div class="hint" style="margin:2px 0 0 0;">Responde al período seleccionado arriba. Haz clic en un mes para ver su desglose de gastos.</div>
+              <div class="hint" style="margin:2px 0 0 0;">Responde al período seleccionado arriba. Pasa el mouse sobre Gastos e Impuestos para ver el detalle.</div>
             </div>
             <div class="field-hint" id="detalleMesesLabel" style="white-space:nowrap;">12 meses</div>
           </div>
@@ -572,8 +754,8 @@
                 <th style="padding-left:24px;">Mes</th>
                 <th>Ventas Brutas</th>
                 <th>Costo Neto</th>
-                <th>Gastos</th>
-                <th>Impuestos</th>
+                <th>Gastos+Pérdidas</th>
+                <th>Impuestos+PPM</th>
                 <th style="padding-right:24px;">Utilidad</th>
               </tr>
             </thead>
@@ -591,6 +773,7 @@
               </tr>
             </tfoot>
           </table>
+          <div id="detalleTooltip" style="display:none; position:fixed; background:#1C1B29; color:#fff; padding:10px 14px; border-radius:9px; font-size:12px; line-height:1.6; pointer-events:none; z-index:100; box-shadow:0 8px 20px rgba(0,0,0,.25); white-space:nowrap;"></div>
         </div>
       </div>
 
@@ -911,22 +1094,75 @@
     const tbody = document.getElementById('detalleMensualBody');
     tbody.innerHTML = MESES.map((m,i)=>{
       const d = MESES_DATA[i];
-      const gastos = d.comisionVentasPct + d.comisionBoletas + d.fletes + d.viaticos + d.marketing
+      const futuro = esFuturoRespectoHoy(i);
+      // los gastos fijos de meses futuros no se han erogado todavía: no se contabilizan en ninguna fila
+      const gastos = futuro ? 0 : d.comisionVentasPct + d.comisionBoletas + d.fletes + d.viaticos + d.marketing
                    + d.arriendo + d.personalLuzInternet + d.diesel + d.aduanero + d.gastosFin + d.otrosGast;
-      const ppm = d.ventas*0.03;
-      const impuestos = ppm + IVA_SERIES.ivaPagarPorMes[i];
-      const utilidad = (d.ventas - d.costoMerc) - gastos + d.ingresosFin + d.otrosIng - impuestos;
+      const ppm = futuro ? 0 : d.ventas*0.03;
+      const impuestos = futuro ? 0 : ppm + IVA_SERIES.ivaPagarPorMes[i];
+      const utilidad = futuro ? 0 : (d.ventas - d.costoMerc) - gastos + d.ingresosFin + d.otrosIng - impuestos;
       const hasData = d.ventas>0;
       return '<tr data-month="'+i+'" class="'+(hasData?'has-data':'')+'">'+
         '<td style="padding-left:24px;">'+m+'</td>'+
         '<td>'+fmtTabla(d.ventas)+'</td>'+
         '<td>'+fmtTabla(d.costoMerc)+'</td>'+
-        '<td>'+fmtTabla(gastos)+'</td>'+
-        '<td>'+fmtTabla(impuestos)+'</td>'+
+        '<td onmousemove="showDetalleTooltip(event,'+i+',\'gastos\')" onmouseleave="hideDetalleTooltip()" style="cursor:help;">'+fmtTabla(gastos)+'</td>'+
+        '<td onmousemove="showDetalleTooltip(event,'+i+',\'impuestos\')" onmouseleave="hideDetalleTooltip()" style="cursor:help;">'+fmtTabla(impuestos)+'</td>'+
         '<td style="padding-right:24px; font-weight:700;">'+fmtTabla(utilidad)+'</td>'+
       '</tr>';
     }).join('');
   }
+
+  function gastosYPerdidasItems(i){
+    if(esFuturoRespectoHoy(i)) return []; // no erogado todavía — no se contabiliza en el detalle
+    const d = MESES_DATA[i];
+    return [
+      {label:'Comisión AraucoPro (cobro CRM/POS)', val:d.comisionVentasPct},
+      {label:'Comisión documentos emitidos', val:d.comisionBoletas},
+      {label:'Fletes', val:d.fletes},
+      {label:'Viáticos', val:d.viaticos},
+      {label:'Marketing', val:d.marketing},
+      {label:'Arriendo', val:d.arriendo},
+      {label:'Personal, agua, luz, internet y teléfono', val:d.personalLuzInternet},
+      {label:'Diesel', val:d.diesel},
+      {label:'Gastos aduaneros', val:d.aduanero},
+      {label:'Cuota crédito banco', val:d.gastosFin},
+      {label:'Otros gastos / pérdidas', val:d.otrosGast}
+    ].filter(it=>it.val>0);
+  }
+  function impuestosYPpmItems(i){
+    if(esFuturoRespectoHoy(i)) return []; // no erogado todavía — no se contabiliza en el detalle
+    const d = MESES_DATA[i];
+    return [
+      {label:'PPM (3% sobre ventas brutas)', val:d.ventas*0.03},
+      {label:'IVA a pagar', val:IVA_SERIES.ivaPagarPorMes[i]}
+    ].filter(it=>it.val>0);
+  }
+
+  window.showDetalleTooltip = function(ev, idx, tipo){
+    const tooltip = document.getElementById('detalleTooltip');
+    const items = tipo==='gastos' ? gastosYPerdidasItems(idx) : impuestosYPpmItems(idx);
+    const total = items.reduce((s,it)=>s+it.val, 0);
+    const tituloTipo = tipo==='gastos' ? 'Gastos y Pérdidas' : 'Impuestos y PPM';
+    let filas;
+    if(items.length===0){
+      filas = '<span style="color:#9CA3AF;">Sin '+ (tipo==='gastos'?'gastos registrados':'impuestos aplicables') +' este mes.</span>';
+    } else {
+      filas = items.map(it=>{
+        const pct = total>0 ? (it.val/total*100) : 0;
+        return it.label+': <b>'+fmtTabla(it.val)+'</b> ('+pct.toFixed(1)+'%)';
+      }).join('<br>');
+    }
+    tooltip.innerHTML = '<b>'+MESES[idx]+' — '+tituloTipo+'</b><br>Total: <b>'+fmtTabla(total)+'</b><br><br>'+filas;
+    let left = ev.clientX + 16;
+    if(left + 260 > window.innerWidth) left = ev.clientX - 276;
+    tooltip.style.left = left+'px';
+    tooltip.style.top = Math.max(8, ev.clientY - 100)+'px';
+    tooltip.style.display = 'block';
+  };
+  window.hideDetalleTooltip = function(){
+    document.getElementById('detalleTooltip').style.display = 'none';
+  };
 
   // Arma una lista de glosas (solo las que tienen monto > 0 en el período) para un panel desplegable
   function renderGlosas(containerId, items){
@@ -1148,7 +1384,7 @@
       const labelMes = MESES_CORTO[v.mes] + " '" + String(v.anio).slice(2);
       if(v.esFuturo){
         // meses futuros: en blanco a propósito, solo se reserva el espacio
-        return '<div style="display:flex; flex-direction:column; align-items:center; flex:1; min-width:0;">'+
+        return '<div style="display:flex; flex-direction:column; align-items:center; flex:1; min-width:0;" onmousemove="showMonthlyTooltip(event,'+v.anio+','+v.mes+',true)" onmouseleave="hideMonthlyTooltip()">'+
           '<div style="width:100%; max-width:52px; height:'+ALTO+'px; border:1.5px dashed #E4E4EC; border-radius:4px 4px 0 0;"></div>'+
           '<div style="font-size:10.5px; color:#C7C7D1; margin-top:8px; white-space:nowrap;">'+labelMes+'</div>'+
         '</div>';
@@ -1159,18 +1395,43 @@
         const val = Math.max(0, d[seg.key]);
         const alturaPx = maxVentas>0 ? (val/maxVentas*ALTO) : 0;
         if(alturaPx<=0) return '';
-        const pctDelMes = d.ventas>0 ? (val/d.ventas*100) : 0;
         const color = seleccionado ? seg.color : seg.gray;
-        const tooltip = labelMes+' — '+seg.label+': '+fmtTabla(val)+' ('+pctDelMes.toFixed(1)+'% de la venta del mes)';
-        return '<div style="height:'+alturaPx+'px; background:'+color+'; width:100%;" title="'+tooltip+'"></div>';
+        return '<div style="height:'+alturaPx+'px; background:'+color+'; width:100%;"></div>';
       }).join('');
       const barraVacia = d.ventas<=0;
-      return '<div style="display:flex; flex-direction:column; align-items:center; flex:1; min-width:0;">'+
+      return '<div style="display:flex; flex-direction:column; align-items:center; flex:1; min-width:0;" onmousemove="showMonthlyTooltip(event,'+v.anio+','+v.mes+',false)" onmouseleave="hideMonthlyTooltip()">'+
         '<div style="display:flex; flex-direction:column-reverse; width:100%; max-width:52px; border-radius:4px 4px 0 0; overflow:hidden;'+(barraVacia?' background:#F0F0F4; height:3px;':'')+'">'+segsHtml+'</div>'+
         '<div style="font-size:10.5px; color:'+(v.esActual?'var(--ink)':'var(--muted)')+'; font-weight:'+(v.esActual?'700':'400')+'; margin-top:8px; white-space:nowrap;">'+labelMes+'</div>'+
       '</div>';
     }).join('');
   }
+
+  window.showMonthlyTooltip = function(ev, anio, mes, esFuturo){
+    const tooltip = document.getElementById('monthlyChartTooltip');
+    const label = MESES_CORTO[mes] + ' ' + anio;
+    if(esFuturo){
+      tooltip.innerHTML = '<b>'+label+'</b><br><span style="color:#9CA3AF;">Todavía no hay datos — mes futuro</span>';
+    } else {
+      const d = segmentosDelMes(anio, mes);
+      const filas = COMP_SEGMENTS.slice().reverse().map(seg=>{
+        const val = Math.max(0, d[seg.key]);
+        const pct = d.ventas>0 ? (val/d.ventas*100) : 0;
+        return '<span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:'+seg.color+'; margin-right:6px;"></span>'+
+               seg.label+': <b>'+fmtTabla(val)+'</b> ('+pct.toFixed(1)+'%)';
+      }).join('<br>');
+      tooltip.innerHTML = '<b>'+label+'</b><br>Ventas Brutas: <b>'+fmtTabla(d.ventas)+'</b><br><br>'+filas;
+    }
+    const wrap = document.getElementById('monthlyChartWrap');
+    const wrapRect = wrap.getBoundingClientRect();
+    let left = (ev.clientX - wrapRect.left) + 16;
+    if(left + 240 > wrapRect.width) left = (ev.clientX - wrapRect.left) - 256;
+    tooltip.style.left = left+'px';
+    tooltip.style.top = Math.max(0, (ev.clientY - wrapRect.top) - 110)+'px';
+    tooltip.style.display = 'block';
+  };
+  window.hideMonthlyTooltip = function(){
+    document.getElementById('monthlyChartTooltip').style.display = 'none';
+  };
 
   function updateCompLegend(costo, gastos, impuestos, utilidad, ventasTotal){
     const legendEl = document.getElementById('compLegend');
@@ -1555,7 +1816,7 @@
     const datos = ventana.map(v=>({...v, ...ventasPorCanal(v.anio, v.mes)}));
     const conDatos = datos.filter(d=>!d.esFuturo); // 13 puntos con datos (los 3 futuros quedan en blanco)
 
-    const maxVal = Math.max(1, ...conDatos.map(d=>Math.max(d.presencial, d.mayorista, d.web)));
+    const maxVal = Math.max(1, ...conDatos.map(d=>d.total));
     const PAD = {left:20, right:20, top:20, bottom:36};
     const W = 1000, H = 320;
     const plotW = W - PAD.left - PAD.right;
@@ -1565,15 +1826,26 @@
     const yAt = val => PAD.top + plotH - (val/maxVal*plotH);
     const baseY = PAD.top + plotH;
 
-    // ---- líneas por canal (solo hasta el mes actual, índice 12; los 3 futuros quedan en blanco) ----
-    let linesHtml = '';
-    CANALES.forEach(canal=>{
-      const pts = conDatos.map((d,i)=> xAt(i)+','+yAt(d[canal.key]));
-      linesHtml += '<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+canal.color+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
-      conDatos.forEach((d,i)=>{
-        linesHtml += '<circle class="kpi-pt" data-canal="'+canal.key+'" data-idx="'+i+'" cx="'+xAt(i)+'" cy="'+yAt(d[canal.key])+'" r="3.5" fill="'+canal.color+'" stroke="#fff" stroke-width="1.5"/>';
-      });
+    // ---- barras apiladas por mes (Presencial abajo, Mayorista, Web arriba) + línea de tendencia del total ----
+    const barW = (plotW/(n-1)) * 0.5;
+    let barsHtml = '';
+    conDatos.forEach((d,i)=>{
+      const x = xAt(i) - barW/2;
+      const cum1 = d.presencial;
+      const cum2 = d.presencial + d.mayorista;
+      const cum3 = d.total;
+      const yTop1 = yAt(cum1), yTop2 = yAt(cum2), yTop3 = yAt(cum3);
+      barsHtml += '<rect class="kpi-bar" data-idx="'+i+'" x="'+x+'" y="'+yTop1+'" width="'+barW+'" height="'+Math.max(0,baseY-yTop1)+'" fill="'+CANALES[0].color+'" rx="2"/>';
+      barsHtml += '<rect class="kpi-bar" data-idx="'+i+'" x="'+x+'" y="'+yTop2+'" width="'+barW+'" height="'+Math.max(0,yTop1-yTop2)+'" fill="'+CANALES[1].color+'"/>';
+      barsHtml += '<rect class="kpi-bar" data-idx="'+i+'" x="'+x+'" y="'+yTop3+'" width="'+barW+'" height="'+Math.max(0,yTop2-yTop3)+'" fill="'+CANALES[2].color+'" rx="2"/>';
     });
+    const TREND_COLOR = '#1C1B29';
+    const trendPts = conDatos.map((d,i)=> xAt(i)+','+yAt(d.total));
+    let trendHtml = '<polyline points="'+trendPts.join(' ')+'" fill="none" stroke="'+TREND_COLOR+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="0"/>';
+    conDatos.forEach((d,i)=>{
+      trendHtml += '<circle cx="'+xAt(i)+'" cy="'+yAt(d.total)+'" r="4" fill="'+TREND_COLOR+'" stroke="#fff" stroke-width="1.5"/>';
+    });
+    const linesHtml = barsHtml + trendHtml;
 
     // ---- eje base + zona futura punteada ----
     let axisHtml = '<line x1="'+PAD.left+'" y1="'+baseY+'" x2="'+(PAD.left+plotW)+'" y2="'+baseY+'" stroke="var(--ink)" stroke-width="2"/>';
@@ -1602,7 +1874,7 @@
       const val = totales[c.key];
       const pct = totalGeneral>0 ? (val/totalGeneral*100) : 0;
       const bc = boxColors[c.key];
-      return '<div style="background:'+bc.bg+'; border-radius:10px; padding:10px 16px; min-width:130px;">'+
+      return '<div style="background:'+bc.bg+'; border-radius:10px; padding:9px 13px; min-width:108px;">'+
         '<div style="font-size:11px; font-weight:700; color:'+bc.fg+';">'+c.label+'</div>'+
         '<div style="font-size:16px; font-weight:800; margin-top:2px;">'+fmtTabla(val)+'</div>'+
         '<div style="font-size:11px; color:var(--muted);">'+pct.toFixed(0)+'% del total</div>'+
@@ -1649,6 +1921,314 @@
   }
 
   renderKpiChart();
+
+  // ==================== KPI's: ranking de categorías por canal (con vuelta a productos) ====================
+  const CANAL_META = {
+    presencial: {label:'Canal Presencial', color:'#15803D'},
+    mayorista: {label:'Canal Mayorista', color:'#EA580C'},
+    web: {label:'Canal Web', color:'#2563EB'}
+  };
+
+  const CANAL_CATEGORIAS = {
+    presencial: [
+      {cat:'Calzado', pct:45}, {cat:'Vestuario Alto', pct:20}, {cat:'Vestuario Bajo', pct:15},
+      {cat:'Accesorios', pct:12}, {cat:'Deportes', pct:8}
+    ],
+    mayorista: [
+      {cat:'Calzado', pct:60}, {cat:'Vestuario Bajo', pct:18}, {cat:'Vestuario Alto', pct:12},
+      {cat:'Accesorios', pct:7}, {cat:'Deportes', pct:3}
+    ],
+    web: [
+      {cat:'Accesorios', pct:35}, {cat:'Calzado', pct:30}, {cat:'Vestuario Alto', pct:20},
+      {cat:'Vestuario Bajo', pct:10}, {cat:'Deportes', pct:5}
+    ]
+  };
+
+  const CATEGORIA_PRODUCTOS = {
+    'Calzado': [
+      {prod:'Zapatilla Trail Pucón', pct:38}, {prod:'Bota Trekking Araucanía', pct:27},
+      {prod:'Zapatilla Running Carbon+', pct:20}, {prod:'Sandalia Outdoor', pct:10}, {prod:'Zapatilla Urbana', pct:5}
+    ],
+    'Vestuario Alto': [
+      {prod:'Chaqueta Cortavientos', pct:40}, {prod:'Polerón Merino', pct:30},
+      {prod:'Camiseta Térmica', pct:20}, {prod:'Chaleco Plumón', pct:10}
+    ],
+    'Vestuario Bajo': [
+      {prod:'Pantalón Trekking', pct:45}, {prod:'Calza Running', pct:30},
+      {prod:'Short Deportivo', pct:15}, {prod:'Pantalón Impermeable', pct:10}
+    ],
+    'Accesorios': [
+      {prod:'Mochila 20L', pct:35}, {prod:'Gorro Térmico', pct:25},
+      {prod:'Bastones Trekking', pct:20}, {prod:'Calcetines Técnicos', pct:20}
+    ],
+    'Deportes': [
+      {prod:'Banda Elástica', pct:40}, {prod:'Botella Térmica', pct:35}, {prod:'Rodillera Running', pct:25}
+    ]
+  };
+
+  function rankRowsHtml(items, color, labelKey, clickable){
+    return items.map(it=>{
+      const label = it.cat || it.prod;
+      const onclick = clickable ? " onclick=\"flipToProducto('"+clickable+"','"+label.replace(/'/g,"\\'")+"')\"" : '';
+      return '<div class="rank-row'+(clickable?'':' no-click')+'"'+onclick+'>'+
+        '<div class="rank-label">'+label+'</div>'+
+        '<div class="rank-track"><div class="rank-fill" style="width:'+it.pct+'%; background:'+color+';"></div></div>'+
+        '<div class="rank-pct">'+it.pct+'%</div>'+
+      '</div>';
+    }).join('');
+  }
+
+  const CANAL_PANEL_CLASS = {presencial:'glass-panel-neutral', mayorista:'glass-panel-neutral', web:'glass-panel-neutral'};
+  const FLIP_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="opacity:.45;"><path d="M17 2.1l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 12.7V12a9 9 0 0 1 9-9 9 9 0 0 1 6.7 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7 21.9l-4-4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 11.3v.7a9 9 0 0 1-9 9 9 9 0 0 1-6.7-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+  function renderRankingCards(){
+    const wrap = document.getElementById('rankingCards');
+    wrap.innerHTML = Object.keys(CANAL_META).map(canal=>{
+      const meta = CANAL_META[canal];
+      const categorias = CANAL_CATEGORIAS[canal];
+      return '<div class="glass-panel '+CANAL_PANEL_CLASS[canal]+'">'+
+      '<div class="flip-card">'+
+        '<div class="flip-card-inner" id="flipInner-'+canal+'">'+
+          '<div class="flip-face front" style="position:relative;">'+
+            '<h2 style="font-size:14px; margin:0 0 2px 0; color:'+meta.color+';">'+meta.label+'</h2>'+
+            '<div class="hint" style="margin-bottom:10px;">Ranking de categorías — clic para ver productos</div>'+
+            rankRowsHtml(categorias, meta.color, 'cat', canal)+
+            '<span style="position:absolute; bottom:14px; right:16px; color:var(--muted);">'+FLIP_ICON+'</span>'+
+          '</div>'+
+          '<div class="flip-face back" id="flipBack-'+canal+'" onclick="flipBack(\''+canal+'\')" style="cursor:pointer;"></div>'+
+        '</div>'+
+      '</div>'+
+      '</div>';
+    }).join('');
+  }
+
+  window.flipToProducto = function(canal, categoria){
+    const productos = CATEGORIA_PRODUCTOS[categoria] || [];
+    const meta = CANAL_META[canal];
+    const backEl = document.getElementById('flipBack-'+canal);
+    backEl.innerHTML =
+      '<button class="rank-back-btn" onclick="flipBack(\''+canal+'\')">← Volver a categorías</button>'+
+      '<h2 style="font-size:14px; margin:0 0 2px 0; color:'+meta.color+';">'+categoria+'</h2>'+
+      '<div class="hint" style="margin-bottom:10px;">Ranking de productos — '+meta.label+'</div>'+
+      rankRowsHtml(productos, meta.color, 'prod', null);
+    document.getElementById('flipInner-'+canal).classList.add('flipped');
+  };
+  window.flipBack = function(canal){
+    document.getElementById('flipInner-'+canal).classList.remove('flipped');
+  };
+
+  renderRankingCards();
+
+  // ==================== Sección KPI: 9 widgets glass con flip a evolución 6 meses ====================
+  function getMesReferencia(){
+    // usa el último mes CERRADO (si el mes en curso aún no tiene ventas, se muestra el anterior)
+    return MESES_DATA[HOY_MES].ventas>0 ? HOY_MES : Math.max(HOY_MES-1, 0);
+  }
+
+  function margenBrutoMes(i){ const d=MESES_DATA[i]; return d.ventas>0 ? (d.ventas-d.costoMerc)/d.ventas*100 : 0; }
+  function margenNetoMes(i){ const s=segmentosDelMes(2026,i); return s.ventas>0 ? (s.utilidad/s.ventas*100) : 0; }
+  function ebitdaMes(i){
+    const d = MESES_DATA[i];
+    const gastosOperativos = d.comisionVentasPct + d.comisionBoletas + d.fletes + d.viaticos + d.marketing
+                            + d.arriendo + d.personalLuzInternet + d.diesel + d.aduanero;
+    return (d.ventas - d.costoMerc) - gastosOperativos; // aprox.: sin depreciación/amortización modelada aún
+  }
+  function ticketPromedioMes(i){ const d=MESES_DATA[i]; return d.boletasEmitidas>0 ? d.ventas/d.boletasEmitidas : 0; }
+  function crecimientoVentasMes(i){
+    const anterior = i>0 ? MESES_DATA[i-1].ventas : 0;
+    const actual = MESES_DATA[i].ventas;
+    return anterior>0 ? (actual-anterior)/anterior*100 : (actual>0 ? 100 : 0);
+  }
+  function rotacionInventarioMes(i){
+    let acumulado=0; for(let k=0;k<=i;k++) acumulado += MESES_DATA[k].costoMerc;
+    const inventarioRestante = Math.max(70000000-acumulado, 1); // compra de enero: $70MM neto
+    return MESES_DATA[i].costoMerc>0 ? MESES_DATA[i].costoMerc/inventarioRestante : 0;
+  }
+  function rentabilidadEmpleadoMes(i){ const s=segmentosDelMes(2026,i); return s.utilidad/20; } // 20 empleados
+  const M2_TOTAL_EJEMPLO = 500; // dato de ejemplo — pendiente cargar en Configuración
+  function ventaM2Mes(i){ return MESES_DATA[i].ventas/M2_TOTAL_EJEMPLO; }
+  function cacMes(i){
+    const d = MESES_DATA[i];
+    const clientesNuevosEstimados = d.boletasEmitidas*0.3; // aprox.: 30% de los documentos son clientes nuevos
+    return clientesNuevosEstimados>0 ? d.marketing/clientesNuevosEstimados : 0;
+  }
+
+  const KPI_DEFS = [
+    {id:'margenBruto', numero:1, titulo:'Margen Bruto', fn:margenBrutoMes, fmt:v=>v.toFixed(1)+'%',
+      tooltip:'<b>KPI</b> — Key Performance Indicator<br>Ventas menos costo de mercadería, sobre las ventas. Lo que queda antes de gastos operativos.<span class="qh">Qué hacer: si baja, revisa si subió tu costo de compra o si estás con más descuentos.</span>'},
+    {id:'margenNeto', numero:2, titulo:'Margen Neto', fn:margenNetoMes, fmt:v=>v.toFixed(1)+'%',
+      tooltip:'<b>KPI</b><br>Lo que realmente queda después de todos los gastos e impuestos, sobre las ventas.<span class="qh">Qué hacer: mira la tendencia de varios meses — una baja puntual no es lo mismo que una tendencia.</span>'},
+    {id:'ebitda', numero:3, titulo:'EBITDA (aprox.)', fn:ebitdaMes, fmt:v=>fmtTabla(v),
+      tooltip:'<b>KPI</b><br>Utilidad operativa antes de intereses, impuestos, depreciación y amortización — el desempeño puro del negocio.<span class="qh">Qué hacer: es el número que más miran bancos e inversionistas para valorizar tu empresa.</span>'},
+    {id:'ticketProm', numero:4, titulo:'Ticket Promedio', fn:ticketPromedioMes, fmt:v=>fmtTabla(v),
+      tooltip:'<b>KPI</b><br>Ventas totales ÷ N° de transacciones.<span class="qh">Qué hacer: si baja con ventas estables, hay más clientes gastando menos — revisa si el upselling está funcionando.</span>'},
+    {id:'crecimiento', numero:5, titulo:'Crecimiento de Ventas', fn:crecimientoVentasMes, fmt:v=>(v>=0?'+':'')+v.toFixed(1)+'%',
+      tooltip:'<b>KPI</b><br>Variación de ventas respecto al mes anterior.<span class="qh">Qué hacer: mira 3 meses seguidos, no solo el último salto — un mes puede ser ruido.</span>'},
+    {id:'rotacion', numero:6, titulo:'Rotación de Inventario', fn:rotacionInventarioMes, fmt:v=>v.toFixed(2)+'x',
+      tooltip:'<b>KPI</b><br>Cuántas veces se vende y repone tu mercadería en el período.<span class="qh">Qué hacer: si baja, tienes plata inmovilizada en bodega — revisa qué categorías no están rotando.</span>'},
+    {id:'rentEmpleado', numero:7, titulo:'Rentabilidad por Empleado', fn:rentabilidadEmpleadoMes, fmt:v=>fmtTabla(v),
+      tooltip:'<b>KPI</b><br>Utilidad neta dividida por el número de empleados.<span class="qh">Qué hacer: te ayuda a decidir si conviene sumar a alguien más o si el equipo actual está sub-utilizado.</span>'},
+    {id:'ventaM2', numero:8, titulo:'Venta por m²', fn:ventaM2Mes, fmt:v=>fmtTabla(v),
+      tooltip:'<b>KPI</b><br>Ventas del período divididas por los metros cuadrados de venta.<span class="qh">Qué hacer: compara entre tus puntos de venta — dice qué local rinde mejor por espacio, no solo por volumen.</span>'},
+    {id:'cac', numero:9, titulo:'CAC', fn:cacMes, fmt:v=>fmtTabla(v),
+      tooltip:'<b>KPI</b> — Costo de Adquisición de Clientes<br>Gasto en marketing dividido por clientes nuevos.<span class="qh">Qué hacer: compáralo contra tu ticket promedio — si se acerca al margen de un cliente nuevo, la campaña no es rentable.</span>'}
+  ];
+
+  function renderKpiGlassGrid(){
+    const grid = document.getElementById('kpiGlassGrid');
+    const mesRef = getMesReferencia();
+    const mesAnteriorRef = Math.max(mesRef-1, 0);
+    grid.innerHTML = KPI_DEFS.map(k=>{
+      const valorActual = k.fn(mesRef);
+      const valorAnterior = k.fn(mesAnteriorRef);
+      const subio = valorActual >= valorAnterior;
+      const trendHtml = mesRef>0
+        ? '<div class="kpi-glass-trend '+(subio?'up':'down')+'">'+(subio?'▲':'▼')+' vs '+MESES_CORTO[mesAnteriorRef]+'</div>'
+        : '';
+      return '<div class="kpi-glass-card">'+
+        '<div class="kpi-glass-inner" id="kpiFlip-'+k.id+'">'+
+          '<div class="kpi-glass-face front" style="position:relative;" onclick="flipKpi(\''+k.id+'\')">'+
+            '<span class="info-glasses" style="top:12px; right:12px; font-size:15px;" onclick="event.stopPropagation();">👓'+
+              '<div class="tooltip-box">'+k.tooltip+'</div>'+
+            '</span>'+
+            '<div class="kpi-glass-tag">KPI #'+k.numero+'</div>'+
+            '<div class="kpi-glass-title">'+k.titulo+'</div>'+
+            '<div class="kpi-glass-value">'+k.fmt(valorActual)+'</div>'+
+            trendHtml+
+            '<span style="position:absolute; bottom:10px; right:12px; color:var(--muted);">'+FLIP_ICON+'</span>'+
+          '</div>'+
+          '<div class="kpi-glass-face back" id="kpiBack-'+k.id+'" onclick="flipKpiBack(\''+k.id+'\')" style="cursor:pointer;"></div>'+
+        '</div>'+
+      '</div>';
+    }).join('');
+  }
+
+  function buildSparklineSvg(values, color){
+    const w=200, h=54, pad=4;
+    const max = Math.max(...values.map(v=>Math.abs(v)), 1);
+    const n = values.length;
+    const xAt = idx => pad + idx*((w-2*pad)/Math.max(n-1,1));
+    const yAt = v => h/2 - (v/max)*(h/2-pad);
+    const pts = values.map((v,idx)=> xAt(idx)+','+yAt(v)).join(' ');
+    const circles = values.map((v,idx)=> '<circle cx="'+xAt(idx)+'" cy="'+yAt(v)+'" r="2.5" fill="'+color+'"/>').join('');
+    return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="'+h+'" style="display:block;">'+
+      '<line x1="'+pad+'" y1="'+(h/2)+'" x2="'+(w-pad)+'" y2="'+(h/2)+'" stroke="#E4E4EC" stroke-width="1"/>'+
+      '<polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'+
+      circles+
+    '</svg>';
+  }
+
+  window.flipKpi = function(id){
+    const kdef = KPI_DEFS.find(k=>k.id===id);
+    const mesRef = getMesReferencia();
+    const desde = Math.max(mesRef-5, 0);
+    const meses=[], valores=[];
+    for(let i=desde; i<=mesRef; i++){ meses.push(MESES_CORTO[i]); valores.push(kdef.fn(i)); }
+    const backEl = document.getElementById('kpiBack-'+id);
+    backEl.innerHTML =
+      '<button class="rank-back-btn" onclick="event.stopPropagation(); flipKpiBack(\''+id+'\')">← Volver</button>'+
+      '<div class="kpi-glass-title" style="margin-bottom:2px;">'+kdef.titulo+' — 6 meses</div>'+
+      buildSparklineSvg(valores, '#6D28D9')+
+      '<div style="display:flex; justify-content:space-between; font-size:9px; color:var(--muted); margin-top:2px;">'+
+        meses.map(m=>'<span>'+m+'</span>').join('')+
+      '</div>';
+    document.getElementById('kpiFlip-'+id).classList.add('flipped');
+  };
+  window.flipKpiBack = function(id){
+    document.getElementById('kpiFlip-'+id).classList.remove('flipped');
+  };
+
+  renderKpiGlassGrid();
+
+  // ==================== Sección KRI: 4 widgets glass (fila única) ====================
+  function inventarioRestanteMes(i){
+    let acumulado=0; for(let k=0;k<=i;k++) acumulado += MESES_DATA[k].costoMerc;
+    return Math.max(70000000-acumulado, 0); // compra de enero: $70MM neto
+  }
+  function cajaIlustrativaMes(i){
+    let caja = 10000000; // caja base ilustrativa de arranque
+    for(let k=0;k<=i;k++){ caja += segmentosDelMes(2026,k).utilidad; }
+    return caja;
+  }
+  const ACTIVOS_FIJOS_ILUSTRATIVOS = 220000000; // camioneta 15MM + tractor 5MM + galpón 200MM (dato ilustrativo, pendiente Configuración)
+  const PASIVO_DEUDA_ILUSTRATIVO = 6000000;      // saldo de deuda pendiente (dato ilustrativo, pendiente Configuración)
+  const PASIVO_PROVEEDORES_ILUSTRATIVO = 5000000; // cuentas por pagar (dato ilustrativo)
+
+  function mermaMes(i){ const d=MESES_DATA[i]; return d.ventas>0 ? (d.otrosGast/d.ventas*100) : 0; }
+  function concentracionCanalMes(i){ return MESES_DATA[i].ventas>0 ? 65 : 0; } // canal más grande según reparto fijo (Presencial 65%)
+  function ratioEndeudamientoMes(i){
+    const activoTotal = inventarioRestanteMes(i) + cajaIlustrativaMes(i) + ACTIVOS_FIJOS_ILUSTRATIVOS;
+    const pasivoTotal = PASIVO_DEUDA_ILUSTRATIVO + PASIVO_PROVEEDORES_ILUSTRATIVO;
+    return activoTotal>0 ? pasivoTotal/activoTotal : 0;
+  }
+  function indiceLiquidezMes(i){
+    const activoCorriente = inventarioRestanteMes(i) + cajaIlustrativaMes(i);
+    const pasivoCorriente = PASIVO_DEUDA_ILUSTRATIVO + PASIVO_PROVEEDORES_ILUSTRATIVO;
+    return pasivoCorriente>0 ? activoCorriente/pasivoCorriente : 0;
+  }
+
+  const KRI_DEFS = [
+    {id:'merma', numero:1, titulo:'Merma / Garantía / Robo', fn:mermaMes, fmt:v=>v.toFixed(1)+'%', ilustrativo:false,
+      tooltip:'<b>KRI</b> — Key Risk Indicator<br>Tasa de pérdida de mercadería (devoluciones, mermas, robos) sobre el total vendido.<span class="qh">Qué hacer: si supera tu meta OKR (2%), revisa procesos de bodega y calidad antes de que se vuelva estructural.</span>'},
+    {id:'concentracion', numero:2, titulo:'Concentración de Canal', fn:concentracionCanalMes, fmt:v=>v.toFixed(0)+'%', ilustrativo:false,
+      tooltip:'<b>KRI</b> — Key Risk Indicator<br>% de la venta total que depende del canal más grande (hoy: Presencial).<span class="qh">Qué hacer: sobre 60-70% es señal de diversificar activamente — una caída en ese canal golpea todo el negocio.</span>'},
+    {id:'endeudamiento', numero:3, titulo:'Ratio de Endeudamiento', fn:ratioEndeudamientoMes, fmt:v=>v.toFixed(2), ilustrativo:true,
+      tooltip:'<b>KRI</b> — Key Risk Indicator<br>Pasivo Total ÷ Activo Total. Mide cuánto del negocio está financiado con deuda.<span class="qh">Qué hacer: valores sobre 0,5-0,6 suelen encender alertas bancarias para nuevos créditos.</span>'},
+    {id:'liquidez', numero:4, titulo:'Índice de Liquidez', fn:indiceLiquidezMes, fmt:v=>v.toFixed(2)+'x', ilustrativo:true,
+      tooltip:'<b>KRI</b> — Key Risk Indicator<br>Activos Corrientes ÷ Pasivos Corrientes. Mide si puedes pagar tus obligaciones de corto plazo.<span class="qh">Qué hacer: por debajo de 1,0 es alerta — revisa flujo de caja antes de comprometer más gasto.</span>'}
+  ];
+
+  function renderKriGlassGrid(){
+    const grid = document.getElementById('kriGlassGrid');
+    const mesRef = getMesReferencia();
+    const mesAnteriorRef = Math.max(mesRef-1, 0);
+    grid.innerHTML = KRI_DEFS.map(k=>{
+      const valorActual = k.fn(mesRef);
+      const valorAnterior = k.fn(mesAnteriorRef);
+      const subio = valorActual >= valorAnterior;
+      const trendHtml = mesRef>0
+        ? '<div class="kpi-glass-trend '+(subio?'up':'down')+'">'+(subio?'▲':'▼')+' vs '+MESES_CORTO[mesAnteriorRef]+'</div>'
+        : '';
+      return '<div class="kri-glass-card">'+
+        '<div class="kpi-glass-inner" id="kriFlip-'+k.id+'">'+
+          '<div class="kpi-glass-face front" style="position:relative;" onclick="flipKri(\''+k.id+'\')">'+
+            '<span class="info-glasses" style="top:12px; right:12px; font-size:15px;" onclick="event.stopPropagation();">👓'+
+              '<div class="tooltip-box">'+k.tooltip+'</div>'+
+            '</span>'+
+            '<div class="kri-glass-tag">KRI #'+k.numero+'</div>'+
+            '<div class="kpi-glass-title">'+k.titulo+'</div>'+
+            '<div class="kpi-glass-value">'+k.fmt(valorActual)+'</div>'+
+            trendHtml+
+            (k.ilustrativo ? '<div class="kri-ilustrativo">⚠ Dato ilustrativo — falta módulo Configuración</div>' : '')+
+            '<span style="position:absolute; bottom:10px; right:12px; color:var(--muted);">'+FLIP_ICON+'</span>'+
+          '</div>'+
+          '<div class="kpi-glass-face back" id="kriBack-'+k.id+'" onclick="flipKriBack(\''+k.id+'\')" style="cursor:pointer;"></div>'+
+        '</div>'+
+      '</div>';
+    }).join('');
+  }
+
+  window.flipKri = function(id){
+    const kdef = KRI_DEFS.find(k=>k.id===id);
+    const mesRef = getMesReferencia();
+    const desde = Math.max(mesRef-5, 0);
+    const meses=[], valores=[];
+    for(let i=desde; i<=mesRef; i++){ meses.push(MESES_CORTO[i]); valores.push(kdef.fn(i)); }
+    const backEl = document.getElementById('kriBack-'+id);
+    backEl.innerHTML =
+      '<button class="rank-back-btn" onclick="event.stopPropagation(); flipKriBack(\''+id+'\')">← Volver</button>'+
+      '<div class="kpi-glass-title" style="margin-bottom:2px;">'+kdef.titulo+' — 6 meses</div>'+
+      buildSparklineSvg(valores, '#B91C1C')+
+      '<div style="display:flex; justify-content:space-between; font-size:9px; color:var(--muted); margin-top:2px;">'+
+        meses.map(m=>'<span>'+m+'</span>').join('')+
+      '</div>';
+    document.getElementById('kriFlip-'+id).classList.add('flipped');
+  };
+  window.flipKriBack = function(id){
+    document.getElementById('kriFlip-'+id).classList.remove('flipped');
+  };
+
+  renderKriGlassGrid();
 
 </script>
 </body>

@@ -283,9 +283,9 @@
   .mini-stat .label{font-size:12px; color:var(--muted);}
   .mini-stat .val{font-size:19px; font-weight:800; margin-top:2px;}
 
-  .gauge-card{background:#fff; border:1px solid var(--border); border-radius:14px; padding:24px; text-align:center;}
-  .gauge-card .gtitle{font-size:13.5px; font-weight:700; margin-bottom:14px;}
-  .gauge-num{font-size:26px; font-weight:800; margin-top:8px;}
+  .gauge-card{background:#fff; border:1px solid var(--border); border-radius:14px; padding:20px 20px 16px; text-align:center;}
+  .gauge-card .gtitle{font-size:13.5px; font-weight:700; margin-bottom:10px;}
+  .gauge-num{font-size:26px; font-weight:800; margin-top:4px;}
   .gauge-meta{font-size:12px; color:var(--muted); margin-top:2px;}
   .gauge-pct{font-size:12.5px; color:var(--red); font-weight:700; margin-top:2px;}
 
@@ -1016,6 +1016,122 @@
     font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase;
     letter-spacing:.06em; white-space:nowrap; background:#fff; padding-right:4px;
   }
+  /* ORIGEN chip — formato compacto monoespaciado PUREN C1V2 */
+  .origen-chip{
+    display:inline-block;
+    font-family:'SF Mono','Fira Mono','Consolas',monospace;
+    font-size:10.5px; font-weight:600; letter-spacing:.03em;
+    background:#F3F4F6; color:#6B7280;
+    border:1px solid #D1D5DB;
+    padding:2px 7px; border-radius:6px;
+    white-space:nowrap;
+  }
+  /* ── Brújula compacta ── */
+  #cajaBrujulaBody .section-title{ font-size:11.5px; margin:5px 0 4px; }
+  #cajaBrujulaBody .stats-header{ font-size:11.5px; margin:4px 0 6px; }
+  #cajaBrujulaBody .stats-grid{ gap:8px; margin-top:4px; }
+  #cajaBrujulaBody .mini-stat{ padding:8px 10px; margin-bottom:6px; border-radius:10px; gap:8px; }
+  #cajaBrujulaBody .mini-stat .val{ font-size:13px; margin-top:1px; }
+  #cajaBrujulaBody .mini-stat .label{ font-size:11px; }
+  #cajaBrujulaBody .mini-stat .ic{ width:24px; height:24px; font-size:11px; border-radius:7px; }
+  #cajaBrujulaBody .gauge-card{ padding:8px 12px 8px; border-radius:10px; }
+  #cajaBrujulaBody .gauge-card .gtitle{ font-size:11px; margin-bottom:2px; }
+  #cajaBrujulaBody .gauge-num{ font-size:17px; margin-top:1px; }
+  #cajaBrujulaBody .gauge-pct{ font-size:10.5px; margin-top:0; }
+  /* ── Canal dropdown custom ── */
+  .canal-opt{
+    padding:10px 16px; font-size:13px; font-weight:600; cursor:pointer;
+    text-align:center; color:var(--ink); transition:background .1s;
+    border-bottom:1px solid var(--border);
+  }
+  .canal-opt:last-child{ border-bottom:none; }
+  .canal-opt:hover{ background:#F5F3FF; color:var(--violet); }
+  .canal-opt.active{ background:var(--violet-soft); color:var(--violet); }
+  /* ── Fullscreen button ── */
+  .btn-fullscreen{
+    width:32px; height:32px; border-radius:8px; border:1.5px solid var(--border);
+    background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    font-size:15px; color:var(--muted); transition:background .15s, color .15s;
+    flex-shrink:0;
+  }
+  .btn-fullscreen:hover{ background:#F3F4F6; color:var(--ink); }
+  /* ══ ACORDEÓN BRÚJULA ══ */
+  #cajaBrujulaAccordion{
+    margin-bottom: 14px;
+  }
+  #cajaBrujulaToggle{
+    width:100%; display:flex; align-items:center; gap:10px;
+    padding:10px 16px; border-radius:12px;
+    background:#F9FAFB; border:1.5px solid var(--border);
+    cursor:pointer; text-align:left;
+    transition: background .15s, border-color .15s;
+  }
+  #cajaBrujulaToggle:hover{
+    background:#F3F4F6; border-color:#9CA3AF;
+  }
+  #cajaBrujulaToggle[aria-expanded="true"]{
+    border-radius:12px 12px 0 0;
+    background:#fff; border-color:#D1D5DB;
+    border-bottom-color:transparent;
+  }
+  #cajaBrujulaBody{
+    border:1.5px solid #D1D5DB; border-top:none;
+    border-radius:0 0 12px 12px;
+    padding:0 16px;
+    background:#fff;
+  }
+
+  /* ---- Pantalla Sin Permisos ---- */
+  #view-sin-permisos{
+    display:none; position:absolute; inset:0; z-index:10;
+    background:var(--bg); align-items:center; justify-content:center;
+  }
+  /* Chip "Solo lectura" en topbar */
+  .topbar-readonly-chip{
+    display:inline-flex; align-items:center; gap:5px;
+    padding:3px 10px; border-radius:20px;
+    background:#FEF3C7; color:#B45309;
+    font-size:11px; font-weight:800; letter-spacing:.03em;
+    border:1px solid #FCD34D;
+  }
+  /* Nav items sin acceso — ocultos (display:none aplicado via JS) */
+
+  /* ---- Notificaciones: badge en sidebar ---- */
+  .nav-item{ position:relative; }
+  .notif-badge{
+    position:absolute; top:4px; right:6px;
+    min-width:18px; height:18px; padding:0 4px;
+    background:#EAB308; color:#fff;
+    font-size:10px; font-weight:800; border-radius:9px;
+    display:flex; align-items:center; justify-content:center;
+    line-height:1; box-shadow:0 1px 4px rgba(0,0,0,.18);
+    pointer-events:none;
+  }
+  /* Badge global header */
+  #globalNotifBadge{
+    display:inline-flex; align-items:center; justify-content:center;
+    min-width:18px; height:18px; padding:0 5px;
+    background:#EAB308; color:#fff;
+    font-size:10px; font-weight:800; border-radius:9px;
+    margin-left:6px; vertical-align:middle;
+    box-shadow:0 1px 4px rgba(0,0,0,.18);
+  }
+  #globalNotifBadge:empty{ display:none; }
+  /* ---- Modal Notificaciones ---- */
+  #modalNotificaciones{
+    display:none; position:fixed; inset:0; z-index:9000;
+    background:rgba(0,0,0,.35); align-items:center; justify-content:flex-end;
+  }
+  #modalNotifInner{
+    width:420px; max-width:96vw; height:100vh;
+    background:#fff; box-shadow:-4px 0 24px rgba(0,0,0,.15);
+    display:flex; flex-direction:column; overflow:hidden;
+  }
+  #modalNotifHeader{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:20px 22px 16px; border-bottom:1.5px solid var(--border);
+  }
+  #notifContent{ flex:1; overflow-y:auto; padding:16px 18px; }
   .diario-table{width:100%; border-collapse:collapse; margin-bottom:8px;}
   .diario-table th{
     font-size:10.5px; font-weight:700; color:var(--muted); text-transform:uppercase;
@@ -1026,6 +1142,20 @@
     color:var(--ink);
   }
   .diario-table tr:hover td{background:#FAFAFA;}
+  /* Fila con solicitud pendiente de aprobación */
+  .diario-row-pendiente td{
+    background:#FFFBEB !important;
+    border-left: none;
+  }
+  .diario-row-pendiente td:first-child{
+    border-left: 3px solid #F59E0B;
+  }
+  /* Highlight animado al hacer scroll via irASolicitud() */
+  @keyframes sol-pulse {
+    0%,100%{ box-shadow: inset 0 0 0 2px #F59E0B; background:#FEF3C7; }
+    50%     { box-shadow: inset 0 0 0 3px #D97706; background:#FDE68A; }
+  }
+  .sol-highlight td{ animation: sol-pulse .7s ease 3; }
   .diario-pago-badge{
     display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:20px;
     font-size:11px; font-weight:700;
@@ -1175,9 +1305,17 @@
             <path d="M4 18H20" stroke="white" stroke-width="2" stroke-linecap="round"/>
           </svg>
         </div>
-        <div>
-          <div class="logo-wordmark">Arauco<span class="pro">Pro</span></div>
+        <div style="flex:1;">
+          <div class="logo-wordmark">Arauco<span class="pro">Pro</span><span id="globalNotifBadge"></span></div>
         </div>
+        <!-- Campana de notificaciones — visible solo Admin/Gerente, se muestra via JS -->
+        <button id="btnCampana" onclick="openPanelNotificaciones()"
+          title="Solicitudes pendientes"
+          style="display:none; background:rgba(255,255,255,.15); border:none; border-radius:8px;
+                 width:30px; height:30px; cursor:pointer; color:#fff; font-size:16px;
+                 position:relative; flex-shrink:0; line-height:1;">
+          🔔
+        </button>
       </div>
       <div class="logo-tagline">Caja · ERP · Inventario · Egresos</div>
     </div>
@@ -1211,6 +1349,9 @@
         <div class="sub" id="topbarSub">Tienda: DESI AVOCCO</div>
       </div>
       <div class="topbar-right">
+        <!-- Chip solo lectura — visible solo si el rol tiene soloLectura:true -->
+        <span id="topbarReadonlyChip" class="topbar-readonly-chip" style="display:none;">🔒 Solo lectura</span>
+        <button id="btnFullscreen" class="btn-fullscreen" onclick="toggleFullscreen()" title="Pantalla completa">⛶</button>
         <div class="btn-logout">⏻ Logout</div>
         <div class="user-chip">
           <span class="uname">Alejandro Contreras</span>
@@ -1220,7 +1361,19 @@
     </div>
 
     <div class="filterbar" id="filterbarCaja">
-      <select><option>DESI AVOCCO</option></select>
+      <!-- Dropdown custom centrado — solo gerente/admin -->
+      <div id="sucursalSelectorWrap" style="display:none; align-items:center; flex:1; position:relative;">
+        <div id="canalDropdownTrigger" onclick="canalDropdownToggle()"
+          style="width:100%; padding:8px 36px 8px 14px; border:1px solid var(--border); border-radius:9px;
+                 font-size:13px; font-weight:600; background:#fff; color:var(--ink); cursor:pointer;
+                 text-align:center; user-select:none; position:relative; box-sizing:border-box;">
+          <span id="canalDropdownLabel">🏢 Todos los canales de venta</span>
+          <span style="position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:11px; color:var(--muted);" id="canalDropdownArrow">▾</span>
+        </div>
+        <div id="canalDropdownMenu" style="display:none; position:absolute; top:calc(100% + 4px); left:0; right:0; z-index:200;
+             background:#fff; border:1px solid var(--border); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.10); overflow:hidden;">
+        </div>
+      </div>
     </div>
 
     <div class="content">
@@ -1228,58 +1381,67 @@
       <!-- ===================== VISTA: CAJA (dashboard) ===================== -->
       <div id="view-caja">
         <div id="bdayBannerCaja"></div>
-        <div class="eyebrow2">✦ Resumen diario</div>
-        <div style="display:flex; border:2px solid var(--ink); border-radius:16px; overflow:hidden; background:#fff; position:relative;">
-          <div class="summary-card cream" style="flex:1.3; border-radius:0; display:flex; flex-direction:column; justify-content:center; position:relative; padding:22px 24px;">
-            <div class="eyebrow3">Ventas Totales Hoy</div>
-            <div class="big" style="font-size:36px;">1.480.000</div>
-            <div class="small">9 ventas hoy — Efectivo + Débito/Crédito/Web</div>
-            <div class="badge-icon">🧾</div>
-          </div>
-          <div style="flex:1; display:flex; flex-direction:column; position:relative; border-left:2px solid var(--ink);">
-            <div class="summary-card green" style="border-radius:0; flex:1; padding:14px 18px; border-bottom:1px solid rgba(0,0,0,.1);">
-              <div class="eyebrow3">Efectivo</div>
-              <div class="big" style="font-size:20px;">360.000</div>
-              <div class="small">3 ventas hoy</div>
-              <div class="badge-icon" style="width:26px; height:26px; font-size:12px;">💵</div>
+
+        <!-- ══ ACORDEÓN BRÚJULA — colapsa al scroll/clic en POS ══ -->
+        <div id="cajaBrujulaAccordion">
+
+          <!-- Header siempre visible — toggle -->
+          <button id="cajaBrujulaToggle" onclick="cajaBrujulaAbrir()" aria-expanded="false">
+            <span id="cajaBrujulaArrow" style="font-size:13px;transition:transform .25s;">▶</span>
+            <span style="font-size:12.5px;font-weight:700;letter-spacing:.03em;">Ver avances del mes</span>
+            <span id="cajaBrujulaHint" style="margin-left:auto;font-size:11px;color:var(--muted);font-weight:400;">Ver resumen</span>
+          </button>
+
+          <!-- Contenido colapsable -->
+          <div id="cajaBrujulaBody" style="display:none;overflow:hidden;">
+
+            <div style="padding:10px 0 8px;">
+              <div class="eyebrow2" style="margin-top:0;margin-bottom:6px;">✦ Resumen diario</div>
+              <div style="display:flex; border:2px solid var(--ink); border-radius:12px; overflow:hidden; background:#fff; position:relative;">
+                <div class="summary-card cream" style="flex:1.3; border-radius:0; display:flex; flex-direction:column; justify-content:center; position:relative; padding:12px 16px;">
+                  <div class="eyebrow3">Ventas Totales Hoy</div>
+                  <div class="big" style="font-size:26px;">1.480.000</div>
+                  <div class="small">9 ventas hoy — Efectivo + Débito/Crédito/Web</div>
+                  <div class="badge-icon" style="width:24px;height:24px;font-size:11px;">🧾</div>
+                </div>
+                <div style="flex:1; display:flex; flex-direction:column; position:relative; border-left:2px solid var(--ink);">
+                  <div class="summary-card green" style="border-radius:0; flex:1; padding:10px 14px; border-bottom:1px solid rgba(0,0,0,.1);">
+                    <div class="eyebrow3">Efectivo</div>
+                    <div class="big" style="font-size:16px;">360.000</div>
+                    <div class="small">3 ventas hoy</div>
+                    <div class="badge-icon" style="width:22px; height:22px; font-size:11px;">💵</div>
+                  </div>
+                  <div class="summary-card blue" style="border-radius:0; flex:1; padding:10px 14px;">
+                    <div class="eyebrow3">Débito / Crédito / Web</div>
+                    <div class="big" style="font-size:16px;">1.120.000</div>
+                    <div class="small">6 ventas hoy</div>
+                    <div class="badge-icon" style="width:22px; height:22px; font-size:11px;">💳</div>
+                  </div>
+                  <div style="position:absolute; left:-14px; top:50%; transform:translateY(-50%); width:28px; height:28px; border-radius:50%; background:var(--ink); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px; box-shadow:0 2px 8px rgba(0,0,0,.25); z-index:2;">+</div>
+                </div>
+              </div>
+
+              <div class="section-title">Desempeño del mes de julio</div>
+              <div class="stats-header">📊 Panel de estadísticas globales</div>
+              <div class="stats-grid">
+                <div>
+                  <div class="mini-stat"><div class="ic">🧾</div><div><div class="label">Boletas Emitidas</div><div class="val">780</div></div></div>
+                  <div class="mini-stat"><div class="ic">🧾</div><div><div class="label">Facturas Emitidas</div><div class="val">12</div></div></div>
+                  <div class="mini-stat"><div class="ic">📊</div><div><div class="label">Mark Up Promedio</div><div class="val" id="cajaMargenBruto">—</div></div></div>
+                </div>
+                <div class="gauge-card" id="cajaMesGaugeCard"></div>
+                <div>
+                  <div class="mini-stat"><div class="ic">$</div><div><div class="label">Depósitos bancarios de hoy (o pendientes): 6</div><div class="val">$850.000</div></div></div>
+                  <div class="mini-stat"><div class="ic">$</div><div><div class="label">Ventas de hoy: 9</div><div class="val">$1.480.000</div></div></div>
+                  <div class="mini-stat"><div class="ic">🧾</div><div><div class="label">Ticket promedio</div><div class="val">$36.538</div></div></div>
+                </div>
+              </div>
             </div>
-            <div class="summary-card blue" style="border-radius:0; flex:1; padding:14px 18px;">
-              <div class="eyebrow3">Débito / Crédito / Web</div>
-              <div class="big" style="font-size:20px;">1.120.000</div>
-              <div class="small">6 ventas hoy</div>
-              <div class="badge-icon" style="width:26px; height:26px; font-size:12px;">💳</div>
-            </div>
-            <div style="position:absolute; left:-17px; top:50%; transform:translateY(-50%); width:34px; height:34px; border-radius:50%; background:var(--ink); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:17px; box-shadow:0 2px 8px rgba(0,0,0,.25); z-index:2;">+</div>
-          </div>
-        </div>
 
-        <div class="section-title">Desempeño del mes de julio</div>
+          </div><!-- /cajaBrujulaBody -->
+        </div><!-- /cajaBrujulaAccordion -->
 
-        <div class="stats-header">📊 Panel de estadísticas globales <span style="margin-left:auto; color:var(--muted); font-size:12px;">⌃</span></div>
-        <div class="stats-grid">
-          <div>
-            <div class="mini-stat"><div class="ic">🧾</div><div><div class="label">Boletas Emitidas</div><div class="val">780</div></div></div>
-            <div class="mini-stat"><div class="ic">🧾</div><div><div class="label">Facturas Emitidas</div><div class="val">12</div></div></div>
-            <div class="mini-stat"><div class="ic">📊</div><div><div class="label">Mark Up Promedio</div><div class="val" id="cajaMargenBruto">—</div></div></div>
-          </div>
-          <div class="gauge-card">
-            <div class="gtitle">Ventas del Mes VS Meta</div>
-            <svg width="180" height="100" viewBox="0 0 180 100">
-              <path d="M 15 95 A 75 75 0 0 1 165 95" fill="none" stroke="#E5E7EB" stroke-width="14" stroke-linecap="round"/>
-              <path d="M 15 95 A 75 75 0 0 1 164 83" fill="none" stroke="#15803D" stroke-width="14" stroke-linecap="round"/>
-            </svg>
-            <div class="gauge-num">$28.500.000</div>
-            <div class="gauge-meta">Meta: $30.000.000</div>
-            <div class="gauge-pct" style="color:var(--green);">95.0% completado</div>
-          </div>
-          <div>
-            <div class="mini-stat"><div class="ic">$</div><div><div class="label">Depósitos bancarios de hoy (o pendientes): 6</div><div class="val">$850.000</div></div></div>
-            <div class="mini-stat"><div class="ic">$</div><div><div class="label">Ventas de hoy: 9</div><div class="val">$1.480.000</div></div></div>
-            <div class="mini-stat"><div class="ic">🧾</div><div><div class="label">Ticket promedio</div><div class="val">$36.538</div></div></div>
-          </div>
-        </div>
-
-        <!-- ========== POS DE VENTA ========== -->
+        <!-- ========== POS DE VENTA — siempre visible ========== -->
         <div class="pos-section">
           <div class="pos-eyebrow">✦ Punto de venta</div>
           <div class="pos-search-wrap">
@@ -1318,41 +1480,46 @@
           </div>
         </div>
 
-        <!-- ========== DIARIO DE VENTAS ========== -->
-        <div class="diario-sep"><span>Diario de ventas</span></div>
-        <div style="display:flex; gap:10px; align-items:center; margin-bottom:16px;">
-          <div class="diario-search-wrap" style="flex:1; margin-bottom:0;">
-            <span class="diario-search-icon">🔍</span>
-            <input id="diarioSearch" placeholder="Buscar por producto, código, talla, tipo de pago, estado…" oninput="renderDiario()">
-          </div>
-
-          <!-- Date range picker Diario -->
-          <div class="dr-wrap" id="drWrap">
-            <div class="dr-input" id="drInput" onclick="drToggle()">
-              <span style="font-size:15px;">📅</span>
-              <span class="dr-label">Período:</span>
-              <span class="dr-val" id="drDisplay">Todas las fechas</span>
-              <span style="color:var(--muted); font-size:11px; margin-left:4px;">▾</span>
+        <!-- ════ DIARIO DE VENTAS — siempre visible, debajo del POS ════ -->
+        <div id="cajadiarioWrap" style="margin-top:8px; margin-bottom:18px;">
+          <div class="diario-sep"><span>Diario de ventas</span></div>
+          <div style="display:flex; gap:10px; align-items:center; margin-bottom:16px;">
+            <div class="diario-search-wrap" style="flex:1; margin-bottom:0;">
+              <span class="diario-search-icon">🔍</span>
+              <input id="diarioSearch" placeholder="Buscar por producto, código, talla, tipo de pago, estado…" oninput="renderDiario()">
             </div>
-            <div class="dr-panel" id="drPanel">
-              <div class="dr-cal" id="drCal0"></div>
-              <div class="dr-cal" id="drCal1"></div>
-              <div style="width:100%;">
-                <div class="dr-footer">
-                  <button class="dr-clear" onclick="drClear()">↺ Limpiar filtro</button>
-                  <button class="dr-apply" onclick="drApply()">Aplicar</button>
+            <div class="dr-wrap" id="drWrap">
+              <div class="dr-input" id="drInput" onclick="drToggle()">
+                <span style="font-size:15px;">📅</span>
+                <span class="dr-label">Período:</span>
+                <span class="dr-val" id="drDisplay">Todas las fechas</span>
+                <span style="color:var(--muted); font-size:11px; margin-left:4px;">▾</span>
+              </div>
+              <div class="dr-panel" id="drPanel">
+                <div class="dr-cal" id="drCal0"></div>
+                <div class="dr-cal" id="drCal1"></div>
+                <div style="width:100%;">
+                  <div class="dr-footer">
+                    <button class="dr-clear" onclick="drClear()">↺ Limpiar filtro</button>
+                    <button class="dr-apply" onclick="drApply()">Aplicar</button>
+                  </div>
                 </div>
               </div>
             </div>
+            <button class="btn-refresh" onclick="drClear()" title="Quitar filtro de fecha">↺</button>
           </div>
-          <button class="btn-refresh" onclick="drClear()" title="Quitar filtro de fecha">↺</button>
-        </div>
-        <div id="diarioContent"></div>
+          <div id="diariBannerPendientes" style="display:none; background:#FFFBEB; border:1.5px solid #FCD34D;
+               border-radius:10px; padding:10px 14px; margin-bottom:12px;"></div>
+          <div id="diarioContent"></div>
+        </div><!-- /cajadiarioWrap -->
 
       </div>
 
       <!-- ===================== VISTA: INVENTARIO ===================== -->
       <div id="view-inventario" style="display:none;">
+        <!-- Banner de solicitudes pendientes en Inventario — visible solo Admin/Gerente -->
+        <div id="invBannerPendientes" style="display:none; background:#FFFBEB; border:1.5px solid #FCD34D;
+             border-radius:10px; padding:10px 14px; margin-bottom:12px;"></div>
         <div id="invContent"></div>
       </div>
 
@@ -1642,6 +1809,9 @@
       </div>
 
       <div id="view-egresos" style="display:none;">
+        <!-- Banner solicitudes pendientes en Egresos -->
+        <div id="egresosBannerPendientes" style="display:none; background:#FFFBEB; border:1.5px solid #FCD34D;
+             border-radius:10px; padding:10px 14px; margin-bottom:12px;"></div>
         <div class="eyebrow2">💸 Egresos</div>
         <div class="section-title" style="margin-top:0;">Agregar y clasificar un gasto</div>
         <div style="color:var(--muted); font-size:13px; margin-bottom:20px;">Tienda: DESI AVOCCO — el sistema arma la categoría, la vigencia y el tratamiento de IVA solo, a partir de 3 preguntas.</div>
@@ -1887,6 +2057,33 @@
     </div><!-- /content -->
   </div><!-- /main -->
 </div><!-- /app -->
+
+<!-- ===================== PANEL LATERAL: NOTIFICACIONES ===================== -->
+<div id="modalNotificaciones" onclick="if(event.target===this)this.style.display='none'">
+  <div id="modalNotifInner">
+    <div id="modalNotifHeader">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:22px;">🔔</span>
+        <div>
+          <div style="font-size:15px;font-weight:800;color:var(--ink);">Solicitudes pendientes</div>
+          <div style="font-size:11.5px;color:var(--muted);">Aprobaciones requeridas</div>
+        </div>
+      </div>
+      <button onclick="document.getElementById('modalNotificaciones').style.display='none'"
+        style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);line-height:1;">✕</button>
+    </div>
+    <div id="notifContent" style="flex:1;overflow-y:auto;padding:16px 18px;">
+      <!-- Inyectado por renderPanelNotificaciones() -->
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: AGREGAR / EDITAR LOCAL ===================== -->
+<div class="modal-overlay" id="modalLocal" onclick="if(event.target===this)closeModal('modalLocal')" style="display:none;">
+  <div class="modal-box" id="modalLocalBox" style="max-width:600px;width:95vw;max-height:90vh;overflow-y:auto;">
+    <!-- Contenido inyectado por abrirModalLocal() -->
+  </div>
+</div>
 
 <!-- ===================== MODAL: ESTADO DE RESULTADOS COMPARADO ===================== -->
 <div class="modal-overlay" id="modalERC" onclick="if(event.target===this)closeModal('modalERC')" style="display:none;">
@@ -2198,6 +2395,14 @@
       <div class="usr-tab-panel" id="usrTab-acceso">
         <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:10px;">Rol base</div>
         <div class="usr-rol-grid" id="usrRolGrid"></div>
+
+        <!-- Sucursales asignadas — solo para cajero/vendedor/bodeguero -->
+        <div id="usrSucursalSec" style="display:none; margin-bottom:16px;">
+          <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:8px;">Sucursales / Bodegas asignadas</div>
+          <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">El usuario operará en los locales marcados. El primero en seleccionarse es la sucursal principal.</div>
+          <div id="usrSucursalGrid" style="display:flex; flex-direction:column; gap:7px;"></div>
+        </div>
+
         <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:10px; margin-top:4px;">Módulos accesibles</div>
         <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">Los módulos del rol base están marcados en violeta. Puedes agregar módulos extra (verde) para este usuario específico.</div>
         <div class="usr-modulos-grid" id="usrModulosGrid"></div>
@@ -2469,6 +2674,22 @@
       <div class="usr-tab-panel" id="nwTab-acceso">
         <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:10px;">Rol base</div>
         <div class="usr-rol-grid" id="nwRolGrid"></div>
+
+        <!-- Sucursales — solo para cajero/vendedor/bodeguero -->
+        <div id="nwSucursalSec" style="display:none; margin-bottom:16px;">
+          <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:8px;">Sucursales / Bodegas asignadas</div>
+          <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">El primer local seleccionado será la sucursal principal del usuario.</div>
+          <div id="nwSucursalGrid" style="display:flex; flex-direction:column; gap:7px;">
+            ${TIENDAS_BODEGAS.map(t=>`
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding:6px 10px;border:1.5px solid var(--border);border-radius:9px;background:#fff;font-weight:500;color:var(--ink);">
+                <input type="checkbox" name="nwSucursal" value="${t.id}" style="accent-color:var(--violet);width:14px;height:14px;">
+                <span style="font-size:16px;">${t.tipo==='tienda'?'🏪':'🏭'}</span>
+                <span>${t.nombre}</span>
+                <span style="font-size:10.5px;color:var(--muted);margin-left:2px;">${t.tipo==='tienda'?'Tienda':'Bodega'}</span>
+              </label>`).join('')}
+          </div>
+        </div>
+
         <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:10px; margin-top:4px;">Módulos accesibles</div>
         <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">Los módulos del rol base están marcados en violeta. Puedes agregar extras en verde.</div>
         <div class="usr-modulos-grid" id="nwModulosGrid"></div>
@@ -2683,6 +2904,380 @@
     {id:'V2026-0002',fecha:new Date('2026-01-09T12:32:00'),items:[{sku:'CAL-D3S-001',nombre:'Avocco Trail Vento Andes',talla:'39',qty:1,precio:99900}],tipoPago:'credito',total:99900,estado:'pagado'},
     {id:'V2026-0001',fecha:new Date('2026-01-05T18:27:00'),items:[{sku:'CAL-D3S-002',nombre:'Avocco Trail Vento Jaguar Carbon',talla:'40',qty:2,precio:99900},{sku:'CAL-D3S-004',nombre:'D3SI La Fusta Outdoor Senderismo',talla:'40',qty:1,precio:86990},{sku:'VAL-KAN-003',nombre:'C.Viento Kannu Active Hombre',talla:'S',qty:1,precio:42989}],tipoPago:'debito',total:329779,estado:'pagado'}
   ];
+
+  // ===================== HELPERS GLOBALES =====================
+  // Alias al usuario logueado (CONFIG_EMPRESA se define después — acceso lazy vía getter)
+  const USUARIO_ACTUAL = { get id(){ return CONFIG_EMPRESA?.usuarioActual?.id || 'U001'; },
+                            get nombre(){ return CONFIG_EMPRESA?.usuarioActual?.nombre || 'Usuario'; },
+                            get rol(){ return CONFIG_EMPRESA?.usuarioActual?.rol || 'gerente'; } };
+
+  /* ── Selector de sucursal (filterbar) ── */
+  let SUCURSAL_FILTRO = 'todas'; // 'todas' | 'T1' | 'T2' | ...
+
+  // Opciones del canal dropdown
+  let _canalOpciones = [];
+
+  function iniciarSucursalSelector(){
+    const wrap = document.getElementById('sucursalSelectorWrap');
+    if(!wrap) return;
+
+    const rol = CONFIG_EMPRESA?.usuarioActual?.rol || 'gerente';
+    const puedeVer = ['gerente','admin'].includes(rol);
+    wrap.style.display = puedeVer ? 'flex' : 'none';
+    if(!puedeVer) return;
+
+    const tiendas = (typeof TIENDAS_BODEGAS !== 'undefined')
+      ? TIENDAS_BODEGAS.filter(t => t.tipo === 'tienda') : [];
+
+    _canalOpciones = [
+      { val:'todas', label:'🏢 Todos los canales de venta' },
+      ...tiendas.map((t,i)=>({ val:t.id, label:`📍 Sucursal ${i+1} — ${SUCURSAL_SHORT[t.id]||t.id}` })),
+      { val:'WEB', label:'🌐 Venta Web' },
+      { val:'MAY', label:'📦 Canal Mayorista' },
+    ];
+
+    _canalRenderMenu();
+  }
+
+  function _canalRenderMenu(){
+    const menu = document.getElementById('canalDropdownMenu');
+    if(!menu) return;
+    menu.innerHTML = _canalOpciones.map(o=>
+      `<div class="canal-opt${o.val===SUCURSAL_FILTRO?' active':''}" onclick="canalDropdownSelect('${o.val}')">${o.label}</div>`
+    ).join('');
+  }
+
+  let _canalOpen = false;
+  window.canalDropdownToggle = function(){
+    const menu  = document.getElementById('canalDropdownMenu');
+    const arrow = document.getElementById('canalDropdownArrow');
+    if(!menu) return;
+    _canalOpen = !_canalOpen;
+    menu.style.display  = _canalOpen ? 'block' : 'none';
+    if(arrow) arrow.textContent = _canalOpen ? '▴' : '▾';
+    if(_canalOpen){
+      setTimeout(()=> document.addEventListener('click', _canalOutside, true), 50);
+    }
+  };
+
+  function _canalOutside(e){
+    const wrap = document.getElementById('sucursalSelectorWrap');
+    if(wrap && !wrap.contains(e.target)){
+      const menu  = document.getElementById('canalDropdownMenu');
+      const arrow = document.getElementById('canalDropdownArrow');
+      if(menu)  menu.style.display = 'none';
+      if(arrow) arrow.textContent = '▾';
+      _canalOpen = false;
+      document.removeEventListener('click', _canalOutside, true);
+    }
+  }
+
+  window.canalDropdownSelect = function(val){
+    // cerrar menu
+    const menu  = document.getElementById('canalDropdownMenu');
+    const arrow = document.getElementById('canalDropdownArrow');
+    const label = document.getElementById('canalDropdownLabel');
+    if(menu)  menu.style.display = 'none';
+    if(arrow) arrow.textContent = '▾';
+    _canalOpen = false;
+    document.removeEventListener('click', _canalOutside, true);
+    // actualizar label visible
+    const opt = _canalOpciones.find(o=>o.val===val);
+    if(label && opt) label.textContent = opt.label;
+    // re-render menu para marcar activo
+    SUCURSAL_FILTRO = val;
+    _canalRenderMenu();
+    cambiarSucursalFiltro(val);
+  };
+
+  window.cambiarSucursalFiltro = function(val){
+    // SUCURSAL_FILTRO ya fue seteado por canalDropdownSelect antes de llamar aquí
+    renderDiario();
+    const sub = document.getElementById('topbarSub');
+    if(!sub) return;
+    if(val === 'todas')      sub.textContent = 'DESI AVOCCO — todos los canales';
+    else if(val === 'WEB')   sub.textContent = 'DESI AVOCCO — Venta Web';
+    else if(val === 'MAY')   sub.textContent = 'DESI AVOCCO — Canal Mayorista';
+    else {
+      const t = (typeof TIENDAS_BODEGAS !== 'undefined') ? TIENDAS_BODEGAS.find(x=>x.id===val) : null;
+      const short = SUCURSAL_SHORT[val] || val;
+      sub.textContent = `DESI AVOCCO — Sucursal ${short}${t ? ' · '+t.nombre : ''}`;
+    }
+  };
+
+  /* ── Pantalla completa ── */
+  window.toggleFullscreen = function(){
+    const btn = document.getElementById('btnFullscreen');
+    if(!document.fullscreenElement){
+      document.documentElement.requestFullscreen().catch(()=>{});
+      if(btn) btn.textContent = '⛶';
+      if(btn) btn.title = 'Salir de pantalla completa';
+    } else {
+      document.exitFullscreen();
+    }
+  };
+  document.addEventListener('fullscreenchange', ()=>{
+    const btn = document.getElementById('btnFullscreen');
+    if(btn) btn.textContent = document.fullscreenElement ? '✕' : '⛶';
+    if(btn) btn.title = document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa';
+  });
+
+  window.showToast = function(msg, tipo='ok'){
+    const bg = tipo==='ok' ? '#15803D' : tipo==='warn' ? '#B45309' : '#DC2626';
+    const el = document.createElement('div');
+    el.style.cssText = `position:fixed;bottom:28px;right:28px;background:${bg};color:#fff;
+      padding:14px 22px;border-radius:12px;font-weight:700;font-size:13.5px;
+      box-shadow:0 4px 16px rgba(0,0,0,.18);z-index:9999;max-width:360px;line-height:1.4;`;
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(), 3500);
+  };
+
+  // ===================== ORIGEN DE VENTA — helper =====================
+  // Distribuye ventas entre tiendas/cajas/vendedores de forma determinística.
+  // Formato: "PUREN C1V2" — sucursal corta + caja + vendedor (número de rol).
+  const SUCURSAL_SHORT = { T1:'PUREN', T2:'LEBU', B1:'BOD-A', B2:'BOD-B', B3:'BOD-C', WEB:'WEB', MAY:'MAYORISTA' };
+
+  // Canales digitales — se mezclan determinísticamente entre las ventas mock
+  const _CANAL_WEB = 'WEB';
+  const _CANAL_MAY = 'MAY';
+
+  function getOrigenVenta(v, idx){
+    if(v.origen) return v.origen;
+    // ~10% Web, ~8% Mayorista, resto sucursales
+    if(idx % 10 === 4) return { sucursalId: _CANAL_WEB };
+    if(idx % 13 === 7) return { sucursalId: _CANAL_MAY };
+    const sId  = (idx % 3 === 1) ? 'T2' : 'T1';
+    const caja = ((idx % 2) + 1);
+    const vend = ((idx % 3) + 1);
+    return { sucursalId: sId, caja, vendedorNum: vend };
+  }
+
+  function fmtOrigen(o){
+    if(!o) return '—';
+    if(o.sucursalId === _CANAL_WEB) return '__WEB__';
+    if(o.sucursalId === _CANAL_MAY) return '__MAY__';
+    const short = SUCURSAL_SHORT[o.sucursalId] || o.sucursalId;
+    return `${short} C${o.caja}V${o.vendedorNum}`;
+  }
+
+  // Renderiza chip de origen — usado en la tabla del diario
+  function renderOrigenChip(o){
+    if(!o) return '<span style="color:var(--muted)">—</span>';
+    if(o.sucursalId === _CANAL_WEB)
+      return `<span class="origen-chip" style="background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE;">🌐 Web</span>`;
+    if(o.sucursalId === _CANAL_MAY)
+      return `<span class="origen-chip" style="background:#F5F3FF;color:#6D28D9;border-color:#DDD6FE;">📦 Mayorista</span>`;
+    const short = SUCURSAL_SHORT[o.sucursalId] || o.sucursalId;
+    return `<span class="origen-chip">${short} C${o.caja}V${o.vendedorNum}</span>`;
+  }
+
+  // ===================== SOLICITUDES PENDIENTES (notificaciones) =====================
+  // modulo: 'caja' | 'inventario' | 'egresos'
+  // subseccion: 'diario' | 'mermas' | 'egreso'
+  // ruta: texto legible "Caja → Diario de Ventas"
+  let SOLICITUDES_PENDIENTES = [
+    {id:'SOL-001', tipo:'anulacion', ventaId:'V2026-0035',
+     motivo:'Error en precio cobrado al cliente',
+     solicitadoPor:'U002', nombreSolicitante:'Rosa Flores',
+     fecha:new Date('2026-07-16T14:00:00'), estado:'pendiente',
+     modulo:'caja', subseccion:'diario',
+     ruta:'Caja → Diario de Ventas'},
+    {id:'SOL-002', tipo:'merma',
+     productoSku:'CAL-D3S-005', productoNombre:'D3SI Outdoor Provincia Marine T.38', qty:1,
+     motivo:'Producto dañado en bodega — humedad',
+     solicitadoPor:'U003', nombreSolicitante:'Carlos Fuentes',
+     fecha:new Date('2026-07-15T09:30:00'), estado:'pendiente',
+     modulo:'inventario', subseccion:'mermas',
+     ruta:'Inventario → Mermas'},
+  ];
+
+  // Mapa de subsección → función de navegación
+  const SUBSECCION_NAV = {
+    diario:   ()=>{ document.querySelector('.nav-item[data-view="caja"]')?.click(); },
+    mermas:   ()=>{ document.querySelector('.nav-item[data-view="inventario"]')?.click(); },
+    egreso:   ()=>{ document.querySelector('.nav-item[data-view="egresos"]')?.click(); },
+  };
+
+  function countSolicitudesPendientes(modulo){
+    if(modulo) return SOLICITUDES_PENDIENTES.filter(s=>s.estado==='pendiente' && s.modulo===modulo).length;
+    return SOLICITUDES_PENDIENTES.filter(s=>s.estado==='pendiente').length;
+  }
+
+  function renderSidebarBadges(){
+    if(!isAdmin() && !isGerente()) return;
+    const badgeMods = ['caja','inventario','egresos'];
+    badgeMods.forEach(mod=>{
+      const n = countSolicitudesPendientes(mod);
+      const navEl = document.querySelector(`.nav-item[data-view="${mod}"]`);
+      if(!navEl) return;
+      navEl.querySelector('.notif-badge')?.remove();
+      if(n > 0){
+        const badge = document.createElement('span');
+        badge.className = 'notif-badge';
+        badge.textContent = n;
+        navEl.appendChild(badge);
+      }
+    });
+    const total = countSolicitudesPendientes();
+    const globalBadge = document.getElementById('globalNotifBadge');
+    if(globalBadge) globalBadge.textContent = total > 0 ? total : '';
+    // Actualizar banners dentro de los módulos si están visibles
+    renderBannerPendientesDiario();
+    renderBannerPendientesInventario();
+    renderBannerPendientesEgresos();
+  }
+
+  function agregarSolicitud(sol){
+    SOLICITUDES_PENDIENTES.unshift({...sol, id:'SOL-'+Date.now(), estado:'pendiente', fecha:new Date()});
+    renderSidebarBadges();
+  }
+
+  window.resolverSolicitud = function(id, accion){
+    const sol = SOLICITUDES_PENDIENTES.find(s=>s.id===id);
+    if(!sol) return;
+    sol.estado = accion;
+    if(accion==='aprobada' && sol.tipo==='anulacion'){
+      const v = VENTAS_DIARIO.find(x=>x.id===sol.ventaId);
+      if(v) v.estado = 'anulado';
+    }
+    renderSidebarBadges();
+    renderDiario();
+    renderPanelNotificaciones();
+    showToast(accion==='aprobada' ? '✅ Solicitud aprobada' : '✕ Solicitud rechazada', accion==='aprobada'?'ok':'err');
+  };
+
+  // Navegar al ítem exacto desde el panel
+  window.irASolicitud = function(id){
+    const sol = SOLICITUDES_PENDIENTES.find(s=>s.id===id);
+    if(!sol) return;
+    document.getElementById('modalNotificaciones').style.display = 'none';
+    // Navegar al módulo/subsección correcta
+    const nav = SUBSECCION_NAV[sol.subseccion];
+    if(nav) nav();
+    // Esperar render y luego hacer scroll + highlight al ítem
+    setTimeout(()=>{
+      if(sol.tipo==='anulacion' && sol.ventaId){
+        const row = document.getElementById('diario-row-'+sol.ventaId);
+        if(row){
+          row.scrollIntoView({behavior:'smooth', block:'center'});
+          row.classList.add('sol-highlight');
+          setTimeout(()=>row.classList.remove('sol-highlight'), 3000);
+        }
+      }
+    }, 200);
+  };
+
+  window.openPanelNotificaciones = function(){
+    document.getElementById('modalNotificaciones').style.display = 'flex';
+    renderPanelNotificaciones();
+  };
+
+  // ---- Banner genérico de solicitudes pendientes para cualquier módulo ----
+  function _renderBannerGenerico(bannerId, subsecciones, labelModulo){
+    const banner = document.getElementById(bannerId);
+    if(!banner) return;
+    if(!isAdmin() && !isGerente()){ banner.style.display='none'; return; }
+    const sols = SOLICITUDES_PENDIENTES.filter(s=>s.estado==='pendiente' && subsecciones.includes(s.subseccion));
+    if(!sols.length){ banner.style.display='none'; return; }
+    banner.style.display = 'block';
+    banner.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span style="font-size:15px;">⚠️</span>
+        <span style="font-size:12.5px;font-weight:700;color:#92400E;">
+          ${sols.length} solicitud${sols.length>1?'es':''} pendiente${sols.length>1?'s':''} en ${labelModulo}
+        </span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${sols.map(s=>{
+            const etiqueta = s.tipo==='anulacion' ? `🚫 ${s.ventaId}`
+                           : s.tipo==='merma'     ? `📦 Merma — ${(s.productoNombre||'').split(' ').slice(0,3).join(' ')}…`
+                           : `📋 ${s.id}`;
+            return `<button onclick="irASolicitud('${s.id}')"
+              style="font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:8px;
+                     border:1.5px solid #D97706;background:#FEF3C7;color:#92400E;cursor:pointer;">
+              ${etiqueta} — ir ↓
+            </button>`;
+          }).join('')}
+        </div>
+        <span style="margin-left:auto;font-size:11px;color:#B45309;">
+          Aprueba o rechaza desde 🔔 o directamente aquí ↓
+        </span>
+      </div>`;
+  }
+
+  function renderBannerPendientesDiario(){
+    _renderBannerGenerico('diariBannerPendientes', ['diario'], 'el Diario de Ventas');
+  }
+  function renderBannerPendientesInventario(){
+    _renderBannerGenerico('invBannerPendientes', ['mermas','transferencias'], 'Inventario');
+  }
+  function renderBannerPendientesEgresos(){
+    _renderBannerGenerico('egresosBannerPendientes', ['egreso'], 'Egresos');
+  }
+
+  function renderPanelNotificaciones(){
+    const pendientes = SOLICITUDES_PENDIENTES.filter(s=>s.estado==='pendiente');
+    const resueltas  = SOLICITUDES_PENDIENTES.filter(s=>s.estado!=='pendiente').slice(0,5);
+    const fmtFecha   = d => new Date(d).toLocaleDateString('es-CL',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+
+    const cardSol = (s, resuelta=false) => {
+      const icon = s.tipo==='anulacion' ? '🚫' : s.tipo==='merma' ? '📦' : '📋';
+      const titulo = s.tipo==='anulacion'
+        ? `Anulación · ${s.ventaId}`
+        : `Merma · ${s.productoNombre||''}${s.qty?' ×'+s.qty:''}`;
+      const colorBar = resuelta ? (s.estado==='aprobada'?'#BBF7D0':'#FECACA') : '#FDE68A';
+      const estadoLabel = resuelta ? (s.estado==='aprobada'?'✓ Aprobada':'✕ Rechazada') : '⚠️ Pendiente';
+      return `
+        <div style="border:1.5px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:10px;background:#fff;">
+          <div style="display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-left:4px solid ${colorBar};">
+            <span style="font-size:18px;margin-top:1px;">${icon}</span>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:13px;font-weight:800;color:var(--ink);">${titulo}</div>
+              <!-- Ruta de navegación -->
+              <div style="font-size:10.5px;font-weight:700;color:#6D28D9;margin-top:3px;letter-spacing:.02em;">
+                📍 ${s.ruta||s.modulo}
+              </div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">
+                Solicita: <b>${s.nombreSolicitante}</b> · ${fmtFecha(s.fecha)}
+              </div>
+              <div style="font-size:12px;color:#374151;margin-top:4px;font-style:italic;">"${s.motivo}"</div>
+            </div>
+            <span style="font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;
+                         background:${colorBar};color:#374151;white-space:nowrap;">${estadoLabel}</span>
+          </div>
+          ${!resuelta ? `
+          <div style="display:flex;gap:6px;padding:10px 14px;border-top:1px solid var(--border);background:#FAFAFA;">
+            <button onclick="irASolicitud('${s.id}')"
+              style="padding:7px 10px;border:1.5px solid #7C3AED;border-radius:8px;background:#fff;
+                     color:#7C3AED;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;">
+              🔍 Ir al ítem
+            </button>
+            <button onclick="resolverSolicitud('${s.id}','aprobada')"
+              style="flex:1;padding:7px;border:none;border-radius:8px;background:#16A34A;
+                     color:#fff;font-size:12px;font-weight:700;cursor:pointer;">✓ Aprobar</button>
+            <button onclick="resolverSolicitud('${s.id}','rechazada')"
+              style="flex:1;padding:7px;border:1.5px solid #DC2626;border-radius:8px;
+                     background:#fff;color:#DC2626;font-size:12px;font-weight:700;cursor:pointer;">✕ Rechazar</button>
+          </div>` : ''}
+        </div>`;
+    };
+
+    const content = document.getElementById('notifContent');
+    if(!content) return;
+    content.innerHTML = `
+      <div style="font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.05em;
+                  text-transform:uppercase;margin-bottom:12px;">
+        Pendientes (${pendientes.length})
+      </div>
+      ${pendientes.length
+        ? pendientes.map(s=>cardSol(s)).join('')
+        : '<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px;">✅ Sin solicitudes pendientes</div>'}
+      ${resueltas.length ? `
+        <div style="font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.05em;
+                    text-transform:uppercase;margin:20px 0 12px;">Recientes resueltas</div>
+        ${resueltas.map(s=>cardSol(s,true)).join('')}
+      ` : ''}`;
+  }
 
   // ===================== DESCUENTOS CONFIGURADOS =====================
   // Los descuentos pre-configurados en Inventario → Descuentos
@@ -3018,17 +3613,35 @@
     if(!contenedor) return;
 
     let ventas = VENTAS_DIARIO.slice();
+
+    // Filtro por canal de venta
+    if(typeof SUCURSAL_FILTRO !== 'undefined' && SUCURSAL_FILTRO !== 'todas'){
+      ventas = ventas.filter((v, idx) => {
+        const o = getOrigenVenta(v, idx);
+        return o && o.sucursalId === SUCURSAL_FILTRO;
+      });
+    }
+
     if(q){
-      ventas = ventas.filter(v=>
-        v.tipoPago.includes(q) ||
-        v.estado.includes(q) ||
-        v.id.toLowerCase().includes(q) ||
-        v.items.some(i=>
-          i.nombre.toLowerCase().includes(q) ||
-          i.sku.includes(q) ||
-          i.talla.toLowerCase().includes(q)
-        )
-      );
+      ventas = ventas.filter((v,idx)=>{
+        const o = getOrigenVenta(v,idx);
+        // Texto de búsqueda legible para WEB/MAY
+        let origenStr = '';
+        if(o){
+          if(o.sucursalId === _CANAL_WEB) origenStr = 'web';
+          else if(o.sucursalId === _CANAL_MAY) origenStr = 'mayorista';
+          else origenStr = fmtOrigen(o).toLowerCase();
+        }
+        return v.tipoPago.includes(q) ||
+          v.estado.includes(q) ||
+          v.id.toLowerCase().includes(q) ||
+          origenStr.includes(q) ||
+          v.items.some(i=>
+            i.nombre.toLowerCase().includes(q) ||
+            i.sku.includes(q) ||
+            i.talla.toLowerCase().includes(q)
+          );
+      });
     }
 
     if(!ventas.length){ contenedor.innerHTML = '<div style="text-align:center; padding:32px; color:var(--muted); font-size:13px;">Sin ventas que coincidan con la búsqueda.</div>'; return; }
@@ -3037,34 +3650,59 @@
     let html = '';
     let lastMes = '', lastDia = '';
 
-    ventas.forEach(v=>{
+    ventas.forEach((v, idx)=>{
       const f   = v.fecha;
       const mes = `${MESES_ES[f.getMonth()]} ${f.getFullYear()}`;
       const dia = `${DIAS_ES[f.getDay()]} ${f.getDate()} de ${MESES_ES[f.getMonth()]}`;
       const hora = f.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});
+      const origen      = getOrigenVenta(v, idx);
+      const origenChip  = renderOrigenChip(origen);
 
       if(mes !== lastMes){
         if(lastMes) html += '</tbody></table>';
         html += `<div class="diario-mes-bar">📅 ${mes}</div>`;
-        html += `<table class="diario-table"><thead><tr><th>Hora</th><th>Productos</th><th>Tipo de pago</th><th>Total</th><th>Estado</th><th></th></tr></thead><tbody>`;
+        html += `<table class="diario-table"><thead><tr><th>Hora</th><th>Origen</th><th>Productos</th><th>Tipo de pago</th><th>Total</th><th>Estado</th><th></th></tr></thead><tbody>`;
         lastMes = mes; lastDia = '';
       }
       if(dia !== lastDia){
-        html += `<tr><td colspan="6" style="padding:0;"><div class="diario-dia-bar"><span class="diario-dia-label">${dia}</span></div></td></tr>`;
+        html += `<tr><td colspan="7" style="padding:0;"><div class="diario-dia-bar"><span class="diario-dia-label">${dia}</span></div></td></tr>`;
         lastDia = dia;
       }
 
       const prodHtml = v.items.map(i=>`<div class="diario-prod-list">${i.nombre} <span class="diario-prod-meta">T.${i.talla}${i.qty>1?' ×'+i.qty:''}</span></div>`).join('');
       const pagoClass = v.tipoPago==='efectivo'?'efectivo':v.tipoPago==='debito'?'debito':'credito';
       const pagoBadge = v.tipoPago==='efectivo'?'💵 Efectivo':v.tipoPago==='debito'?'💳 Débito':'💳 Crédito';
-      const estadoBadge = `<span class="diario-estado-badge ${v.estado}">${v.estado==='pagado'?'Pagado':'Anulado'}</span>`;
 
-      html += `<tr>
+      // Solicitud pendiente asociada a esta venta
+      const solPend = SOLICITUDES_PENDIENTES.find(s=>s.estado==='pendiente' && s.ventaId===v.id);
+      const tieneSolicitud = !!solPend;
+      const estadoBadge = tieneSolicitud
+        ? `<div style="display:flex;flex-direction:column;gap:3px;">
+             <span class="diario-estado-badge ${v.estado}">${v.estado==='pagado'?'Pagado':'Anulado'}</span>
+             <span style="font-size:10px;font-weight:800;color:#B45309;letter-spacing:.02em;">⚠️ PENDIENTE APROBACIÓN</span>
+           </div>`
+        : `<span class="diario-estado-badge ${v.estado}">${v.estado==='pagado'?'Pagado':'Anulado'}</span>`;
+
+      // Acciones rápidas en fila si hay solicitud pendiente (solo Admin/Gerente)
+      const accionesRapidasSol = (tieneSolicitud && (isAdmin()||isGerente())) ? `
+        <div style="display:flex;gap:4px;margin-top:6px;">
+          <button onclick="resolverSolicitud('${solPend.id}','aprobada')"
+            style="font-size:10.5px;font-weight:700;padding:3px 8px;border:none;border-radius:6px;
+                   background:#16A34A;color:#fff;cursor:pointer;">✓ Aprobar</button>
+          <button onclick="resolverSolicitud('${solPend.id}','rechazada')"
+            style="font-size:10.5px;font-weight:700;padding:3px 8px;border:1.5px solid #DC2626;
+                   border-radius:6px;background:#fff;color:#DC2626;cursor:pointer;">✕ Rechazar</button>
+        </div>` : '';
+
+      const trClass = tieneSolicitud ? ' class="diario-row-pendiente"' : '';
+
+      html += `<tr id="diario-row-${v.id}"${trClass}>
         <td style="white-space:nowrap; color:var(--muted); font-size:11.5px;">${hora}</td>
+        <td>${origenChip}</td>
         <td>${prodHtml}</td>
         <td><span class="diario-pago-badge ${pagoClass}">${pagoBadge}</span></td>
         <td style="font-weight:700;">${fmtPeso(v.total)}</td>
-        <td>${estadoBadge}</td>
+        <td>${estadoBadge}${accionesRapidasSol}</td>
         <td>
           <div class="accion-wrap">
             <button class="btn-kebab" onclick="toggleDiarioMenu('${v.id}')">⋯</button>
@@ -3079,6 +3717,8 @@
     });
     if(lastMes) html += '</tbody></table>';
     contenedor.innerHTML = html;
+    // Renderizar banner de pendientes encima del diario
+    renderBannerPendientesDiario();
   };
 
   window.toggleDiarioMenu = function(id){
@@ -3088,10 +3728,25 @@
   document.addEventListener('click', e=>{ if(!e.target.closest('.accion-wrap')) document.querySelectorAll('.accion-menu.open').forEach(m=>m.classList.remove('open')); });
 
   window.diarioAnular = function(id){
-    const v = VENTAS_DIARIO.find(x=>x.id===id);
-    if(v && v.estado!=='anulado') v.estado = 'anulado';
     document.querySelectorAll('.accion-menu.open').forEach(m=>m.classList.remove('open'));
-    renderDiario();
+    const v = VENTAS_DIARIO.find(x=>x.id===id);
+    if(!v || v.estado==='anulado') return;
+    // Admin/Gerente anulan directo; otros roles crean solicitud
+    if(isAdmin() || isGerente()){
+      v.estado = 'anulado';
+      renderDiario();
+      showToast('✅ Venta anulada', 'ok');
+    } else {
+      const motivo = prompt(`Motivo de anulación para ${id}:`);
+      if(!motivo) return;
+      const usr = USUARIOS_MOCK.find(u=>u.id===USUARIO_ACTUAL.id) || USUARIO_ACTUAL;
+      agregarSolicitud({
+        tipo:'anulacion', ventaId:id, motivo, modulo:'caja',
+        solicitadoPor: USUARIO_ACTUAL.id,
+        nombreSolicitante: usr.nombre || 'Usuario'
+      });
+      showToast('⚠️ Solicitud de anulación enviada a Administración', 'warn');
+    }
   };
 
   // ===================== CONFIG_EMPRESA — fuente única de verdad =====================
@@ -3106,6 +3761,8 @@
     email: 'alejandro.contreras@d3si.cl',
     logo: null,   // base64 tras subir imagen
     m2: 500,
+    // Operativos mensuales — se editan directo en Caja por Admin/Gerente
+    metaMensual: 30000000,
     diasHabiles: 22,
     bancos: [
       {nombre:'Banco Chile',  tipo:'Cta Cte', numero:'144 032 6403', titular:'D3SI SpA', rut:'77.058.146-K', email:'alejandro.contreras@d3si.cl'},
@@ -3117,26 +3774,42 @@
   };
 
   // ===================== DEFINICIÓN DE ROLES =====================
+  // TODOS los módulos disponibles en la app
+  const TODOS_MODULOS = ['caja','inventario','comercial','egresos','kpis','resultados','prebalance','informes','configuracion'];
+
   const ROL_PERMISOS = {
     gerente:  { label:'Gerente',   color:'#1E3A5F', bg:'#EFF6FF',
-      modulos:['caja','inventario','comercial','egresos','kpis','resultados','prebalance','configuracion'],
+      modulos: TODOS_MODULOS,   // ve todo
       verCostos:true, editarUsuarios:true, modificarPrecios:true, badgesGerente:true, soloLectura:false },
     admin:    { label:'Admin',     color:'#5B21B6', bg:'#F5F3FF',
-      modulos:['caja','inventario','comercial','egresos','kpis','resultados','prebalance','configuracion'],
+      modulos: TODOS_MODULOS,   // ve todo
       verCostos:true, editarUsuarios:false, modificarPrecios:false, badgesGerente:false, soloLectura:false },
+    cajero:   { label:'Cajero',    color:'#0F766E', bg:'#CCFBF1',
+      modulos:['caja','inventario','comercial'],
+      verCostos:false, editarUsuarios:false, modificarPrecios:false, badgesGerente:false, soloLectura:false },
     vendedor: { label:'Vendedor',  color:'#0E7490', bg:'#ECFEFF',
-      modulos:['caja','inventario','comercial','kpis','egresos'],
+      modulos:['caja','inventario','comercial'],
       verCostos:false, editarUsuarios:false, modificarPrecios:false, badgesGerente:false, soloLectura:false },
     contador: { label:'Contador',  color:'#B45309', bg:'#FFFBEB',
-      modulos:['inventario','egresos','kpis','resultados','prebalance'],
-      verCostos:false, editarUsuarios:false, modificarPrecios:false, badgesGerente:false, soloLectura:false },
+      modulos: TODOS_MODULOS,   // lectura universal + edición Pre-Balance + ingreso Egresos
+      verCostos:true, editarUsuarios:false, modificarPrecios:false, badgesGerente:false, soloLectura:false,
+      soloLecturaExcepto:['prebalance','egresos'] },  // puede actuar solo en estos dos
     bodeguero:{ label:'Bodeguero', color:'#15803D', bg:'#F0FDF4',
       modulos:['inventario'],
       verCostos:true, editarUsuarios:false, modificarPrecios:false, badgesGerente:false, soloLectura:false },
     auditor:  { label:'Auditor',   color:'#6B7280', bg:'#F9FAFB',
-      modulos:['caja','inventario','comercial','egresos','kpis','resultados','prebalance','configuracion'],
+      modulos: TODOS_MODULOS,   // lectura universal sin excepciones
       verCostos:true, editarUsuarios:false, modificarPrecios:false, badgesGerente:false, soloLectura:true },
   };
+
+  // Devuelve los módulos a los que el rol actual tiene acceso
+  function modulosPermitidos(){
+    const rol = CONFIG_EMPRESA?.usuarioActual?.rol || 'gerente';
+    return ROL_PERMISOS[rol]?.modulos || TODOS_MODULOS;
+  }
+  function rolPuedeVerModulo(view){
+    return modulosPermitidos().includes(view) || ['caja'].includes(view); // caja siempre como fallback
+  }
 
   const MODULOS_LABELS = {
     caja:'Caja', inventario:'Inventario', comercial:'Comercial',
@@ -3148,7 +3821,7 @@
     { id:'U001', nombre:'Alejandro Contreras', rut:'17.234.567-8',
       domicilio:'Almargo 593, Purén', email:'alejandro.contreras@d3si.cl',
       telefono:'+56 9 8765 4321', fechaInicio:'2020-01-15', fechaNacimiento:'1990-07-16', tipoContrato:'indefinido', /* cumple mañana 16-jul */
-      rol:'gerente', activo:true, encendido:true, modulosExtra:[],
+      rol:'gerente', sucursales:['T1','T2'], sucursalPrincipal:'T1', activo:true, encendido:true, modulosExtra:[],
       permisos:{ aplicarDescuento:true, solicitarAnulacion:true, crearCotizacion:true,
         ingresarEgreso:true, registrarMerma:true, exportarInformes:true, borrarRegistros:true },
       descuentoMaxPct:25, historial:[
@@ -3157,7 +3830,7 @@
     { id:'U002', nombre:'Rosa Flores', rut:'15.432.876-5',
       domicilio:'Los Aromos 234, Purén', email:'rosa.flores@desiavocco.cl',
       telefono:'+56 9 7654 3210', fechaInicio:'2022-06-01', fechaNacimiento:'1995-07-15', tipoContrato:'indefinido', /* cumple hoy 15-jul */
-      rol:'vendedor', activo:true, encendido:true, modulosExtra:[],
+      rol:'vendedor', sucursales:['T2'], sucursalPrincipal:'T2', activo:true, encendido:true, modulosExtra:[],
       permisos:{ aplicarDescuento:true, solicitarAnulacion:true, crearCotizacion:true,
         ingresarEgreso:true, registrarMerma:true, exportarInformes:false, borrarRegistros:false },
       descuentoMaxPct:15, historial:[
@@ -3167,16 +3840,25 @@
     { id:'U003', nombre:'Carlos Fuentes', rut:'14.321.765-4',
       domicilio:'Villa Ñancul 45, Purén', email:'carlos.f@desiavocco.cl',
       telefono:'+56 9 6543 2109', fechaInicio:'2021-03-15', fechaNacimiento:'1988-03-22', tipoContrato:'plazo-fijo',
-      rol:'bodeguero', activo:true, encendido:false, modulosExtra:[],
+      rol:'bodeguero', sucursales:['B1','B2'], sucursalPrincipal:'B1', activo:true, encendido:false, modulosExtra:[],
       permisos:{ aplicarDescuento:false, solicitarAnulacion:false, crearCotizacion:false,
         ingresarEgreso:false, registrarMerma:true, exportarInformes:false, borrarRegistros:false },
       descuentoMaxPct:0, historial:[
         {fecha:'2021-03-15T09:00:00', tipo:'inicio', evento:'Incorporación al equipo', detalle:'Inicio contrato plazo fijo como Bodeguero. Encargado de inventario y despacho.', por:'Alejandro Contreras'},
       ] },
+    { id:'U006', nombre:'Pedro Espinoza', rut:'18.765.432-1',
+      domicilio:'Villa El Roble 22, Purén', email:'pedro.e@desiavocco.cl',
+      telefono:'+56 9 3210 9876', fechaInicio:'2025-03-01', fechaNacimiento:'1998-04-14', tipoContrato:'indefinido',
+      rol:'cajero', sucursales:['T1'], sucursalPrincipal:'T1', activo:true, encendido:true, modulosExtra:[],
+      permisos:{ aplicarDescuento:false, solicitarAnulacion:true, crearCotizacion:false,
+        ingresarEgreso:false, registrarMerma:false, exportarInformes:false, borrarRegistros:false },
+      descuentoMaxPct:0, historial:[
+        {fecha:'2025-03-01T09:00:00', tipo:'inicio', evento:'Incorporación al equipo', detalle:'Inicio contrato indefinido. Rol: Cajero en Tienda Central Purén.', por:'Alejandro Contreras'},
+      ] },
     { id:'U005', nombre:'Ramón Flores', rut:'13.876.543-2',
       domicilio:'Los Boldos 12, Purén', email:'ramon.f@desiavocco.cl',
       telefono:'+56 9 4321 0987', fechaInicio:'2021-08-01', fechaNacimiento:'1992-11-05', tipoContrato:'plazo-fijo',
-      rol:'vendedor', activo:false, modulosExtra:[],
+      rol:'vendedor', sucursales:['T1'], sucursalPrincipal:'T1', activo:false, modulosExtra:[],
       permisos:{ aplicarDescuento:true, solicitarAnulacion:true, crearCotizacion:true,
         ingresarEgreso:false, registrarMerma:false, exportarInformes:false, borrarRegistros:false },
       descuentoMaxPct:10,
@@ -3221,6 +3903,17 @@
       item.classList.add('active');
       const view = item.dataset.view;
 
+      // ---- Verificación de acceso por rol ----
+      const moduloReal = VIEW_ALIAS_REV[view] || view;
+      if(!rolPuedeVerModulo(moduloReal)){
+        ocultarSinPermisos(); // limpiar por si acaso
+        mostrarSinPermisos(moduloReal);
+        document.getElementById('filterbarCaja').style.display = 'none';
+        return; // no continuar con el renderizado normal
+      }
+      ocultarSinPermisos();
+      cajaBrujulaCerrar(); // siempre colapsar al cambiar de módulo
+
       // Ocultar todas las vistas normales
       ALL_VIEWS.forEach(v=>{
         const el = document.getElementById('view-'+v);
@@ -3232,7 +3925,7 @@
       if(target) target.style.display = 'block';
 
       document.getElementById('filterbarCaja').style.display = view==='caja' ? 'flex':'none';
-      if(view==='caja') renderBdayCaja();
+      if(view==='caja'){ renderBdayCaja(); renderCajaMesGauge(); }
       const txt = TOPBAR_TEXT[view] || TOPBAR_TEXT.caja;
       document.getElementById('topbarTitle').textContent = txt.title;
       document.getElementById('topbarSub').textContent = txt.sub;
@@ -3256,8 +3949,10 @@
           menu.style.display = 'block';
           caret.style.transform = 'rotate(180deg)';
           renderInvSidebarMenu(); renderInvSection(invSeccionActiva);
+          renderBannerPendientesInventario();
         } else {
           renderInvSection(invSeccionActiva);
+          renderBannerPendientesInventario();
         }
       } else if(view==='facturacion'){
         const menu = document.getElementById('facturacionSidebarMenu');
@@ -3283,14 +3978,91 @@
         renderPreBalance();
       } else if(view==='informes'){
         closeAllAccordions();
+      } else if(view==='egresos'){
+        closeAllAccordions();
+        renderBannerPendientesEgresos();
       } else {
         closeAllAccordions();
       }
     });
   });
+  // ===================== CONTROL DE ACCESO POR ROL =====================
+
+  // Mapa data-view → data-view real (comercial en sidebar usa data-view="facturacion")
+  const VIEW_ALIAS = { comercial:'facturacion' };
+  const VIEW_ALIAS_REV = { facturacion:'comercial' };
+
+  function aplicarFiltroSidebar(){
+    const rol = CONFIG_EMPRESA?.usuarioActual?.rol || 'gerente';
+    const rd = ROL_PERMISOS[rol] || {};
+    const permitidos = modulosPermitidos();
+
+    document.querySelectorAll('.nav-item[data-view]').forEach(item=>{
+      const view = item.dataset.view;
+      const modulo = VIEW_ALIAS_REV[view] || view;
+      const permitido = permitidos.includes(modulo);
+      item.style.display = permitido ? '' : 'none';
+      const submenu = document.getElementById(view + 'SidebarMenu');
+      if(submenu && !permitido) submenu.style.display = 'none';
+    });
+
+    // Chip "Solo lectura" en topbar
+    const chip = document.getElementById('topbarReadonlyChip');
+    if(chip) chip.style.display = rd.soloLectura ? 'inline-flex' : 'none';
+  }
+
+  // Pantalla "Sin permisos" mostrada cuando se intenta navegar a un módulo no autorizado
+  function mostrarSinPermisos(view){
+    const rol = CONFIG_EMPRESA?.usuarioActual?.rol || '—';
+    const rd  = ROL_PERMISOS[rol] || {};
+    const label = MODULOS_LABELS[view] || view;
+    // Ocultar todas las vistas
+    TODOS_MODULOS.forEach(v=>{ const el=document.getElementById('view-'+v); if(el) el.style.display='none'; });
+    document.getElementById('view-facturacion') && (document.getElementById('view-facturacion').style.display='none');
+    // Mostrar pantalla de acceso denegado
+    let panel = document.getElementById('view-sin-permisos');
+    if(!panel){
+      panel = document.createElement('div');
+      panel.id = 'view-sin-permisos';
+      document.querySelector('.main').appendChild(panel);
+    }
+    panel.style.display = 'flex';
+    panel.innerHTML = `
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;
+                  height:60vh;text-align:center;gap:16px;">
+        <div style="font-size:52px;line-height:1;">🔒</div>
+        <div style="font-size:22px;font-weight:800;color:var(--ink);">Acceso restringido</div>
+        <div style="font-size:14px;color:var(--muted);max-width:340px;line-height:1.6;">
+          El módulo <b>${label}</b> no está disponible para el rol
+          <span style="display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;
+                       font-weight:700;background:${rd.bg||'#F3F4F6'};color:${rd.color||'#374151'};">
+            ${rd.label||rol}
+          </span>
+        </div>
+        <div style="font-size:12.5px;color:var(--muted);">
+          Contacta al Gerente o Admin si necesitas acceso.
+        </div>
+      </div>`;
+  }
+
+  // Ocultar pantalla de sin-permisos cuando se navega a otra vista
+  function ocultarSinPermisos(){
+    const p = document.getElementById('view-sin-permisos');
+    if(p) p.style.display = 'none';
+  }
+
   // set initial active state
   document.querySelector('.nav-item[data-view="caja"]').classList.add('active');
   renderDiario();
+  renderCajaMesGauge();
+  // Notificaciones, filtro de sidebar y selector de sucursal
+  setTimeout(()=>{
+    aplicarFiltroSidebar();
+    renderSidebarBadges();
+    iniciarSucursalSelector();
+    const campana = document.getElementById('btnCampana');
+    if(campana && (isAdmin() || isGerente())) campana.style.display = 'flex';
+  }, 100);
 
   // ===================== MÓDULO CONFIGURACIÓN =====================
   let cfgSeccionActiva = 'empresa';
@@ -3298,7 +4070,7 @@
 
   const CFG_MENU = [
     {key:'empresa',  icon:'🏢', label:'Empresa'},
-    {key:'tiendas',  icon:'🏪', label:'Tiendas y Bodegas', nuevo:true},
+    {key:'tiendas',  icon:'🏪', label:'Tiendas y Bodegas'},
     {key:'usuarios', icon:'👤', label:'Usuarios'},
     {key:'bancos',   icon:'🏦', label:'Datos Bancarios'},
     {key:'ppm',      icon:'📋', label:'PPM, Impuestos y Utilidades'},
@@ -3392,9 +4164,7 @@
           <div class="cfg-field"><label>Ciudad / Región</label>${v(e.ciudad,'cfgCiudad')}</div>
           <div class="cfg-field"><label>Teléfono</label>${v(e.telefono||'—','cfgTelefono')}</div>
         </div>
-        <div class="cfg-grid2">
-          <div class="cfg-field"><label>Días hábiles / mes (default)</label>${editando ? `<input id="cfgDias" type="number" value="${e.diasHabiles}" style="font-family:var(--mono);">` : `<div class="cfg-val" style="font-family:var(--mono);">${e.diasHabiles} días</div>`}</div>
-        </div>
+        <!-- Días hábiles y Meta mensual se editan en Caja directamente —>
       </div>
       ${editando ? `<div class="cfg-save-row"><button class="cfg-btn-cancel" onclick="cfgModoEdicion=false; renderCfgPanel('empresa')">Cancelar</button><button class="cfg-btn-save" onclick="guardarEmpresa()">Guardar cambios</button></div>` : ''}
     `;
@@ -3554,6 +4324,17 @@
 
     // --- Activos ---
     const activos = USUARIOS_MOCK.filter(u => u.activo);
+    const sucursalChip = u => {
+      if(!ROLES_CON_SUCURSAL.includes(u.rol)) return '';
+      const sids = u.sucursales || [];
+      if(!sids.length) return '<span style="font-size:10.5px;color:#9CA3AF;">Sin sucursal</span>';
+      const nombres = sids.map(sid=>{
+        const t = TIENDAS_BODEGAS.find(x=>x.id===sid);
+        return t ? t.nombre.replace('Tienda ','').replace('Bodega ','') : sid;
+      });
+      return nombres.map(n=>`<span style="display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:8px;background:#F0FDF4;color:#15803D;margin-right:3px;">${n}</span>`).join('');
+    };
+
     const rowsActivos = activos.map(u=>{
       const on = u.encendido !== false;
       return `
@@ -3563,7 +4344,10 @@
           <div style="font-size:11px; color:var(--muted);">${u.rut||''}</div>
         </td>
         <td style="color:var(--muted); font-size:12px;">${u.email}</td>
-        <td>${rolBadge(u.rol)}</td>
+        <td>
+          ${rolBadge(u.rol)}
+          <div style="margin-top:4px;">${sucursalChip(u)}</div>
+        </td>
         <td>${on
           ? '<span style="color:var(--green); font-weight:700; font-size:12px;">● Activo</span>'
           : '<span style="font-size:12px; color:#9CA3AF; font-weight:600;">⏸ Pausado</span>'}</td>
@@ -3607,8 +4391,9 @@
     const rolesDesc = [
       {r:'gerente',  d:'Todo el acceso + modificar precios de costo + autorizar solicitudes + badges de aprobación'},
       {r:'admin',    d:'Acceso completo excepto precios de costo y gestión de usuarios. Autoriza transferencias y anulaciones'},
+      {r:'cajero',   d:'POS completo, cobro y diario de ventas de su sucursal. Puede solicitar anulaciones. Sin acceso a costos ni reportes financieros'},
       {r:'vendedor', d:'Caja, Comercial, Inventario (sin costos), KPI\'s, Egresos. Puede solicitar anulaciones y transferencias'},
-      {r:'contador', d:'Inventario (sin costos, solo lectura), Egresos, KPI\'s, Estado de Resultados, Pre-Balance'},
+      {r:'contador', d:'Inventario (solo lectura sin costos), Egresos (requiere aprobación), KPI\'s, Estado de Resultados, Pre-Balance (puede editar)'},
       {r:'bodeguero',d:'Inventario completo con costos. Puede registrar mermas y solicitar transferencias'},
       {r:'auditor',  d:'Lee y ve absolutamente todo sin excepción, incluyendo costos. No puede editar nada'},
     ];
@@ -3717,9 +4502,10 @@
     if(!u.activo){ dvBtn.textContent = '✅ Reactivar usuario'; dvBtn.style.background='#F0FDF4'; dvBtn.style.borderColor='#BBF7D0'; dvBtn.style.color='#15803D'; }
     else { dvBtn.textContent='🚫 Registrar desvinculación'; dvBtn.style.background='#FEF2F2'; dvBtn.style.borderColor='#FECACA'; dvBtn.style.color='#B91C1C'; }
 
-    // Tab 2: Rol y módulos
+    // Tab 2: Rol, sucursales y módulos
     usrRenderRolGrid(u.rol);
     usrRenderModulosGrid(u.rol, u.modulosExtra || []);
+    usrRenderSucursalGrid(u.rol, u.sucursales || []);
 
     // Tab 3: Permisos
     const pp = u.permisos || {};
@@ -3748,21 +4534,41 @@
 
   function usrRolShortDesc(r){
     const map = {
-      gerente:'Acceso total + precios de costo + badgees',
-      admin:'Acceso amplio sin precios de costo',
-      vendedor:'Caja, Comercial, Inventario (sin costos)',
-      contador:'Reportes y egresos (sin costos)',
+      gerente:  'Acceso total + precios de costo + badges',
+      admin:    'Acceso amplio sin precios de costo',
+      cajero:   'POS, cobro, diario de ventas · asignado a sucursal',
+      vendedor: 'Caja, Comercial, Inventario (sin costos)',
+      contador: 'Reportes y egresos (sin costos)',
       bodeguero:'Inventario completo con costos',
-      auditor:'Lee todo, no edita nada',
+      auditor:  'Lee todo, no edita nada',
     };
     return map[r] || '';
   }
 
   window.usrSeleccionarRol = function(rol){
-    document.querySelectorAll('.usr-rol-card').forEach(c=>c.classList.remove('selected'));
+    document.querySelectorAll('#usrRolGrid .usr-rol-card').forEach(c=>c.classList.remove('selected'));
     event.currentTarget.classList.add('selected');
     usrRenderModulosGrid(rol, []);
+    usrRenderSucursalGrid(rol, []);
   };
+
+  function usrRenderSucursalGrid(rol, asignadas){
+    const sec  = document.getElementById('usrSucursalSec');
+    const grid = document.getElementById('usrSucursalGrid');
+    if(!sec || !grid) return;
+    const necesita = ROLES_CON_SUCURSAL.includes(rol);
+    sec.style.display = necesita ? 'block' : 'none';
+    if(!necesita) return;
+    grid.innerHTML = TIENDAS_BODEGAS.map(t=>{
+      const checked = asignadas.includes(t.id) ? 'checked' : '';
+      return `<label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding:6px 10px;border:1.5px solid var(--border);border-radius:9px;background:#fff;font-weight:500;color:var(--ink);">
+        <input type="checkbox" name="usrSucursal" value="${t.id}" ${checked} style="accent-color:var(--violet);width:14px;height:14px;">
+        <span style="font-size:16px;">${t.tipo==='tienda'?'🏪':'🏭'}</span>
+        <span>${t.nombre}</span>
+        <span style="font-size:10.5px;color:var(--muted);margin-left:2px;">${t.tipo==='tienda'?'Tienda':'Bodega'}</span>
+      </label>`;
+    }).join('');
+  }
 
   function usrRenderModulosGrid(rol, extras){
     const grid  = document.getElementById('usrModulosGrid');
@@ -3807,11 +4613,19 @@
     u.fechaInicio      = document.getElementById('usrFechaInicio').value;
     u.fechaNacimiento  = document.getElementById('usrFechaNacimiento').value;
     u.tipoContrato     = document.getElementById('usrTipoContrato').value;
-    // Rol (desde la card seleccionada)
-    const selCard = document.querySelector('.usr-rol-card.selected');
-    if(selCard) u.rol = Object.keys(ROL_PERMISOS)[Array.from(document.querySelectorAll('.usr-rol-card')).indexOf(selCard)];
+    // Rol (desde la card seleccionada en el grid de edición)
+    const selCard = document.querySelector('#usrRolGrid .usr-rol-card.selected');
+    if(selCard) u.rol = Object.keys(ROL_PERMISOS)[Array.from(document.querySelectorAll('#usrRolGrid .usr-rol-card')).indexOf(selCard)];
+    // Sucursales asignadas
+    if(ROLES_CON_SUCURSAL.includes(u.rol)){
+      const checks = document.querySelectorAll('input[name="usrSucursal"]:checked');
+      u.sucursales = Array.from(checks).map(c=>c.value);
+      u.sucursalPrincipal = u.sucursales[0] || null;
+    } else {
+      u.sucursales = []; u.sucursalPrincipal = null;
+    }
     // Módulos extra
-    u.modulosExtra = Array.from(document.querySelectorAll('.usr-modulo-item.on')).map(el=>el.id.replace('usrMod-',''));
+    u.modulosExtra = Array.from(document.querySelectorAll('#usrModulosGrid .usr-modulo-item.on')).map(el=>el.id.replace('usrMod-',''));
     // Permisos
     ['aplicarDescuento','solicitarAnulacion','crearCotizacion','registrarMerma','ingresarEgreso','exportarInformes','borrarRegistros'].forEach(p=>{
       const el = document.getElementById('perm-'+p);
@@ -3932,7 +4746,8 @@
   let nwRolSeleccionado = 'vendedor';
 
   // Roles que Admin puede crear (no puede crear gerente/admin/contador/auditor)
-  const ROLES_ADMIN_PUEDE_CREAR = ['vendedor','bodeguero'];
+  const ROLES_ADMIN_PUEDE_CREAR = ['cajero','vendedor','bodeguero'];
+  const ROLES_CON_SUCURSAL      = ['cajero','vendedor','bodeguero']; // requieren asignación de sucursal
 
   window.toggleUsrEncendido = function(id){
     const u = USUARIOS_MOCK.find(x=>x.id===id);
@@ -3970,6 +4785,200 @@
         </div>
       </div>`;
   }
+
+  // ===================== ACORDEÓN BRÚJULA =====================
+  let _brujulaAbierta = false;
+  let _brujulaScrollListener = null;
+
+  window.cajaBrujulaAbrir = function(){
+    if(_brujulaAbierta){ cajaBrujulaCerrar(); return; }
+    _brujulaAbierta = true;
+    const body   = document.getElementById('cajaBrujulaBody');
+    const toggle = document.getElementById('cajaBrujulaToggle');
+    const arrow  = document.getElementById('cajaBrujulaArrow');
+    const hint   = document.getElementById('cajaBrujulaHint');
+    body.style.display   = 'block';
+    toggle.setAttribute('aria-expanded','true');
+    arrow.style.transform = 'rotate(90deg)';
+    hint.textContent = 'Clic fuera para cerrar';
+
+    // Auto-colapso: scroll o clic fuera del acordeón
+    const content = document.querySelector('.content');
+
+    // Scroll: si el usuario baja, cerrar
+    _brujulaScrollListener = () => {
+      if(content.scrollTop > 40) cajaBrujulaCerrar();
+    };
+    content.addEventListener('scroll', _brujulaScrollListener, { passive:true });
+
+    // Clic en el POS o fuera del acordeón
+    setTimeout(()=>{
+      document.addEventListener('click', _brujulaClickOutside, true);
+    }, 100);
+  };
+
+  function _brujulaClickOutside(e){
+    const acordeon = document.getElementById('cajaBrujulaAccordion');
+    if(acordeon && !acordeon.contains(e.target)){
+      cajaBrujulaCerrar();
+    }
+  }
+
+  function cajaBrujulaCerrar(){
+    if(!_brujulaAbierta) return;
+    _brujulaAbierta = false;
+    const body   = document.getElementById('cajaBrujulaBody');
+    const toggle = document.getElementById('cajaBrujulaToggle');
+    const arrow  = document.getElementById('cajaBrujulaArrow');
+    const hint   = document.getElementById('cajaBrujulaHint');
+    if(!body) return;
+    body.style.display = 'none';
+    toggle.setAttribute('aria-expanded','false');
+    arrow.style.transform = 'rotate(0deg)';
+    hint.textContent = 'Ver resumen';
+
+    // Limpiar listeners
+    const content = document.querySelector('.content');
+    if(_brujulaScrollListener) content.removeEventListener('scroll', _brujulaScrollListener);
+    _brujulaScrollListener = null;
+    document.removeEventListener('click', _brujulaClickOutside, true);
+  }
+
+  // Al cambiar de módulo, asegurar que el acordeón se resetea
+  // (cajaBrujulaCerrar se llama también desde el nav click genérico abajo)
+
+  // ===================== GAUGE MENSUAL — Meta + Días Hábiles =====================
+  // Ventas acumuladas del mes actual (suma de VENTAS_DIARIO del mes en curso)
+  function ventasAcumuladasMes(){
+    const ahora = new Date();
+    return VENTAS_DIARIO
+      .filter(v => v.estado !== 'anulado'
+               && v.fecha.getFullYear() === ahora.getFullYear()
+               && v.fecha.getMonth()    === ahora.getMonth())
+      .reduce((s, v) => s + v.total, 0);
+  }
+
+  function renderCajaMesGauge(){
+    const card = document.getElementById('cajaMesGaugeCard');
+    if(!card) return;
+
+    const meta  = CONFIG_EMPRESA.metaMensual  || 30000000;
+    const dias  = CONFIG_EMPRESA.diasHabiles  || 22;
+    const acum  = ventasAcumuladasMes();
+    const pct   = Math.min(acum / meta, 1);
+    const pctTx = (acum / meta * 100).toFixed(1);
+    const color = pct >= 1 ? '#15803D' : pct >= 0.8 ? '#15803D' : pct >= 0.5 ? '#B45309' : '#DC2626';
+
+    // Días transcurridos del mes (hábiles aproximados: días naturales × 5/7)
+    const ahora    = new Date();
+    const diaDelMes = ahora.getDate();
+    const totalDias = new Date(ahora.getFullYear(), ahora.getMonth()+1, 0).getDate();
+    const diasTransc = Math.round(diaDelMes * (dias / totalDias));
+    const promDiario = diasTransc > 0 ? acum / diasTransc : 0;
+    const proyeccion = Math.round(promDiario * dias);
+    const metaDiaria = Math.round(meta / dias);
+    const proyColor  = proyeccion >= meta ? '#15803D' : '#DC2626';
+    const proyArrow  = proyeccion >= meta ? '↑' : '↓';
+
+    // Arco SVG: semicírculo 180°, radio 75, origen (90,95)
+    const ang  = pct * Math.PI;                         // 0..π
+    const x    = 90 - 75 * Math.cos(ang);
+    const y    = 95 - 75 * Math.sin(ang);
+    const large = ang > Math.PI/2 ? 1 : 0;
+
+    const canEdit = isAdmin() || isGerente();
+
+    card.innerHTML = `
+      <div class="gtitle">Ventas del Mes VS Meta</div>
+
+      <!-- SVG gauge -->
+      <svg width="140" height="78" viewBox="0 0 180 100" style="display:block;margin:0 auto;">
+        <path d="M 15 95 A 75 75 0 0 1 165 95" fill="none" stroke="#E5E7EB" stroke-width="14" stroke-linecap="round"/>
+        <path d="M 15 95 A 75 75 0 ${large} 1 ${x.toFixed(1)} ${y.toFixed(1)}"
+              fill="none" stroke="${color}" stroke-width="14" stroke-linecap="round"/>
+      </svg>
+
+      <div class="gauge-num" style="color:${color};">${fmtPeso(acum)}</div>
+
+      <!-- Meta mensual — editable inline -->
+      <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;">
+        <span style="font-size:12px;color:var(--muted);">Meta:</span>
+        <span id="gaugeMetaDisplay" style="font-size:12px;font-weight:700;color:var(--ink);">${fmtPeso(meta)}</span>
+        ${canEdit ? `<button onclick="gaugeEditarMeta()" title="Editar meta"
+          style="background:none;border:none;cursor:pointer;font-size:11px;color:var(--muted);padding:0 2px;">✏️</button>` : ''}
+      </div>
+      <div id="gaugeMetaEdit" style="display:none;margin-top:4px;text-align:center;">
+        <input id="gaugeMetaInput" type="number" value="${meta}"
+          style="width:130px;padding:4px 8px;border:1.5px solid #7C3AED;border-radius:8px;font-size:12px;text-align:center;"
+          onkeydown="if(event.key==='Enter') gaugeGuardarMeta(); if(event.key==='Escape') gaugeCancelarMeta()">
+        <button onclick="gaugeGuardarMeta()"
+          style="margin-left:4px;padding:4px 10px;border:none;border-radius:8px;background:#7C3AED;color:#fff;font-size:11px;font-weight:700;cursor:pointer;">✓</button>
+        <button onclick="gaugeCancelarMeta()"
+          style="padding:4px 8px;border:none;border-radius:8px;background:#F3F4F6;color:#374151;font-size:11px;cursor:pointer;">✕</button>
+      </div>
+
+      <div class="gauge-pct" style="color:${color};margin-top:4px;">${pctTx}% completado</div>
+
+      <!-- Separador -->
+      <div style="border-top:1px solid var(--border);margin:12px 0 10px;"></div>
+
+      <!-- Días hábiles — editable -->
+      <div style="display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:6px;">
+        <span style="font-size:11px;color:var(--muted);">Días hábiles del mes:</span>
+        <span id="gaugeDiasDisplay" style="font-size:11.5px;font-weight:700;color:var(--ink);">${dias}</span>
+        ${canEdit ? `<button onclick="gaugeEditarDias()" title="Editar"
+          style="background:none;border:none;cursor:pointer;font-size:10px;color:var(--muted);padding:0;">✏️</button>` : ''}
+      </div>
+      <div id="gaugeDiasEdit" style="display:none;margin-bottom:8px;text-align:center;">
+        <input id="gaugeDiasInput" type="number" min="1" max="31" value="${dias}"
+          style="width:70px;padding:4px 8px;border:1.5px solid #0E7490;border-radius:8px;font-size:12px;text-align:center;"
+          onkeydown="if(event.key==='Enter') gaugeGuardarDias(); if(event.key==='Escape') gaugeCancelarDias()">
+        <button onclick="gaugeGuardarDias()"
+          style="margin-left:4px;padding:4px 10px;border:none;border-radius:8px;background:#0E7490;color:#fff;font-size:11px;font-weight:700;cursor:pointer;">✓</button>
+        <button onclick="gaugeCancelarDias()"
+          style="padding:4px 8px;border:none;border-radius:8px;background:#F3F4F6;color:#374151;font-size:11px;cursor:pointer;">✕</button>
+      </div>
+
+      <!-- 2 KPIs: meta diaria + proyección -->
+      <div style="display:flex;gap:8px;text-align:center;">
+        <div style="flex:1;background:#F9FAFB;border-radius:8px;padding:8px 6px;">
+          <div style="font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px;">Meta diaria</div>
+          <div style="font-size:13px;font-weight:800;color:var(--ink);">${fmtPeso(metaDiaria)}</div>
+        </div>
+        <div style="flex:1;background:${proyeccion>=meta?'#F0FDF4':'#FEF2F2'};border-radius:8px;padding:8px 6px;">
+          <div style="font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px;">Proyección</div>
+          <div style="font-size:13px;font-weight:800;color:${proyColor};">${proyArrow} ${fmtPeso(proyeccion)}</div>
+        </div>
+      </div>`;
+  }
+
+  window.gaugeEditarMeta = ()=>{
+    document.getElementById('gaugeMetaDisplay').closest('div').style.display='none';
+    document.getElementById('gaugeMetaEdit').style.display='block';
+    document.getElementById('gaugeMetaInput').focus();
+    document.getElementById('gaugeMetaInput').select();
+  };
+  window.gaugeGuardarMeta = ()=>{
+    const v = parseInt(document.getElementById('gaugeMetaInput').value.replace(/\D/g,''));
+    if(v > 0){ CONFIG_EMPRESA.metaMensual = v; }
+    renderCajaMesGauge();
+    showToast('✅ Meta mensual actualizada','ok');
+  };
+  window.gaugeCancelarMeta = ()=>{ renderCajaMesGauge(); };
+
+  window.gaugeEditarDias = ()=>{
+    document.getElementById('gaugeDiasDisplay').closest('div').style.display='none';
+    document.getElementById('gaugeDiasEdit').style.display='block';
+    document.getElementById('gaugeDiasInput').focus();
+    document.getElementById('gaugeDiasInput').select();
+  };
+  window.gaugeGuardarDias = ()=>{
+    const v = parseInt(document.getElementById('gaugeDiasInput').value);
+    if(v > 0 && v <= 31){ CONFIG_EMPRESA.diasHabiles = v; }
+    renderCajaMesGauge();
+    showToast('✅ Días hábiles actualizados','ok');
+  };
+  window.gaugeCancelarDias = ()=>{ renderCajaMesGauge(); };
 
   window.abrirNuevoUsuario = function(){
     // Reset form
@@ -4019,7 +5028,6 @@
 
   window.nwSelRol = function(rol, el){
     nwRolSeleccionado = rol;
-    const rd = ROL_PERMISOS[rol]||{};
     document.querySelectorAll('#nwRolGrid .usr-rol-card').forEach(c=>{
       const cRol = Object.keys(ROL_PERMISOS)[Array.from(document.querySelectorAll('#nwRolGrid .usr-rol-card')).indexOf(c)];
       const cRd  = ROL_PERMISOS[cRol]||{};
@@ -4027,6 +5035,11 @@
       c.style.borderColor  = c===el ? cRd.color : 'var(--border)';
       c.style.background   = c===el ? cRd.bg    : '#fff';
     });
+    // Mostrar/ocultar sección sucursales según rol
+    const sec = document.getElementById('nwSucursalSec');
+    if(sec) sec.style.display = ROLES_CON_SUCURSAL.includes(rol) ? 'block' : 'none';
+    // Desmarcar todas las sucursales al cambiar de rol
+    document.querySelectorAll('input[name="nwSucursal"]').forEach(c=>c.checked=false);
     nwRenderModulos();
     nwRenderPermisos();
   };
@@ -4095,22 +5108,32 @@
       .map(el=>el.id.replace('nwMod-',''))
       .filter(m=>!(ROL_PERMISOS[nwRolSeleccionado]?.modulos||[]).includes(m));
 
+    // Sucursales (solo para roles operativos)
+    let nwSucursales = [], nwSucursalPrincipal = null;
+    if(ROLES_CON_SUCURSAL.includes(nwRolSeleccionado)){
+      const checks = document.querySelectorAll('input[name="nwSucursal"]:checked');
+      nwSucursales = Array.from(checks).map(c=>c.value);
+      nwSucursalPrincipal = nwSucursales[0] || null;
+    }
+
     USUARIOS_MOCK.push({
       id: newId,
       nombre,
       rut,
-      domicilio:        document.getElementById('nwDomicilio').value.trim(),
+      domicilio:          document.getElementById('nwDomicilio').value.trim(),
       email,
-      telefono:         document.getElementById('nwTelefono').value.trim(),
-      fechaInicio:      fecha,
-      fechaNacimiento:  document.getElementById('nwFechaNacimiento').value || undefined,
-      tipoContrato:     document.getElementById('nwTipoContrato').value,
-      rol:              nwRolSeleccionado,
-      activo:           true,
+      telefono:           document.getElementById('nwTelefono').value.trim(),
+      fechaInicio:        fecha,
+      fechaNacimiento:    document.getElementById('nwFechaNacimiento').value || undefined,
+      tipoContrato:       document.getElementById('nwTipoContrato').value,
+      rol:                nwRolSeleccionado,
+      sucursales:         nwSucursales,
+      sucursalPrincipal:  nwSucursalPrincipal,
+      activo:             true,
       modulosExtra,
       permisos,
-      descuentoMaxPct:  parseInt(document.getElementById('nwDescSlider').value)||0,
-      descuentoMaxMonto:parseFloat(document.getElementById('nwDescMonto')?.value||0)||0,
+      descuentoMaxPct:    parseInt(document.getElementById('nwDescSlider').value)||0,
+      descuentoMaxMonto:  parseFloat(document.getElementById('nwDescMonto')?.value||0)||0,
       historial:[{
         fecha:  new Date().toISOString(),
         tipo:   'inicio',
@@ -5813,13 +6836,20 @@
   };
 
   // ---- Transferencias ----
-  const TIENDAS_BODEGAS = [
-    {id:'T1', tipo:'tienda',  nombre:'Tienda Central Purén',    direccion:'Almargo 593, Purén',       m2:120, contacto:'Alejandro Contreras', tel:'+56 9 8765 4321'},
-    {id:'B1', tipo:'bodega',  nombre:'Bodega A — Central',      direccion:'Almargo 595, Purén',       m2:80,  contacto:'Carlos Fuentes',       tel:'+56 9 6543 2109'},
-    {id:'B2', tipo:'bodega',  nombre:'Bodega B — Secundaria',   direccion:'Av. Libertad 210, Purén',  m2:60,  contacto:'Carlos Fuentes',       tel:'+56 9 6543 2109'},
-    {id:'B3', tipo:'bodega',  nombre:'Bodega C — Overflow',     direccion:'Industrial Sur 44, Purén', m2:40,  contacto:'Rosa Flores',          tel:'+56 9 7654 3210'},
-    {id:'T2', tipo:'tienda',  nombre:'Tienda Sucursal Lebu',    direccion:'Av. Zenteno 112, Lebu',    m2:95,  contacto:'Rosa Flores',          tel:'+56 9 7654 3210'},
+  let TIENDAS_BODEGAS = [
+    {id:'T1', tipo:'tienda', nombre:'Tienda Central Purén',   direccion:'Almargo 593, Purén',       m2:120, contacto:'Alejandro Contreras', tel:'+56 9 8765 4321',
+     administrador:'U001', nCajas:2, modoOperativo:'vendedor_cajero',    turnos:'am_pm'},
+    {id:'T2', tipo:'tienda', nombre:'Tienda Sucursal Lebu',   direccion:'Av. Zenteno 112, Lebu',    m2:95,  contacto:'Rosa Flores',          tel:'+56 9 7654 3210',
+     administrador:'U002', nCajas:1, modoOperativo:'caja_centralizada',  turnos:'unico'},
+    {id:'B1', tipo:'bodega', nombre:'Bodega A — Central',     direccion:'Almargo 595, Purén',       m2:80,  contacto:'Carlos Fuentes',       tel:'+56 9 6543 2109',
+     administrador:'U001', nCajas:0, modoOperativo:null, turnos:null},
+    {id:'B2', tipo:'bodega', nombre:'Bodega B — Secundaria',  direccion:'Av. Libertad 210, Purén',  m2:60,  contacto:'Carlos Fuentes',       tel:'+56 9 6543 2109',
+     administrador:'U001', nCajas:0, modoOperativo:null, turnos:null},
+    {id:'B3', tipo:'bodega', nombre:'Bodega C — Overflow',    direccion:'Industrial Sur 44, Purén', m2:40,  contacto:'Rosa Flores',          tel:'+56 9 7654 3210',
+     administrador:'U003', nCajas:0, modoOperativo:null, turnos:null},
   ];
+  const MODO_OP_LABEL = { vendedor_cajero:'Vendedor = Cajero', caja_centralizada:'Caja Centralizada' };
+  const TURNO_LABEL   = { unico:'Turno único', am_pm:'AM – PM', am_tarde_pm:'AM – Tarde – PM' };
 
   let TRANSFERENCIAS_MOCK = [
     {id:'TR-0001', origen:'Bodega A — Central', destino:'Tienda Central Purén', fecha:'15-07-2026', estado:'recibida',    items:[{prod:'D3SI® La Fusta T.40',qty:5}]},
@@ -5909,47 +6939,251 @@
   // ---- Config: Tiendas y Bodegas ----
   function renderCfgTiendas(){
     const canEdit = isAdmin();
-    function renderCard(t){
-      return `<div style="background:#fff; border:1.5px solid var(--border); border-radius:14px; padding:18px 20px;">
-        <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
-          <span style="font-size:20px;">${t.tipo==='tienda'?'🏪':'🏭'}</span>
-          <div>
-            <div style="font-size:13px; font-weight:800; color:var(--ink);">${t.nombre}</div>
-            <div style="font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:10px; display:inline-block; margin-top:2px; ${t.tipo==='tienda'?'background:#EDE9FB;color:#5B21B6;':'background:#F0FDF4;color:#15803D;'}">${t.tipo==='tienda'?'TIENDA':'BODEGA'}</div>
-          </div>
-          ${canEdit?`<button onclick="alert('Editar ${t.nombre}')" style="margin-left:auto; padding:4px 12px; border:1px solid var(--border); border-radius:7px; background:#fff; font-size:12px; font-weight:600; cursor:pointer;">✏️ Editar</button>`:''}
-        </div>
-        <div style="font-size:12.5px; color:var(--muted); display:grid; grid-template-columns:1fr 1fr; gap:6px 16px;">
-          <div><b>Dirección:</b> ${t.direccion}</div>
-          <div><b>Superficie:</b> ${t.m2} m²</div>
-          <div><b>Contacto:</b> ${t.contacto}</div>
-          <div><b>Teléfono:</b> ${t.tel}</div>
-        </div>
-      </div>`;
+
+    function adminNombre(uid){
+      const u = USUARIOS_MOCK.find(x=>x.id===uid);
+      return u ? u.nombre : '—';
     }
+
+    function chip(label, color, bg){
+      return `<span style="display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:10px;background:${bg};color:${color};">${label}</span>`;
+    }
+
+    function renderCard(t){
+      const isTienda = t.tipo==='tienda';
+      const modoChip = isTienda && t.modoOperativo
+        ? (t.modoOperativo==='vendedor_cajero'
+            ? chip('Vendedor = Cajero','#1D4ED8','#DBEAFE')
+            : chip('Caja Centralizada','#7C3AED','#EDE9FE'))
+        : '';
+      const turnoChip = isTienda && t.turnos
+        ? chip(TURNO_LABEL[t.turnos]||t.turnos,'#374151','#F3F4F6')
+        : '';
+      const cajasChip = isTienda && t.nCajas
+        ? chip(`${t.nCajas} ${t.nCajas===1?'caja':'cajas'}`,'#065F46','#D1FAE5')
+        : '';
+
+      return `
+        <div style="background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:18px 20px;">
+          <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;">
+            <span style="font-size:22px;margin-top:1px;">${isTienda?'🏪':'🏭'}</span>
+            <div style="flex:1;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span style="font-size:13.5px;font-weight:800;color:var(--ink);">${t.nombre}</span>
+                ${isTienda ? chip('TIENDA','#5B21B6','#EDE9FB') : chip('BODEGA','#15803D','#F0FDF4')}
+                ${modoChip} ${cajasChip} ${turnoChip}
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin-top:5px;">${t.id}</div>
+            </div>
+            ${canEdit?`<button onclick="abrirModalLocal('${t.id}')" style="flex-shrink:0;padding:5px 13px;border:1px solid var(--border);border-radius:8px;background:#fff;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink);">✏️ Editar</button>`:''}
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;font-size:12.5px;color:var(--muted);">
+            <div><b style="color:var(--ink);">Dirección:</b> ${t.direccion}</div>
+            <div><b style="color:var(--ink);">Superficie:</b> ${t.m2} m²</div>
+            <div><b style="color:var(--ink);">Contacto:</b> ${t.contacto}</div>
+            <div><b style="color:var(--ink);">Teléfono:</b> ${t.tel}</div>
+            ${isTienda?`<div><b style="color:var(--ink);">Administrador:</b> ${adminNombre(t.administrador)}</div>`:''}
+          </div>
+        </div>`;
+    }
+
     const tiendas = TIENDAS_BODEGAS.filter(t=>t.tipo==='tienda');
-    const bodegas  = TIENDAS_BODEGAS.filter(t=>t.tipo==='bodega');
+    const bodegas = TIENDAS_BODEGAS.filter(t=>t.tipo==='bodega');
+    const totalCapacidad = tiendas.reduce((s,t)=>s+(t.nCajas||0),0);
+
     return `
       <div class="cfg-panel-header">
         <div>
           <h2 class="cfg-panel-title">Tiendas y Bodegas</h2>
-          <div class="cfg-panel-sub">Configuración de locales, sucursales y bodegas</div>
+          <div class="cfg-panel-sub">${tiendas.length} tienda(s) · ${totalCapacidad} caja(s) en total · ${bodegas.length} bodega(s)</div>
         </div>
-        ${canEdit?`<button class="cfg-edit-btn" onclick="alert('Agregar local — próximamente')">+ Agregar local</button>`:''}
+        ${canEdit?`<button class="cfg-edit-btn" onclick="abrirModalLocal(null)">+ Agregar local</button>`:''}
       </div>
       <div class="cfg-section">
         <div class="cfg-section-title">Tiendas (${tiendas.length})</div>
-        <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:24px;">
+        <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:24px;">
           ${tiendas.map(renderCard).join('')}
         </div>
       </div>
       <div class="cfg-section">
         <div class="cfg-section-title">Bodegas (${bodegas.length})</div>
-        <div style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex;flex-direction:column;gap:12px;">
           ${bodegas.map(renderCard).join('')}
         </div>
       </div>`;
   }
+
+  // ---- Modal Agregar / Editar Local ----
+  window.abrirModalLocal = function(id){
+    const t = id ? TIENDAS_BODEGAS.find(x=>x.id===id) : null;
+    const titulo = t ? `Editar ${t.nombre}` : 'Agregar local';
+
+    // Generar ID nuevo
+    const nextTiendaNum = TIENDAS_BODEGAS.filter(x=>x.tipo==='tienda').length + 1;
+    const nextBodegaNum = TIENDAS_BODEGAS.filter(x=>x.tipo==='bodega').length + 1;
+
+    const adminOpts = USUARIOS_MOCK
+      .filter(u=>u.activo && ['gerente','admin'].includes(u.rol))
+      .map(u=>`<option value="${u.id}" ${t&&t.administrador===u.id?'selected':''}>${u.nombre} (${u.rol})</option>`)
+      .join('');
+
+    const m = document.getElementById('modalLocalBox');
+    m.innerHTML = `
+      <div class="modal-header">
+        <h2>🏪 ${titulo}</h2>
+        <button class="modal-close" onclick="closeModal('modalLocal')">×</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:0;">
+
+        <!-- Tipo -->
+        <div class="usr-field">
+          <label>Tipo de local</label>
+          <select id="locTipo" onchange="localTipoChange()" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;">
+            <option value="tienda" ${!t||t.tipo==='tienda'?'selected':''}>🏪 Tienda / Sucursal</option>
+            <option value="bodega" ${t&&t.tipo==='bodega'?'selected':''}>🏭 Bodega</option>
+          </select>
+        </div>
+
+        <!-- Nombre -->
+        <div class="usr-field">
+          <label>Nombre del local</label>
+          <input id="locNombre" type="text" placeholder="Ej: Tienda Central Purén" value="${t?t.nombre:''}" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;box-sizing:border-box;">
+        </div>
+
+        <!-- Dirección + Superficie -->
+        <div class="usr-grid2">
+          <div class="usr-field">
+            <label>Dirección</label>
+            <input id="locDireccion" type="text" placeholder="Ej: Almargo 593, Purén" value="${t?t.direccion:''}" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;box-sizing:border-box;">
+          </div>
+          <div class="usr-field">
+            <label>Superficie (m²)</label>
+            <input id="locM2" type="number" min="1" placeholder="Ej: 120" value="${t?t.m2:''}" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;box-sizing:border-box;">
+          </div>
+        </div>
+
+        <!-- Contacto + Teléfono -->
+        <div class="usr-grid2">
+          <div class="usr-field">
+            <label>Contacto</label>
+            <input id="locContacto" type="text" placeholder="Nombre del encargado" value="${t?t.contacto:''}" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;box-sizing:border-box;">
+          </div>
+          <div class="usr-field">
+            <label>Teléfono</label>
+            <input id="locTel" type="text" placeholder="+56 9 XXXX XXXX" value="${t?t.tel:''}" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;box-sizing:border-box;">
+          </div>
+        </div>
+
+        <!-- Sección solo para tiendas -->
+        <div id="locSeccionTienda">
+          <div style="margin:8px 0 14px;border-top:1.5px solid var(--border);padding-top:16px;">
+            <div style="font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.05em;margin-bottom:12px;">CONFIGURACIÓN OPERATIVA</div>
+          </div>
+
+          <!-- Administrador -->
+          <div class="usr-field">
+            <label>Administrador responsable</label>
+            <select id="locAdmin" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;">
+              <option value="">— Sin asignar —</option>
+              ${adminOpts}
+            </select>
+          </div>
+
+          <!-- N° Cajas + Modo operativo -->
+          <div class="usr-grid2">
+            <div class="usr-field">
+              <label>N° de cajas (1–9)</label>
+              <input id="locNCajas" type="number" min="1" max="9" placeholder="Ej: 2" value="${t&&t.nCajas?t.nCajas:''}" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;box-sizing:border-box;">
+            </div>
+            <div class="usr-field">
+              <label>Modo operativo</label>
+              <select id="locModo" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;">
+                <option value="vendedor_cajero" ${!t||t.modoOperativo==='vendedor_cajero'?'selected':''}>Vendedor = Cajero</option>
+                <option value="caja_centralizada" ${t&&t.modoOperativo==='caja_centralizada'?'selected':''}>Caja Centralizada</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Turnos -->
+          <div class="usr-field">
+            <label>Turnos de operación</label>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
+              ${['unico','am_pm','am_tarde_pm'].map(k=>`
+                <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;font-weight:500;color:var(--ink);">
+                  <input type="radio" name="locTurnos" value="${k}" ${(!t&&k==='unico')||(t&&t.turnos===k)?'checked':''} style="accent-color:var(--violet);">
+                  ${TURNO_LABEL[k]}
+                </label>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;padding-top:16px;border-top:1.5px solid var(--border);">
+          <button onclick="closeModal('modalLocal')" style="padding:9px 20px;border:1.5px solid var(--border);border-radius:9px;background:#fff;font-size:13px;font-weight:600;cursor:pointer;">Cancelar</button>
+          <button onclick="guardarLocal('${id||''}')" style="padding:9px 22px;border:none;border-radius:9px;background:var(--violet);color:#fff;font-size:13px;font-weight:700;cursor:pointer;">${t?'Guardar cambios':'Agregar local'}</button>
+        </div>
+      </div>`;
+
+    openModal('modalLocal');
+    localTipoChange();
+  };
+
+  window.localTipoChange = function(){
+    const tipo = document.getElementById('locTipo')?.value;
+    const sec  = document.getElementById('locSeccionTienda');
+    if(sec) sec.style.display = tipo==='tienda' ? 'block' : 'none';
+  };
+
+  window.guardarLocal = function(id){
+    const tipo      = document.getElementById('locTipo').value;
+    const nombre    = document.getElementById('locNombre').value.trim();
+    const direccion = document.getElementById('locDireccion').value.trim();
+    const m2        = parseInt(document.getElementById('locM2').value)||0;
+    const contacto  = document.getElementById('locContacto').value.trim();
+    const tel       = document.getElementById('locTel').value.trim();
+    if(!nombre||!direccion){ alert('Nombre y dirección son obligatorios.'); return; }
+
+    let entry;
+    if(id){
+      entry = TIENDAS_BODEGAS.find(x=>x.id===id);
+      if(!entry) return;
+    } else {
+      const tiendaCount = TIENDAS_BODEGAS.filter(x=>x.tipo==='tienda').length;
+      const bodegaCount = TIENDAS_BODEGAS.filter(x=>x.tipo==='bodega').length;
+      const tiendaMax = 9, bodegaMax = 20;
+      if(tipo==='tienda' && tiendaCount >= tiendaMax){ alert('Máximo 9 tiendas.'); return; }
+      const newId = tipo==='tienda' ? 'T'+(tiendaCount+1) : 'B'+(bodegaCount+1);
+      entry = {id:newId, tipo};
+      TIENDAS_BODEGAS.push(entry);
+    }
+
+    entry.tipo      = tipo;
+    entry.nombre    = nombre;
+    entry.direccion = direccion;
+    entry.m2        = m2;
+    entry.contacto  = contacto;
+    entry.tel       = tel;
+
+    if(tipo==='tienda'){
+      entry.administrador  = document.getElementById('locAdmin').value || null;
+      entry.nCajas         = parseInt(document.getElementById('locNCajas').value)||1;
+      entry.modoOperativo  = document.getElementById('locModo').value;
+      entry.turnos         = document.querySelector('input[name="locTurnos"]:checked')?.value || 'unico';
+    } else {
+      entry.administrador  = null;
+      entry.nCajas         = 0;
+      entry.modoOperativo  = null;
+      entry.turnos         = null;
+    }
+
+    closeModal('modalLocal');
+    renderCfgPanel('tiendas');
+
+    const toast = document.createElement('div');
+    toast.style.cssText='position:fixed;bottom:32px;right:32px;background:#2563EB;color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:700;z-index:9999;box-shadow:0 4px 20px #0004;';
+    toast.textContent = id ? `✅ ${nombre} actualizada` : `✅ ${nombre} agregada`;
+    document.body.appendChild(toast); setTimeout(()=>toast.remove(),3000);
+  };
 
   // -- Modal Nueva Transferencia --
   window.abrirModalTransferencia = function(){

@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AraucoPro · ERP + CRM + POS en 1 solo sistema</title>
+  <meta name="description" content="El único POS chileno que incluye ERP, CRM, Estado de Resultados y Pre-Balance. 1,49% sobre ventas brutas. La tarifa más baja del mercado. Sin módulos escondidos.">
+  <meta property="og:title" content="AraucoPro · Ecosistema de cobro y gestión en 1 solo">
+  <meta property="og:description" content="POS + ERP + CRM integrado. Ferretería, Supermercado y Ropa y Calzado. El sistema más completo de gestión para tu negocio.">
+  <meta property="og:url" content="https://araucopro.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* ── RESET & BASE ───────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+      background: #fff;
+      color: #1F2937;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── TOKENS ─────────────────────────────────────────── */
+    :root {
+      --violet: #3B5B7A;
+      --violet-dark: #1E3A5F;
+      --violet-mid: #4A6F8A;
+      --violet-soft: #EFF6FF;
+      --violet-pale: #F0F7FF;
+      --green: #059669;
+      --green-soft: #D1FAE5;
+      --amber: #D97706;
+      --amber-soft: #FEF3C7;
+      --red: #DC2626;
+      --gray1: #111827;
+      --gray2: #374151;
+      --gray3: #6B7280;
+      --gray4: #9CA3AF;
+      --gray5: #E5E7EB;
+      --gray6: #F9FAFB;
+      --border: #E5E7EB;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+      --shadow-md: 0 4px 16px rgba(0,0,0,.10);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,.14);
+    }
+
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; display: block; }
+    section { padding: 88px 0; }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ── TIPOGRAFÍA ─────────────────────────────────────── */
+    .section-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--violet);
+      background: var(--violet-soft);
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+    h2 {
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--gray1);
+      letter-spacing: -.5px;
+    }
+    h2 .accent { color: var(--violet); }
+    .section-sub {
+      font-size: 17px;
+      color: var(--gray3);
+      margin-top: 12px;
+      max-width: 580px;
+    }
+
+    /* ── BUTTONS ────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: all .18s ease;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--violet);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(59,91,122,.35);
+    }
+    .btn-primary:hover { background: var(--violet-mid); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(59,91,122,.45); }
+    .btn-outline {
+      background: transparent;
+      color: var(--violet);
+      border: 2px solid var(--violet);
+    }
+    .btn-outline:hover { background: var(--violet-soft); }
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(5,150,105,.3);
+    }
+    .btn-green:hover { background: #047857; transform: translateY(-1px); }
+    .btn-lg { padding: 17px 36px; font-size: 16px; border-radius: 14px; }
+
+    /* ── NAVBAR ─────────────────────────────────────────── */
+    #navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 900;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      transition: box-shadow .2s;
+    }
+    #navbar.scrolled { box-shadow: 0 2px 16px rgba(0,0,0,.08); }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      height: 66px;
+      gap: 32px;
+    }
+
+    /* LOGO */
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      color: var(--gray1);
+      flex-shrink: 0;
+    }
+    .logo .arauco { color: var(--gray1); }
+    .logo .pro {
+      color: var(--violet);
+      background: var(--violet-soft);
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-size: 18px;
+    }
+    .logo-icon {
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, var(--violet) 0%, #3D5A47 100%);
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff;
+      font-size: 16px;
+      box-shadow: 0 2px 8px rgba(59,91,122,.3);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 4px;
+      list-style: none;
+      margin-left: auto;
+    }
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--gray2);
+      padding: 6px 14px;
+      border-radius: 8px;
+      transition: background .15s;
+    }
+    .nav-links a:hover { background: var(--gray6); color: var(--gray1); }
+    .nav-cta { display: flex; gap: 10px; align-items: center; }
+
+    /* ── HERO ───────────────────────────────────────────── */
+    #hero {
+      padding: 140px 0 80px;
+      background: linear-gradient(160deg, #fff 0%, var(--violet-pale) 100%);
+      overflow: hidden;
+      position: relative;
+    }
+    #hero::before {
+      content: '';
+      position: absolute;
+      top: -120px; right: -120px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(59,91,122,.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .hero-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--violet-soft);
+      color: var(--violet);
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .hero-label .dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.4;} }
+
+    h1 {
+      font-size: clamp(32px, 4.5vw, 52px);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -1.5px;
+      color: var(--gray1);
+      margin-bottom: 20px;
+    }
+    h1 .accent { color: var(--violet); }
+    h1 .underline {
+      background: linear-gradient(120deg, var(--violet-soft) 0%, var(--violet-soft) 100%);
+      background-repeat: no-repeat;
+      background-size: 100% 40%;
+      background-position: 0 90%;
+    }
+
+    .hero-sub {
+      font-size: 18px;
+      color: var(--gray3);
+      margin-bottom: 32px;
+      max-width: 480px;
+      line-height: 1.65;
+    }
+    .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 40px; }
+
+    .hero-stats {
+      display: flex;
+      gap: 28px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+    }
+    .stat { }
+    .stat-val { font-size: 26px; font-weight: 900; color: var(--gray1); letter-spacing: -1px; }
+    .stat-val .unit { font-size: 16px; font-weight: 600; color: var(--violet); }
+    .stat-lbl { font-size: 12px; color: var(--gray4); margin-top: 2px; }
+
+    /* Hero visual — mock screen */
+    .hero-visual {
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+    .screen-mock {
+      background: #0C1A2E;
+      border-radius: 18px;
+      box-shadow: 0 24px 64px rgba(0,0,0,.28), 0 0 0 1px rgba(255,255,255,.06);
+      padding: 0;
+      width: 100%;
+      max-width: 500px;
+      overflow: hidden;
+    }
+    .screen-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 16px;
+      background: #091625;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .screen-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .sd1 { background: #FF5F57; }
+    .sd2 { background: #FFBD2E; }
+    .sd3 { background: #28CA41; }
+    .screen-url {
+      flex: 1;
+      margin-left: 8px;
+      background: rgba(255,255,255,.07);
+      border-radius: 6px;
+      padding: 4px 12px;
+      font-size: 11px;
+      color: rgba(255,255,255,.4);
+      font-family: monospace;
+    }
+    .screen-body { padding: 20px; }
+
+    /* Mini dashboard inside mock */
+    .mock-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .mock-title { font-size: 13px; font-weight: 700; color: rgba(255,255,255,.9); }
+    .mock-badge { background: var(--violet); color: #fff; font-size: 9px; font-weight: 700; padding: 3px 8px; border-radius: 20px; }
+
+    .mock-cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .mock-card {
+      background: rgba(255,255,255,.06);
+      border-radius: 10px;
+      padding: 12px;
+      border: 1px solid rgba(255,255,255,.06);
+    }
+    .mc-label { font-size: 9px; color: rgba(255,255,255,.4); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+    .mc-val { font-size: 15px; font-weight: 800; color: #fff; }
+    .mc-val.green { color: #34D399; }
+    .mc-val.violet { color: #7BA7C4; }
+    .mc-sub { font-size: 8px; color: rgba(255,255,255,.3); margin-top: 2px; }
+
+    .mock-bar-label { font-size: 9px; color: rgba(255,255,255,.4); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .5px; }
+    .mock-bars { display: flex; flex-direction: column; gap: 6px; }
+    .mock-bar-row { display: flex; align-items: center; gap: 8px; }
+    .mock-bar-name { font-size: 9px; color: rgba(255,255,255,.5); width: 48px; flex-shrink: 0; }
+    .mock-bar-track { flex: 1; background: rgba(255,255,255,.07); border-radius: 4px; height: 8px; overflow: hidden; }
+    .mock-bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--violet), #3D5A47); }
+    .mock-bar-fill.green { background: linear-gradient(90deg, #059669, #34D399); }
+    .mock-bar-amt { font-size: 9px; color: rgba(255,255,255,.5); width: 48px; text-align: right; }
+
+    /* ── IDEAS FUERZA ────────────────────────────────────── */
+    #ideas { background: var(--violet); padding: 56px 0; }
+    .ideas-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+    .idea-block {
+      padding: 32px 36px;
+      background: rgba(255,255,255,.04);
+      border-radius: 4px;
+      transition: background .2s;
+    }
+    .idea-block:hover { background: rgba(255,255,255,.08); }
+    .idea-num {
+      font-size: 11px;
+      font-weight: 800;
+      color: rgba(255,255,255,.35);
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+    .idea-text {
+      font-size: 19px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+    .idea-text .hl { color: #FDE68A; }
+    .idea-desc { font-size: 14px; color: rgba(255,255,255,.6); line-height: 1.55; }
+
+    /* ── MÓDULOS ─────────────────────────────────────────── */
+    #modulos { background: var(--gray6); }
+    .modulos-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 48px;
+    }
+    .mod-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 28px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow .2s, transform .2s;
+    }
+    .mod-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
+    .mod-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      margin-bottom: 16px;
+    }
+    .mod-card h3 { font-size: 17px; font-weight: 800; color: var(--gray1); margin-bottom: 8px; }
+    .mod-card p { font-size: 14px; color: var(--gray3); line-height: 1.55; }
+    .mod-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+    .mod-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: var(--gray6);
+      color: var(--gray3);
+      border: 1px solid var(--border);
+    }
+
+    .icon-erp { background: #EEF2FF; }
+    .icon-crm { background: #ECFDF5; }
+    .icon-pos { background: #FEF3C7; }
+
+    /* ── PRECIOS ─────────────────────────────────────────── */
+    #precios { background: #fff; }
+    .pricing-box {
+      background: linear-gradient(135deg, var(--violet-pale) 0%, #fff 100%);
+      border: 2px solid var(--violet);
+      border-radius: 24px;
+      padding: 56px 64px;
+      max-width: 760px;
+      margin: 48px auto 0;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(59,91,122,.12);
+      position: relative;
+      overflow: hidden;
+    }
+    .pricing-box::before {
+      content: '✓ Todo incluido · Sin letra chica';
+      position: absolute;
+      top: 0; left: 50%; transform: translateX(-50%);
+      background: var(--violet);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 20px;
+      border-radius: 0 0 12px 12px;
+    }
+    .pricing-items {
+      display: flex;
+      justify-content: center;
+      gap: 48px;
+      margin: 32px 0;
+    }
+    .price-item { text-align: center; }
+    .price-big {
+      font-size: 52px;
+      font-weight: 900;
+      color: var(--violet);
+      letter-spacing: -2px;
+      line-height: 1;
+    }
+    .price-big .unit { font-size: 22px; vertical-align: super; }
+    .price-lbl { font-size: 14px; color: var(--gray3); margin-top: 6px; font-weight: 500; }
+    .price-divider { width: 1px; background: var(--border); align-self: stretch; }
+    .price-plus { font-size: 28px; font-weight: 900; color: var(--gray4); align-self: center; }
+
+    .pricing-perks {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-top: 32px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+    }
+    .perk {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--gray2);
+      font-weight: 500;
+    }
+    .perk .check { color: var(--green); font-size: 16px; }
+
+    .pricing-note {
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--gray3);
+      font-style: italic;
+    }
+
+    /* ── RUBROS ──────────────────────────────────────────── */
+    #rubros { background: var(--gray6); }
+    .rubros-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 48px;
+    }
+    .rubro-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 32px 24px;
+      text-align: center;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .rubro-card:hover {
+      border-color: var(--violet);
+      box-shadow: 0 0 0 3px var(--violet-soft), var(--shadow-md);
+      transform: translateY(-4px);
+    }
+    .rubro-emoji { font-size: 48px; margin-bottom: 14px; }
+    .rubro-card h3 { font-size: 16px; font-weight: 800; color: var(--gray1); margin-bottom: 8px; }
+    .rubro-card p { font-size: 13px; color: var(--gray3); line-height: 1.5; }
+    .rubro-modules {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      justify-content: center;
+    }
+    .rubro-mod {
+      font-size: 10px;
+      padding: 2px 8px;
+      background: var(--violet-soft);
+      color: var(--violet);
+      border-radius: 20px;
+      font-weight: 600;
+    }
+
+    /* ── COMPARATIVA ─────────────────────────────────────── */
+    #comparativa { background: #fff; }
+    .comp-table {
+      margin-top: 48px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+    }
+    .comp-table table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    .comp-table th {
+      padding: 16px 20px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      background: var(--gray6);
+      border-bottom: 2px solid var(--border);
+    }
+    .comp-table th:first-child { text-align: left; }
+    .comp-table th.ours {
+      background: var(--violet);
+      color: #fff;
+      font-size: 14px;
+    }
+    .comp-table td {
+      padding: 13px 20px;
+      border-bottom: 1px solid var(--gray5);
+      text-align: center;
+    }
+    .comp-table td:first-child { text-align: left; font-weight: 600; color: var(--gray2); }
+    .comp-table tr:last-child td { border-bottom: none; }
+    .comp-table tr:hover td { background: #FAFAFA; }
+    .comp-table td.ours { background: var(--violet-pale); font-weight: 700; color: var(--violet); }
+    .tick { color: var(--green); font-size: 18px; }
+    .cross { color: #D1D5DB; font-size: 18px; }
+    .partial { color: var(--amber); font-size: 13px; font-weight: 600; }
+
+    /* ── ACOMPAÑAMIENTO ──────────────────────────────────── */
+    #onboarding { background: var(--violet-pale); }
+    .onboarding-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+      margin-top: 48px;
+    }
+    .steps { display: flex; flex-direction: column; gap: 0; }
+    .step {
+      display: flex;
+      gap: 20px;
+      position: relative;
+      padding-bottom: 32px;
+    }
+    .step:last-child { padding-bottom: 0; }
+    .step-line {
+      position: absolute;
+      left: 19px;
+      top: 40px;
+      bottom: 0;
+      width: 2px;
+      background: var(--violet-soft);
+    }
+    .step:last-child .step-line { display: none; }
+    .step-num {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--violet);
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .step-body h4 { font-size: 16px; font-weight: 700; color: var(--gray1); margin-bottom: 4px; }
+    .step-body p { font-size: 14px; color: var(--gray3); line-height: 1.55; }
+
+    .onboarding-card {
+      background: var(--violet);
+      border-radius: 24px;
+      padding: 40px;
+      color: #fff;
+      box-shadow: 0 16px 48px rgba(59,91,122,.35);
+    }
+    .oc-icon { font-size: 48px; margin-bottom: 20px; }
+    .oc-title { font-size: 26px; font-weight: 900; line-height: 1.2; margin-bottom: 12px; }
+    .oc-desc { font-size: 15px; color: rgba(255,255,255,.75); line-height: 1.6; margin-bottom: 24px; }
+    .oc-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .oc-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      color: rgba(255,255,255,.85);
+    }
+    .oc-list li::before { content: '✓'; color: #FDE68A; font-weight: 800; flex-shrink: 0; }
+
+    /* ── CONTACTO ────────────────────────────────────────── */
+    #contacto { background: var(--gray1); padding: 80px 0; }
+    .contacto-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: start;
+    }
+    .contacto-left h2 { color: #fff; }
+    .contacto-left .accent { color: #7BA7C4; }
+    .contacto-left p { font-size: 16px; color: rgba(255,255,255,.6); margin-top: 12px; margin-bottom: 32px; }
+
+    .wa-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: #25D366;
+      color: #fff;
+      padding: 16px 28px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(37,211,102,.35);
+      transition: all .2s;
+      margin-bottom: 16px;
+    }
+    .wa-btn:hover { background: #22C55E; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(37,211,102,.45); }
+    .wa-icon { font-size: 22px; }
+
+    .contacto-sub { font-size: 13px; color: rgba(255,255,255,.35); margin-top: 8px; }
+
+    /* Form */
+    .contact-form {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 20px;
+      padding: 36px;
+    }
+    .form-title { font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 24px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.6); margin-bottom: 6px; }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 14px;
+      color: #fff;
+      font-family: inherit;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .form-group input::placeholder,
+    .form-group textarea::placeholder { color: rgba(255,255,255,.25); }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { border-color: var(--violet-mid); }
+    .form-group select option { background: #1F2937; color: #fff; }
+    .form-group textarea { height: 100px; resize: vertical; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .form-submit {
+      width: 100%;
+      padding: 15px;
+      background: var(--violet);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      margin-top: 8px;
+      transition: background .15s;
+    }
+    .form-submit:hover { background: var(--violet-mid); }
+    .form-ok { display:none; text-align:center; color:#A7F3D0; font-weight:600; padding:16px; font-size:14px; }
+
+    /* ── FOOTER ──────────────────────────────────────────── */
+    footer {
+      background: #0D0B1A;
+      padding: 40px 0 28px;
+      border-top: 1px solid rgba(255,255,255,.05);
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-logo { display: flex; align-items: center; gap: 10px; }
+    .footer-logo .logo-icon { width: 28px; height: 28px; font-size: 13px; border-radius: 7px; }
+    .footer-logo .txt { font-size: 16px; font-weight: 900; letter-spacing: -.5px; }
+    .footer-logo .arauco { color: rgba(255,255,255,.8); }
+    .footer-logo .pro { color: #7BA7C4; background: rgba(59,91,122,.2); padding: 1px 6px; border-radius: 5px; font-size: 14px; }
+    .footer-copy { font-size: 12px; color: rgba(255,255,255,.25); }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a { font-size: 12px; color: rgba(255,255,255,.3); transition: color .15s; }
+    .footer-links a:hover { color: rgba(255,255,255,.7); }
+
+    /* ── WhatsApp STICKY ─────────────────────────────────── */
+    #wa-sticky {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      z-index: 800;
+    }
+    .wa-circle {
+      width: 60px; height: 60px;
+      background: #25D366;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 4px 20px rgba(37,211,102,.5);
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+      text-decoration: none;
+      position: relative;
+    }
+    .wa-circle:hover { transform: scale(1.1); box-shadow: 0 6px 28px rgba(37,211,102,.6); }
+    .wa-circle .wa-tooltip {
+      position: absolute;
+      right: 72px;
+      top: 50%; transform: translateY(-50%);
+      background: #1F2937;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity .2s;
+      pointer-events: none;
+    }
+    .wa-circle .wa-tooltip::after {
+      content: '';
+      position: absolute;
+      right: -6px; top: 50%; transform: translateY(-50%);
+      border: 6px solid transparent;
+      border-left-color: #1F2937;
+      border-right: none;
+    }
+    .wa-circle:hover .wa-tooltip { opacity: 1; }
+
+    /* ── RESPONSIVE ──────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .hero-grid, .ideas-grid, .onboarding-grid, .contacto-grid { grid-template-columns: 1fr; }
+      .modulos-grid { grid-template-columns: 1fr 1fr; }
+      .rubros-grid { grid-template-columns: 1fr 1fr; }
+      .hero-visual { display: none; }
+      .pricing-items { gap: 28px; flex-wrap: wrap; }
+      .nav-links { display: none; }
+      .pricing-box { padding: 48px 28px; }
+      .idea-block { padding: 24px; }
+      .idea-text { font-size: 16px; }
+      .onboarding-card { padding: 28px; }
+    }
+    @media (max-width: 640px) {
+      .hero-stats { flex-wrap: wrap; gap: 16px; }
+      .hero-stats .stat { min-width: 40%; }
+      .hero-btns { flex-direction: column; align-items: stretch; }
+      .hero-btns .btn { justify-content: center; }
+      .nav-cta .btn { padding: 10px 16px; font-size: 13px; }
+      .pricing-items { flex-direction: column; align-items: center; }
+      .price-divider { width: 80px; height: 1px; }
+      .ideas-grid { gap: 0; }
+      .comp-table { overflow-x: auto; }
+    }
+    @media (max-width: 600px) {
+      section { padding: 56px 0; }
+      .modulos-grid, .rubros-grid { grid-template-columns: 1fr; }
+      h2 { font-size: 26px; }
+      .comp-table table { font-size: 11px; min-width: 520px; }
+      .comp-table th, .comp-table td { padding: 9px 10px; }
+      .form-row { grid-template-columns: 1fr; }
+      .contacto-grid { gap: 32px; }
+      .steps { gap: 0; }
+      .pricing-perks { flex-direction: column; gap: 10px; }
+      #hero { padding: 110px 0 60px; }
+    }
+    @media (max-width: 400px) {
+      .container { padding: 0 16px; }
+      h1 { font-size: 28px; }
+      .btn-lg { padding: 14px 22px; font-size: 14px; }
+      .stat-val { font-size: 22px; }
+      .rubro-card { padding: 24px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ────────────────────────────────────── -->
+<nav id="navbar">
+  <div class="container">
+    <div class="nav-inner">
+      <a href="#" class="logo">
+        <div class="logo-icon">⚡</div>
+        <span class="arauco">Arauco</span><span class="pro">Pro</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#modulos">Módulos</a></li>
+        <li><a href="#precios">Precios</a></li>
+        <li><a href="#rubros">Rubros</a></li>
+        <li><a href="#comparativa">Comparativa</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ul>
+      <div class="nav-cta" style="margin-left:auto;">
+        <a href="https://wa.me/56900000000?text=Hola%2C+quiero+una+demo+de+AraucoPro" class="btn btn-green" target="_blank">
+          💬 Pedir demo
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ── HERO ──────────────────────────────────────── -->
+<section id="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-label">
+          <span class="dot"></span>
+          Software chileno · Disponible ahora
+        </div>
+        <h1>El sistema de gestión especializado para <span class="accent">Ferretería, Supermercado</span> y <span class="underline">Ropa & Calzado</span></h1>
+        <p class="hero-sub">
+          Multicajas, inventario, clientes, multi-tiendas y pre-balance financiero. Boletas y facturas electrónicas válidas ante SII incluidas. Todo integrado. Un solo cobro mensual. Sin módulos escondidos.
+        </p>
+        <div class="hero-btns">
+          <a href="#contacto" class="btn btn-primary btn-lg">🚀 Quiero una demo gratis</a>
+          <a href="#modulos" class="btn btn-outline btn-lg">Ver módulos</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat">
+            <div class="stat-val">1<span class="unit">,49%</span></div>
+            <div class="stat-lbl">sobre ventas brutas</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val">$80</div>
+            <div class="stat-lbl">neto por boleta</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val">1</div>
+            <div class="stat-lbl">cobro mensual todo incluido</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val">3</div>
+            <div class="stat-lbl">rubros especializados</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="screen-mock">
+          <div class="screen-bar">
+            <div class="screen-dot sd1"></div>
+            <div class="screen-dot sd2"></div>
+            <div class="screen-dot sd3"></div>
+            <div class="screen-url">araucopro.com/app · Estado de Resultados</div>
+          </div>
+          <div class="screen-body">
+            <div class="mock-header">
+              <span class="mock-title">📊 Estado de Resultados · 2026</span>
+              <span class="mock-badge">DESI AVOCCO</span>
+            </div>
+            <div class="mock-cards">
+              <div class="mock-card">
+                <div class="mc-label">Ventas Netas</div>
+                <div class="mc-val green">$336M</div>
+                <div class="mc-sub">↑ vs año anterior</div>
+              </div>
+              <div class="mock-card">
+                <div class="mc-label">Utilidad Bruta</div>
+                <div class="mc-val violet">70,2%</div>
+                <div class="mc-sub">margen</div>
+              </div>
+              <div class="mock-card">
+                <div class="mc-label">Util. Neta</div>
+                <div class="mc-val green">$139M</div>
+                <div class="mc-sub">40,6% sobre ventas</div>
+              </div>
+            </div>
+            <div class="mock-bar-label">Ventas por mes · 2026</div>
+            <div class="mock-bars">
+              <div class="mock-bar-row">
+                <div class="mock-bar-name">Enero</div>
+                <div class="mock-bar-track"><div class="mock-bar-fill" style="width:7%"></div></div>
+                <div class="mock-bar-amt">$6M</div>
+              </div>
+              <div class="mock-bar-row">
+                <div class="mock-bar-name">Junio</div>
+                <div class="mock-bar-track"><div class="mock-bar-fill" style="width:30%"></div></div>
+                <div class="mock-bar-amt">$26M</div>
+              </div>
+              <div class="mock-bar-row">
+                <div class="mock-bar-name">Octubre</div>
+                <div class="mock-bar-track"><div class="mock-bar-fill green" style="width:63%"></div></div>
+                <div class="mock-bar-amt">$55M</div>
+              </div>
+              <div class="mock-bar-row">
+                <div class="mock-bar-name">Diciembre</div>
+                <div class="mock-bar-track"><div class="mock-bar-fill green" style="width:100%"></div></div>
+                <div class="mock-bar-amt">$87M</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── IDEAS FUERZA ───────────────────────────────── -->
+<section id="ideas" style="padding:0;">
+  <div class="ideas-grid">
+    <div class="idea-block">
+      <div class="idea-num">01 · ÚNICO EN EL MERCADO</div>
+      <div class="idea-text">El único POS chileno con <span class="hl">Estado de Resultados y Pre-Balance</span> incluidos</div>
+      <div class="idea-desc">Ningún otro sistema de cobro en Chile te entrega información financiera real en tiempo real. Tú sí sabes cuánto ganaste.</div>
+    </div>
+    <div class="idea-block">
+      <div class="idea-num">02 · PRECIO TRANSPARENTE</div>
+      <div class="idea-text">1,49% mensual — <span class="hl">todo incluido, sin sorpresas</span></div>
+      <div class="idea-desc">Sin cuotas base fijas, sin módulos extra, sin cobros ocultos. Un solo número al mes cubre POS + ERP + CRM completo.</div>
+    </div>
+    <div class="idea-block">
+      <div class="idea-num">03 · INTEGRACIÓN</div>
+      <div class="idea-text">Todo en <span class="hl">1 solo sistema</span>. 1 solo cobro mensual. Sin sorpresas.</div>
+      <div class="idea-desc">POS de cobro + ERP (multicajas, inventario, bodegas) + CRM (clientes, proveedores) en una sola plataforma sin módulos escondidos.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MÓDULOS ────────────────────────────────────── -->
+<section id="modulos">
+  <div class="container">
+    <div class="section-label">Qué incluye AraucoPro</div>
+    <h2>ERP · CRM · POS en <span class="accent">un solo ecosistema</span></h2>
+    <p class="section-sub">Todo lo que un negocio necesita para vender, gestionar y entender sus finanzas. Sin contratar 3 softwares distintos.</p>
+
+    <div class="modulos-grid">
+      <!-- ERP -->
+      <div class="mod-card">
+        <div class="mod-icon icon-erp">🏭</div>
+        <h3>ERP · Gestión del Negocio</h3>
+        <p>Control total de inventario, tiendas y bodegas desde una sola pantalla.</p>
+        <div class="mod-tags">
+          <span class="mod-tag">Multicajas</span>
+          <span class="mod-tag">Inventario</span>
+          <span class="mod-tag">Multi-tiendas</span>
+          <span class="mod-tag">Multi-bodegas</span>
+          <span class="mod-tag">Proveedores</span>
+          <span class="mod-tag">Descuentos</span>
+        </div>
+      </div>
+      <!-- CRM -->
+      <div class="mod-card">
+        <div class="mod-icon icon-crm">📈</div>
+        <h3>CRM · Clientes & Finanzas</h3>
+        <p>El único software que te entrega Estado de Resultados y Pre-Balance en tiempo real.</p>
+        <div class="mod-tags">
+          <span class="mod-tag">Estado de Resultados</span>
+          <span class="mod-tag">Pre-Balance</span>
+          <span class="mod-tag">KPIs</span>
+          <span class="mod-tag">Clientes</span>
+          <span class="mod-tag">Historial de ventas</span>
+        </div>
+      </div>
+      <!-- POS -->
+      <div class="mod-card">
+        <div class="mod-icon icon-pos">💳</div>
+        <h3>POS · Cobro Integrado</h3>
+        <p>Sistema de cobro con emisión de boletas y facturas electrónicas válidas ante SII. Gestión de caja integrada en el mismo ecosistema.</p>
+        <div class="mod-tags">
+          <span class="mod-tag">Boletas electrónicas SII</span>
+          <span class="mod-tag">Facturas electrónicas SII</span>
+          <span class="mod-tag">Diario de ventas</span>
+          <span class="mod-tag">Canal web</span>
+          <span class="mod-tag">Canal mayorista</span>
+          <span class="mod-tag">Reportes</span>
+        </div>
+      </div>
+      <!-- Usuarios -->
+      <div class="mod-card">
+        <div class="mod-icon" style="background:#FEF2F2;">👥</div>
+        <h3>Usuarios & Roles</h3>
+        <p>Gerente, administrador y cajero con permisos diferenciados por sucursal.</p>
+        <div class="mod-tags">
+          <span class="mod-tag">Multi-rol</span>
+          <span class="mod-tag">Por sucursal</span>
+          <span class="mod-tag">Historial laboral</span>
+          <span class="mod-tag">Control de acceso</span>
+        </div>
+      </div>
+      <!-- Configuración -->
+      <div class="mod-card">
+        <div class="mod-icon" style="background:#F0FDF4;">⚙️</div>
+        <h3>Configuración Total</h3>
+        <p>Configura tu empresa, tiendas, bodegas, datos bancarios y condiciones comerciales.</p>
+        <div class="mod-tags">
+          <span class="mod-tag">Ficha empresa</span>
+          <span class="mod-tag">Tiendas</span>
+          <span class="mod-tag">Bodegas</span>
+          <span class="mod-tag">Crédito bancario</span>
+        </div>
+      </div>
+      <!-- Informes -->
+      <div class="mod-card">
+        <div class="mod-icon" style="background:#FFFBEB;">📋</div>
+        <h3>Informes & Comparativos</h3>
+        <p>Estado de Resultados comparado año a año, KPIs de desempeño y análisis por período.</p>
+        <div class="mod-tags">
+          <span class="mod-tag">ERC 2025 vs 2026</span>
+          <span class="mod-tag">Q1/Q2/Q3/Q4</span>
+          <span class="mod-tag">PDF exportable</span>
+          <span class="mod-tag">Semestral</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PRECIOS ────────────────────────────────────── -->
+<section id="precios">
+  <div class="container">
+    <div style="text-align:center;">
+      <div class="section-label">Precio</div>
+      <h2>La tarifa <span class="accent">más baja del mercado</span></h2>
+      <p class="section-sub" style="margin:0 auto;">Sin planes ocultos, sin módulos extras, sin sorpresas. Todo lo que ves es todo lo que pagas.</p>
+    </div>
+    <div class="pricing-box">
+      <div class="pricing-items">
+        <div class="price-item">
+          <div class="price-big"><span class="unit">1,</span>49<span class="unit">%</span></div>
+          <div class="price-lbl">sobre las ventas brutas del mes</div>
+        </div>
+        <div class="price-plus">+</div>
+        <div class="price-item">
+          <div class="price-big">$80</div>
+          <div class="price-lbl">neto por boleta emitida</div>
+        </div>
+      </div>
+      <div class="pricing-perks">
+        <div class="perk"><span class="check">✓</span> ERP completo incluido</div>
+        <div class="perk"><span class="check">✓</span> CRM con finanzas incluido</div>
+        <div class="perk"><span class="check">✓</span> POS de cobro incluido</div>
+        <div class="perk"><span class="check">✓</span> Sin módulos escondidos</div>
+        <div class="perk"><span class="check">✓</span> Acompañamiento 1er mes</div>
+        <div class="perk"><span class="check">✓</span> Actualizaciones incluidas</div>
+        <div class="perk"><span class="check">✓</span> Boletas y facturas válidas ante SII</div>
+      </div>
+      <p class="pricing-note">Un solo cobro mensual: 1,49% sobre ventas brutas. POS + ERP + CRM + Estado de Resultados. Todo incluido, sin letra chica.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── RUBROS ─────────────────────────────────────── -->
+<section id="rubros">
+  <div class="container">
+    <div class="section-label">Especialización</div>
+    <h2>Diseñado para <span class="accent">3 rubros específicos</span></h2>
+    <p class="section-sub">No somos un software genérico. Cada rubro tiene su flujo, su inventario y sus necesidades — AraucoPro fue construido pensando en eso.</p>
+
+    <div class="rubros-grid">
+      <div class="rubro-card">
+        <div class="rubro-emoji">👗</div>
+        <h3>Tienda de Ropa y Calzado</h3>
+        <p>Gestión de tallas, colores, temporadas, canal web y canal mayorista integrados.</p>
+        <div class="rubro-modules">
+          <span class="rubro-mod">Canal Web</span>
+          <span class="rubro-mod">Mayorista</span>
+          <span class="rubro-mod">Multi-bodega</span>
+        </div>
+      </div>
+      <div class="rubro-card">
+        <div class="rubro-emoji">🔨</div>
+        <h3>Ferretería</h3>
+        <p>Control de stock por código, proveedores, pedidos y multicaja para atención rápida.</p>
+        <div class="rubro-modules">
+          <span class="rubro-mod">Inventario</span>
+          <span class="rubro-mod">Proveedores</span>
+          <span class="rubro-mod">Multicaja</span>
+        </div>
+      </div>
+      <div class="rubro-card">
+        <div class="rubro-emoji">🛒</div>
+        <h3>Supermercado</h3>
+        <p>Ventas rápidas con escáner, control de stock perecible y múltiples cajas simultáneas.</p>
+        <div class="rubro-modules">
+          <span class="rubro-mod">Caja rápida</span>
+          <span class="rubro-mod">Stock</span>
+          <span class="rubro-mod">Boletas y Facturas SII</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── COMPARATIVA ────────────────────────────────── -->
+<section id="comparativa">
+  <div class="container">
+    <div class="section-label">vs. Mercado</div>
+    <h2>¿Por qué <span class="accent">AraucoPro</span> sobre el resto?</h2>
+    <p class="section-sub">Comparativa directa con los sistemas de cobro y gestión más usados en Chile.</p>
+
+    <div class="comp-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Característica</th>
+            <th class="ours">⚡ AraucoPro</th>
+            <th>Bsale</th>
+            <th>Kame</th>
+            <th>Defontana</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Estado de Resultados integrado</td>
+            <td class="ours"><span class="tick">✓</span> Incluido</td>
+            <td><span class="cross">—</span></td>
+            <td><span class="cross">—</span></td>
+            <td><span class="partial">Solo contab.</span></td>
+          </tr>
+          <tr>
+            <td>Pre-Balance financiero</td>
+            <td class="ours"><span class="tick">✓</span> Incluido</td>
+            <td><span class="cross">—</span></td>
+            <td><span class="cross">—</span></td>
+            <td><span class="partial">Módulo extra</span></td>
+          </tr>
+          <tr>
+            <td>POS + ERP + CRM en 1 solo cobro</td>
+            <td class="ours"><span class="tick">✓</span> 1 cobro</td>
+            <td><span class="partial">Por módulo</span></td>
+            <td><span class="partial">Por módulo</span></td>
+            <td><span class="partial">Por módulo</span></td>
+          </tr>
+          <tr>
+            <td>Tarifa mensual base</td>
+            <td class="ours">1,49% ventas</td>
+            <td><span class="partial">Desde $29.900</span></td>
+            <td><span class="partial">Desde $29.000</span></td>
+            <td><span class="partial">Desde $39.900</span></td>
+          </tr>
+          <tr>
+            <td>Multi-tiendas y multi-bodegas</td>
+            <td class="ours"><span class="tick">✓</span> Incluido</td>
+            <td><span class="partial">Plan premium</span></td>
+            <td><span class="partial">Plan premium</span></td>
+            <td><span class="tick">✓</span></td>
+          </tr>
+          <tr>
+            <td>Canal web + canal mayorista</td>
+            <td class="ours"><span class="tick">✓</span> Integrado</td>
+            <td><span class="tick">✓</span></td>
+            <td><span class="partial">Con integración</span></td>
+            <td><span class="partial">Con integración</span></td>
+          </tr>
+          <tr>
+            <td>Acompañamiento de entrada</td>
+            <td class="ours"><span class="tick">✓</span> Hasta 1 mes</td>
+            <td><span class="partial">Solo docs</span></td>
+            <td><span class="partial">Solo docs</span></td>
+            <td><span class="partial">Costo extra</span></td>
+          </tr>
+          <tr>
+            <td>Módulos escondidos / sorpresas</td>
+            <td class="ours" style="color:var(--green); font-weight:700;">✗ Ninguno</td>
+            <td><span class="partial">Varios</span></td>
+            <td><span class="partial">Algunos</span></td>
+            <td><span class="partial">Varios</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ── ACOMPAÑAMIENTO ─────────────────────────────── -->
+<section id="onboarding">
+  <div class="container">
+    <div class="section-label">Onboarding</div>
+    <h2>No te dejamos solo. <span class="accent">Acompañamiento real</span> de entrada.</h2>
+
+    <div class="onboarding-grid">
+      <div class="steps">
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h4>Demo personalizada</h4>
+            <p>Te mostramos el sistema funcionando con datos de tu rubro específico. Sin presentación genérica.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h4>Configuración inicial</h4>
+            <p>Cargamos tu empresa, productos, tiendas y equipo. Tú enfocado en vender, nosotros en configurar.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h4>Capacitación del equipo</h4>
+            <p>Entrenamos a cajeros, administradores y gerente en sus roles específicos dentro del sistema.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h4>Soporte activo 1 mes</h4>
+            <p>Primer mes con soporte directo por WhatsApp. Resolvemos en tiempo real, no en tickets.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="onboarding-card">
+        <div class="oc-icon">🤝</div>
+        <div class="oc-title">Acompañamiento de entrada hasta 1 mes</div>
+        <div class="oc-desc">Sabemos que cambiar o adoptar un nuevo software es una decisión importante. Por eso no te dejamos solo en el proceso.</div>
+        <ul class="oc-list">
+          <li>Configuración inicial sin costo adicional</li>
+          <li>Capacitación presencial o remota</li>
+          <li>WhatsApp directo al equipo técnico</li>
+          <li>Carga inicial de productos e inventario</li>
+          <li>Sin letra chica ni costos ocultos de implementación</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTACTO ───────────────────────────────────── -->
+<section id="contacto">
+  <div class="container">
+    <div class="contacto-grid">
+      <div class="contacto-left">
+        <div class="section-label" style="color:#7BA7C4; background:rgba(59,91,122,.15);">Hablemos</div>
+        <h2>¿Listo para ver <span class="accent">AraucoPro en acción?</span></h2>
+        <p>Agenda una demo gratuita de 30 minutos. Te mostramos el sistema configurado para tu rubro.</p>
+
+        <a href="https://wa.me/56900000000?text=Hola%2C+quiero+una+demo+de+AraucoPro+para+mi+negocio" class="wa-btn" target="_blank">
+          <span class="wa-icon">💬</span>
+          Chatear por WhatsApp ahora
+        </a>
+        <div class="contacto-sub">Respuesta en menos de 2 horas en días hábiles · Chile</div>
+
+        <div style="margin-top:32px;">
+          <div style="font-size:13px; color:rgba(255,255,255,.4); text-transform:uppercase; letter-spacing:1px; margin-bottom:14px; font-weight:700;">También puedes escribirnos a</div>
+          <div style="font-size:15px; color:rgba(255,255,255,.7); font-weight:500;">📧 soporte@araucopro.com</div>
+          <div style="font-size:15px; color:rgba(255,255,255,.7); font-weight:500; margin-top:8px;">📍 Lo Fontecilla 267, Las Condes, Santiago</div>
+        </div>
+      </div>
+
+      <div class="contact-form">
+        <div class="form-title">Solicitar demo gratuita</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nombre</label>
+            <input type="text" placeholder="Tu nombre" id="f-nombre">
+          </div>
+          <div class="form-group">
+            <label>Teléfono / WhatsApp</label>
+            <input type="tel" placeholder="+56 9 ..." id="f-tel">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Correo electrónico</label>
+          <input type="email" placeholder="correo@tunegocio.cl" id="f-email">
+        </div>
+        <div class="form-group">
+          <label>Rubro de tu negocio</label>
+          <select id="f-rubro">
+            <option value="">Selecciona tu rubro...</option>
+            <option>🔨 Ferretería</option>
+            <option>🛒 Supermercado</option>
+            <option>👗 Tienda de ropa y calzado</option>
+            
+          </select>
+        </div>
+        <div class="form-group">
+          <label>¿Qué te interesa más saber?</label>
+          <textarea placeholder="Ej: tengo 2 tiendas y busco unificar caja con inventario..." id="f-msg"></textarea>
+        </div>
+        <button class="form-submit" onclick="submitForm()">🚀 Quiero mi demo gratis</button>
+        <div class="form-ok" id="form-ok">✅ ¡Recibido! Te contactamos en menos de 2 horas.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ─────────────────────────────────────── -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-logo">
+        <div class="logo-icon">⚡</div>
+        <div class="txt"><span class="arauco">Arauco</span><span class="pro">Pro</span></div>
+      </div>
+      <div class="footer-copy">© 2026 AraucoPro · araucopro.com · Lo Fontecilla 267, Las Condes, Santiago</div>
+      <div class="footer-links">
+        <a href="#modulos">Módulos</a>
+        <a href="#precios">Precios</a>
+        <a href="#rubros">Rubros</a>
+        <a href="#contacto">Contacto</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ── WA STICKY ──────────────────────────────────── -->
+<div id="wa-sticky">
+  <a href="https://wa.me/56900000000?text=Hola%2C+quiero+una+demo+de+AraucoPro" target="_blank" class="wa-circle">
+    💬
+    <span class="wa-tooltip">Pedir demo gratis</span>
+  </a>
+</div>
+
+<!-- ── JS ────────────────────────────────────────── -->
+<script>
+  // Navbar scroll
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+  });
+
+  // Smooth scroll para links de nav
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const t = document.querySelector(a.getAttribute('href'));
+      if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  // Form submit (placeholder — conectar a backend o Formspree)
+  function submitForm() {
+    const nombre = document.getElementById('f-nombre').value.trim();
+    const email  = document.getElementById('f-email').value.trim();
+    const rubro  = document.getElementById('f-rubro').value;
+    if (!nombre || !email || !rubro) {
+      alert('Por favor completa nombre, email y rubro para continuar.');
+      return;
+    }
+    // TODO: conectar a Formspree, EmailJS o backend propio
+    // fetch('https://formspree.io/f/XXXXXXX', { method:'POST', body: new FormData(form) })
+    document.querySelector('.form-submit').style.display = 'none';
+    document.getElementById('form-ok').style.display = 'block';
+
+    // Alternatively, open WhatsApp with the data
+    const msg = encodeURIComponent(
+      `Hola AraucoPro! Me llamo ${nombre}, mi email es ${email}. Tengo una ${rubro} y quiero una demo.`
+    );
+    setTimeout(() => window.open(`https://wa.me/56900000000?text=${msg}`, '_blank'), 800);
+  }
+
+  // Intersection observer para animaciones suaves
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.mod-card, .rubro-card, .step, .idea-block').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px)';
+    el.style.transition = 'opacity .5s ease, transform .5s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>

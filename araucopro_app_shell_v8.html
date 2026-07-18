@@ -855,6 +855,115 @@
     justify-content:center; color:var(--muted); flex-shrink:0; line-height:1;
   }
   .modal-close:hover{background:#FEE2E2; color:var(--red);}
+
+  /* ---- Modal Boleta SII ---- */
+  #modalBoleta .modal-box{ max-width:520px; }
+  .boleta-header{
+    background:linear-gradient(135deg,#3B5B7A 0%,#3D5A47 100%);
+    color:#fff; border-radius:14px 14px 0 0; padding:20px 24px 16px;
+    display:flex; align-items:flex-start; justify-content:space-between;
+  }
+  .boleta-header-left h3{ margin:0 0 2px; font-size:15px; font-weight:800; letter-spacing:-.01em; }
+  .boleta-header-left p{ margin:0; font-size:11px; opacity:.75; }
+  .boleta-folio{
+    background:rgba(255,255,255,.15); border-radius:8px; padding:6px 12px;
+    text-align:right; font-size:11px; color:rgba(255,255,255,.85);
+  }
+  .boleta-folio strong{ display:block; font-size:17px; font-weight:800; color:#fff; letter-spacing:.02em; }
+  .boleta-meta{
+    display:grid; grid-template-columns:1fr 1fr; gap:0;
+    border-bottom:1px solid var(--border); font-size:12px;
+  }
+  .boleta-meta-item{ padding:10px 16px; }
+  .boleta-meta-item:nth-child(odd){ border-right:1px solid var(--border); }
+  .boleta-meta-label{ color:var(--muted); font-size:10.5px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; margin-bottom:2px; }
+  .boleta-meta-val{ font-weight:700; color:var(--ink); }
+  .boleta-items{ padding:12px 0; border-bottom:1px solid var(--border); margin:0 0 0 0; }
+  .boleta-items-head{
+    display:grid; grid-template-columns:1fr 48px 80px 80px;
+    padding:6px 16px; background:#F8F9FA; font-size:10.5px; font-weight:700;
+    color:var(--muted); text-transform:uppercase; letter-spacing:.05em;
+  }
+  .boleta-item-row{
+    display:grid; grid-template-columns:1fr 48px 80px 80px;
+    padding:8px 16px; border-bottom:1px solid #F3F4F6; font-size:12.5px;
+  }
+  .boleta-item-row:last-child{ border-bottom:none; }
+  .boleta-item-name{ font-weight:600; color:var(--ink); }
+  .boleta-item-sku{ font-size:10.5px; color:var(--muted); }
+  .boleta-item-qty{ color:var(--muted); font-weight:600; text-align:center; }
+  .boleta-item-precio,.boleta-item-sub{ text-align:right; font-weight:600; }
+  .boleta-item-sub{ color:var(--ink); }
+  .boleta-totales{ padding:12px 16px; border-bottom:1px solid var(--border); }
+  .boleta-total-row{ display:flex; justify-content:space-between; font-size:12.5px; padding:3px 0; }
+  .boleta-total-row.final{
+    font-size:15px; font-weight:800; color:var(--ink); padding-top:10px;
+    margin-top:6px; border-top:2px solid var(--ink);
+  }
+  .boleta-status-bar{
+    padding:10px 16px; display:flex; align-items:center; justify-content:space-between;
+    background:#F8F9FA; font-size:12px;
+  }
+  .boleta-anulada-banner{
+    background:#FEE2E2; color:#B91C1C; text-align:center;
+    padding:8px; font-size:12px; font-weight:700; letter-spacing:.03em;
+  }
+  .btn-boleta-reimp{
+    padding:9px 18px; border-radius:10px; border:1.5px solid var(--border);
+    background:#fff; font-size:13px; font-weight:700; cursor:pointer; display:flex;
+    align-items:center; gap:6px; transition:.15s;
+  }
+  .btn-boleta-reimp:hover{ background:#F0F7FF; border-color:#3B5B7A; color:#3B5B7A; }
+  .btn-boleta-anul{
+    padding:9px 18px; border-radius:10px; border:1.5px solid #FCA5A5;
+    background:#fff; font-size:13px; font-weight:700; color:#DC2626; cursor:pointer;
+    display:flex; align-items:center; gap:6px; transition:.15s;
+  }
+  .btn-boleta-anul:hover{ background:#FEE2E2; }
+  .btn-boleta-anul:disabled{ opacity:.4; cursor:not-allowed; }
+
+  /* ---- Modal Devolución ---- */
+  #modalDevolucion .modal-box{ max-width:500px; }
+  .dev-step{ display:none; }
+  .dev-step.active{ display:block; }
+  .dev-question{ font-size:14px; font-weight:700; color:var(--ink); margin-bottom:16px; line-height:1.4; }
+  .dev-opts{ display:flex; flex-direction:column; gap:10px; }
+  .dev-opt{
+    padding:14px 18px; border-radius:12px; border:2px solid var(--border);
+    background:#fff; font-size:13px; font-weight:700; color:var(--ink);
+    cursor:pointer; text-align:left; transition:.15s; display:flex; align-items:flex-start; gap:12px;
+  }
+  .dev-opt:hover{ border-color:#3B5B7A; background:#F0F7FF; }
+  .dev-opt .dev-opt-icon{ font-size:20px; flex-shrink:0; }
+  .dev-opt .dev-opt-sub{ font-size:11.5px; font-weight:500; color:var(--muted); margin-top:2px; }
+  .dev-alert{
+    border-radius:12px; padding:14px 16px; margin-bottom:16px;
+    font-size:12.5px; line-height:1.55;
+  }
+  .dev-alert.warn{ background:#FEF9C3; border:1px solid #FDE047; color:#713F12; }
+  .dev-alert.red{ background:#FEE2E2; border:1px solid #FCA5A5; color:#7F1D1D; }
+  .dev-alert.blue{ background:#EFF6FF; border:1px solid #BFDBFE; color:#1E3A5F; }
+  .dev-form-row{ margin-bottom:12px; }
+  .dev-form-row label{ display:block; font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:5px; }
+  .dev-form-row input{ width:100%; padding:9px 12px; border:1.5px solid var(--border); border-radius:9px; font-size:13px; box-sizing:border-box; }
+  .dev-form-row input:focus{ border-color:#3B5B7A; outline:none; }
+  .dev-back{ background:none; border:none; color:var(--muted); font-size:12px; font-weight:600; cursor:pointer; padding:0; margin-bottom:14px; }
+  .dev-back:hover{ color:var(--ink); }
+  /* Sub-asiento en diario */
+  .diario-subasiento td{
+    background:#F8FBF5 !important; font-size:11.5px; color:#3D5A47;
+    border-left:3px solid #3D5A47; padding-top:5px !important; padding-bottom:5px !important;
+  }
+
+  /* eye btn en diario */
+  .btn-eye{
+    width:28px; height:28px; border-radius:7px; border:1.5px solid var(--border);
+    background:#fff; font-size:14px; cursor:pointer; display:inline-flex;
+    align-items:center; justify-content:center; transition:.15s; margin-right:4px;
+    vertical-align:middle;
+  }
+  .btn-eye:hover{ background:#EFF6FF; border-color:#3B5B7A; }
+
   .modal-body{padding:24px;}
   .modal-footer{
     padding:16px 24px; border-top:1px solid var(--border); background:#FAFAFB;
@@ -3772,14 +3881,7 @@
         <td style="font-weight:700;">${fmtPeso(v.total)}</td>
         <td>${estadoBadge}${accionesRapidasSol}</td>
         <td>
-          <div class="accion-wrap">
-            <button class="btn-kebab" onclick="toggleDiarioMenu('${v.id}')">⋯</button>
-            <div class="accion-menu" id="menu-${v.id}">
-              <div class="accion-item" onclick="diarioAnular('${v.id}')">🚫 Anular venta</div>
-              <div class="accion-item" onclick="alert('Cambio/Devolución — próximamente')">🔄 Cambio / Devolución</div>
-              <div class="accion-item" onclick="alert('Reimprimir boleta — próximamente')">🖨️ Reimprimir boleta</div>
-            </div>
-          </div>
+          <button class="btn-kebab" onclick="abrirBoleta('${v.id}')" title="Ver detalle">⋯</button>
         </td>
       </tr>`;
     });
@@ -10301,6 +10403,337 @@
     });
   });
 
+
+
+  // ── MODAL DEVOLUCIÓN ────────────────────────────────────────────────────
+  let _devVentaId = null;
+
+  window.abrirDevolucion = function(id){
+    _devVentaId = id;
+    const v = VENTAS_DIARIO.find(x=>x.id===id);
+    // Mostrar alerta banco si pagó con débito o crédito
+    const alertaBanco = document.getElementById('dev-alerta-banco');
+    if(alertaBanco) alertaBanco.style.display = (v && (v.tipoPago==='debito'||v.tipoPago==='credito')) ? 'block' : 'none';
+    // Reset a paso 1
+    document.querySelectorAll('.dev-step').forEach(s=>s.classList.remove('active'));
+    document.getElementById('dev-paso1').classList.add('active');
+    // Limpiar formulario
+    ['dev-sale','dev-entra','dev-motivo'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+    document.getElementById('modalDevolucion').classList.add('open');
+  };
+
+  window.cerrarDevolucion = function(){
+    document.getElementById('modalDevolucion').classList.remove('open');
+  };
+
+  window.cerrarDevolucionIrAnular = function(){
+    cerrarDevolucion();
+    // Pequeño delay para que el modal de boleta ya esté listo
+    setTimeout(function(){
+      // Reabrir boleta modal si sigue visible, si no, disparar anular directo
+      if(_devVentaId) pedirConfirmAnulacion();
+    }, 150);
+  };
+
+  window.devPaso2 = function(tipo){
+    document.querySelectorAll('.dev-step').forEach(s=>s.classList.remove('active'));
+    document.getElementById('dev-paso2-' + tipo).classList.add('active');
+  };
+
+  window.devVolver = function(paso){
+    document.querySelectorAll('.dev-step').forEach(s=>s.classList.remove('active'));
+    document.getElementById(paso).classList.add('active');
+  };
+
+  window.devPaso3 = function(tipo){
+    document.querySelectorAll('.dev-step').forEach(s=>s.classList.remove('active'));
+    document.getElementById('dev-paso3-' + tipo).classList.add('active');
+  };
+
+  window.confirmarCambioIgual = function(){
+    const sale   = document.getElementById('dev-sale').value.trim();
+    const entra  = document.getElementById('dev-entra').value.trim();
+    const motivo = document.getElementById('dev-motivo').value.trim();
+    if(!sale || !entra){ showToast('Completa los productos de entrada y salida', 'error'); return; }
+
+    const vid = _devVentaId;
+    cerrarDevolucion();
+
+    // Cerrar también modal boleta si está abierto
+    if(document.getElementById('modalBoleta').classList.contains('open')) cerrarBoleta();
+
+    // Inyectar sub-asiento debajo de la fila original en el diario
+    setTimeout(function(){
+      const fila = document.getElementById('diario-row-' + vid);
+      if(!fila) return;
+      const now = new Date();
+      const hora = now.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});
+      const fecha = now.toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric'});
+      const sub = document.createElement('tr');
+      sub.className = 'diario-subasiento';
+      sub.id = 'subasiento-' + vid;
+      sub.innerHTML =
+        '<td style="padding-left:18px;font-size:11px;color:#3D5A47;">↳ '+ hora +'</td>' +
+        '<td colspan="2" style="font-size:11.5px;">' +
+          '<strong>🔄 Cambio registrado</strong> · ' + (motivo||'Sin motivo') + '<br>' +
+          '<span style="color:#555;">Sale: '+ sale +'</span><br>' +
+          '<span style="color:#555;">Entra: '+ entra +'</span>' +
+        '</td>' +
+        '<td colspan="2" style="font-size:11px;color:#3D5A47;">Boleta original conservada</td>' +
+        '<td style="font-size:11px;color:#3D5A47;font-weight:700;">Acta de cambio</td>' +
+        '<td></td>';
+      fila.insertAdjacentElement('afterend', sub);
+      showToast('✅ Cambio registrado en el diario', 'ok');
+    }, 200);
+  };
+
+  // ── MODAL BOLETA SII ──────────────────────────────────────────────────────
+  let _boletaVentaId = null;
+
+  window.abrirBoleta = function(id){
+    const v = VENTAS_DIARIO.find(x=>x.id===id);
+    if(!v) return;
+    _boletaVentaId = id;
+
+    document.getElementById('boletaFolio').textContent = v.id;
+
+    const emp = (typeof EMPRESA_DATA !== 'undefined') ? EMPRESA_DATA : {};
+    const razSoc = emp.nombre || emp.razonSocial || 'DESI AVOCCO';
+    const rut = emp.rut || '76.XXX.XXX-X';
+    document.getElementById('boletaEmisor').textContent = razSoc + ' · RUT: ' + rut;
+
+    const f = v.fecha;
+    document.getElementById('boletaFecha').textContent =
+      f.toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit',year:'numeric'}) + '  ' +
+      f.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('boletaTimestamp').textContent =
+      'Emitida: ' + f.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});
+
+    const pagoMap = {efectivo:'💵 Efectivo',debito:'💳 Débito',credito:'💳 Crédito'};
+    document.getElementById('boletaPago').textContent = pagoMap[v.tipoPago] || v.tipoPago;
+    document.getElementById('boletaEstadoSII').textContent = v.estado==='anulado' ? '⛔ Anulada' : '✅ Aceptada por SII';
+    document.getElementById('boletaCajero').textContent = USUARIO_ACTUAL?.nombre || 'Cajero';
+
+    document.getElementById('boletaAnaladaBanner').style.display = v.estado==='anulado' ? 'block' : 'none';
+    document.getElementById('btnAnularBoleta').disabled = v.estado==='anulado';
+
+    let itemsHtml = '';
+    v.items.forEach(function(i){
+      const sub = i.precio * (i.qty||1);
+      itemsHtml += '<div class="boleta-item-row">' +
+        '<div><div class="boleta-item-name">' + i.nombre + '</div>' +
+        '<div class="boleta-item-sku">' + i.sku + ' · T.' + i.talla + '</div></div>' +
+        '<div class="boleta-item-qty">' + (i.qty||1) + '</div>' +
+        '<div class="boleta-item-precio">' + fmtPeso(i.precio) + '</div>' +
+        '<div class="boleta-item-sub">' + fmtPeso(sub) + '</div>' +
+        '</div>';
+    });
+    document.getElementById('boletaItemsBody').innerHTML = itemsHtml;
+
+    const total = v.total;
+    const neto  = Math.round(total / 1.19);
+    const iva   = total - neto;
+    document.getElementById('boletaNeto').textContent  = fmtPeso(neto);
+    document.getElementById('boletaIVA').textContent   = fmtPeso(iva);
+    document.getElementById('boletaTotal').textContent = fmtPeso(total);
+
+    document.getElementById('modalBoleta').classList.add('open');
+  };
+
+  window.cerrarBoleta = function(){
+    document.getElementById('modalBoleta').classList.remove('open');
+    // Reset footer state
+    const fn = document.getElementById('boletaFooterNormal');
+    const fc = document.getElementById('boletaFooterConfirm');
+    if(fn) fn.style.display = 'flex';
+    if(fc) fc.style.display = 'none';
+    _boletaVentaId = null;
+  };
+
+  window.reimprimirBoleta = function(){
+    showToast('🖨️ Reimprimir disponible al conectar API SII/Haulmer', 'ok');
+  };
+
+  window.pedirConfirmAnulacion = function(){
+    document.getElementById('boletaFooterNormal').style.display = 'none';
+    document.getElementById('boletaFooterConfirm').style.display = 'block';
+  };
+
+  window.cancelarConfirmAnulacion = function(){
+    document.getElementById('boletaFooterConfirm').style.display = 'none';
+    document.getElementById('boletaFooterNormal').style.display = 'flex';
+  };
+
+  window.confirmarAnulacion = function(){
+    const vid = _boletaVentaId;
+    cerrarBoleta();
+    if(vid) setTimeout(function(){ diarioAnular(vid); }, 120);
+  };
+
+  window.anularDesdeBoleta = function(){ pedirConfirmAnulacion(); };
+
 </script>
+
+<!-- ── MODAL BOLETA SII ─────────────────────────── -->
+<div class="modal-overlay" id="modalBoleta" onclick="if(event.target===this)cerrarBoleta()">
+  <div class="modal-box" style="max-width:520px;width:95vw;overflow:hidden;padding:0;">
+    <div class="boleta-header" id="boletaHeader">
+      <div class="boleta-header-left">
+        <h3 id="boletaTipoDoc">Boleta Electrónica</h3>
+        <p id="boletaEmisor">DESI AVOCCO · RUT: 76.XXX.XXX-X</p>
+      </div>
+      <div class="boleta-folio">
+        <div style="opacity:.7;margin-bottom:2px;">N° Folio</div>
+        <strong id="boletaFolio">—</strong>
+      </div>
+    </div>
+    <div id="boletaAnaladaBanner" class="boleta-anulada-banner" style="display:none;">
+      ⛔ DOCUMENTO ANULADO — No tiene validez tributaria
+    </div>
+    <div class="boleta-meta">
+      <div class="boleta-meta-item">
+        <div class="boleta-meta-label">Fecha</div>
+        <div class="boleta-meta-val" id="boletaFecha">—</div>
+      </div>
+      <div class="boleta-meta-item">
+        <div class="boleta-meta-label">Tipo de pago</div>
+        <div class="boleta-meta-val" id="boletaPago">—</div>
+      </div>
+      <div class="boleta-meta-item">
+        <div class="boleta-meta-label">Estado SII</div>
+        <div class="boleta-meta-val" id="boletaEstadoSII">—</div>
+      </div>
+      <div class="boleta-meta-item">
+        <div class="boleta-meta-label">Cajero</div>
+        <div class="boleta-meta-val" id="boletaCajero">—</div>
+      </div>
+    </div>
+    <div class="boleta-items">
+      <div class="boleta-items-head">
+        <span>Producto</span><span style="text-align:center">Cant.</span><span style="text-align:right">P.Unit.</span><span style="text-align:right">Subtotal</span>
+      </div>
+      <div id="boletaItemsBody"></div>
+    </div>
+    <div class="boleta-totales">
+      <div class="boleta-total-row"><span style="color:var(--muted)">Subtotal neto</span><span id="boletaNeto">—</span></div>
+      <div class="boleta-total-row"><span style="color:var(--muted)">IVA 19%</span><span id="boletaIVA">—</span></div>
+      <div class="boleta-total-row final"><span>Total</span><span id="boletaTotal">—</span></div>
+    </div>
+    <div class="boleta-status-bar">
+      <div style="font-size:11px;color:var(--muted);">🔗 Pendiente conexión API SII · Haulmer</div>
+      <div style="font-size:11px;color:var(--muted);" id="boletaTimestamp"></div>
+    </div>
+    <div id="boletaFooterNormal" style="padding:14px 16px;display:flex;gap:8px;justify-content:space-between;align-items:center;border-top:1px solid var(--border);background:#fff;border-radius:0 0 18px 18px;">
+      <div style="display:flex;gap:8px;">
+        <button class="btn-boleta-reimp" onclick="reimprimirBoleta()">🖨️ Reimprimir</button>
+        <button class="btn-boleta-reimp" onclick="cerrarBoleta();setTimeout(function(){abrirDevolucion(_boletaVentaId||'');},100)" style="color:var(--muted)">🔄 Devolución</button>
+        <button class="btn-boleta-anul" id="btnAnularBoleta" onclick="pedirConfirmAnulacion()">🚫 Anular</button>
+      </div>
+      <button class="modal-close" onclick="cerrarBoleta()">✕</button>
+    </div>
+    <div id="boletaFooterConfirm" style="display:none;padding:16px 20px;border-top:2px solid #FCA5A5;background:#FFF5F5;border-radius:0 0 18px 18px;">
+      <div style="font-size:13px;font-weight:700;color:#B91C1C;margin-bottom:12px;">⚠️ ¿Está seguro que desea anular este documento SII?</div>
+      <div style="font-size:11.5px;color:#7F1D1D;margin-bottom:14px;line-height:1.5;">Esta acción notificará al SII. El documento quedará sin validez tributaria y no podrá revertirse.</div>
+      <div style="display:flex;gap:10px;">
+        <button onclick="confirmarAnulacion()" style="flex:1;padding:10px;border-radius:10px;border:none;background:#DC2626;color:#fff;font-size:13px;font-weight:800;cursor:pointer;">🚫 Sí, anular documento</button>
+        <button onclick="cancelarConfirmAnulacion()" style="flex:1;padding:10px;border-radius:10px;border:1.5px solid var(--border);background:#fff;font-size:13px;font-weight:700;cursor:pointer;">← No, volver</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- ── MODAL DEVOLUCIÓN ─────────────────────────── -->
+<div class="modal-overlay" id="modalDevolucion" onclick="if(event.target===this)cerrarDevolucion()">
+  <div class="modal-box" style="max-width:500px;width:95vw;">
+    <div class="modal-header">
+      <h2>🔄 Devolución / Cambio</h2>
+      <button class="modal-close" onclick="cerrarDevolucion()">✕</button>
+    </div>
+    <div class="modal-body" style="padding:20px 24px;">
+
+      <!-- PASO 1: ¿Boleta o Factura? -->
+      <div class="dev-step active" id="dev-paso1">
+        <div class="dev-question">¿Con qué tipo de documento se realizó la venta?</div>
+        <div class="dev-opts">
+          <button class="dev-opt" onclick="devPaso2('boleta')">
+            <span class="dev-opt-icon">🧾</span>
+            <div><div>Boleta electrónica</div><div class="dev-opt-sub">Venta a consumidor final</div></div>
+          </button>
+          <button class="dev-opt" onclick="devPaso2('factura')">
+            <span class="dev-opt-icon">📄</span>
+            <div><div>Factura electrónica</div><div class="dev-opt-sub">Venta a empresa con RUT</div></div>
+          </button>
+        </div>
+      </div>
+
+      <!-- PASO 2A: Boleta → ¿mismo o diferente valor? -->
+      <div class="dev-step" id="dev-paso2-boleta">
+        <button class="dev-back" onclick="devVolver('dev-paso1')">← Volver</button>
+        <div class="dev-question">¿El producto de cambio tiene el mismo valor?</div>
+        <div class="dev-opts">
+          <button class="dev-opt" onclick="devPaso3('boleta-igual')">
+            <span class="dev-opt-icon">⚖️</span>
+            <div><div>Mismo valor</div><div class="dev-opt-sub">Se conserva la boleta original, se registra el cambio</div></div>
+          </button>
+          <button class="dev-opt" onclick="devPaso3('boleta-diferente')">
+            <span class="dev-opt-icon">↕️</span>
+            <div><div>Diferente valor</div><div class="dev-opt-sub">Se debe anular el documento y emitir uno nuevo</div></div>
+          </button>
+        </div>
+      </div>
+
+      <!-- PASO 2B: Factura → anular con nota de crédito -->
+      <div class="dev-step" id="dev-paso2-factura">
+        <button class="dev-back" onclick="devVolver('dev-paso1')">← Volver</button>
+        <div class="dev-alert red">
+          <strong>📄 Factura → Nota de Crédito obligatoria</strong><br>
+          Las facturas no se pueden cambiar directamente. El proceso correcto es anular la factura original emitiendo una <strong>Nota de Crédito</strong> al cliente, y luego emitir una nueva factura si corresponde.<br><br>
+          <em>🔗 La emisión de Nota de Crédito estará disponible al conectar la API SII/Haulmer.</em>
+        </div>
+        <button onclick="cerrarDevolucionIrAnular()" style="width:100%;padding:11px;border-radius:10px;border:none;background:#DC2626;color:#fff;font-size:13px;font-weight:800;cursor:pointer;">🚫 Ir a Anular documento</button>
+      </div>
+
+      <!-- PASO 3A: Boleta mismo valor → formulario de cambio -->
+      <div class="dev-step" id="dev-paso3-boleta-igual">
+        <button class="dev-back" onclick="devVolver('dev-paso2-boleta')">← Volver</button>
+        <div class="dev-alert blue">
+          <strong>⚖️ Cambio por mismo valor</strong><br>
+          La boleta original se conserva. Se registrará un sub-asiento de cambio en el diario indicando qué producto salió y cuál entró.
+        </div>
+        <div class="dev-form-row">
+          <label>Producto que el cliente devuelve (sale del cliente)</label>
+          <input id="dev-sale" placeholder="Ej: D3SI La Fusta T.40 — SKU: CAL-D3S-004">
+        </div>
+        <div class="dev-form-row">
+          <label>Producto que entregamos (entra al cliente)</label>
+          <input id="dev-entra" placeholder="Ej: D3SI La Fusta T.42 — SKU: CAL-D3S-004">
+        </div>
+        <div class="dev-form-row">
+          <label>Motivo del cambio</label>
+          <input id="dev-motivo" placeholder="Ej: Talla incorrecta">
+        </div>
+        <button onclick="confirmarCambioIgual()" style="width:100%;padding:11px;border-radius:10px;border:none;background:#3D5A47;color:#fff;font-size:13px;font-weight:800;cursor:pointer;margin-top:4px;">✅ Registrar cambio en el diario</button>
+      </div>
+
+      <!-- PASO 3B: Boleta diferente valor → anular -->
+      <div class="dev-step" id="dev-paso3-boleta-diferente">
+        <button class="dev-back" onclick="devVolver('dev-paso2-boleta')">← Volver</button>
+        <div class="dev-alert red">
+          <strong>↕️ Diferente valor → Anular documento</strong><br>
+          Se debe anular la boleta original y emitir una nueva con el valor correcto.
+        </div>
+        <div id="dev-alerta-banco" class="dev-alert warn" style="display:none;">
+          <strong>⏳ Aviso importante — pago con débito/crédito</strong><br>
+          La devolución del saldo a la tarjeta del cliente puede demorar <strong>hasta 7 días hábiles</strong> dependiendo del banco emisor. Infórmele al cliente antes de proceder.
+        </div>
+        <button onclick="cerrarDevolucionIrAnular()" style="width:100%;padding:11px;border-radius:10px;border:none;background:#DC2626;color:#fff;font-size:13px;font-weight:800;cursor:pointer;">🚫 Ir a Anular documento</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
 </body>
 </html>

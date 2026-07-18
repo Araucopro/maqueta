@@ -1773,8 +1773,8 @@
                 <th style="text-align:right;">Costo Neto</th>
                 <th style="text-align:right;">Gastos+Pérdidas</th>
                 <th style="text-align:right;">Préstamos Bancarios</th>
-                <th style="text-align:right;">Impuestos+PPM</th>
-                <th style="text-align:right;">Provisión Renta (25%)</th>
+                <th style="text-align:right;">IVA 19%+PPM</th>
+                <th style="text-align:right;">Imp. Renta (25%)</th>
                 <th style="text-align:right; padding-right:24px;">Utilidad</th>
               </tr>
             </thead>
@@ -7902,39 +7902,36 @@
     creditoFiscalNuevo:0
   };
 
-  // Ventas brutas reales mes a mes, enero-diciembre 2026 (ejercicio fiscal China).
-  // Markup x3 sobre costo FOB. Total año: $300.000.000 brutos.
-  const VENTAS_MES = [6000000, 13000000, 11000000, 16000000, 14000000, 26000000,
-                      34000000, 29000000, 41000000, 55000000, 30000000, 25000000];
+  // Ventas brutas reales mes a mes, enero-diciembre 2026 (ejercicio fiscal Chile).
+  // Mark-up retail ×4,0 sobre costo neto → precio bruto con IVA. Mark-up mayorista ×2,38.
+  // Diciembre = $62M retail + $25M mayorista = $87M. Total año: $400.000.000 brutos.
+  const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
+                      34000000, 29000000, 41000000, 55000000, 30000000, 87000000];
 
-  // "Prorrateado anual": corren los 12 meses por calendario (ejercicio China 2026).
+  // "Prorrateado anual": corren los 12 meses por calendario (ejercicio Chile 2026).
   const RECURRENTES_ANUALES = {
     marketing: 200000,                     // $2.400.000/año — radio, modelos, Meta Ads, Google Ads
     arriendo: 300000,                      // $3.600.000/año ÷ 12 — Gasto de Administración
     personalLuzInternet: 3220000           // Remuneraciones 3 personas $36M + Luz $1.44M + Agua/Internet/Calef $1.2M = $38.64M ÷ 12
   };
 
-  // Ejercicio fiscal 2026 — Compra mercadería en China FOB $100M, shipping+seguro $8M, CIF $108M.
-  // IVA crédito enero 2026: $108M×19% + $3M×19% = $21.090.000.
-  // Viaje a China (pasajes+hotel+comida+transporte): $10.000.000 → prorrateo 12 meses = $833.333/mes.
-  // Costos internación (desaduanado+transporte+agencia): $3.000.000 → prorrateo 12 meses = $250.000/mes.
-  // Gastos fijos: Arriendo $300.000/mes, Luz $120.000, Agua+Internet+Calef $100.000, Rem. $3.000.000 = $3.520.000/mes.
+  // Ejercicio fiscal 2026 — Compra mercadería en Chile (ropa y calzado): $100M neto + $19M IVA = $119M total.
+  // Mark-up retail ×4,0 (costo neto × 4 = precio bruto con IVA). Mayorista (dic) ×2,38.
+  // CMV total año: ventas_bruto/4 = $400M/4 = $100M exacto. Al 31-dic-2026 stock = $0.
+  // Crédito bancario: $143.000.000 al 0,88%/mes, 6 cuotas jul-dic 2026. Cuota: $24.572.759/mes.
   const MESES_DATA = MESES.map((m,i)=>{
     const ventas = VENTAS_MES[i] || 0;
     return {
       ...MES_VACIO, ...RECURRENTES_ANUALES,
       ventas,
-      costoMerc: ventas > 0 ? ventas/3 : 0,           // markup x3 sobre precio plaza bruto: CMV = venta_bruta ÷ 3
+      costoMerc: ventas > 0 ? ventas/4 : 0,           // CMV = venta_bruta ÷ 4 (mark-up ×4,0). Total año = $100M.
       comisionVentasPct: ventas * 0.0149,              // comisión AraucoPro 1,49% sobre venta bruta
       comisionBoletas: ventas > 0 ? 1000*80 : 0,
       boletasEmitidas: ventas > 0 ? 1000 : 0,
-      // Gastos de inversión inicial — prorrateados 12 meses para no distorsionar el P&L mensual:
-      viaticos:  Math.round(10000000/12),  // Viaje a China $10M ÷ 12 = $833.333/mes
-      aduanero:  Math.round(3000000/12),   // Internación neto $3M ÷ 12 = $250.000/mes
-      // IVA crédito enero: factura afecta mercadería ($108M×19%) + internación ($3M×19%) = $21.090.000
-      creditoFiscalNuevo: i===0 ? 21090000 : 0,
-      // Gastos financieros: intereses préstamo bancario $142.090.000 al 0,88% mensual, 6 cuotas Jul-Dic
-      gastosFin: [0,0,0,0,0,0,1250392,1046531,840877,633412,424122,212990][i] || 0,
+      // IVA crédito: mes 1 = mercadería $19M + comisión AraucoPro; resto = solo comisión AraucoPro (1,49% bruto × 19%)
+      creditoFiscalNuevo: (i===0 ? 19000000 : 0) + Math.round(ventas * 0.0149 * 0.19),
+      // Gastos financieros: intereses préstamo bancario $143M al 0,88%/mes, 6 cuotas jul-dic 2026
+      gastosFin: [0,0,0,0,0,0,1258400,1053234,846262,637469,426838,214354][i] || 0,
     };
   });
 
@@ -8078,7 +8075,7 @@
           ${row('Costo de Ventas (CMV)', d25.costoMerc, d26.costoMerc)}
           ${sub('UTILIDAD BRUTA', ub25, ub26)}
           ${sec('GASTOS OPERACIONALES')}
-          ${row('Comisión AraucoPro 1.49%', d25.comisionVentasPct, d26.comisionVentasPct, true)}
+          ${row('Comisión sistema POS y software Haulmer-AraucoPro 1.49%', d25.comisionVentasPct, d26.comisionVentasPct, true)}
           ${row('Comisión Boletas', d25.comisionBoletas, d26.comisionBoletas, true)}
           ${row('Fletes', d25.fletes, d26.fletes, true)}
           ${row('Viáticos y Viajes', d25.viaticos, d26.viaticos, true)}
@@ -8101,7 +8098,8 @@
 
   // Amortización francesa: $142.090.000 al 0,88% mensual, 6 cuotas Jul-Dic 2026
   // Cuota fija = 142090000 * 0.0088 / (1 - (1.0088)^-6) = $24.416.387/mes
-  const CUOTA_BANCARIA_MES = [0,0,0,0,0,0,24416387,24416387,24416387,24416387,24416387,24416387];
+  // PMT = $143M al 0,88%/mes, 6 cuotas jul-dic. Capital total: $143M. Intereses totales: ~$4.436.557.
+  const CUOTA_BANCARIA_MES = [0,0,0,0,0,0,24572759,24572759,24572759,24572759,24572759,24572759];
 
   function buildDetalleMensual(){
     const tbody = document.getElementById('detalleMensualBody');
@@ -8126,9 +8124,7 @@
       const cuotaTxt = cuotaBancaria > 0
         ? '<span style="color:#DC2626; font-weight:600;">'+fmtTabla(cuotaBancaria)+'</span>'
         : '<span style="color:#C7C7D1;">—</span>';
-      const rentaTxt = rentaMes > 0
-        ? '<span style="color:#DC2626;">'+fmtTabla(rentaMes)+'</span>'
-        : '<span style="color:#C7C7D1;">—</span>';
+      // Imp. Renta: solo se muestra en el total anual, no mes a mes (es obligación de abril año siguiente)
       const R = 'text-align:right;';
       return '<tr data-month="'+i+'" class="'+(hasData?'has-data':'')+'">'+
         '<td style="padding-left:24px;">'+m+'</td>'+
@@ -8137,8 +8133,8 @@
         '<td style="'+R+' cursor:help;" onmousemove="showDetalleTooltip(event,'+i+',\'gastos\')" onmouseleave="hideDetalleTooltip()">'+fmtTabla(gastos)+'</td>'+
         '<td style="'+R+'">'+cuotaTxt+'</td>'+
         '<td style="'+R+' cursor:help;" onmousemove="showDetalleTooltip(event,'+i+',\'impuestos\')" onmouseleave="hideDetalleTooltip()">'+fmtTabla(impuestos)+'</td>'+
-        '<td style="'+R+'">'+rentaTxt+'</td>'+
-        '<td style="'+R+' padding-right:24px; font-weight:700;">'+fmtTabla(utilidad)+'</td>'+
+        '<td style="'+R+'"><span style="color:#C7C7D1;">—</span></td>'+
+        '<td style="'+R+' padding-right:24px; font-weight:700;">'+fmtTabla(utilidadAntesRenta)+'</td>'+
       '</tr>';
     }).join('');
   }
@@ -8147,7 +8143,7 @@
     if(esFuturoRespectoHoy(i)) return []; // no erogado todavía — no se contabiliza en el detalle
     const d = MESES_DATA[i];
     return [
-      {label:'Comisión AraucoPro (cobro CRM/POS)', val:d.comisionVentasPct},
+      {label:'Comisión sistema POS de pago y software de gestión Haulmer-AraucoPro', val:d.comisionVentasPct},
       {label:'Comisión documentos emitidos', val:d.comisionBoletas},
       {label:'Fletes', val:d.fletes},
       {label:'Viáticos', val:d.viaticos},
@@ -8271,8 +8267,8 @@
         const ebtM = (d.ventas - d.costoMerc) - gastosOpM - d.gastosFin + d.ingresosFin + d.otrosIng - d.otrosGast;
         const irBrutoM = Math.round(Math.max(0, ebtM) * 0.25);
         const rentaM = Math.max(0, irBrutoM - ppmM);
-        const utilidadM = utilidadAntesR - rentaM;
-        sV+=d.ventas; sC+=d.costoMerc; sG+=gastos; sP+=CUOTA_BANCARIA_MES[idx]; sI+=impuestosM; sR+=rentaM; sU+=utilidadM;
+        // sU acumula utilidad pre-renta; el total deduce sR de una sola vez (renta es obligación anual)
+        sV+=d.ventas; sC+=d.costoMerc; sG+=gastos; sP+=CUOTA_BANCARIA_MES[idx]; sI+=impuestosM; sR+=rentaM; sU+=utilidadAntesR;
       }
     });
     document.getElementById('totVentas').textContent = fmtTabla(sV);
@@ -8285,7 +8281,7 @@
     document.getElementById('totRenta').innerHTML = sR > 0
       ? '<span style="color:#DC2626; font-weight:700;">'+fmtTabla(sR)+'</span>'
       : '<span style="color:#C7C7D1;">—</span>';
-    document.getElementById('totUtilidad').textContent = fmtTabla(sU);
+    document.getElementById('totUtilidad').textContent = fmtTabla(sU - sR); // utilidad neta = pre-renta − IR anual
     document.getElementById('detalleMesesLabel').textContent = incluidos.length + (incluidos.length===1 ? ' mes' : ' meses');
 
     // ---- cascada del Estado de Resultados ----
@@ -8307,7 +8303,7 @@
     document.getElementById('plUtilidadBruta').textContent = fmtPL(utilidadBruta);
 
     renderGlosas('gastosVentaGlosas', [
-      {label:'Comisión AraucoPro (cobro CRM/POS)', sub:'1,49% neto sobre venta total bruta (IVA incluido)', monto:S.comisionVentasPct, locked:true},
+      {label:'Comisión sistema POS de pago y software de gestión Haulmer-AraucoPro', sub:'1,49% neto sobre venta total bruta (IVA incluido)', monto:S.comisionVentasPct, locked:true},
       {label:'Comisión documentos emitidos (boletas y facturas)', sub:'$80.- neto × '+S.boletasEmitidas+' documentos emitidos en el período', monto:S.comisionBoletas, locked:true},
       {label:'Fletes', sub:'Prorrateo anual · $0.-/12 meses', monto:S.fletes, locked:false},
       {label:'Viáticos', sub:'Prorrateo anual · $10.000.000.-/12 meses → $833.333.-/mes', monto:S.viaticos, locked:false},
@@ -8388,7 +8384,7 @@
     document.getElementById('cardMargen').textContent = (S.ventas>0 ? (utilidadNeta*100/S.ventas).toFixed(1) : '0.0') + '%';
     // ROI = Utilidad Neta ÷ Inversión Total × 100
     // Inversión total: FOB $100M + Shipping $8M + Viaje China $10M + Internación $3.57M = $121.57M
-    const INV_TOTAL_ROI = 121570000;
+    const INV_TOTAL_ROI = 119000000; // Inversión total: $100M mercadería neto + $19M IVA = $119M
     const roi = INV_TOTAL_ROI > 0 ? (utilidadNeta / INV_TOTAL_ROI * 100) : 0;
     document.getElementById('cardROI').textContent = roi.toFixed(1) + '%';
     document.getElementById('cardROIHint').textContent = fmtTabla(utilidadNeta) + ' ÷ ' + fmtTabla(INV_TOTAL_ROI);
@@ -9159,7 +9155,7 @@
     return clientesNuevosEstimados>0 ? d.marketing/clientesNuevosEstimados : 0;
   }
   // ROI acumulativo: utilidad neta acumulada ÷ inversión total $121.57M (FOB+shipping+viaje+internación)
-  const INV_TOTAL_ROI_KPI = 121570000;
+  const INV_TOTAL_ROI_KPI = 119000000; // $100M neto + $19M IVA
   function roiMes(i){
     let util=0; for(let k=0;k<=i;k++) util += segmentosDelMes(2026,k).utilidad;
     return util/INV_TOTAL_ROI_KPI*100;

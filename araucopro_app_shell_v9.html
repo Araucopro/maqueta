@@ -33,7 +33,7 @@
   }
   .logo-wordmark{font-size:19px; font-weight:800; letter-spacing:-0.02em; line-height:1.1; color:#0A0A0A;}
   .logo-wordmark .pro{color:#0F5132;}
-  .logo-tagline{font-size:9.5px; letter-spacing:.08em; color:var(--muted); text-transform:uppercase; margin-top:6px; font-weight:600;}
+  .logo-tagline{font-size:9.5px; letter-spacing:.08em; color:var(--muted); text-transform:uppercase; margin-top:6px; font-weight:600; text-align:center;}
 
   .nav-scroll{flex:1; overflow-y:auto; padding:14px 0;}
   .nav-item{
@@ -125,11 +125,11 @@
   .inv-section-header{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; flex-wrap:wrap; gap:10px;}
   .inv-section-title{font-size:18px; font-weight:800; color:var(--ink);}
   .inv-header-btns{display:flex; gap:8px; flex-wrap:wrap;}
-  .inv-btn{padding:9px 16px; border-radius:9px; font-size:12.5px; font-weight:700; cursor:pointer; border:none; transition:all .15s;}
-  .inv-btn.dark{background:#1F2937; color:#fff;}
-  .inv-btn.green{background:#16A34A; color:#fff;}
-  .inv-btn.blue{background:#2563EB; color:#fff;}
-  .inv-btn:hover{opacity:.88;}
+  .inv-btn{padding:9px 16px; border-radius:9px; font-size:12.5px; font-weight:700; cursor:pointer; border:1.5px solid #D1D5DB; background:#fff; color:var(--ink); transition:all .15s;}
+  .inv-btn.dark{background:#fff; color:var(--ink); border-color:#9CA3AF;}
+  .inv-btn.green{background:#fff; color:var(--ink); border-color:#9CA3AF;}
+  .inv-btn.blue{background:#fff; color:var(--ink); border-color:#9CA3AF;}
+  .inv-btn:hover{background:#F3F4F6; border-color:#6B7280;}
 
   .inv-stats-bar{display:flex; gap:24px; margin-bottom:12px; font-size:13px; flex-wrap:wrap;}
   .inv-stat-chip{font-weight:700; color:var(--violet);}
@@ -678,6 +678,11 @@
     cursor:pointer; transition:all .12s;
   }
   .cfg-edit-btn:hover{background:var(--violet); color:#fff; border-color:var(--violet);}
+  .cfg-save-row{position:sticky; bottom:0; background:#fff; border-top:1.5px solid var(--border); padding:14px 24px; display:flex; justify-content:flex-end; gap:10px; margin:0 -24px -24px; border-radius:0 0 14px 14px; z-index:10;}
+  .cfg-btn-cancel{padding:9px 20px; border-radius:9px; font-size:13px; font-weight:700; cursor:pointer; border:1.5px solid var(--border); background:#fff; color:var(--muted);}
+  .cfg-btn-cancel:hover{background:#F3F4F6;}
+  .cfg-btn-save{padding:9px 22px; border-radius:9px; font-size:13px; font-weight:700; cursor:pointer; border:none; background:var(--violet); color:#fff;}
+  .cfg-btn-save:hover{opacity:.88;}
   .cfg-section{background:#fff; border:1px solid var(--border); border-radius:14px; padding:20px 24px; margin-bottom:18px;}
   .cfg-section-title{font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin:0 0 14px 0; padding-bottom:10px; border-bottom:1px solid var(--border);}
   .cfg-grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
@@ -753,6 +758,61 @@
   .pb-informe-sub{font-size:12px; color:var(--muted); margin-top:3px;}
   .pb-informe-badge{display:inline-block; font-size:10px; font-weight:700; padding:2px 7px; border-radius:6px; background:var(--amber-soft); color:var(--amber); margin-top:6px;}
   .pb-informe-card.active{border-color:var(--violet); background:var(--violet-soft);}
+
+
+  /* ── Pre-Balance: tabs principales ── */
+  .pb-main-tabs{display:flex;gap:0;margin-bottom:0;border-bottom:2px solid var(--border);padding:0 28px;}
+  .pb-main-tab{padding:13px 22px;font-size:13.5px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .15s;background:none;border-top:none;border-left:none;border-right:none;}
+  .pb-main-tab:hover{color:var(--violet);}
+  .pb-main-tab.active{color:var(--violet);border-bottom-color:var(--violet);}
+
+  /* ── Balance de Trabajo (Tab 2) ── */
+  .bt-wrap{padding:24px 28px 40px;}
+  .bt-panel-datos{background:#F8FBFF;border:1px solid #C7D9EE;border-radius:12px;padding:16px 20px;margin-bottom:20px;}
+  .bt-panel-hd{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;}
+  .bt-panel-hd-title{font-size:12px;font-weight:800;color:var(--violet);text-transform:uppercase;letter-spacing:.06em;}
+  .bt-panel-body{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .bt-field label{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:5px;}
+  .bt-field input{width:100%;padding:8px 11px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:var(--mono);background:#fff;color:var(--ink);}
+  .bt-field input:focus{outline:none;border-color:var(--violet);}
+  .bt-field-hint{font-size:10.5px;color:#9CA3AF;margin-top:3px;}
+
+  .bt-af-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:20px;}
+  .bt-af-table th{padding:7px 12px;text-align:left;font-size:11px;font-weight:700;color:var(--muted);border-bottom:2px solid var(--border);background:#F9FAFB;}
+  .bt-af-table th:not(:first-child){text-align:right;}
+  .bt-af-table td{padding:8px 12px;border-bottom:1px solid #F3F4F6;color:var(--ink);}
+  .bt-af-table td:not(:first-child){text-align:right;font-family:var(--mono);}
+  .bt-af-table tr:last-child td{border-bottom:none;}
+  .bt-af-hd{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;}
+  .bt-af-add{font-size:11.5px;color:var(--violet);font-weight:700;cursor:pointer;background:none;border:none;padding:0;}
+  .bt-af-add:hover{text-decoration:underline;}
+  .bt-af-del{font-size:10px;color:#D1D5DB;cursor:pointer;font-weight:700;}
+  .bt-af-del:hover{color:#B91C1C;}
+
+  .bt-table-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--border);margin-bottom:18px;}
+  .bt-table{width:100%;border-collapse:collapse;font-size:12px;min-width:700px;}
+  .bt-table th{padding:9px 14px;font-size:10.5px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.06em;border-bottom:none;}
+  .bt-table th.cuenta{background:#374151;text-align:left;}
+  .bt-table th.activo{background:#4B5563;}
+  .bt-table th.pasivo{background:#6B7280;}
+  .bt-table th.perdida{background:#6B7280;}
+  .bt-table th.ganancia{background:#4B5563;}
+  .bt-table th:not(.cuenta){text-align:right;width:18%;}
+  .bt-table td{padding:7px 14px;border-bottom:1px solid #F3F4F6;color:var(--ink);vertical-align:middle;}
+  .bt-table td.cuenta{font-weight:500;color:#4B5563;background:#FAFAFA;}
+  .bt-table td.val{text-align:right;font-family:var(--mono);font-size:12px;}
+  .bt-table td.val.has-val{font-weight:700;color:#1F2937;}
+  .bt-table td.val.empty{color:#E5E7EB;}
+  .bt-table tr.bt-section td{background:#F9FAFB;font-weight:800;font-size:10.5px;color:#374151;letter-spacing:.05em;padding:9px 14px 5px;border-bottom:1px solid #E5E7EB;}
+  .bt-table tr.bt-subtotal td{background:#EEF2FF;font-weight:800;font-size:12px;color:#3730A3;}
+  .bt-table tr.bt-subtotal td.val{font-family:var(--mono);}
+  .bt-table tr.bt-util td{background:#FFFBEB;font-weight:700;color:#92400E;font-style:italic;}
+  .bt-table tr.bt-util td.val{font-family:var(--mono);}
+  .bt-table tr.bt-total td{background:#374151;color:#fff;font-weight:800;font-size:12.5px;}
+  .bt-table tr.bt-total td.val{font-family:var(--mono);color:#D1D5DB;}
+  .bt-pill-ok{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:4px 12px;border-radius:20px;background:#DCFCE7;color:#166534;margin-bottom:14px;}
+  .bt-pill-warn{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:4px 12px;border-radius:20px;background:#FEF9C3;color:#854D0E;margin-bottom:14px;}
+  .bt-disclaimer{background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:12px 16px;font-size:12px;color:#78350F;margin-top:16px;}
 
   /* ── ERC: Estado de Resultados Comparado ── */
   .erc-modal-box{max-width:860px;width:95vw;max-height:88vh;overflow-y:auto;}
@@ -1676,18 +1736,10 @@
           </svg>
         </div>
         <div style="flex:1;">
-          <div class="logo-wordmark">Arauco<span class="pro">Pro</span><span id="globalNotifBadge"></span></div>
+          <div class="logo-wordmark">Arauco<span class="pro">Pro</span></div>
         </div>
-        <!-- Campana de notificaciones — visible solo Admin/Gerente, se muestra via JS -->
-        <button id="btnCampana" onclick="openPanelNotificaciones()"
-          title="Solicitudes pendientes"
-          style="display:none; background:rgba(255,255,255,.15); border:none; border-radius:8px;
-                 width:30px; height:30px; cursor:pointer; color:#fff; font-size:16px;
-                 position:relative; flex-shrink:0; line-height:1;">
-          🔔
-        </button>
       </div>
-      <div class="logo-tagline">Caja · ERP · Inventario · Egresos</div>
+      <div class="logo-tagline">ERP · CRM · POS · SHOPIFY · SII</div>
     </div>
 
     <div class="nav-scroll">
@@ -1896,9 +1948,7 @@
 
       <!-- ===================== VISTA: KPI's ===================== -->
       <div id="view-kpis" style="display:none;">
-        <div class="eyebrow2">📈 KPI's</div>
-        <div class="section-title" style="margin-top:0;">Indicadores clave</div>
-        <div style="color:var(--muted); font-size:13px; margin-bottom:20px;">Tienda: DESI AVOCCO</div>
+        <div style="margin-bottom:20px;"></div>
 
         <!-- ===== Fila 1: KBO — objetivo de negocio, editable ===== -->
         <div class="kbo-panel-wrap">
@@ -2001,8 +2051,6 @@
 
       <!-- ===================== VISTA: ESTADO DE RESULTADOS ===================== -->
       <div id="view-resultados" style="display:none;">
-        <div class="eyebrow2">📊 Reportes</div>
-        <div class="section-title" style="margin-top:0;">Estado de Resultados</div>
         <div style="display:flex; align-items:center; gap:10px; margin-bottom:20px;">
           <span style="color:var(--muted); font-size:13px;" id="resultadosSub">Tienda: DESI AVOCCO — período:</span>
           <select id="periodoSelect" style="padding:6px 10px; border:1px solid var(--border); border-radius:8px; font-size:12.5px; background:#fcfcfd; color:var(--ink); font-weight:600;">
@@ -2171,9 +2219,8 @@
 
       <!-- ===================== VISTA: COMERCIAL (Cotizaciones + esqueleto Ventas/Compras, referencia Nubox/Haulmer) ===================== -->
       <div id="view-facturacion" style="display:none;">
-        <div class="eyebrow2">🧾 Comercial</div>
-        <div class="section-title" style="margin-top:0;">Comercial</div>
-        <div style="color:var(--muted); font-size:13px; margin-bottom:20px;">Tienda: DESI AVOCCO — cotizaciones, ventas y compras. La parte de facturación electrónica es un esqueleto de referencia, estructurado sobre el sistema real (Nubox/Haulmer) que ya usan en Clínica Jánica.</div>
+        <div class="eyebrow2" style="display:none;">🧾 Comercial</div>
+        <div style="margin-bottom:20px;color:var(--muted);font-size:13px;">Cotizaciones, ventas y compras. La parte de facturación electrónica es un esqueleto de referencia, estructurado sobre el sistema real (Nubox/Haulmer) que ya usan en Clínica Jánica.</div>
 
         <!-- ---- Panel de contenido (el menú vive desplegado en el sidebar, bajo "Comercial") ---- -->
         <div class="card" id="facturacionContent" style="min-height:420px;"></div>
@@ -2184,21 +2231,67 @@
         <div id="egresosBannerPendientes" style="display:none; background:#FFFBEB; border:1.5px solid #FCD34D;
              border-radius:10px; padding:10px 14px; margin-bottom:12px;"></div>
         <!-- ── LIQUIDACIONES DEL MES ──────────────────────────────────── -->
-        <div id="remuCard" style="background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:20px 22px;margin-bottom:22px;">
+        <div id="remuCard" style="background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:20px 22px;margin-bottom:22px;transition:opacity .4s;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
             <div>
-              <div style="font-size:15px;font-weight:800;color:var(--ink);">&#128176; Remuneraciones — Julio 2026</div>
-              <div style="font-size:12px;color:var(--muted);">Imposiciones Previred vencen el <strong style="color:#DC2626;">10 de Agosto</strong></div>
+              <div style="font-size:15px;font-weight:800;color:var(--ink);">&#128176; Remuneraciones — <span id="remuMesLabel">Julio 2026</span></div>
+              <div style="font-size:12px;color:var(--muted);">Imposiciones Previred vencen el <strong style="color:#DC2626;" id="remuFechaVenc">10 de Agosto</strong></div>
             </div>
-            <div style="background:#FEF2F2;border:1.5px solid #FCA5A5;border-radius:8px;padding:6px 13px;font-size:12px;font-weight:700;color:#DC2626;">
-              &#9203; Previred: 10-Ago-2026
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span id="previredTickVerde" style="display:none;font-size:22px;color:#15803D;font-weight:900;">✓</span>
+              <div style="background:#FEF2F2;border:1.5px solid #FCA5A5;border-radius:8px;padding:6px 13px;font-size:12px;font-weight:700;color:#DC2626;">
+                &#9203; Previred: <span id="remuPreviredFecha">10-Ago-2026</span>
+              </div>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;">
+                <div id="previredToggleWrap" onclick="previredPagado()" style="position:relative;width:42px;height:24px;border-radius:12px;background:#D1D5DB;cursor:pointer;transition:background .25s;flex-shrink:0;">
+                  <div id="previredToggleThumb" style="position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .25s;"></div>
+                </div>
+                <span id="previredToggleLabel" style="font-size:13px;font-weight:700;color:#6B7280;white-space:nowrap;">Ya fue pagado</span>
+              </label>
             </div>
           </div>
           <div id="remuTabla" style="overflow-x:auto;"></div>
           <div id="remuTotales" style="margin-top:14px;padding-top:12px;border-top:1.5px solid var(--border);display:grid;grid-template-columns:repeat(3,1fr);gap:12px;"></div>
         </div>
 
-        <div class="eyebrow2">💸 Egresos</div>
+        <!-- ── AVISO IVA (aparece desde el día 15) ─────────────────────── -->
+        <div id="ivaCard" style="background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:20px 22px;margin-bottom:22px;display:none;transition:opacity .4s;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <div>
+              <div style="font-size:15px;font-weight:800;color:var(--ink);">🧾 IVA a pagar — <span id="ivaMesLabel">Julio 2026</span></div>
+              <div style="font-size:12px;color:var(--muted);">Declaración SII vence el <strong style="color:#B45309;" id="ivaFechaVenc">12 de Agosto</strong></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span id="ivaTickVerde" style="display:none;font-size:22px;color:#15803D;font-weight:900;">✓</span>
+              <div style="background:#FDF4E7;border:1.5px solid #FCD34D;border-radius:8px;padding:6px 13px;font-size:12px;font-weight:700;color:#B45309;">
+                &#9203; SII: <span id="ivaFechaBadge">12-Ago-2026</span>
+              </div>
+              <!-- Toggle "Ya fue pagado" -->
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;">
+                <div id="ivaToggleWrap" onclick="ivaPagado()" style="position:relative;width:42px;height:24px;border-radius:12px;background:#D1D5DB;cursor:pointer;transition:background .25s;flex-shrink:0;">
+                  <div id="ivaToggleThumb" style="position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .25s;"></div>
+                </div>
+                <span id="ivaToggleLabel" style="font-size:13px;font-weight:700;color:#6B7280;white-space:nowrap;">Ya fue pagado</span>
+              </label>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;padding-top:12px;border-top:1.5px solid var(--border);">
+            <div style="background:#F8FAFC;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;">
+              <div style="font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:700;">IVA DÉBITO (VENTAS)</div>
+              <div style="font-size:18px;font-weight:800;color:var(--ink);font-family:var(--mono);" id="ivaDebitoVal">$0</div>
+            </div>
+            <div style="background:#FEF2F2;border:1.5px solid #FCA5A5;border-radius:10px;padding:12px 14px;">
+              <div style="font-size:11px;color:#DC2626;margin-bottom:4px;font-weight:700;">IVA CRÉDITO (COMPRAS)</div>
+              <div style="font-size:18px;font-weight:800;color:#DC2626;font-family:var(--mono);" id="ivaCreditoVal">$0</div>
+            </div>
+            <div style="background:#FDF4E7;border:1.5px solid #FCD34D;border-radius:10px;padding:12px 14px;">
+              <div style="font-size:11px;color:#B45309;margin-bottom:4px;font-weight:700;">A PAGAR AL SII</div>
+              <div style="font-size:18px;font-weight:800;color:#B45309;font-family:var(--mono);" id="ivaPagarVal">$0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="eyebrow2" style="display:none;">💸 Egresos</div>
         <div class="section-title" style="margin-top:0;">Agregar y clasificar un gasto</div>
         <div style="color:var(--muted); font-size:13px; margin-bottom:20px;">Tienda: DESI AVOCCO — el sistema arma la categoría, la vigencia y el tratamiento de IVA solo, a partir de 3 preguntas.</div>
 
@@ -2403,17 +2496,17 @@
 
       <!-- ===================== VISTA: PRE-BALANCE ===================== -->
       <div id="view-prebalance" style="display:none;">
-        <div class="view-header">
-          <div><div class="view-title">Pre-Balance</div><div class="view-sub">Tienda: DESI AVOCCO</div></div>
+        <!-- Tabs principales -->
+        <div class="pb-main-tabs">
+          <button class="pb-main-tab active" id="pbTab1" onclick="switchPbTab(1)">⚖️ Pre-Balance de Gestión</button>
+          <button class="pb-main-tab" id="pbTab2" onclick="switchPbTab(2)">📋 Balance de Trabajo Estimado</button>
         </div>
         <div id="pbPanel"><!-- Renderizado por JS --></div>
+        <div id="pbPanel2" style="display:none;"><!-- Balance de Trabajo --></div>
       </div>
 
       <!-- ===================== VISTA: INFORMES ===================== -->
       <div id="view-informes" style="display:none;">
-        <div class="view-header">
-          <div><div class="view-title">Informes</div><div class="view-sub">Tienda: DESI AVOCCO</div></div>
-        </div>
         <div style="padding:32px 28px;">
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; max-width:760px;">
             <div class="pb-informe-card" onclick="document.getElementById('navPrebalance').click()" title="Ver Pre-Balance">
@@ -2445,8 +2538,8 @@
         <div style="padding:0 28px 28px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
             <div>
-              <div style="font-size:20px;font-weight:800;color:var(--ink);">Recursos Humanos</div>
-              <div style="font-size:12.5px;color:var(--muted);">Gestion de personas y equipo</div>
+              <div style="font-size:20px;font-weight:800;color:var(--ink);display:none;">Recursos Humanos</div>
+              <div style="font-size:12.5px;color:var(--muted);display:none;">Gestion de personas y equipo</div>
             </div>
             <button class="btn btn-primary" onclick="abrirSolicitudRRHH()" style="gap:6px;">+ Solicitar Permiso</button>
           </div>
@@ -4561,8 +4654,8 @@
     giro: 'VENTA AL POR MAYOR DE VESTUARIO, CALZADO, TECNOLOGÍA Y ACCESORIOS',
     direccion: 'Almargo 593',
     ciudad: 'Purén, La Araucanía',
-    telefono: '',
-    email: 'alejandro.contreras@d3si.cl',
+    telefono: '9 5238 4657',
+    email: 'acontreras@desi.cl',
     logo: null,   // base64 tras subir imagen
     m2: 500,
     // Operativos mensuales — se editan directo en Caja por Admin/Gerente
@@ -4772,7 +4865,7 @@
       document.getElementById('filterbarCaja').style.display = view==='caja' ? 'flex':'none';
       if(view==='caja'){ renderBdayCaja(); renderCajaMesGauge(); }
       if(view==='rrhh'){ renderRRHH(); }
-      if(view==='egresos'){ renderRemuneraciones(); }
+      if(view==='egresos'){ renderRemuneraciones(); actualizarCardsEgresos(); }
       const txt = TOPBAR_TEXT[view] || TOPBAR_TEXT.caja;
       document.getElementById('topbarTitle').textContent = txt.title;
       document.getElementById('topbarSub').textContent = txt.sub;
@@ -8357,7 +8450,7 @@
         <div class="inv-header-btns">
           <button class="inv-btn dark" onclick="alert('Administrar Categorías — próximamente')">Administrar Categorías</button>
           <button class="inv-btn green" onclick="abrirModalCrearProducto()">Crear Producto</button>
-          <button class="inv-btn" style="background:#3D5A47;color:#fff;" onclick="abrirIngresarMercaderia()">📦 Ingresar Mercadería</button>
+          <button class="inv-btn" onclick="abrirIngresarMercaderia()">📦 Ingresar Mercadería</button>
           <button class="inv-btn blue" onclick="alert('Exportar Excel — próximamente')">Descargar Excel</button>
         </div>
       </div>
@@ -9371,6 +9464,429 @@
     return {saldo:saldoTotal, corriente, noCorriente:saldoTotal - corriente, cuotaN, restantes:cuotasRestantes};
   }
 
+
+  // ══════════════════════════════════════════════════════════════════
+  // BALANCE DE TRABAJO ESTIMADO — BT_DATA + renderBalanceTrabajo()
+  // ══════════════════════════════════════════════════════════════════
+
+  // Datos manuales que el usuario ingresa 1 vez por período fiscal
+  let BT_DATA = {
+    remananteIVAAnterior: 0,        // Remanente crédito fiscal del año anterior
+    utilidadesAcumuladas: 0,        // Utilidades retenidas de períodos anteriores
+    capitalSocial: 12000000,        // Capital social (Configuración)
+    clientes: 0,                    // Cuentas por cobrar (CxC) pendientes
+    proveedores: 0,                 // Cuentas por pagar a proveedores
+    obligacionesPrevisionales: 0,   // AFP + Isapre por pagar
+    honorariosExtra: 0,             // Honorarios adicionales no registrados
+    activosFijos: [                 // Activos fijos con depreciación lineal
+      {nombre:'Estanterías y exhibidores', valorOriginal:3200000, depAnual:20},
+      {nombre:'POS y cajas registradoras', valorOriginal:980000,  depAnual:33},
+      {nombre:'Computadores y equipos',   valorOriginal:1200000,  depAnual:33},
+    ]
+  };
+
+  let _pbTabActual = 1;
+
+  window.switchPbTab = function(n){
+    _pbTabActual = n;
+    document.getElementById('pbTab1').classList.toggle('active', n===1);
+    document.getElementById('pbTab2').classList.toggle('active', n===2);
+    document.getElementById('pbPanel').style.display  = n===1 ? '' : 'none';
+    document.getElementById('pbPanel2').style.display = n===2 ? '' : 'none';
+    if(n===2) renderBalanceTrabajo();
+  };
+
+  // ── Cómputo central del Balance de Trabajo ──────────────────────
+  function computeBT(){
+    let tVentas=0, tCosto=0, tCom=0, tArr=0, tPers=0, tMkt=0,
+        tFlet=0, tViat=0, tAduan=0, tGFin=0, tOtros=0, tDiesel=0;
+    MESES_DATA.forEach(d=>{
+      tVentas += d.ventas;
+      tCosto  += d.costoMerc;
+      tCom    += (d.comisionVentasPct||0) + (d.comisionBoletas||0);
+      tArr    += d.arriendo||0;
+      tPers   += d.personalLuzInternet||0;
+      tMkt    += d.marketing||0;
+      tFlet   += d.fletes||0;
+      tViat   += d.viaticos||0;
+      tAduan  += d.aduanero||0;
+      tGFin   += d.gastosFin||0;
+      tOtros  += d.otrosGast||0;
+      tDiesel += d.diesel||0;
+    });
+
+    const ivaPagado      = IVA_SERIES.ivaPagarPorMes.reduce((s,v)=>s+v,0);
+    const remanIVAFinal  = IVA_SERIES.remanenteFinPorMes[11]||0;
+    const PPM            = Math.round((tVentas/1.19)*0.0025);
+
+    // Activos fijos: valor libro = original - depreciación 1 año
+    const activosFijosVL = BT_DATA.activosFijos.map(a=>{
+      const depAnio = Math.round(a.valorOriginal * (a.depAnual/100));
+      return {...a, depAnio, valorLibro: Math.max(0, a.valorOriginal - depAnio)};
+    });
+    const totalAF = activosFijosVL.reduce((s,a)=>s+a.valorLibro,0);
+
+    // Saldo créditos bancarios
+    let saldoCredito = 0;
+    PREBALANCE_DATA.pasivos.forEach(p=>{
+      const tm    = calcTasaMensual(p.tasa, p.tasaTipo);
+      const tabla = calcAmortizacion(p.capital, tm, p.cuota, p.nCuotas);
+      const n     = Math.min(cuotaActualNum(p.fechaInicio)-1, tabla.length-1);
+      saldoCredito += tabla[n] ? tabla[n].saldo : 0;
+    });
+
+    // Compras pagadas (costo + IVA)
+    const comprasPagadas = tCosto * 1.19;
+    const gastosPagados  = tCom + tArr + tPers + tMkt + tFlet + tViat + tAduan + tGFin + tOtros + tDiesel;
+    const caja           = Math.round(tVentas - comprasPagadas - gastosPagados - ivaPagado - saldoCredito*0);
+    // Nota: saldo crédito NO se resta del caja porque es deuda, no gasto de caja ya pagado (solo cuotas pagadas)
+
+    const invData   = computeInventarioValores();
+    const mercat    = invData.totalValorCosto||0;
+
+    // ACTIVO (col 5)
+    const actRows = [
+      {n:'Caja',                         v: Math.max(0,caja), auto:true},
+      {n:'Clientes (Cuentas por Cobrar)',v: BT_DATA.clientes||0, manual:true},
+      {n:'Mercadería (Inventario)',       v: mercat, auto:true},
+      {n:'PPM estimado (0,25% ventas)', v: PPM, auto:true},
+      {n:'Remanente Crédito Fiscal IVA', v: remanIVAFinal + (BT_DATA.remananteIVAAnterior||0), auto:true},
+    ].concat(activosFijosVL.map(a=>({n:a.nombre+' (V.Libro)', v:a.valorLibro, auto:true})));
+    const totalActivo = actRows.reduce((s,r)=>s+r.v,0);
+
+    // PASIVO (col 6)
+    const pasRows = [
+      {n:'Proveedores',                  v: BT_DATA.proveedores||0, manual:true},
+      {n:'Créditos bancarios (saldo)',   v: saldoCredito, auto:true},
+      {n:'Obligaciones Previsionales',   v: BT_DATA.obligacionesPrevisionales||0, manual:true},
+      {n:'Capital Social',               v: BT_DATA.capitalSocial||0, manual:true},
+      {n:'Utilidades acumuladas ant.',   v: BT_DATA.utilidadesAcumuladas||0, manual:true},
+    ];
+    const totalPasivo0 = pasRows.reduce((s,r)=>s+r.v,0);
+
+    // PÉRDIDA (col 7)
+    const perdRows = [
+      {n:'Costo de Ventas (CMV)',        v: tCosto},
+      {n:'Remuneraciones y beneficios',  v: tPers},
+      {n:'Comisiones AraucoPro',         v: tCom},
+      {n:'Arriendo',                     v: tArr},
+      {n:'Marketing y publicidad',       v: tMkt},
+      {n:'Fletes y viáticos',            v: tFlet+tViat},
+      {n:'Gastos de importación',        v: tAduan},
+      {n:'Intereses bancarios',          v: tGFin},
+      {n:'Honorarios',                   v: BT_DATA.honorariosExtra||0, manual:true},
+      {n:'Combustible',                  v: tDiesel},
+      {n:'Otros gastos',                 v: tOtros},
+    ].filter(r=>r.v>0);
+    const totalPerd0 = perdRows.reduce((s,r)=>s+r.v,0);
+
+    // GANANCIA (col 8)
+    const ganRows = [
+      {n:'Ventas (brutas)', v: tVentas},
+    ];
+    const totalGan = ganRows.reduce((s,r)=>s+r.v,0);
+
+    const utilidad = totalGan - totalPerd0;
+
+    return {
+      actRows, totalActivo,
+      pasRows, totalPasivo0, totalPasivo: totalPasivo0 + Math.max(0,utilidad),
+      perdRows, totalPerd0, totalPerd: totalPerd0 + Math.max(0,utilidad),
+      ganRows, totalGan,
+      utilidad,
+      activosFijosVL
+    };
+  }
+
+  // ── Render Balance de Trabajo ───────────────────────────────────
+  function renderBalanceTrabajo(){
+    const panel = document.getElementById('pbPanel2');
+    if(!panel) return;
+    const bt = computeBT();
+    const F = v => v>0 ? fmtPeso(v) : '<span style="color:#E5E7EB;">—</span>';
+    const FA = (v, col) => `<td class="val ${v>0?'has-val':'empty'}">${v>0?fmtPeso(v):'—'}</td>`;
+
+    // Tabla Activo Fijo
+    const afRows = BT_DATA.activosFijos.map((a,i)=>{
+      const dep = Math.round(a.valorOriginal*(a.depAnual/100));
+      const vl  = Math.max(0, a.valorOriginal - dep);
+      return `<tr>
+        <td>${a.nombre}</td>
+        <td>${fmtPeso(a.valorOriginal)}</td>
+        <td>${a.depAnual}%</td>
+        <td>${fmtPeso(dep)}</td>
+        <td style="font-weight:800;">${fmtPeso(vl)}</td>
+        <td><span class="bt-af-del" onclick="btDelAF(${i})">✕</span></td>
+      </tr>`;
+    }).join('');
+
+    // Filas de la tabla principal
+    const actRowsHtml = bt.actRows.map(r=>`
+      <tr>
+        <td class="cuenta">${r.n}${r.manual?' <span style="font-size:10px;color:#9CA3AF;">(manual)</span>':''}</td>
+        ${FA(r.v,'activo')}<td class="val empty">—</td><td class="val empty">—</td><td class="val empty">—</td>
+      </tr>`).join('');
+
+    const pasRowsHtml = bt.pasRows.map(r=>`
+      <tr>
+        <td class="cuenta">${r.n}${r.manual?' <span style="font-size:10px;color:#9CA3AF;">(manual)</span>':''}</td>
+        <td class="val empty">—</td>${FA(r.v,'pasivo')}<td class="val empty">—</td><td class="val empty">—</td>
+      </tr>`).join('');
+
+    const perdRowsHtml = bt.perdRows.map(r=>`
+      <tr>
+        <td class="cuenta">${r.n}${r.manual?' <span style="font-size:10px;color:#9CA3AF;">(manual)</span>':''}</td>
+        <td class="val empty">—</td><td class="val empty">—</td>${FA(r.v,'perdida')}<td class="val empty">—</td>
+      </tr>`).join('');
+
+    const ganRowsHtml = bt.ganRows.map(r=>`
+      <tr>
+        <td class="cuenta">${r.n}</td>
+        <td class="val empty">—</td><td class="val empty">—</td><td class="val empty">—</td>${FA(r.v,'ganancia')}
+      </tr>`).join('');
+
+    const utilLabel = bt.utilidad >= 0 ? 'Utilidad del Ejercicio' : 'Pérdida del Ejercicio';
+    const utilAbs   = Math.abs(bt.utilidad);
+    const utilHtml  = bt.utilidad >= 0
+      ? `<tr class="bt-util"><td class="cuenta">${utilLabel}</td><td class="val empty">—</td>${FA(utilAbs,'pasivo')}${FA(utilAbs,'perdida')}<td class="val empty">—</td></tr>`
+      : `<tr class="bt-util"><td class="cuenta">${utilLabel}</td>${FA(utilAbs,'activo')}<td class="val empty">—</td><td class="val empty">—</td>${FA(utilAbs,'ganancia')}</tr>`;
+
+    const balanced = Math.abs(bt.totalActivo - bt.totalPasivo) < 500;
+    const pillHtml = balanced
+      ? `<div class="bt-pill-ok">✓ Balance cuadrado</div>`
+      : `<div class="bt-pill-warn">⚠ Descuadre estimado: ${fmtPeso(Math.abs(bt.totalActivo-bt.totalPasivo))} — normal en estimación</div>`;
+
+    panel.innerHTML = `
+<div class="bt-wrap">
+
+  <div style="display:flex;justify-content:flex-end;margin-bottom:4px;">
+    <button class="pb-bs-dl-btn" onclick="btDescargarPDF()">⬇ Descargar PDF</button>
+  </div>
+
+  <!-- Panel Datos del Período -->
+  <div class="bt-panel-datos">
+    <div class="bt-panel-hd" onclick="btTogglePanel()">
+      <span class="bt-panel-hd-title">📥 Datos del período <span style="font-weight:400;font-size:10px;text-transform:none;">(ingresar una vez por año fiscal)</span></span>
+      <span id="btPanelArrow" style="font-size:11px;color:var(--violet);">▾</span>
+    </div>
+    <div id="btPanelBody" class="bt-panel-body">
+      <div class="bt-field">
+        <label>Capital Social</label>
+        <input type="text" id="bt-capitalSocial" value="${(BT_DATA.capitalSocial||0).toLocaleString('es-CL')}">
+        <div class="bt-field-hint">Aportes de socios al inicio de la empresa</div>
+      </div>
+      <div class="bt-field">
+        <label>Remanente IVA año anterior</label>
+        <input type="text" id="bt-remIVA" value="${(BT_DATA.remananteIVAAnterior||0).toLocaleString('es-CL')}">
+        <div class="bt-field-hint">Crédito fiscal arrastrado del ejercicio previo</div>
+      </div>
+      <div class="bt-field">
+        <label>Utilidades acumuladas ant.</label>
+        <input type="text" id="bt-utilAcum" value="${(BT_DATA.utilidadesAcumuladas||0).toLocaleString('es-CL')}">
+        <div class="bt-field-hint">Ganancias retenidas de períodos anteriores</div>
+      </div>
+      <div class="bt-field">
+        <label>Clientes (Cuentas por Cobrar)</label>
+        <input type="text" id="bt-clientes" value="${(BT_DATA.clientes||0).toLocaleString('es-CL')}">
+        <div class="bt-field-hint">Ventas a crédito pendientes de cobro</div>
+      </div>
+      <div class="bt-field">
+        <label>Proveedores (Cuentas por Pagar)</label>
+        <input type="text" id="bt-proveedores" value="${(BT_DATA.proveedores||0).toLocaleString('es-CL')}">
+        <div class="bt-field-hint">Compras a crédito pendientes de pago</div>
+      </div>
+      <div class="bt-field">
+        <label>Honorarios adicionales</label>
+        <input type="text" id="bt-honorarios" value="${(BT_DATA.honorariosExtra||0).toLocaleString('es-CL')}">
+        <div class="bt-field-hint">Contador, abogados u otros no registrados</div>
+      </div>
+    </div>
+    <div style="margin-top:16px;border-top:1px solid #C7D9EE;padding-top:14px;">
+      <button onclick="btGuardarTodo()" style="padding:10px 24px;background:var(--violet);color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:.01em;">✓ Ingresar Información</button>
+    </div>
+  </div>
+
+  <!-- Activo Fijo -->
+  <div style="margin-bottom:20px;">
+    <div class="bt-af-hd">
+      <span>Activo Fijo (Depreciación Lineal)</span>
+      <button class="bt-af-add" onclick="btAddAF()">+ Agregar activo</button>
+    </div>
+    <table class="bt-af-table">
+      <thead><tr>
+        <th>Descripción</th><th>Valor Original</th><th>% Dep. Anual</th><th>Dep. Año</th><th>Valor Libro</th><th></th>
+      </tr></thead>
+      <tbody id="btAFBody">${afRows}</tbody>
+    </table>
+  </div>
+
+  <!-- Pill estado -->
+  ${pillHtml}
+
+  <!-- Tabla principal 4 columnas -->
+  <div class="bt-table-wrap">
+    <table class="bt-table">
+      <thead>
+        <tr>
+          <th class="cuenta">Cuenta</th>
+          <th class="activo">Inventario<br>Activo</th>
+          <th class="pasivo">Inventario<br>Pasivo</th>
+          <th class="perdida">Resultado<br>Pérdida</th>
+          <th class="ganancia">Resultado<br>Ganancia</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="bt-section"><td colspan="5">ACTIVO</td></tr>
+        ${actRowsHtml}
+        <tr class="bt-subtotal">
+          <td class="cuenta">Subtotal Activo</td>
+          <td class="val">${fmtPeso(bt.totalActivo)}</td>
+          <td class="val">—</td><td class="val">—</td><td class="val">—</td>
+        </tr>
+
+        <tr class="bt-section"><td colspan="5">PASIVO Y PATRIMONIO</td></tr>
+        ${pasRowsHtml}
+        <tr class="bt-subtotal">
+          <td class="cuenta">Subtotal Pasivo + Patrimonio</td>
+          <td class="val">—</td>
+          <td class="val">${fmtPeso(bt.totalPasivo0)}</td>
+          <td class="val">—</td><td class="val">—</td>
+        </tr>
+
+        <tr class="bt-section"><td colspan="5">RESULTADO PÉRDIDA</td></tr>
+        ${perdRowsHtml}
+        <tr class="bt-subtotal">
+          <td class="cuenta">Subtotal Pérdidas</td>
+          <td class="val">—</td><td class="val">—</td>
+          <td class="val">${fmtPeso(bt.totalPerd0)}</td>
+          <td class="val">—</td>
+        </tr>
+
+        <tr class="bt-section"><td colspan="5">RESULTADO GANANCIA</td></tr>
+        ${ganRowsHtml}
+        <tr class="bt-subtotal">
+          <td class="cuenta">Subtotal Ganancias</td>
+          <td class="val">—</td><td class="val">—</td><td class="val">—</td>
+          <td class="val">${fmtPeso(bt.totalGan)}</td>
+        </tr>
+
+        ${utilHtml}
+
+        <tr class="bt-total">
+          <td class="cuenta">SUMAS IGUALES</td>
+          <td class="val">${fmtPeso(bt.totalActivo)}</td>
+          <td class="val">${fmtPeso(bt.totalPasivo)}</td>
+          <td class="val">${fmtPeso(bt.totalPerd)}</td>
+          <td class="val">${fmtPeso(bt.totalGan)}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="bt-disclaimer">
+    ⚠️ <strong>Estimación para revisión con tu contador.</strong>
+    Los valores se calculan automáticamente desde los módulos ERP, Inventario e IVA de AraucoPro.
+    Los campos marcados <em>(manual)</em> requieren datos que tu contador o administrador debe confirmar.
+    Este balance <strong>no reemplaza la contabilidad formal</strong> ni los estados financieros auditados.
+  </div>
+
+</div>`;
+  }
+
+  // ── Helpers BT ─────────────────────────────────────────────────
+  window.btTogglePanel = function(){
+    const body  = document.getElementById('btPanelBody');
+    const arrow = document.getElementById('btPanelArrow');
+    const open  = body.style.display !== 'none';
+    body.style.display  = open ? 'none' : '';
+    arrow.textContent   = open ? '▸' : '▾';
+  };
+
+  window.btDescargarPDF = function(){
+    if(typeof window.jsPDF === 'undefined'){
+      alert('La librería PDF no está disponible en esta vista. Use la función de impresión del navegador (Ctrl+P / Cmd+P) y seleccione "Guardar como PDF".');
+      return;
+    }
+    const bt = computeBT();
+    const { jsPDF } = window.jsPDF;
+    const doc = new jsPDF({ orientation:'landscape', unit:'mm', format:'a4' });
+    const F = v => v>0 ? '$'+Math.round(v).toLocaleString('es-CL') : '—';
+    const pageW = doc.internal.pageSize.getWidth();
+    const mX = 14;
+    doc.setFontSize(14); doc.setFont(undefined,'bold');
+    doc.text('Balance de Trabajo Estimado · Año 2026', mX, 14);
+    doc.setFontSize(9); doc.setFont(undefined,'normal');
+    doc.setTextColor(120);
+    doc.text('Generado por AraucoPro · Estimación para revisión con contador', mX, 20);
+    doc.text(new Date().toLocaleDateString('es-CL'), pageW-mX, 14, {align:'right'});
+    doc.setTextColor(0);
+    // Tabla
+    const head = [['Cuenta','Inventario Activo','Inventario Pasivo','Resultado Pérdida','Resultado Ganancia']];
+    const body = [];
+    body.push([{content:'ACTIVO', colSpan:5, styles:{fillColor:[245,245,245],fontStyle:'bold',fontSize:8}}]);
+    bt.actRows.forEach(r => body.push([r.n, F(r.v),'—','—','—']));
+    body.push([{content:'Subtotal Activo', colSpan:1, styles:{fontStyle:'bold'}}, F(bt.totalActivo),'—','—','—']);
+    body.push([{content:'PASIVO Y PATRIMONIO', colSpan:5, styles:{fillColor:[245,245,245],fontStyle:'bold',fontSize:8}}]);
+    bt.pasRows.forEach(r => body.push([r.n,'—', F(r.v),'—','—']));
+    body.push([{content:'Subtotal Pasivo', colSpan:1, styles:{fontStyle:'bold'}},'—', F(bt.totalPasivo0),'—','—']);
+    body.push([{content:'RESULTADO PÉRDIDA', colSpan:5, styles:{fillColor:[245,245,245],fontStyle:'bold',fontSize:8}}]);
+    bt.perdRows.forEach(r => body.push([r.n,'—','—', F(r.v),'—']));
+    body.push([{content:'Subtotal Pérdidas', colSpan:1, styles:{fontStyle:'bold'}},'—','—', F(bt.totalPerd0),'—']);
+    body.push([{content:'RESULTADO GANANCIA', colSpan:5, styles:{fillColor:[245,245,245],fontStyle:'bold',fontSize:8}}]);
+    bt.ganRows.forEach(r => body.push([r.n,'—','—','—', F(r.v)]));
+    const utilLabel = bt.utilidad>=0 ? 'Utilidad del Ejercicio' : 'Pérdida del Ejercicio';
+    const uAbs = Math.abs(bt.utilidad);
+    if(bt.utilidad>=0)
+      body.push([{content:utilLabel,styles:{fontStyle:'italic'}},'—', F(uAbs), F(uAbs),'—']);
+    else
+      body.push([{content:utilLabel,styles:{fontStyle:'italic'}}, F(uAbs),'—','—', F(uAbs)]);
+    body.push([{content:'SUMAS IGUALES',styles:{fillColor:[30,30,30],textColor:[255,255,255],fontStyle:'bold'}},
+      F(bt.totalActivo), F(bt.totalPasivo), F(bt.totalPerd), F(bt.totalGan)]);
+    doc.autoTable({
+      head, body,
+      startY: 26,
+      margin:{left:mX,right:mX},
+      styles:{fontSize:8,cellPadding:2.5},
+      headStyles:{fillColor:[55,65,81],textColor:255,fontStyle:'bold'},
+      columnStyles:{0:{cellWidth:80},1:{halign:'right'},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'}}
+    });
+    doc.setFontSize(7); doc.setTextColor(150);
+    doc.text('Estimación para revisión con tu contador. No reemplaza estados financieros auditados.', mX, doc.internal.pageSize.getHeight()-6);
+    doc.save('Balance_Trabajo_Estimado_2026.pdf');
+  };
+
+  window.btGuardarTodo = function(){
+    const read = id => parseInt((document.getElementById(id)||{}).value||'0').toString().replace(/\D/g,'') || 0;
+    BT_DATA.capitalSocial            = parseInt((document.getElementById('bt-capitalSocial')||{value:'0'}).value.replace(/\./g,'').replace(/[^\d]/g,''))||0;
+    BT_DATA.remananteIVAAnterior     = parseInt((document.getElementById('bt-remIVA')||{value:'0'}).value.replace(/\./g,'').replace(/[^\d]/g,''))||0;
+    BT_DATA.utilidadesAcumuladas     = parseInt((document.getElementById('bt-utilAcum')||{value:'0'}).value.replace(/\./g,'').replace(/[^\d]/g,''))||0;
+    BT_DATA.clientes                 = parseInt((document.getElementById('bt-clientes')||{value:'0'}).value.replace(/\./g,'').replace(/[^\d]/g,''))||0;
+    BT_DATA.proveedores              = parseInt((document.getElementById('bt-proveedores')||{value:'0'}).value.replace(/\./g,'').replace(/[^\d]/g,''))||0;
+    BT_DATA.honorariosExtra          = parseInt((document.getElementById('bt-honorarios')||{value:'0'}).value.replace(/\./g,'').replace(/[^\d]/g,''))||0;
+    renderBalanceTrabajo();
+  };
+
+  window.btSaveNum = function(field, raw){
+    const v = parseInt(raw.replace(/\D/g,'')) || 0;
+    BT_DATA[field] = v;
+    renderBalanceTrabajo();
+  };
+
+  window.btAddAF = function(){
+    const nombre = prompt('Nombre del activo fijo:');
+    if(!nombre) return;
+    const val = parseInt((prompt('Valor original ($):')||'').replace(/\D/g,''));
+    if(isNaN(val)||val<=0) return;
+    const dep = parseInt(prompt('% Depreciación anual (ej: 20 para 20%, 33 para 3 años):')||'20');
+    BT_DATA.activosFijos.push({nombre, valorOriginal:val, depAnual:dep||20});
+    renderBalanceTrabajo();
+  };
+
+  window.btDelAF = function(i){
+    BT_DATA.activosFijos.splice(i,1);
+    renderBalanceTrabajo();
+  };
+
   // --- Pre-Balance: vista unificada (balance sheet) ---
   function renderPreBalance(){
     const panel = document.getElementById('pbPanel');
@@ -9467,17 +9983,13 @@
     panel.innerHTML = `
     <div class="pb-bs-wrap">
 
-      <div class="pb-bs-top">
-        <div class="pb-bs-top-left">
-          <div class="pb-bs-title">Pre-Balance General · Año 2026</div>
-          <div class="pb-bs-sub">DESI AVOCCO · Ejercicio fiscal 2026</div>
-          <div class="pb-bs-pill ${balanceado?'ok':'err'}">
-            ${balanceado ? '✓ Balance cuadrado' : '⚠ Descuadre: '+fmtPeso(Math.abs(totalActivos-totalPasPat))}
-          </div>
-        </div>
+      <div class="pb-bs-top" style="justify-content:flex-end;">
         <button class="pb-bs-dl-btn" id="pbDlBtn" onclick="pbDescargarPDF()" title="Descargar informe PDF">
           ⬇ Descargar PDF
         </button>
+      </div>
+      <div class="pb-bs-pill ${balanceado?'ok':'err'}" style="margin-bottom:16px;">
+        ${balanceado ? '✓ Balance cuadrado' : '⚠ Descuadre: '+fmtPeso(Math.abs(totalActivos-totalPasPat))}
       </div>
 
       <div class="pb-bs-grid">
@@ -10805,6 +11317,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
   const fmtDiario = n => '$' + (Math.round(n)||0).toLocaleString('es-CL');
 
   let DIARIO_DATA = [
+    {mes:'Julio 2026', nombre:'Previred', categoria:'Gasto de Administración', fecha:'20-07-2026', monto:891005, estado:'aprobado'},
     {mes:'Julio 2026', nombre:'Dominios .com / .cl / .com.mx', categoria:'Gasto de Administración', fecha:'13-07-2026', monto:45000, estado:'pendiente'},
     {mes:'Julio 2026', nombre:'Personal, agua, luz, internet y teléfono', categoria:'Gasto de Administración', fecha:'01-07-2026', monto:3000000, estado:'aprobado'},
     {mes:'Julio 2026', nombre:'Arriendo local', categoria:'Gasto de Administración', fecha:'01-07-2026', monto:300000, estado:'aprobado'},
@@ -12962,7 +13475,6 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
       + '<th style="text-align:right;padding:7px 10px;color:var(--muted);font-weight:700;">Líquido a pagar</th>'
       + '<th style="text-align:right;padding:7px 10px;color:var(--muted);font-weight:700;">Costo empleador</th>'
       + '<th style="text-align:right;padding:7px 10px;color:var(--muted);font-weight:700;">Total empresa</th>'
-      + '<th style="text-align:center;padding:7px 10px;color:var(--muted);font-weight:700;">Estado</th>'
       + '</tr></thead><tbody>';
 
     var totBruto = 0, totLiquido = 0, totPreviredT = 0, totPreviredE = 0, totEmpresa = 0;
@@ -12983,13 +13495,12 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
 
       html += '<tr style="border-bottom:1px solid var(--border);">'
         + '<td style="padding:8px 10px;font-weight:600;color:var(--ink);">'+r.nombre+'<br><span style="font-size:11px;color:var(--muted);font-weight:400;">'+r.rol+'</span></td>'
-        + '<td style="padding:8px 10px;"><span style="background:'+tipoColor+'18;color:'+tipoColor+';border-radius:20px;padding:3px 9px;font-size:11px;font-weight:700;">'+tipoLabel+'</span></td>'
+        + '<td style="padding:8px 10px;font-size:12.5px;color:var(--muted);">'+tipoLabel+'</td>'
         + '<td style="padding:8px 10px;text-align:right;font-family:var(--mono);">$'+r.sueldoBase.toLocaleString('es-CL')+'</td>'
         + '<td style="padding:8px 10px;text-align:right;font-family:var(--mono);color:#DC2626;">-$'+r.previredTrabajador.toLocaleString('es-CL')+'</td>'
         + '<td style="padding:8px 10px;text-align:right;font-family:var(--mono);font-weight:700;color:#065F46;">$'+r.sueldoLiquido.toLocaleString('es-CL')+'</td>'
         + '<td style="padding:8px 10px;text-align:right;font-family:var(--mono);color:#B45309;">$'+r.previredEmpleador.toLocaleString('es-CL')+'</td>'
         + '<td style="padding:8px 10px;text-align:right;font-family:var(--mono);font-weight:700;">$'+r.totalCostoEmpresa.toLocaleString('es-CL')+'</td>'
-        + '<td style="padding:8px 10px;text-align:center;">'+estadoBadge+'</td>'
         + '</tr>';
     });
 
@@ -13012,6 +13523,154 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
       + '<div style="font-size:18px;font-weight:800;color:#065F46;font-family:var(--mono);">$'+totEmpresa.toLocaleString('es-CL')+'</div>'
       + '</div>';
   }
+
+  // ── Flags en memoria: tarjetas ya pagadas este mes ───────────────────────
+  var _previredPagadoFlag = false;
+  var _ivaPagadoFlag = false;
+
+  // ── Lógica de visibilidad por fecha ──────────────────────────────────────
+  function actualizarCardsEgresos() {
+    var hoy = new Date();
+    var dia = hoy.getDate();
+    var MESES_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    var mesActual = MESES_ES[hoy.getMonth()];
+    var anio = hoy.getFullYear();
+    var mesLabel = mesActual + ' ' + anio;
+
+    // Mes siguiente para vencimiento
+    var mesSig = new Date(hoy.getFullYear(), hoy.getMonth()+1, 1);
+    var mesSigLabel = MESES_ES[mesSig.getMonth()].substring(0,3) + '-' + mesSig.getFullYear();
+
+    // Card Remuneraciones: aparece desde el día 5
+    var remuCard = document.getElementById('remuCard');
+    if (remuCard) {
+      remuCard.style.display = (dia >= 5 && !_previredPagadoFlag) ? '' : 'none';
+      var ml = document.getElementById('remuMesLabel');
+      if(ml) ml.textContent = mesLabel;
+      var pf = document.getElementById('remuPreviredFecha');
+      if(pf) pf.textContent = '10-' + mesSigLabel;
+      var fv = document.getElementById('remuFechaVenc');
+      if(fv) fv.textContent = '10 de ' + MESES_ES[mesSig.getMonth()];
+    }
+
+    // Card IVA: aparece desde el día 15
+    var ivaCard = document.getElementById('ivaCard');
+    if (ivaCard) {
+      ivaCard.style.display = (dia >= 15 && !_ivaPagadoFlag) ? '' : 'none';
+      var il = document.getElementById('ivaMesLabel');
+      if(il) il.textContent = mesLabel;
+      var ibf = document.getElementById('ivaFechaBadge');
+      if(ibf) ibf.textContent = '12-' + mesSigLabel;
+      var ifv = document.getElementById('ivaFechaVenc');
+      if(ifv) ifv.textContent = '12 de ' + MESES_ES[mesSig.getMonth()];
+
+      // Rellenar valores IVA del mes actual (índice 0=enero, 6=julio)
+      var mesIdx = hoy.getMonth();
+      try {
+        var debito = 0, credito = 0, aPagar = 0;
+        if(typeof IVA_SERIES !== 'undefined') {
+          debito  = (IVA_SERIES.ivaDebitoPorMes  || [])[mesIdx] || 0;
+          credito = (IVA_SERIES.ivaCreditoPorMes || [])[mesIdx] || 0;
+          aPagar  = (IVA_SERIES.ivaPagarPorMes   || [])[mesIdx] || 0;
+        }
+        var fmt = function(n){ return '$' + (Math.round(n)||0).toLocaleString('es-CL'); };
+        var dv = document.getElementById('ivaDebitoVal');  if(dv) dv.textContent = fmt(debito);
+        var cv = document.getElementById('ivaCreditoVal'); if(cv) cv.textContent = fmt(credito);
+        var pv = document.getElementById('ivaPagarVal');   if(pv) pv.textContent = fmt(aPagar > 0 ? aPagar : 0);
+      } catch(e){}
+    }
+  }
+
+  // ── "Ya fue pagado" — Previred ────────────────────────────────────────────
+  window.previredPagado = function() {
+    var wrap = document.getElementById('previredToggleWrap');
+    var thumb = document.getElementById('previredToggleThumb');
+    var lbl = document.getElementById('previredToggleLabel');
+    var tick = document.getElementById('previredTickVerde');
+    if(wrap)  { wrap.style.background = '#15803D'; wrap.onclick = null; wrap.style.cursor = 'default'; }
+    if(thumb) thumb.style.left = '21px';
+    if(lbl)   { lbl.textContent = 'Pagado'; lbl.style.color = '#15803D'; }
+    setTimeout(function() {
+      if(tick) tick.style.display = 'inline';
+      setTimeout(function() {
+        var card = document.getElementById('remuCard');
+        if(card) { card.style.opacity = '0'; }
+        setTimeout(function() {
+          if(card) card.style.display = 'none';
+          _previredPagadoFlag = true;
+          // Agregar al Diario Contable
+          var hoy = new Date();
+          var dd = String(hoy.getDate()).padStart(2,'0');
+          var mm = String(hoy.getMonth()+1).padStart(2,'0');
+          var yyyy = hoy.getFullYear();
+          var MESES_ES2 = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+          var mesActual2 = MESES_ES2[hoy.getMonth()] + ' ' + yyyy;
+          // Calcular total previred de la planilla
+          var totPrevired = 0;
+          if(typeof REMUNERACIONES_MOCK !== 'undefined') {
+            REMUNERACIONES_MOCK.forEach(function(r){ totPrevired += (r.previredTrabajador||0) + (r.previredEmpleador||0); });
+          }
+          DIARIO_DATA.unshift({
+            mes: mesActual2,
+            nombre: 'Previred',
+            categoria: 'Gasto de Administración',
+            fecha: dd + '-' + mm + '-' + yyyy,
+            monto: totPrevired || 891005,
+            estado: 'aprobado'
+          });
+          renderDiarioContable();
+        }, 450);
+      }, 2000);
+    }, 2000);
+  };
+
+  // ── "Ya fue pagado" — IVA ────────────────────────────────────────────────
+  window.ivaPagado = function() {
+    var wrap = document.getElementById('ivaToggleWrap');
+    var thumb = document.getElementById('ivaToggleThumb');
+    var lbl = document.getElementById('ivaToggleLabel');
+    var tick = document.getElementById('ivaTickVerde');
+    // Activar toggle visualmente
+    if(wrap)  { wrap.style.background = '#15803D'; wrap.onclick = null; wrap.style.cursor = 'default'; }
+    if(thumb) thumb.style.left = '21px';
+    if(lbl)   { lbl.textContent = 'Pagado'; lbl.style.color = '#15803D'; }
+    setTimeout(function() {
+      if(tick) tick.style.display = 'inline';
+      setTimeout(function() {
+        var card = document.getElementById('ivaCard');
+        if(card) { card.style.opacity = '0'; }
+        setTimeout(function() {
+          if(card) card.style.display = 'none';
+          _ivaPagadoFlag = true;
+          var hoy = new Date();
+          var dd = String(hoy.getDate()).padStart(2,'0');
+          var mm = String(hoy.getMonth()+1).padStart(2,'0');
+          var yyyy = hoy.getFullYear();
+          var MESES_ES3 = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+          var mesActual3 = MESES_ES3[hoy.getMonth()] + ' ' + yyyy;
+          var mesIdx2 = hoy.getMonth();
+          var montoIVA = 0;
+          try {
+            if(typeof IVA_SERIES !== 'undefined') {
+              montoIVA = (IVA_SERIES.ivaPagarPorMes || [])[mesIdx2] || 0;
+            }
+          } catch(e){}
+          DIARIO_DATA.unshift({
+            mes: mesActual3,
+            nombre: 'IVA — Declaración SII',
+            categoria: 'Gasto de Administración',
+            fecha: dd + '-' + mm + '-' + yyyy,
+            monto: montoIVA || 0,
+            estado: 'aprobado'
+          });
+          renderDiarioContable();
+        }, 450);
+      }, 2000);
+    }, 2000);
+  };
+
+  // Ejecutar al cargar la vista de egresos
+  actualizarCardsEgresos();
 
   window.switchRRHHTab = function(tab) {
     var tabs = ['trabajadores','solicitudes','vacaciones'];

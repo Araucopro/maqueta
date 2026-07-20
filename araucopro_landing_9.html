@@ -192,7 +192,7 @@
 
     .pain-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 14px;
       margin-top: 28px;
     }
@@ -228,7 +228,7 @@
 
     .sol-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 16px;
     }
     .sol-card {
@@ -574,6 +574,11 @@
         <div class="pain-title">Sin Estado de Resultados</div>
         <div class="pain-desc">Nunca sabes exactamente cuánto ganaste en el mes hasta que tu contador te llama.</div>
       </div>
+      <div class="pain-card">
+        <div class="pain-icon">👥</div>
+        <div class="pain-title">RRHH cobrado aparte</div>
+        <div class="pain-desc">Fichas de trabajadores, finiquitos y contratos: siempre son un "módulo extra" en tu software.</div>
+      </div>
     </div>
   </div>
 </section>
@@ -584,7 +589,7 @@
     <div style="text-align:center;">
       <div class="sol-label">La solución</div>
       <h2>Todo en <span class="accent">1 solo sistema</span></h2>
-      <p class="sub">ERP + CRM + POS integrados. Sin módulos escondidos. Sin sorpresas.</p>
+      <p class="sub">ERP + CRM + POS + RRHH integrados. Máquinas TUU y SII incluidos. Sin módulos escondidos. Sin sorpresas.</p>
     </div>
     <div class="sol-grid fade-up">
       <div class="sol-card" style="background:#F8FBFF; border-color:#D4E4F5;">
@@ -614,14 +619,27 @@
       <div class="sol-card" style="background:#FFFDF5; border-color:#E8D99A;">
         <div class="sol-num" style="color:#7A6430;">03 · POS</div>
         <div class="sol-icon">💳</div>
-        <h3>Cobro Integrado</h3>
-        <p>Sistema de cobro con boletas y facturas electrónicas válidas ante SII, diario de ventas y gestión de caja todo en uno.</p>
+        <h3>Cobro con Máquina y SII</h3>
+        <p>Las maquinitas TUU (Haulmer) conectadas al sistema — cobras con tarjeta y débito sin doble entrada. Boletas y facturas electrónicas válidas ante el SII emitidas desde el mismo sistema, sin app externa.</p>
         <div class="sol-tags">
-          <span class="sol-tag">Boletas SII</span>
-          <span class="sol-tag">Facturas SII</span>
-          <span class="sol-tag">Canal web</span>
-          <span class="sol-tag">Mayorista</span>
-          <span class="sol-tag">Reportes</span>
+          <span class="sol-tag">🖲️ TUU · Haulmer</span>
+          <span class="sol-tag">🧾 Boletas SII</span>
+          <span class="sol-tag">🧾 Facturas SII</span>
+          <span class="sol-tag">Diario de ventas</span>
+          <span class="sol-tag">Gestión de caja</span>
+        </div>
+      </div>
+      <div class="sol-card" style="background:#F0FDF4; border-color:#86EFAC; position:relative;">
+        <div style="position:absolute;top:14px;right:14px;background:#15803D;color:#fff;font-size:9px;font-weight:800;padding:2px 8px;border-radius:20px;letter-spacing:.06em;">INCLUIDO</div>
+        <div class="sol-num" style="color:#15803D;">04 · RRHH</div>
+        <div class="sol-icon">👥</div>
+        <h3>Gestión de Equipo</h3>
+        <p>Fichas laborales, estados activo/inactivo, finiquito con cálculo legal Art. 163 CT, historial permanente. Lo que otros cobran aparte, aquí viene incluido.</p>
+        <div class="sol-tags">
+          <span class="sol-tag">Fichas laborales</span>
+          <span class="sol-tag">Finiquito legal</span>
+          <span class="sol-tag">Historial</span>
+          <span class="sol-tag">Roles y permisos</span>
         </div>
       </div>
     </div>
@@ -650,10 +668,12 @@
         <div class="perk"><span class="ck">✓</span>ERP completo incluido</div>
         <div class="perk"><span class="ck">✓</span>CRM con finanzas incluido</div>
         <div class="perk"><span class="ck">✓</span>POS de cobro incluido</div>
+        <div class="perk"><span class="ck">✓</span>RRHH completo incluido</div>
         <div class="perk"><span class="ck">✓</span>Sin módulos escondidos</div>
         <div class="perk"><span class="ck">✓</span>Acompañamiento 1er mes</div>
         <div class="perk"><span class="ck">✓</span>Sin contrato mínimo</div>
-        <div class="perk"><span class="ck">✓</span>Boletas y facturas válidas ante SII</div>
+        <div class="perk"><span class="ck">✓</span>Boletas y facturas SII incluidas</div>
+        <div class="perk"><span class="ck">✓</span>Máquinas TUU · Haulmer integradas</div>
       </div>
     </div>
   </div>
@@ -757,7 +777,7 @@
     </div>
 
     <div class="garantia">
-      🤝 Sin contrato mínimo · Sin módulos escondidos · Setup en 1 día · Soporte directo por WhatsApp el primer mes
+      🤝 Sin contrato mínimo · RRHH incluido · Sin módulos escondidos · Setup en 1 día · Soporte directo por WhatsApp el primer mes
     </div>
   </div>
 </section>

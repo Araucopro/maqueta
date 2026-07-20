@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AraucoPro · ERP + CRM + POS en 1 solo sistema</title>
-  <meta name="description" content="El único POS chileno que incluye ERP, CRM, Estado de Resultados y Pre-Balance. 1,49% sobre ventas brutas. La tarifa más baja del mercado. Sin módulos escondidos.">
+  <meta name="description" content="El único POS chileno que incluye ERP, CRM, RRHH, Estado de Resultados y Pre-Balance. 1,49% sobre ventas brutas. La tarifa más baja del mercado. Sin módulos escondidos.">
   <meta property="og:title" content="AraucoPro · Ecosistema de cobro y gestión en 1 solo">
   <meta property="og:description" content="POS + ERP + CRM integrado. Ferretería, Supermercado y Ropa y Calzado. El sistema más completo de gestión para tu negocio.">
   <meta property="og:url" content="https://araucopro.com">
@@ -330,7 +330,7 @@
     #ideas { background: var(--violet); padding: 56px 0; }
     .ideas-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 2px;
     }
     .idea-block {
@@ -369,6 +369,7 @@
       background: #fff;
       border-radius: 16px;
       padding: 28px;
+      position: relative;
       border: 1px solid var(--border);
       box-shadow: var(--shadow-sm);
       transition: box-shadow .2s, transform .2s;
@@ -844,7 +845,7 @@
         </div>
         <h1>El sistema de gestión especializado para <span class="accent">Ferretería, Supermercado</span> y <span class="underline">Ropa & Calzado</span></h1>
         <p class="hero-sub">
-          Multicajas, inventario, clientes, multi-tiendas y pre-balance financiero. Boletas y facturas electrónicas válidas ante SII incluidas. Todo integrado. Un solo cobro mensual. Sin módulos escondidos.
+          Multicajas, inventario, clientes, RRHH y pre-balance financiero. Boletas y facturas electrónicas válidas ante SII incluidas. Todo integrado — incluyendo lo que la competencia cobra aparte. Un solo cobro mensual.
         </p>
         <div class="hero-btns">
           <a href="#contacto" class="btn btn-primary btn-lg">🚀 Quiero una demo gratis</a>
@@ -947,6 +948,11 @@
       <div class="idea-text">Todo en <span class="hl">1 solo sistema</span>. 1 solo cobro mensual. Sin sorpresas.</div>
       <div class="idea-desc">POS de cobro + ERP (multicajas, inventario, bodegas) + CRM (clientes, proveedores) en una sola plataforma sin módulos escondidos.</div>
     </div>
+    <div class="idea-block">
+      <div class="idea-num">04 · RRHH INCLUIDO</div>
+      <div class="idea-text">Gestión de equipo completa — <span class="hl">sin cobro adicional</span></div>
+      <div class="idea-desc">Fichas laborales, historial, desvinculación con finiquito legal (Art. 163 CT) y reintegración. Lo que otros cobran como módulo aparte, aquí viene incluido.</div>
+    </div>
   </div>
 </section>
 
@@ -985,18 +991,18 @@
           <span class="mod-tag">Historial de ventas</span>
         </div>
       </div>
-      <!-- POS -->
-      <div class="mod-card">
-        <div class="mod-icon icon-pos">💳</div>
-        <h3>POS · Cobro Integrado</h3>
-        <p>Sistema de cobro con emisión de boletas y facturas electrónicas válidas ante SII. Gestión de caja integrada en el mismo ecosistema.</p>
+      <!-- SII (reemplaza POS genérico) -->
+      <div class="mod-card" style="border:2px solid #FDE68A;background:linear-gradient(135deg,#FFFBEB,#fff);">
+        <div style="position:absolute;top:16px;right:16px;background:#B45309;color:#fff;font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;letter-spacing:.05em;">SII CHILE</div>
+        <div class="mod-icon" style="background:#FEF9C3;">🧾</div>
+        <h3>Boletas & Facturas SII</h3>
+        <p>Emisión de documentos tributarios electrónicos válidos directamente en el sistema, sin integraciones externas ni cobros adicionales por documento.</p>
         <div class="mod-tags">
-          <span class="mod-tag">Boletas electrónicas SII</span>
-          <span class="mod-tag">Facturas electrónicas SII</span>
+          <span class="mod-tag">Boleta electrónica</span>
+          <span class="mod-tag">Factura electrónica</span>
+          <span class="mod-tag">Nota de crédito</span>
           <span class="mod-tag">Diario de ventas</span>
-          <span class="mod-tag">Canal web</span>
-          <span class="mod-tag">Canal mayorista</span>
-          <span class="mod-tag">Reportes</span>
+          <span class="mod-tag">Sin app externa</span>
         </div>
       </div>
       <!-- Usuarios -->
@@ -1011,8 +1017,22 @@
           <span class="mod-tag">Control de acceso</span>
         </div>
       </div>
+      <!-- RRHH -->
+      <div class="mod-card" style="border:2px solid #BBF7D0;background:linear-gradient(135deg,#F0FDF4,#fff);">
+        <div style="position:absolute;top:16px;right:16px;background:#15803D;color:#fff;font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;letter-spacing:.05em;">INCLUIDO</div>
+        <div class="mod-icon" style="background:#DCFCE7;">👥</div>
+        <h3>RRHH · Gestión de Equipo</h3>
+        <p>Fichas laborales completas, historial de cada trabajador, estados activo/inactivo/desvinculado y cálculo automático de finiquito según Art. 163 CT. Lo que la competencia cobra aparte.</p>
+        <div class="mod-tags">
+          <span class="mod-tag">Fichas laborales</span>
+          <span class="mod-tag">Historial</span>
+          <span class="mod-tag">Finiquito legal</span>
+          <span class="mod-tag">Roles y permisos</span>
+          <span class="mod-tag">Planilla cierre mes</span>
+        </div>
+      </div>
       <!-- Configuración -->
-      <div class="mod-card">
+      <div class="mod-card" style="position:relative;">
         <div class="mod-icon" style="background:#F0FDF4;">⚙️</div>
         <h3>Configuración Total</h3>
         <p>Configura tu empresa, tiendas, bodegas, datos bancarios y condiciones comerciales.</p>
@@ -1034,6 +1054,34 @@
           <span class="mod-tag">PDF exportable</span>
           <span class="mod-tag">Semestral</span>
         </div>
+      </div>
+      <!-- Máquinas TUU -->
+      <div class="mod-card" style="border:2px solid #BFDBFE;background:linear-gradient(135deg,#EFF6FF,#fff);">
+        <div style="position:absolute;top:16px;right:16px;background:#1D4ED8;color:#fff;font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;letter-spacing:.05em;">TUU · HAULMER</div>
+        <div class="mod-icon" style="background:#DBEAFE;">🖲️</div>
+        <h3>Máquinas de Pago Integradas</h3>
+        <p>Las maquinitas TUU (Haulmer) conectadas directamente al sistema. Cobras con tarjeta, débito y billeteras digitales — sin app externa, sin doble digitación.</p>
+        <div class="mod-tags">
+          <span class="mod-tag">Débito y crédito</span>
+          <span class="mod-tag">Billeteras digitales</span>
+          <span class="mod-tag">TUU integrado</span>
+          <span class="mod-tag">Sin doble entrada</span>
+        </div>
+      </div>
+      <!-- Ventaja competitiva -->
+      <div class="mod-card" style="background:var(--violet);border:none;color:#fff;">
+        <div style="position:absolute;top:16px;right:16px;background:rgba(255,255,255,.15);color:#fff;font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;letter-spacing:.05em;">VENTAJA NACIONAL</div>
+        <div class="mod-icon" style="background:rgba(255,255,255,.12);font-size:22px;">⚡</div>
+        <h3 style="color:#fff;">Sin competencia similar en Chile</h3>
+        <p style="color:rgba(255,255,255,.75);">Todos los demás cobran módulos por separado. AraucoPro entrega todo en 1 solo cobro mensual.</p>
+        <div style="margin-top:16px;display:flex;flex-direction:column;gap:7px;">
+          <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:rgba(255,255,255,.9);"><span style="color:#86EFAC;font-weight:800;">✓</span> POS con máquina TUU integrada</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:rgba(255,255,255,.9);"><span style="color:#86EFAC;font-weight:800;">✓</span> ERP completo (inventario, bodegas, multicajas)</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:rgba(255,255,255,.9);"><span style="color:#86EFAC;font-weight:800;">✓</span> CRM + Estado de Resultados + Pre-Balance</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:rgba(255,255,255,.9);"><span style="color:#86EFAC;font-weight:800;">✓</span> RRHH con finiquito legal Art. 163 CT</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:rgba(255,255,255,.9);"><span style="color:#86EFAC;font-weight:800;">✓</span> Boletas y facturas SII sin app externa</div>
+        </div>
+        <div style="margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.15);font-size:11px;color:rgba(255,255,255,.55);font-weight:600;letter-spacing:.04em;text-transform:uppercase;">Todo esto · 1,49% mensual · Sin letra chica</div>
       </div>
     </div>
   </div>
@@ -1063,6 +1111,7 @@
         <div class="perk"><span class="check">✓</span> ERP completo incluido</div>
         <div class="perk"><span class="check">✓</span> CRM con finanzas incluido</div>
         <div class="perk"><span class="check">✓</span> POS de cobro incluido</div>
+        <div class="perk"><span class="check">✓</span> RRHH completo incluido</div>
         <div class="perk"><span class="check">✓</span> Sin módulos escondidos</div>
         <div class="perk"><span class="check">✓</span> Acompañamiento 1er mes</div>
         <div class="perk"><span class="check">✓</span> Actualizaciones incluidas</div>
@@ -1183,6 +1232,13 @@
             <td><span class="partial">Solo docs</span></td>
             <td><span class="partial">Solo docs</span></td>
             <td><span class="partial">Costo extra</span></td>
+          </tr>
+          <tr>
+            <td>Módulo RRHH (fichas, finiquito legal)</td>
+            <td class="ours"><span class="tick">✓</span> Incluido</td>
+            <td><span class="partial">Módulo extra</span></td>
+            <td><span class="partial">Módulo extra</span></td>
+            <td><span class="partial">Módulo extra</span></td>
           </tr>
           <tr>
             <td>Módulos escondidos / sorpresas</td>

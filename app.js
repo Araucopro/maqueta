@@ -1181,13 +1181,11 @@
       } else if(view==='configuracion'){
         const menu = document.getElementById('configuracionSidebarMenu');
         const caret = document.getElementById('configuracionCaret');
-        const yaAbierto = menu.style.display === 'block';
         closeAllAccordions();
-        if(!yaAbierto){
-          menu.style.display = 'block';
-          caret.style.transform = 'rotate(180deg)';
-          renderCfgSidebarMenu(); renderCfgPanel(cfgSeccionActiva);
-        }
+        menu.style.display = 'block';
+        caret.style.transform = 'rotate(180deg)';
+        renderCfgSidebarMenu();
+        renderCfgPanel(cfgSeccionActiva);
       } else if(view==='prebalance'){
         closeAllAccordions();
         renderPreBalance();
@@ -1381,7 +1379,7 @@
           <div class="cfg-field"><label>Ciudad / Región</label>${v(e.ciudad,'cfgCiudad')}</div>
           <div class="cfg-field"><label>Teléfono</label>${v(e.telefono||'—','cfgTelefono')}</div>
         </div>
-        <!-- Días hábiles y Meta mensual se editan en Caja directamente —>
+        <!-- Días hábiles y Meta mensual se editan en Caja directamente -->
       </div>
       ${editando ? `<div class="cfg-save-row"><button class="cfg-btn-cancel" onclick="cfgModoEdicion=false; renderCfgPanel('empresa')">Cancelar</button><button class="cfg-btn-save" onclick="guardarEmpresa()">Guardar cambios</button></div>` : ''}
     `;
@@ -10927,6 +10925,94 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
     if(typeof aplicarFiltroSidebar === 'function') aplicarFiltroSidebar();
   };
 
+  // ── Workspace Switcher ───────────────────────────────────────────────────────
+  var _WS_ICONS = { master:'⚡', ferreteria:'🔧', supermercado:'🛒', ropa:'👗', default:'🏢' };
+
+  // Llamado desde loginElegirNegocio y loginEntrarAlSistema cuando el usuario tiene >1 negocio
+  // Guarda los negocios para que el dropdown flotante pueda re-generarlos al abrirse
+  var _wsNegocios     = [];
+  var _wsNegocioActual = '';
+
+  window.renderWorkspaceSwitcher = function(negocios, negocioActual){
+    _wsNegocios      = negocios || [];
+    _wsNegocioActual = negocioActual || '';
+    var isMasterPanel = (negocioActual === '__master__');
+
+    // Mostrar el botón que corresponde al panel activo
+    var mSw = document.getElementById('workspaceSwitcherMaster');
+    var tSw = document.getElementById('workspaceSwitcherTenant');
+    if(mSw) mSw.style.display = isMasterPanel ? 'block' : 'none';
+    if(tSw) tSw.style.display = !isMasterPanel ? 'block' : 'none';
+  };
+
+  // Construye el HTML interno del dropdown flotante con los negocios actuales
+  function _wsBuildDropdownHTML(){
+    var isMasterPanel = (_wsNegocioActual === '__master__');
+    var header = '<div style="font-size:10px;font-weight:800;color:#9CA3AF;text-transform:uppercase;letter-spacing:.06em;padding:4px 8px 8px;">Mis accesos</div>';
+    var items = _wsNegocios.map(function(n){
+      var icon     = _WS_ICONS[n.rubro] || _WS_ICONS.default;
+      var esMaster = (n.rubro === 'master');
+      var esActual = isMasterPanel ? esMaster : (n.negocio === _wsNegocioActual);
+      return '<div onclick="window.cambiarWorkspace(\'' + n.negocio.replace(/'/g,"\\'") + '\',\'' + n.rubro + '\',\'' + n.role + '\')" ' +
+        'style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;' +
+        (esActual ? 'background:#EEF2FF;' : 'background:transparent;') + '"' +
+        ' onmouseover="if(!this.classList.contains(\'ws-active\'))this.style.background=\'#F3F4F6\'"' +
+        ' onmouseout="if(!this.classList.contains(\'ws-active\'))this.style.background=\'transparent\'">' +
+        '<span style="font-size:18px;width:28px;text-align:center;">' + icon + '</span>' +
+        '<div style="flex:1;min-width:0;">' +
+          '<div style="font-size:13px;font-weight:' + (esActual?'700':'500') + ';color:' + (esActual?'#3730A3':'#0F2033') + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + n.negocio + '</div>' +
+          '<div style="font-size:11px;color:#9CA3AF;font-weight:400;">' + n.role + '</div>' +
+        '</div>' +
+        (esActual ? '<span style="font-size:10px;color:#6366F1;">✓</span>' : '') +
+      '</div>';
+    }).join('');
+    return header + items;
+  }
+
+  // ── Cambiar de workspace sin volver a hacer login ────────────────────────────
+  window.cambiarWorkspace = function(negocio, rubro, role){
+    _wsCloseDropdown(); // cerrar el dropdown al seleccionar
+    var sess = window._sessionActual;
+    if(!sess) return;
+    var nombre = sess.name;
+
+    if(rubro === 'master'){
+      // → Panel Master
+      var mainApp = document.getElementById('mainApp');
+      var master  = document.getElementById('masterAdminScreen');
+      if(mainApp) mainApp.style.display = 'none';
+      if(master)  master.style.display  = 'flex';
+      window._sessionActual = { email: sess.email, name: nombre, negocio: 'AraucoPro', rubro: 'master' };
+      // Actualizar topbar master
+      var mbUser = document.getElementById('masterCurrentUser');
+      if(mbUser) mbUser.textContent = nombre + ' · ' + sess.email;
+      renderMasterTenants();
+      // Refrescar switcher
+      var t = TENANTS_MOCK[sess.email];
+      if(t && t.negocios) window.renderWorkspaceSwitcher(t.negocios, '__master__');
+    } else {
+      // → Panel Tenant
+      var master2 = document.getElementById('masterAdminScreen');
+      var mainApp2 = document.getElementById('mainApp');
+      if(master2)  master2.style.display  = 'none';
+      if(mainApp2) mainApp2.style.display = 'flex';
+      // Actualizar CONFIG_EMPRESA
+      if(typeof CONFIG_EMPRESA !== 'undefined'){
+        CONFIG_EMPRESA.name  = negocio;
+        CONFIG_EMPRESA.rubro = rubro;
+        if(CONFIG_EMPRESA.usuarioActual) CONFIG_EMPRESA.usuarioActual.name = nombre;
+      }
+      window._sessionActual = { email: sess.email, name: nombre, negocio: negocio, rubro: rubro };
+      // Actualizar topbar tenant
+      var topbarSub = document.getElementById('topbarSub');
+      if(topbarSub) topbarSub.textContent = 'Tienda: ' + negocio.toUpperCase();
+      if(typeof aplicarFiltroSidebar === 'function') aplicarFiltroSidebar();
+      // Refrescar switcher
+      var t2 = TENANTS_MOCK[sess.email];
+      if(t2 && t2.negocios) window.renderWorkspaceSwitcher(t2.negocios, negocio);
+    }
+  };
+
   // Quién está logueado en el Master (audit trail)
   var _masterUsuarioActual = { name: '', email: '' };
 
@@ -10936,8 +11022,15 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
 
   // ── Mostrar / ocultar pasos ──
   function showStep(id){
-    document.querySelectorAll('.login-step').forEach(function(s){ s.classList.remove('active'); });
-    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.login-step').forEach(function(s){
+      s.classList.remove('active');
+      s.style.display = 'none';
+    });
+    var target = document.getElementById(id);
+    if(target){
+      target.classList.add('active');
+      target.style.display = 'block';
+    }
   }
 
   // ── Paso 1: verificar email ──
@@ -10950,24 +11043,31 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
   // Tenants mock del Master Admin
   // ventasPorMes[i] = venta bruta mes i (0=Ene … 11=Dic) año 2026
   // boletasPorMes[i] = cantidad de boletas emitidas ese mes
+  // Datos disponibles: Agosto–Diciembre 2026 (índices 7–11). Ene–Jul = 0.
   var MASTER_TENANTS = [
     {
       negocio:'Desi Avocco', rut:'76.543.210-K', rubro:'ropa', email:'acontreras@desi.cl', usuarios:6, activo:true,
-      fechaAlta:'2024-03-12', plan:'Pro', contacto:'Alejandro Contreras', telefono:'+56 9 8765 4321',
-      ventasPorMes:[380000,415000,455000,492000,525000,558000,580000,610000,645000,685000,725000,855000],
-      boletasPorMes:[84,92,101,109,117,124,129,136,143,152,161,190]
+      fechaAlta:'2026-08-01', plan:'Pro', contacto:'Alejandro Contreras', telefono:'+56 9 8765 4321',
+      ventasPorMes:[0,0,0,0,0,0,0, 42000000,45500000,48000000,55000000,62000000],
+      boletasPorMes:[0,0,0,0,0,0,0,   1900,    2050,    2180,    2500,    2820]
     },
     {
       negocio:'Ferretería El Maestro', rut:'76.234.567-3', rubro:'ferreteria', email:'jmartinez@elmaestro.cl', usuarios:4, activo:true,
-      fechaAlta:'2024-07-01', plan:'Starter', contacto:'José Martínez', telefono:'+56 9 7654 3210',
-      ventasPorMes:[290000,312000,352000,372000,398000,412000,420000,437000,452000,472000,504000,462000],
-      boletasPorMes:[83,89,101,106,114,118,120,125,129,135,144,132]
+      fechaAlta:'2026-08-01', plan:'Starter', contacto:'José Martínez', telefono:'+56 9 7654 3210',
+      ventasPorMes:[0,0,0,0,0,0,0, 32000000,34500000,37000000,41000000,38000000],
+      boletasPorMes:[0,0,0,0,0,0,0,   980,    1060,    1130,    1250,    1160]
     },
     {
-      negocio:'Super Los Robles', rut:'76.891.234-1', rubro:'supermercado', email:'clopez@losrobles.cl', usuarios:4, activo:true,
-      fechaAlta:'2025-01-15', plan:'Pro', contacto:'Carmen López', telefono:'+56 9 6543 2109',
-      ventasPorMes:[280000,298000,322000,342000,362000,380000,390000,406000,418000,432000,452000,482000],
-      boletasPorMes:[100,106,115,122,129,136,139,145,149,154,161,172]
+      negocio:'Super Los Robles', rut:'76.891.234-1', rubro:'supermercado', email:'clopez@losrobles.cl', usuarios:5, activo:true,
+      fechaAlta:'2026-08-01', plan:'Pro', contacto:'Carmen López', telefono:'+56 9 6543 2109',
+      ventasPorMes:[0,0,0,0,0,0,0, 58000000,61000000,64000000,68000000,70000000],
+      boletasPorMes:[0,0,0,0,0,0,0,  2800,    2950,    3090,    3280,    3380]
+    },
+    {
+      negocio:'Minimarket Don Pepe', rut:'76.112.334-5', rubro:'supermercado', email:'donpepe@minimarket.cl', usuarios:3, activo:true,
+      fechaAlta:'2026-08-01', plan:'Starter', contacto:'Pedro Saavedra', telefono:'+56 9 5432 1098',
+      ventasPorMes:[0,0,0,0,0,0,0, 47000000,50000000,53500000,58000000,63000000],
+      boletasPorMes:[0,0,0,0,0,0,0,  2100,    2240,    2390,    2590,    2820]
     }
   ];
   // Exponer para acceso desde post-scripts
@@ -11217,7 +11317,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
 
   // Períodos disponibles (igual que Estado de Resultados)
   var MASTER_PERIODOS = [
-    {key:'mes_actual', label:'Mes actual (Julio)'},
+    {key:'mes_actual', label:'Mes actual (Diciembre)'},
     {key:'q1',  label:'Q1 (Ene–Mar)'},
     {key:'q2',  label:'Q2 (Abr–Jun)'},
     {key:'q3',  label:'Q3 (Jul–Sep)'},
@@ -11229,7 +11329,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
     {key:'ult12', label:'Últimos 12 meses'}
   ];
   var MASTER_MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-  var MASTER_MES_ACTUAL = 6; // Julio (0-based), actual = hasta el mes en curso
+  var MASTER_MES_ACTUAL = 11; // Diciembre (0-based), datos disponibles Ago–Dic 2026
 
   // ── Login unificado: email + contraseña en un solo paso ──
   window.loginCheckEmail = function(){ loginSubmit(); }; // alias por compatibilidad
@@ -11453,68 +11553,94 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
   var RUBRO_LABEL_M = { ferreteria:'Ferretería', supermercado:'Supermercado', ropa:'Ropa & Calzado' };
   var PLAN_COLOR    = { Pro:'#4F46E5', Starter:'#0891B2', Enterprise:'#7C3AED' };
 
+  function _buildClienteCard(t){
+    var icon   = RUBRO_ICON_M[t.rubro] || '🏢';
+    var label  = RUBRO_LABEL_M[t.rubro] || t.rubro;
+    var planCol= PLAN_COLOR[t.plan] || '#6B7280';
+    var fa     = t.fechaAlta ? (function(d){ var p=d.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; })(t.fechaAlta) : '—';
+    var ANO_C = 2026;
+    var mesPrev = MASTER_MES_ACTUAL > 0 ? MASTER_MES_ACTUAL - 1 : 0;
+    var ventaAnual = 0;
+    for(var mi2=0; mi2<=MASTER_MES_ACTUAL; mi2++) ventaAnual += masterGetVenta(t, ANO_C, mi2);
+    var ventaPrev = masterGetVenta(t, ANO_C, mesPrev);
+    var bolPrev   = masterGetBoletas(t, ANO_C, mesPrev);
+    var apPrev    = masterComisionAP(ventaPrev, bolPrev);
+    var apAcum    = 0;
+    for(var mi3=0; mi3<=MASTER_MES_ACTUAL; mi3++) apAcum += masterComisionAP(masterGetVenta(t,ANO_C,mi3), masterGetBoletas(t,ANO_C,mi3));
+    var MESES_NOM = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+    function _mCard(lab, valStr, col){
+      return '<div style="background:#F8FAFC;border-radius:8px;padding:8px 10px;">' +
+        '<div style="font-size:9.5px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + lab + '</div>' +
+        '<div style="font-size:12.5px;font-weight:800;color:' + col + ';white-space:nowrap;">' + valStr + '</div>' +
+      '</div>';
+    }
+    return '<div style="background:#fff;border-radius:14px;border:1px solid #E4E4EC;padding:18px 20px;display:flex;flex-direction:column;gap:12px;overflow:hidden;">' +
+      // Header
+      '<div style="display:flex;align-items:flex-start;gap:12px;">' +
+        '<div style="width:44px;height:44px;border-radius:10px;background:#F0F1F5;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">' + icon + '</div>' +
+        '<div style="flex:1;min-width:0;">' +
+          '<div style="font-size:14px;font-weight:800;color:#0F2033;margin-bottom:2px;">' + t.negocio + '</div>' +
+          '<div style="font-size:11.5px;color:#9CA3AF;">' + label + '</div>' +
+        '</div>' +
+        '<span style="background:' + (t.activo ? '#D1FAE5' : '#FEE2E2') + ';color:' + (t.activo ? '#065F46' : '#991B1B') + ';padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;flex-shrink:0;">' +
+          (t.activo ? '● Activo' : '● Inactivo') + '</span>' +
+      '</div>' +
+      // Divider
+      '<div style="height:1px;background:#F3F4F6;margin:0 -20px;"></div>' +
+      // Datos
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+        _cfila('RUT', t.rut || '—') +
+        _cfila('Email', t.email) +
+        _cfila('Contacto', t.contacto || '—') +
+        _cfila('Teléfono', t.telefono || '—') +
+        _cfila('Fecha de alta', fa) +
+        _cfila('Usuarios activos', t.usuarios) +
+      '</div>' +
+      // Divider
+      '<div style="height:1px;background:#F3F4F6;margin:0 -20px;"></div>' +
+      // Métricas 2×2
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' +
+        _mCard('Venta bruta anual', '$' + ventaAnual.toLocaleString('es-CL'), '#0F5132') +
+        _mCard('Comisión ant. (' + MESES_NOM[mesPrev] + ')', '$' + Math.round(apPrev/1000) + 'K', '#B45309') +
+        _mCard('Venta ' + MESES_NOM[mesPrev], '$' + ventaPrev.toLocaleString('es-CL'), '#374151') +
+        _mCard('Comisión acumulada', '$' + Math.round(apAcum/1000) + 'K', '#B45309') +
+      '</div>' +
+    '</div>';
+  }
+
+  window.masterClientesFiltrar = function(q){
+    var grid = document.getElementById('master-clientes-grid');
+    if(!grid) return;
+    var lower = (q || '').toLowerCase().trim();
+    var lista = lower
+      ? MASTER_TENANTS.filter(function(t){
+          return t.negocio.toLowerCase().indexOf(lower) !== -1 || (t.rut||'').toLowerCase().indexOf(lower) !== -1;
+        })
+      : MASTER_TENANTS;
+    if(lista.length === 0){
+      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#9CA3AF;font-size:14px;">No se encontraron resultados para "' + q + '"</div>';
+    } else {
+      grid.innerHTML = lista.map(_buildClienteCard).join('');
+    }
+  };
+
   window.renderMasterClientes = function(){
     var el = document.getElementById('escd-panel-clientes-inner');
     if(!el) return;
-    var cards = MASTER_TENANTS.map(function(t){
-      var icon   = RUBRO_ICON_M[t.rubro] || '🏢';
-      var label  = RUBRO_LABEL_M[t.rubro] || t.rubro;
-      var planCol= PLAN_COLOR[t.plan] || '#6B7280';
-      var fa     = t.fechaAlta ? (function(d){ var p=d.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; })(t.fechaAlta) : '—';
-      var ventaMes = masterVentaMes(t, MASTER_MES_ACTUAL);
-      var apMes    = masterComisionAP(ventaMes, masterGetBoletas(t, 2026, MASTER_MES_ACTUAL));
-      return '<div style="background:#fff;border-radius:14px;border:1px solid #E4E4EC;padding:22px 24px;display:flex;flex-direction:column;gap:14px;">' +
-        // Header
-        '<div style="display:flex;align-items:flex-start;gap:14px;">' +
-          '<div style="width:48px;height:48px;border-radius:12px;background:#F0F1F5;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">' + icon + '</div>' +
-          '<div style="flex:1;min-width:0;">' +
-            '<div style="font-size:15px;font-weight:800;color:#0F2033;margin-bottom:2px;">' + t.negocio + '</div>' +
-            '<div style="font-size:12px;color:#9CA3AF;">' + label + '</div>' +
-          '</div>' +
-          '<span style="background:' + (t.activo ? '#D1FAE5' : '#FEE2E2') + ';color:' + (t.activo ? '#065F46' : '#991B1B') + ';padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:700;flex-shrink:0;">' +
-            (t.activo ? '● Activo' : '● Inactivo') + '</span>' +
+    el.style.display = 'block';
+    el.innerHTML =
+      '<div style="margin-bottom:16px;">' +
+        '<div style="position:relative;">' +
+          '<span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none;">🔍</span>' +
+          '<input id="master-clientes-search" type="text" placeholder="Buscar por nombre o RUT..." ' +
+            'oninput="window.masterClientesFiltrar(this.value)" ' +
+            'style="width:100%;box-sizing:border-box;padding:10px 16px 10px 42px;border:1.5px solid #E4E4EC;border-radius:10px;' +
+                   'font-size:14px;color:#374151;outline:none;background:#fff;transition:border-color .15s;" ' +
+            'onfocus="this.style.borderColor=\'#0F5132\'" onblur="this.style.borderColor=\'#E4E4EC\'" />' +
         '</div>' +
-        // Divider
-        '<div style="height:1px;background:#F3F4F6;"></div>' +
-        // Datos
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">' +
-          _cfila('RUT', t.rut || '—') +
-          _cfila('Email', t.email) +
-          _cfila('Contacto', t.contacto || '—') +
-          _cfila('Teléfono', t.telefono || '—') +
-          _cfila('Fecha de alta', fa) +
-          _cfila('Usuarios activos', t.usuarios) +
-        '</div>' +
-        // Divider
-        '<div style="height:1px;background:#F3F4F6;"></div>' +
-        // Métricas 2×2
-        (function(){
-          var ANO_C = 2026;
-          var mesPrev = MASTER_MES_ACTUAL > 0 ? MASTER_MES_ACTUAL - 1 : 0;
-          var ventaAnual = 0;
-          for(var mi2=0; mi2<=MASTER_MES_ACTUAL; mi2++) ventaAnual += masterGetVenta(t, ANO_C, mi2);
-          var ventaPrev = masterGetVenta(t, ANO_C, mesPrev);
-          var bolPrev   = masterGetBoletas(t, ANO_C, mesPrev);
-          var apPrev    = masterComisionAP(ventaPrev, bolPrev);
-          var apAcum    = 0;
-          for(var mi3=0; mi3<=MASTER_MES_ACTUAL; mi3++) apAcum += masterComisionAP(masterGetVenta(t,ANO_C,mi3), masterGetBoletas(t,ANO_C,mi3));
-          var MESES_NOM = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-          function _mCard(lab, valStr, col){
-            return '<div style="background:#F8FAFC;border-radius:10px;padding:12px 14px;">' +
-              '<div style="font-size:10px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;white-space:nowrap;">' + lab + '</div>' +
-              '<div style="font-size:13px;font-weight:800;color:' + col + ';white-space:nowrap;">' + valStr + '</div>' +
-            '</div>';
-          }
-          return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
-            _mCard('Venta bruta anual', '$' + ventaAnual.toLocaleString('es-CL'), '#0F5132') +
-            _mCard('Comisión mes ant. (' + MESES_NOM[mesPrev] + ')', '$' + Math.round(apPrev/1000) + 'K', '#B45309') +
-            _mCard('Venta bruta ' + MESES_NOM[mesPrev], '$' + ventaPrev.toLocaleString('es-CL'), '#374151') +
-            _mCard('Comisión total acumulada', '$' + Math.round(apAcum/1000) + 'K', '#B45309') +
-          '</div>';
-        })() +
-      '</div>';
-    }).join('');
-    el.innerHTML = cards;
+      '</div>' +
+      '<div id="master-clientes-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px;"></div>';
+    window.masterClientesFiltrar('');
   };
 
   function _cfila(label, val){
@@ -11544,7 +11670,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
 
     var MESES_LABELS = MASTER_MESES;
     var ANO = 2026;
-    var MAX_MES = MASTER_MES_ACTUAL; // hasta julio inclusive
+    var MAX_MES = MASTER_MES_ACTUAL; // hasta diciembre inclusive
 
     // ── Tab 1: Cronológico (mes+negocio, más reciente primero) ──
     var filasCron = [];
@@ -11691,7 +11817,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
 
   // ── Obtener índices de meses para el período seleccionado ──
   function masterGetMesesPeriodo(key){
-    var m = MASTER_MES_ACTUAL; // 6 = Julio
+    var m = MASTER_MES_ACTUAL; // 11 = Diciembre
     switch(key){
       case 'mes_actual':  return [{anio:2026, i:m}];
       case 'q1':          return [{anio:2026,i:0},{anio:2026,i:1},{anio:2026,i:2}];
@@ -11949,6 +12075,821 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
     t.textContent = '✅ Tenant "' + negocio + '" creado. Credenciales enviadas a ' + email;
     document.body.appendChild(t);
     setTimeout(function(){ t.remove(); }, 4000);
+  };
+
+  // ── Navegación Master (sidebar) ─────────────────────────────────────────────
+  var _ESCD_PANELS = ['inicio','clientes','facturacion','egresos','resultados','rrhh','configuracion'];
+
+  window.esdNavegar = function(section){
+    _ESCD_PANELS.forEach(function(p){
+      var el = document.getElementById('escd-panel-' + p);
+      if(el) el.style.display = 'none';
+    });
+    var target = document.getElementById('escd-panel-' + section);
+    if(target) target.style.display = 'block';
+    document.querySelectorAll('.escd-nav-item').forEach(function(el){
+      el.classList.remove('escd-nav-active');
+    });
+    var navEl = document.getElementById('escd-nav-' + section);
+    if(navEl) navEl.classList.add('escd-nav-active');
+    // Mostrar/ocultar submenu configuración — toggle si ya está abierto
+    var sub = document.getElementById('escd-cfg-submenu');
+    if(sub){
+      if(section === 'configuracion'){
+        var yaAbierto = sub.style.display === 'block';
+        if(yaAbierto){
+          // Cerrar submenu y desactivar nav item
+          sub.style.display = 'none';
+          var cfgNav = document.getElementById('escd-nav-configuracion');
+          if(cfgNav) cfgNav.classList.remove('escd-nav-active');
+          // Ocultar también el panel
+          var cfgPanel = document.getElementById('escd-panel-configuracion');
+          if(cfgPanel) cfgPanel.style.display = 'none';
+          return;
+        }
+        sub.style.display = 'block';
+      } else {
+        sub.style.display = 'none';
+      }
+    }
+    // Render contenido del panel
+    if(section === 'clientes')      window.renderMasterClientes && window.renderMasterClientes();
+    if(section === 'facturacion')   window.renderMasterFacturacion && window.renderMasterFacturacion();
+    if(section === 'rrhh')          window.renderMasterRRHH && window.renderMasterRRHH();
+    if(section === 'resultados')    window.renderMasterResultados && window.renderMasterResultados();
+    if(section === 'configuracion') window.renderMasterConfiguracion && window.renderMasterConfiguracion();
+    if(section === 'egresos')       window.renderMasterEgresos && window.renderMasterEgresos();
+    if(section === 'inicio')        renderMasterTenants();
+  };
+
+  // ── Master Egresos — estructura idéntica al panel tenant ────────────────────
+  var _mePreviredPagadoFlag = false;
+  var _meIvaPagadoFlag = false;
+  var _mEgNat = '', _mEgComp = '';
+
+  function _mEgFmt(n){ return '$' + (Math.round(n)||0).toLocaleString('es-CL'); }
+
+  function _mEgGetMesLabel(){
+    var M=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    var h=new Date(); return M[h.getMonth()]+' '+h.getFullYear();
+  }
+
+  function _mEgRenderRemu(){
+    var tabla=document.getElementById('me_remuTabla');
+    var totDiv=document.getElementById('me_remuTotales');
+    if(!tabla) return;
+    var TLABEL={remuneracion:'Contrato laboral',honorarios:'Honorarios',factura_exenta:'Factura exenta'};
+    var html='<table style="width:100%;border-collapse:collapse;font-size:12.5px;">'
+      +'<thead><tr style="border-bottom:2px solid var(--border);">'
+      +'<th style="text-align:left;padding:7px 10px;color:var(--muted);font-weight:700;">Trabajador</th>'
+      +'<th style="text-align:left;padding:7px 10px;color:var(--muted);font-weight:700;">Tipo</th>'
+      +'<th style="text-align:right;padding:7px 10px;color:var(--muted);font-weight:700;">Sueldo bruto</th>'
+      +'<th style="text-align:right;padding:7px 10px;color:var(--muted);font-weight:700;">Descuento trab.</th>'
+      +'<th style="text-align:right;padding:7px 10px;color:var(--muted);font-weight:700;">Líquido a pagar</th>'
+      +'<th style="text-align:right;padding:7px 10px;color:var(--muted);font-weight:700;">Costo empleador</th>'
+      +'<th style="text-align:right;padding:7px 10px;color:var(--muted);font-weight:700;">Total empresa</th>'
+      +'</tr></thead><tbody>';
+    var totBruto=0,totLiquido=0,totPrevT=0,totPrevE=0,totEmpresa=0;
+    REMUNERACIONES_MOCK.forEach(function(r){
+      totBruto+=r.sueldoBase; totLiquido+=r.sueldoLiquido;
+      totPrevT+=r.previredTrabajador; totPrevE+=r.previredEmpleador;
+      totEmpresa+=r.totalCostoEmpresa;
+      var tl=TLABEL[r.tipoContrato]||r.tipoContrato;
+      html+='<tr style="border-bottom:1px solid var(--border);">'
+        +'<td style="padding:8px 10px;font-weight:600;color:var(--ink);">'+r.name+'<br><span style="font-size:11px;color:var(--muted);font-weight:400;">'+r.role+'</span></td>'
+        +'<td style="padding:8px 10px;font-size:12.5px;color:var(--muted);">'+tl+'</td>'
+        +'<td style="padding:8px 10px;text-align:right;font-family:var(--mono);">'+_mEgFmt(r.sueldoBase)+'</td>'
+        +'<td style="padding:8px 10px;text-align:right;font-family:var(--mono);color:#DC2626;">-'+_mEgFmt(r.previredTrabajador)+'</td>'
+        +'<td style="padding:8px 10px;text-align:right;font-family:var(--mono);font-weight:700;color:#065F46;">'+_mEgFmt(r.sueldoLiquido)+'</td>'
+        +'<td style="padding:8px 10px;text-align:right;font-family:var(--mono);color:#B45309;">'+_mEgFmt(r.previredEmpleador)+'</td>'
+        +'<td style="padding:8px 10px;text-align:right;font-family:var(--mono);font-weight:700;">'+_mEgFmt(r.totalCostoEmpresa)+'</td>'
+        +'</tr>';
+    });
+    html+='</tbody></table>';
+    tabla.innerHTML=html;
+    var totP=totPrevT+totPrevE;
+    if(totDiv) totDiv.innerHTML=''
+      +'<div style="background:#F8FAFC;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;"><div style="font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:700;">TOTAL SUELDOS BRUTOS</div><div style="font-size:18px;font-weight:800;color:var(--ink);font-family:var(--mono);">'+_mEgFmt(totBruto)+'</div></div>'
+      +'<div style="background:#FEF2F2;border:1.5px solid #FCA5A5;border-radius:10px;padding:12px 14px;"><div style="font-size:11px;color:#DC2626;margin-bottom:4px;font-weight:700;">PREVIRED A PAGAR</div><div style="font-size:18px;font-weight:800;color:#DC2626;font-family:var(--mono);">'+_mEgFmt(totP)+'</div><div style="font-size:10.5px;color:var(--muted);margin-top:3px;">Trab: '+_mEgFmt(totPrevT)+' + Empr: '+_mEgFmt(totPrevE)+'</div></div>'
+      +'<div style="background:#F0FDF4;border:1.5px solid #86EFAC;border-radius:10px;padding:12px 14px;"><div style="font-size:11px;color:#065F46;margin-bottom:4px;font-weight:700;">COSTO TOTAL EMPRESA</div><div style="font-size:18px;font-weight:800;color:#065F46;font-family:var(--mono);">'+_mEgFmt(totEmpresa)+'</div></div>';
+  }
+
+  function _mEgActualizarCards(){
+    var hoy=new Date(), dia=hoy.getDate();
+    var M=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    var mesLabel=M[hoy.getMonth()]+' '+hoy.getFullYear();
+    var mSig=new Date(hoy.getFullYear(),hoy.getMonth()+1,1);
+    var mSigL=M[mSig.getMonth()].substring(0,3)+'-'+mSig.getFullYear();
+    var rc=document.getElementById('me_remuCard');
+    if(rc){
+      rc.style.display=(dia>=5&&!_mePreviredPagadoFlag)?'':'none';
+      var ml=document.getElementById('me_remuMesLabel'); if(ml) ml.textContent=mesLabel;
+      var pf=document.getElementById('me_remuPreviredFecha'); if(pf) pf.textContent='10-'+mSigL;
+      var fv=document.getElementById('me_remuFechaVenc'); if(fv) fv.textContent='10 de '+M[mSig.getMonth()];
+    }
+    var ic=document.getElementById('me_ivaCard');
+    if(ic){
+      ic.style.display=(dia>=15&&!_meIvaPagadoFlag)?'':'none';
+      var il=document.getElementById('me_ivaMesLabel'); if(il) il.textContent=mesLabel;
+      var ibf=document.getElementById('me_ivaFechaBadge'); if(ibf) ibf.textContent='12-'+mSigL;
+      var ifv=document.getElementById('me_ivaFechaVenc'); if(ifv) ifv.textContent='12 de '+M[mSig.getMonth()];
+      try {
+        var idx=hoy.getMonth(), deb=0, cred=0, pag=0;
+        if(typeof IVA_SERIES!=='undefined'){
+          deb=(IVA_SERIES.ivaDebitoPorMes||[])[idx]||0;
+          cred=(IVA_SERIES.ivaCreditoPorMes||[])[idx]||0;
+          pag=(IVA_SERIES.ivaPagarPorMes||[])[idx]||0;
+        }
+        var dv=document.getElementById('me_ivaDebitoVal');  if(dv) dv.textContent=_mEgFmt(deb);
+        var cv=document.getElementById('me_ivaCreditoVal'); if(cv) cv.textContent=_mEgFmt(cred);
+        var pv=document.getElementById('me_ivaPagarVal');   if(pv) pv.textContent=_mEgFmt(pag>0?pag:0);
+      } catch(e){}
+    }
+  }
+
+  function _mEgRenderDiario(){
+    var tbody=document.getElementById('me_diarioContableBody');
+    if(!tbody) return;
+    var html='', mesAnt=null;
+    DIARIO_DATA.forEach(function(g,i){
+      if(g.mes!==mesAnt){
+        html+='<tr><td colspan="5" style="padding:10px 24px 4px;font-size:11px;font-weight:800;color:#9CA3AF;text-transform:uppercase;letter-spacing:.06em;background:#F8FAFC;">'+g.mes+'</td></tr>';
+        mesAnt=g.mes;
+      }
+      var badge=g.estado==='aprobado'
+        ?'<span style="background:#D1FAE5;color:#065F46;border-radius:20px;padding:3px 9px;font-size:11px;font-weight:700;">Aprobado</span>'
+        :'<span style="background:#FEF3C7;color:#92400E;border-radius:20px;padding:3px 9px;font-size:11px;font-weight:700;">Pendiente</span>';
+      html+='<tr style="border-bottom:1px solid #F3F4F6;">'
+        +'<td style="padding:11px 24px;font-size:13px;font-weight:600;color:#0F2033;">'+g.name+'</td>'
+        +'<td style="padding:11px 16px;font-size:12px;color:#6B7280;">'+g.categoria+'</td>'
+        +'<td style="padding:11px 16px;font-size:12px;color:#6B7280;">'+g.fecha+'</td>'
+        +'<td style="padding:11px 16px;font-size:13px;font-weight:700;color:#0F2033;font-family:var(--mono);">'+_mEgFmt(g.monto)+'</td>'
+        +'<td style="padding:11px 24px;">'
+          +(g.estado!=='aprobado'?'<button onclick="window.meAprobarGasto('+i+')" style="background:#EEF2FF;border:none;border-radius:7px;padding:5px 10px;font-size:11.5px;font-weight:700;color:#4F46E5;cursor:pointer;margin-right:4px;">Aprobar</button>':'')
+          +'<button onclick="window.meEliminarGasto('+i+')" style="background:#FEF2F2;border:none;border-radius:7px;padding:5px 10px;font-size:11.5px;font-weight:700;color:#DC2626;cursor:pointer;">Eliminar</button>'
+        +'</td>'
+        +'</tr>';
+    });
+    if(!DIARIO_DATA.length) html='<tr><td colspan="5" style="padding:24px;text-align:center;color:#9CA3AF;font-size:13px;">No hay gastos registrados.</td></tr>';
+    tbody.innerHTML=html;
+  }
+
+  window.mePreviredPagado = function(){
+    var wrap=document.getElementById('me_previredToggleWrap'),thumb=document.getElementById('me_previredToggleThumb'),lbl=document.getElementById('me_previredToggleLabel'),tick=document.getElementById('me_previredTickVerde');
+    if(wrap){ wrap.style.background='#15803D'; wrap.onclick=null; wrap.style.cursor='default'; }
+    if(thumb) thumb.style.left='21px';
+    if(lbl){ lbl.textContent='Pagado'; lbl.style.color='#15803D'; }
+    setTimeout(function(){
+      if(tick) tick.style.display='inline';
+      setTimeout(function(){
+        var card=document.getElementById('me_remuCard');
+        if(card) card.style.opacity='0';
+        setTimeout(function(){
+          if(card) card.style.display='none';
+          _mePreviredPagadoFlag=true;
+          var hoy=new Date(),dd=String(hoy.getDate()).padStart(2,'0'),mm=String(hoy.getMonth()+1).padStart(2,'0'),yyyy=hoy.getFullYear();
+          var M=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+          var totP=0;
+          if(typeof REMUNERACIONES_MOCK!=='undefined') REMUNERACIONES_MOCK.forEach(function(r){ totP+=(r.previredTrabajador||0)+(r.previredEmpleador||0); });
+          DIARIO_DATA.unshift({mes:M[hoy.getMonth()]+' '+yyyy,name:'Previred',categoria:'Gasto de Administración',fecha:dd+'-'+mm+'-'+yyyy,monto:totP||891005,estado:'aprobado'});
+          _mEgRenderDiario();
+          if(typeof renderDiarioContable==='function') renderDiarioContable();
+        },450);
+      },2000);
+    },2000);
+  };
+
+  window.meIvaPagado = function(){
+    var wrap=document.getElementById('me_ivaToggleWrap'),thumb=document.getElementById('me_ivaToggleThumb'),lbl=document.getElementById('me_ivaToggleLabel'),tick=document.getElementById('me_ivaTickVerde');
+    if(wrap){ wrap.style.background='#15803D'; wrap.onclick=null; wrap.style.cursor='default'; }
+    if(thumb) thumb.style.left='21px';
+    if(lbl){ lbl.textContent='Pagado'; lbl.style.color='#15803D'; }
+    setTimeout(function(){
+      if(tick) tick.style.display='inline';
+      setTimeout(function(){
+        var card=document.getElementById('me_ivaCard');
+        if(card) card.style.opacity='0';
+        setTimeout(function(){
+          if(card) card.style.display='none';
+          _meIvaPagadoFlag=true;
+          var hoy=new Date(),dd=String(hoy.getDate()).padStart(2,'0'),mm=String(hoy.getMonth()+1).padStart(2,'0'),yyyy=hoy.getFullYear();
+          var M=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+          var montoIVA=0;
+          try{ if(typeof IVA_SERIES!=='undefined') montoIVA=(IVA_SERIES.ivaPagarPorMes||[])[hoy.getMonth()]||0; }catch(e){}
+          DIARIO_DATA.unshift({mes:M[hoy.getMonth()]+' '+yyyy,name:'IVA — Declaración SII',categoria:'Gasto de Administración',fecha:dd+'-'+mm+'-'+yyyy,monto:montoIVA||0,estado:'aprobado'});
+          _mEgRenderDiario();
+          if(typeof renderDiarioContable==='function') renderDiarioContable();
+        },450);
+      },2000);
+    },2000);
+  };
+
+  window.meAprobarGasto = function(i){
+    DIARIO_DATA[i].estado='aprobado';
+    _mEgRenderDiario();
+    if(typeof renderDiarioContable==='function') renderDiarioContable();
+  };
+  window.meEliminarGasto = function(i){
+    DIARIO_DATA.splice(i,1);
+    _mEgRenderDiario();
+    if(typeof renderDiarioContable==='function') renderDiarioContable();
+  };
+  window.meAgregarGasto = function(){
+    var nombre=document.getElementById('me_nombre');
+    var cat=document.getElementById('me_catSelect');
+    var monto=document.getElementById('me_montoActivo');
+    if(!nombre||!nombre.value.trim()){ alert('Ingresa el nombre del gasto.'); return; }
+    var hoy=new Date(),dd=String(hoy.getDate()).padStart(2,'0'),mm=String(hoy.getMonth()+1).padStart(2,'0'),yyyy=hoy.getFullYear();
+    var M=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    var catL={admin:'Gasto de Administración',venta:'Gasto de Venta',fin:'Gasto Financiero',perdida:'Pérdida'};
+    var montoV=parseInt(((monto&&monto.value)||'0').replace(/[^\d]/g,''))||0;
+    DIARIO_DATA.unshift({
+      mes:M[hoy.getMonth()]+' '+yyyy,
+      name:nombre.value.trim(),
+      categoria:catL[cat&&cat.value]||'Gasto de Administración',
+      fecha:dd+'-'+mm+'-'+yyyy,
+      monto:montoV,
+      estado:'pendiente'
+    });
+    _mEgRenderDiario();
+    if(typeof renderDiarioContable==='function') renderDiarioContable();
+    nombre.value='';
+    if(monto) monto.value='';
+  };
+  window.mEgSetNat = function(btn, val){
+    var panel=document.getElementById('escd-panel-egresos');
+    if(panel) panel.querySelectorAll('.me-nat-btn').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    _mEgNat=val;
+    var cat=document.getElementById('me_catSelect'); if(cat) cat.value=val;
+    _mEgUpdateResult();
+  };
+  window.mEgSetComp = function(btn, val){
+    var panel=document.getElementById('escd-panel-egresos');
+    if(panel) panel.querySelectorAll('.me-comp-btn').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    _mEgComp=val;
+    var comp=document.getElementById('me_compSelect'); if(comp) comp.value=val;
+    _mEgUpdateResult();
+  };
+  function _mEgUpdateResult(){
+    var badge=document.getElementById('me_resultBadge');
+    if(!badge) return;
+    var labels={admin:'Gasto de Administración',venta:'Gasto de Venta',fin:'Gasto Financiero',perdida:'Pérdida'};
+    if(!_mEgNat||!_mEgComp){ badge.style.display='none'; return; }
+    badge.style.display='';
+    badge.innerHTML='<b>'+labels[_mEgNat]+' — '+(_mEgComp==='fijo'?'Recurrente':'Puntual')+'</b>Categoría asignada automáticamente.';
+  }
+
+  function _buildMasterEgresosHTML(){
+    var ml=_mEgGetMesLabel();
+    return '<div style="padding:28px 32px;">'
+      +'<div id="me_egresosBannerPendientes" style="display:none;background:#FFFBEB;border:1.5px solid #FCD34D;border-radius:10px;padding:10px 14px;margin-bottom:12px;"></div>'
+      // ── Remuneraciones card ──
+      +'<div id="me_remuCard" style="background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:20px 22px;margin-bottom:22px;transition:opacity .4s;">'
+        +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">'
+          +'<div>'
+            +'<div style="font-size:15px;font-weight:800;color:var(--ink);">&#128176; Remuneraciones &#8212; <span id="me_remuMesLabel">'+ml+'</span></div>'
+            +'<div style="font-size:12px;color:var(--muted);">Imposiciones Previred vencen el <strong style="color:#DC2626;" id="me_remuFechaVenc">10 de Agosto</strong></div>'
+          +'</div>'
+          +'<div style="display:flex;align-items:center;gap:12px;">'
+            +'<span id="me_previredTickVerde" style="display:none;font-size:22px;color:#15803D;font-weight:900;">&#10003;</span>'
+            +'<div style="background:#FEF2F2;border:1.5px solid #FCA5A5;border-radius:8px;padding:6px 13px;font-size:12px;font-weight:700;color:#DC2626;">&#9203; Previred: <span id="me_remuPreviredFecha">10-Ago-2026</span></div>'
+            +'<label style="display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;">'
+              +'<div id="me_previredToggleWrap" onclick="window.mePreviredPagado()" style="position:relative;width:42px;height:24px;border-radius:12px;background:#D1D5DB;cursor:pointer;transition:background .25s;flex-shrink:0;">'
+                +'<div id="me_previredToggleThumb" style="position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .25s;"></div>'
+              +'</div>'
+              +'<span id="me_previredToggleLabel" style="font-size:13px;font-weight:700;color:#6B7280;white-space:nowrap;">Ya fue pagado</span>'
+            +'</label>'
+          +'</div>'
+        +'</div>'
+        +'<div id="me_remuTabla" style="overflow-x:auto;"></div>'
+        +'<div id="me_remuTotales" style="margin-top:14px;padding-top:12px;border-top:1.5px solid var(--border);display:grid;grid-template-columns:repeat(3,1fr);gap:12px;"></div>'
+      +'</div>'
+      // ── IVA card ──
+      +'<div id="me_ivaCard" style="background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:20px 22px;margin-bottom:22px;display:none;transition:opacity .4s;">'
+        +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">'
+          +'<div>'
+            +'<div style="font-size:15px;font-weight:800;color:var(--ink);">&#129534; IVA a pagar &#8212; <span id="me_ivaMesLabel">'+ml+'</span></div>'
+            +'<div style="font-size:12px;color:var(--muted);">Declaración SII vence el <strong style="color:#B45309;" id="me_ivaFechaVenc">12 de Agosto</strong></div>'
+          +'</div>'
+          +'<div style="display:flex;align-items:center;gap:12px;">'
+            +'<span id="me_ivaTickVerde" style="display:none;font-size:22px;color:#15803D;font-weight:900;">&#10003;</span>'
+            +'<div style="background:#FDF4E7;border:1.5px solid #FCD34D;border-radius:8px;padding:6px 13px;font-size:12px;font-weight:700;color:#B45309;">&#9203; SII: <span id="me_ivaFechaBadge">12-Ago-2026</span></div>'
+            +'<label style="display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;">'
+              +'<div id="me_ivaToggleWrap" onclick="window.meIvaPagado()" style="position:relative;width:42px;height:24px;border-radius:12px;background:#D1D5DB;cursor:pointer;transition:background .25s;flex-shrink:0;">'
+                +'<div id="me_ivaToggleThumb" style="position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .25s;"></div>'
+              +'</div>'
+              +'<span id="me_ivaToggleLabel" style="font-size:13px;font-weight:700;color:#6B7280;white-space:nowrap;">Ya fue pagado</span>'
+            +'</label>'
+          +'</div>'
+        +'</div>'
+        +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;padding-top:12px;border-top:1.5px solid var(--border);">'
+          +'<div style="background:#F8FAFC;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;"><div style="font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:700;">IVA D&#201;BITO (VENTAS)</div><div style="font-size:18px;font-weight:800;color:var(--ink);font-family:var(--mono);" id="me_ivaDebitoVal">$0</div></div>'
+          +'<div style="background:#FEF2F2;border:1.5px solid #FCA5A5;border-radius:10px;padding:12px 14px;"><div style="font-size:11px;color:#DC2626;margin-bottom:4px;font-weight:700;">IVA CR&#201;DITO (COMPRAS)</div><div style="font-size:18px;font-weight:800;color:#DC2626;font-family:var(--mono);" id="me_ivaCreditoVal">$0</div></div>'
+          +'<div style="background:#FDF4E7;border:1.5px solid #FCD34D;border-radius:10px;padding:12px 14px;"><div style="font-size:11px;color:#B45309;margin-bottom:4px;font-weight:700;">A PAGAR AL SII</div><div style="font-size:18px;font-weight:800;color:#B45309;font-family:var(--mono);" id="me_ivaPagarVal">$0</div></div>'
+        +'</div>'
+      +'</div>'
+      // ── Agregar gasto ──
+      +'<div style="font-size:18px;font-weight:900;color:var(--ink);margin-bottom:4px;">&#128184; Egresos</div>'
+      +'<div style="font-size:13px;color:var(--muted);margin-bottom:20px;">Agregar y clasificar un gasto. El sistema arma la categor&#237;a a partir de tus respuestas.</div>'
+      +'<div class="grid">'
+        // Left: Guide
+        +'<div class="card">'
+          +'<h2>Gu&#237;a de clasificaci&#243;n</h2>'
+          +'<div class="hint">3 preguntas. El sistema arma la categor&#237;a completa.</div>'
+          +'<div class="step"><div class="step-label"><span class="step-num">1</span> &#191;Para qu&#233; es este egreso?</div>'
+            +'<button class="opt me-nat-btn" onclick="window.mEgSetNat(this,\'admin\')">Pagar personal y mantener el negocio (arriendo, luz, internet, ERP)</button>'
+            +'<button class="opt me-nat-btn" onclick="window.mEgSetNat(this,\'venta\')">Vender o promocionar mis productos</button>'
+            +'<button class="opt me-nat-btn" onclick="window.mEgSetNat(this,\'fin\')">Pagar cr&#233;ditos o intereses</button>'
+            +'<button class="opt perdida me-nat-btn" onclick="window.mEgSetNat(this,\'perdida\')">Es una p&#233;rdida de este mes</button>'
+          +'</div>'
+          +'<div class="step"><div class="step-label"><span class="step-num">2</span> &#191;Con qu&#233; frecuencia ocurre?</div>'
+            +'<button class="opt me-comp-btn" onclick="window.mEgSetComp(this,\'fijo\')">Es de todos los meses</button>'
+            +'<button class="opt me-comp-btn" onclick="window.mEgSetComp(this,\'puntual\')">Es puntual (pas&#243; una sola vez)</button>'
+          +'</div>'
+          +'<div id="me_resultBadge" class="result-badge" style="display:none;"></div>'
+        +'</div>'
+        // Right: Form
+        +'<div class="card">'
+          +'<h2>Agregar Nuevo Gasto</h2>'
+          +'<div class="hint">Categor&#237;a se completa sola desde la gu&#237;a.</div>'
+          +'<label>Nombre del gasto <span class="req">*</span></label>'
+          +'<input type="text" id="me_nombre" placeholder="Ej: Arriendo local / Merma bodega">'
+          +'<div class="row2" style="margin-top:14px;">'
+            +'<div><label>Categor&#237;a (autom&#225;tico)</label><select id="me_catSelect"><option value="">Selecciona en la gu&#237;a &#8594;</option><option value="admin">Gasto de Administraci&#243;n</option><option value="venta">Gasto de Venta</option><option value="fin">Gasto Financiero</option><option value="perdida">P&#233;rdida</option></select></div>'
+            +'<div><label>Comportamiento</label><select id="me_compSelect"><option value="">&#8212;</option><option value="fijo">Fijo</option><option value="puntual">Puntual</option></select></div>'
+          +'</div>'
+          +'<label style="margin-top:14px;">Monto <span class="req">*</span></label>'
+          +'<input type="text" id="me_montoActivo" placeholder="$0.-" inputmode="numeric" class="money-input" style="font-family:var(--mono);font-weight:600;">'
+          +'<div class="btn-row">'
+            +'<div class="btn btn-ghost" onclick="var n=document.getElementById(\'me_nombre\');var m=document.getElementById(\'me_montoActivo\');if(n)n.value=\'\';if(m)m.value=\'\';">Cancelar</div>'
+            +'<div class="btn btn-primary" onclick="window.meAgregarGasto()">Agregar Gasto</div>'
+          +'</div>'
+        +'</div>'
+      +'</div>'
+      // ── Diario Contable ──
+      +'<div class="card" style="margin-top:18px;padding:0;overflow:visible;">'
+        +'<div style="padding:20px 24px 14px 24px;"><h2 style="margin:0;">Diario Contable</h2><div class="hint" style="margin:2px 0 0 0;">Todos los gastos ingresados, agrupados por mes.</div></div>'
+        +'<table style="margin-top:0;"><thead><tr>'
+          +'<th style="padding-left:24px;">Egreso</th>'
+          +'<th>Categor&#237;a</th>'
+          +'<th>Fecha Facturaci&#243;n</th>'
+          +'<th>Monto Total</th>'
+          +'<th style="padding-right:24px;">Acci&#243;n</th>'
+        +'</tr></thead>'
+        +'<tbody id="me_diarioContableBody"></tbody>'
+        +'</table>'
+      +'</div>'
+    +'</div>';
+  }
+
+  window.renderMasterEgresos = function(){
+    var el=document.getElementById('escd-panel-egresos');
+    if(!el) return;
+    el.style.display='block';
+    el.style.padding='0';
+    _mEgNat=''; _mEgComp='';
+    el.innerHTML=_buildMasterEgresosHTML();
+    _mEgRenderRemu();
+    _mEgActualizarCards();
+    _mEgRenderDiario();
+  };
+
+  // ── Toggle Modo Oscuro / Claro ───────────────────────────────────────────────
+  var _esdModoOscuro = false;
+  window.esdToggleModo = function(){
+    _esdModoOscuro = !_esdModoOscuro;
+    var icon  = document.getElementById('escd-modo-icon');
+    var label = document.getElementById('escd-modo-label');
+    var pill  = document.getElementById('escd-modo-pill');
+    var knob  = document.getElementById('escd-modo-knob');
+    if(_esdModoOscuro){
+      if(icon)  icon.textContent  = '🌙';
+      if(label) label.textContent = 'Modo Oscuro';
+      if(pill)  pill.style.background = 'rgba(99,102,241,.75)';
+      if(knob)  knob.style.transform  = 'translateX(16px)';
+      document.body.classList.add('escd-dark');
+    } else {
+      if(icon)  icon.textContent  = '☀️';
+      if(label) label.textContent = 'Modo Claro';
+      if(pill)  pill.style.background = 'rgba(255,255,255,.2)';
+      if(knob)  knob.style.transform  = 'translateX(0)';
+      document.body.classList.remove('escd-dark');
+    }
+  };
+
+  // ── Floating Workspace Dropdown ──────────────────────────────────────────────
+  var _wsDropdownOpen = false;
+  var _wsDropdownCtx  = null; // 'master' | 'tenant'
+
+  // ── Inline workspace dropdown (inside sidebar — avoids stacking-context issues) ──
+  function _wsCloseDropdown(){
+    var mdd = document.getElementById('wsInlineMasterDd');
+    var tdd = document.getElementById('wsInlineTenantDd');
+    if(mdd) mdd.style.display = 'none';
+    if(tdd) tdd.style.display = 'none';
+    _wsDropdownOpen = false;
+    _wsDropdownCtx  = null;
+    var ma = document.querySelector('#wsMasterToggleBtn .ws-arrow');
+    var ta = document.querySelector('#wsTenantToggleBtn .ws-arrow-t');
+    if(ma) ma.style.transform = 'rotate(0deg)';
+    if(ta) ta.style.transform = 'rotate(0deg)';
+  }
+
+  function _wsToggleInline(ddId, btn, ctx){
+    var dd = document.getElementById(ddId);
+    if(!dd) return;
+    var isOpen = dd.style.display === 'block';
+    _wsCloseDropdown();
+    if(isOpen) return; // was open → just close
+    dd.innerHTML = _wsBuildDropdownHTML();
+    // position:fixed bypasses overflow:auto clipping — position via getBoundingClientRect
+    var rect = btn.getBoundingClientRect();
+    dd.style.left  = rect.left + 'px';
+    dd.style.top   = (rect.bottom + 4) + 'px';
+    dd.style.width = rect.width + 'px';
+    dd.style.display = 'block';
+    _wsDropdownOpen = true;
+    _wsDropdownCtx  = ctx;
+    var arrow = btn ? btn.querySelector('.ws-arrow, .ws-arrow-t') : null;
+    if(arrow) arrow.style.transform = 'rotate(180deg)';
+  }
+
+  window.wsMasterToggle = function(btn, e){
+    if(e && e.stopPropagation) e.stopPropagation();
+    _wsToggleInline('wsInlineMasterDd', btn, 'master');
+  };
+
+  window.wsTenantToggle = function(btn, e){
+    if(e && e.stopPropagation) e.stopPropagation();
+    _wsToggleInline('wsInlineTenantDd', btn, 'tenant');
+  };
+
+  // Close inline dropdown when clicking outside its container
+  document.addEventListener('click', function(e){
+    if(!_wsDropdownOpen) return;
+    var mWrap = document.getElementById('workspaceSwitcherMaster');
+    var tWrap = document.getElementById('workspaceSwitcherTenant');
+    var inMaster = mWrap && mWrap.contains(e.target);
+    var inTenant = tWrap && tWrap.contains(e.target);
+    if(!inMaster && !inTenant) _wsCloseDropdown();
+  });
+
+  // ── Configuración AraucoPro (Master) ────────────────────────────────────────
+  var MASTER_CONFIG_AP = {
+    name: 'AraucoPro',
+    razonSocial: 'AraucoPro SpA',
+    rut: '77.100.200-K',
+    giro: 'DESARROLLO Y COMERCIALIZACIÓN DE SOFTWARE ERP Y CRM',
+    direccion: 'Av. Providencia 1234, Of. 502',
+    ciudad: 'Santiago, Región Metropolitana',
+    telefono: '+56 9 8765 4321',
+    email: 'contacto@araucopro.com',
+    web: 'www.araucopro.com',
+    logo: null,
+    oficinas: [
+      {
+        nombre: 'Casa Matriz AraucoPro', tipo: 'Oficina principal',
+        direccion: 'Av. Providencia 1234, Of. 502', ciudad: 'Santiago, Región Metropolitana',
+        responsable: { nombre: 'Felipe Calderón', email: 'fcalderon@araucopro.com', telefono: '+56 9 1234 5678' }
+      }
+    ],
+    bancos: [
+      { name:'Banco BCI',    tipo:'Cta Cte', numero:'00-123-456-789', titular:'AraucoPro SpA', rut:'77.100.200-K', email:'pagos@araucopro.com' },
+      { name:'Banco Estado', tipo:'Cta Cte', numero:'629-1234-5678',   titular:'AraucoPro SpA', rut:'77.100.200-K', email:'pagos@araucopro.com' }
+    ],
+    ppm: 1.5,
+    provisionPrimeraCat: 25,
+    alertas: {
+      sistema: [
+        { id:'imposiciones', name:'Pago de imposiciones previsionales', descripcion:'AFP, Isapre/Fonasa del equipo AraucoPro', dia:10, activa:true },
+        { id:'sii',          name:'Pago de impuestos SII — F29',        descripcion:'IVA débito neto + PPM del mes anterior',  dia:20, activa:true },
+        { id:'cierre',       name:'Cierre de mes — facturación Haulmer', descripcion:'Revisión de comisiones y emisión de cobros', dia:30, activa:true }
+      ],
+      custom: []
+    }
+  };
+
+  var _masterCfgSec = 'empresa';
+
+  var MASTER_CFG_MENU = [
+    { key:'empresa',  icon:'🏢', label:'Empresa' },
+    { key:'oficinas', icon:'🏪', label:'Oficinas y Sedes' },
+    { key:'equipo',   icon:'👤', label:'Equipo AraucoPro' },
+    { key:'bancos',   icon:'🏦', label:'Datos Bancarios' },
+    { key:'ppm',      icon:'📋', label:'PPM, Impuestos y Utilidades' },
+    { key:'alertas',  icon:'🔔', label:'Alertas' },
+  ];
+
+  function _renderMasterCfgSidebarNav(){
+    var sub = document.getElementById('escd-cfg-submenu');
+    if(!sub) return;
+    sub.style.display = 'block';
+    sub.innerHTML = MASTER_CFG_MENU.map(function(item){
+      var active = item.key === _masterCfgSec;
+      return '<div onclick="window.masterCfgSwitch(\'' + item.key + '\')" style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:' + (active?'700':'500') + ';margin-bottom:1px;' +
+        (active ? 'background:rgba(255,255,255,.15);color:#fff;' : 'color:rgba(255,255,255,.55);') + '">' +
+        '<span style="font-size:13px;">' + item.icon + '</span> ' + item.label + '</div>';
+    }).join('');
+  }
+
+  function _masterCfgSidebar(){
+    return '<div style="width:210px;flex-shrink:0;background:#fff;border-radius:14px;border:1px solid #E4E4EC;padding:10px;height:fit-content;">' +
+      MASTER_CFG_MENU.map(function(item){
+        var active = item.key === _masterCfgSec;
+        return '<div onclick="window.masterCfgSwitch(\'' + item.key + '\')" style="display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:' + (active?'700':'500') + ';' +
+          (active ? 'background:#F0F7F4;color:#0F5132;' : 'color:#4B5563;') + '">' +
+          item.icon + ' ' + item.label + '</div>';
+      }).join('') +
+    '</div>';
+  }
+
+  function _masterCfgField(label, value){
+    return '<div style="margin-bottom:0;">' +
+      '<div style="font-size:11px;font-weight:600;color:#9CA3AF;margin-bottom:4px;">' + label + '</div>' +
+      '<div style="font-size:13.5px;font-weight:600;color:#374151;padding:9px 12px;background:#F8F8FC;border:1px solid #E5E7EB;border-radius:8px;">' + (value || '—') + '</div>' +
+    '</div>';
+  }
+
+  function _masterCfgSectionHeader(sec){
+    var item = MASTER_CFG_MENU.filter(function(m){ return m.key === sec; })[0] || {};
+    // Si la sección ya tiene su propio header en modo edición, no mostrar este
+    return '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">' +
+      '<div>' +
+        '<div style="font-size:16px;font-weight:800;color:#0F2033;">' + (item.icon||'') + ' ' + (item.label||sec) + '</div>' +
+      '</div>' +
+      '<button onclick="window.masterCfgEditar && window.masterCfgEditar(\'' + sec + '\')" ' +
+        'style="padding:7px 18px;border-radius:8px;border:1.5px solid #D1D5DB;background:#fff;font-size:12.5px;font-weight:600;color:#374151;cursor:pointer;display:flex;align-items:center;gap:6px;">' +
+        '✏️ Editar' +
+      '</button>' +
+    '</div>';
+  }
+
+  // Estado de edición por sección (inicializado antes del header helper)
+  var _mcfgEditing = {};
+
+  function _masterCfgSection(title, content){
+    return '<div style="background:#fff;border:1px solid #E4E4EC;border-radius:14px;padding:20px 24px;margin-bottom:16px;">' +
+      '<div style="font-size:11px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #F3F4F6;">' + title + '</div>' +
+      content +
+    '</div>';
+  }
+
+  window.masterCfgEditar = function(sec){
+    _mcfgEditing[sec] = true;
+    window.masterCfgSwitch(sec);
+  };
+
+  window.masterCfgCancelar = function(sec){
+    _mcfgEditing[sec] = false;
+    window.masterCfgSwitch(sec);
+  };
+
+  window.masterCfgGuardar = function(sec){
+    if(sec === 'oficinas') _masterCfgGuardarOficinas();
+    _mcfgEditing[sec] = false;
+    window.masterCfgSwitch(sec);
+  };
+
+  // ── Oficinas: guardar desde el formulario inline ────────────────────────────
+  function _masterCfgGuardarOficinas(){
+    var cards = document.querySelectorAll('[data-oficina-idx]');
+    var nuevas = [];
+    cards.forEach(function(card){
+      var idx = parseInt(card.getAttribute('data-oficina-idx'));
+      var get = function(field){ var el = card.querySelector('[data-field="'+field+'"]'); return el ? el.value.trim() : ''; };
+      nuevas.push({
+        nombre:    get('nombre'),
+        tipo:      get('tipo'),
+        direccion: get('direccion'),
+        ciudad:    get('ciudad'),
+        responsable: {
+          nombre:   get('resp-nombre'),
+          email:    get('resp-email'),
+          telefono: get('resp-telefono')
+        }
+      });
+    });
+    MASTER_CONFIG_AP.oficinas = nuevas;
+  }
+
+  window.masterCfgAgregarOficina = function(){
+    // Guardar estado actual antes de agregar
+    _masterCfgGuardarOficinas();
+    MASTER_CONFIG_AP.oficinas.push({
+      nombre:'', tipo:'Sucursal', direccion:'', ciudad:'',
+      responsable:{ nombre:'', email:'', telefono:'' }
+    });
+    window.masterCfgSwitch('oficinas');
+    // Scroll al final
+    setTimeout(function(){
+      var el = document.getElementById('escd-panel-configuracion');
+      if(el) el.scrollTop = el.scrollHeight;
+    }, 50);
+  };
+
+  window.masterCfgEliminarOficina = function(idx){
+    if(MASTER_CONFIG_AP.oficinas.length <= 1){ alert('Debes mantener al menos una oficina.'); return; }
+    // Guardar estado actual
+    _masterCfgGuardarOficinas();
+    MASTER_CONFIG_AP.oficinas.splice(idx, 1);
+    window.masterCfgSwitch('oficinas');
+  };
+
+  function _masterCfgRenderSection(sec){
+    var e = MASTER_CONFIG_AP;
+    if(sec === 'empresa'){
+      return _masterCfgSectionHeader('empresa') +
+        _masterCfgSection('Identidad',
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">' +
+            _masterCfgField('Nombre de Fantasía', e.name) +
+            _masterCfgField('Razón Social', e.razonSocial) +
+          '</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">' +
+            _masterCfgField('RUT', e.rut) +
+            _masterCfgField('Email corporativo', e.email) +
+          '</div>'
+        ) +
+        _masterCfgSection('Giro y Actividad', _masterCfgField('Giro SII', e.giro)) +
+        _masterCfgSection('Ubicación',
+          '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;">' +
+            _masterCfgField('Dirección', e.direccion) +
+            _masterCfgField('Ciudad / Región', e.ciudad) +
+            _masterCfgField('Teléfono', e.telefono) +
+          '</div>'
+        );
+    }
+    if(sec === 'oficinas'){
+      var oficinas = e.oficinas || [];
+      var editing = !!_mcfgEditing['oficinas'];
+
+      // ── Render de cada tarjeta de oficina ──
+      function _renderOficinaCard(of, idx){
+        var inputStyle = 'width:100%;box-sizing:border-box;padding:8px 11px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:13px;color:#0F2033;background:#F9FAFB;outline:none;';
+        var labelStyle = 'font-size:11px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;display:block;';
+
+        if(editing){
+          return '<div data-oficina-idx="' + idx + '" style="background:#fff;border:1.5px solid #D1D5DB;border-radius:14px;padding:20px 24px;margin-bottom:16px;">' +
+            // Header de tarjeta editable
+            '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">' +
+              '<div style="font-size:12px;font-weight:800;color:#6B7280;text-transform:uppercase;letter-spacing:.06em;">Oficina #' + (idx+1) + '</div>' +
+              (oficinas.length > 1 ? '<button onclick="window.masterCfgEliminarOficina(' + idx + ')" style="background:#FEE2E2;border:none;color:#991B1B;padding:5px 10px;border-radius:7px;font-size:11.5px;font-weight:700;cursor:pointer;">🗑 Eliminar</button>' : '') +
+            '</div>' +
+            // Fila 1: Nombre + Tipo
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">' +
+              '<div><label style="' + labelStyle + '">Nombre</label><input data-field="nombre" value="' + (of.nombre||'').replace(/"/g,'&quot;') + '" style="' + inputStyle + '" placeholder="Ej: Casa Matriz"></div>' +
+              '<div><label style="' + labelStyle + '">Tipo</label><input data-field="tipo" value="' + (of.tipo||'').replace(/"/g,'&quot;') + '" style="' + inputStyle + '" placeholder="Ej: Sucursal, Bodega..."></div>' +
+            '</div>' +
+            // Fila 2: Dirección + Ciudad
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;">' +
+              '<div><label style="' + labelStyle + '">Dirección</label><input data-field="direccion" value="' + (of.direccion||'').replace(/"/g,'&quot;') + '" style="' + inputStyle + '" placeholder="Calle y número"></div>' +
+              '<div><label style="' + labelStyle + '">Ciudad</label><input data-field="ciudad" value="' + (of.ciudad||'').replace(/"/g,'&quot;') + '" style="' + inputStyle + '" placeholder="Ciudad, Región"></div>' +
+            '</div>' +
+            // Separador responsable
+            '<div style="font-size:11px;font-weight:800;color:#9CA3AF;text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px;padding-top:12px;border-top:1px solid #F3F4F6;">Responsable</div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;">' +
+              '<div><label style="' + labelStyle + '">Nombre</label><input data-field="resp-nombre" value="' + ((of.responsable&&of.responsable.nombre)||'').replace(/"/g,'&quot;') + '" style="' + inputStyle + '" placeholder="Nombre completo"></div>' +
+              '<div><label style="' + labelStyle + '">Email</label><input data-field="resp-email" value="' + ((of.responsable&&of.responsable.email)||'').replace(/"/g,'&quot;') + '" style="' + inputStyle + '" placeholder="email@araucopro.com"></div>' +
+              '<div><label style="' + labelStyle + '">Teléfono</label><input data-field="resp-telefono" value="' + ((of.responsable&&of.responsable.telefono)||'').replace(/"/g,'&quot;') + '" style="' + inputStyle + '" placeholder="+56 9 ..."></div>' +
+            '</div>' +
+          '</div>';
+        } else {
+          var r = of.responsable || {};
+          return _masterCfgSection(of.nombre || ('Oficina #' + (idx+1)),
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">' +
+              _masterCfgField('Nombre', of.nombre) +
+              _masterCfgField('Tipo', of.tipo) +
+            '</div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">' +
+              _masterCfgField('Dirección', of.direccion) +
+              _masterCfgField('Ciudad', of.ciudad) +
+            '</div>' +
+            '<div style="font-size:11px;font-weight:800;color:#9CA3AF;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;padding-top:10px;border-top:1px solid #F3F4F6;">Responsable</div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;">' +
+              _masterCfgField('Nombre', r.nombre||'—') +
+              _masterCfgField('Email', r.email||'—') +
+              _masterCfgField('Teléfono', r.telefono||'—') +
+            '</div>'
+          );
+        }
+      }
+
+      var cards = oficinas.map(function(of, idx){ return _renderOficinaCard(of, idx); }).join('');
+
+      // Header con botones contextuales
+      var headerBtns;
+      if(editing){
+        headerBtns =
+          '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">' +
+            '<div>' +
+              '<div style="font-size:16px;font-weight:800;color:#0F2033;">🏪 Oficinas y Sedes</div>' +
+            '</div>' +
+            '<div style="display:flex;gap:8px;">' +
+              '<button onclick="window.masterCfgCancelar(\'oficinas\')" style="padding:7px 16px;border-radius:8px;border:1.5px solid #D1D5DB;background:#fff;font-size:12.5px;font-weight:600;color:#6B7280;cursor:pointer;">Cancelar</button>' +
+              '<button onclick="window.masterCfgGuardar(\'oficinas\')" style="padding:7px 18px;border-radius:8px;border:none;background:#0F2033;font-size:12.5px;font-weight:700;color:#fff;cursor:pointer;">✓ Guardar cambios</button>' +
+            '</div>' +
+          '</div>';
+      } else {
+        headerBtns = _masterCfgSectionHeader('oficinas');
+      }
+
+      var addBtn = editing
+        ? '<button onclick="window.masterCfgAgregarOficina()" style="width:100%;padding:11px;border-radius:12px;border:2px dashed #D1D5DB;background:#F9FAFB;font-size:13px;font-weight:600;color:#6B7280;cursor:pointer;margin-top:4px;">+ Agregar oficina</button>'
+        : '';
+
+      return headerBtns + cards + addBtn;
+    }
+    if(sec === 'equipo'){
+      var ROL_COLORS = { Gerente:'#1E3A5F', Developer:'#0F766E', Soporte:'#7C3AED', 'Asesor Comercial':'#B45309' };
+      var rows = MASTER_EMPLEADOS.map(function(emp){
+        var col = ROL_COLORS[emp.rol] || '#374151';
+        var initials = emp.nombre.split(' ').map(function(w){ return w[0]; }).slice(0,2).join('');
+        return '<tr style="border-bottom:1px solid #F3F4F6;">' +
+          '<td style="padding:12px 16px;">' +
+            '<div style="display:flex;align-items:center;gap:10px;">' +
+              '<div style="width:34px;height:34px;border-radius:50%;background:' + col + ';display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:800;flex-shrink:0;">' + initials + '</div>' +
+              '<div>' +
+                '<div style="font-size:13px;font-weight:700;color:#0F2033;">' + emp.nombre + '</div>' +
+                '<div style="font-size:11.5px;color:#9CA3AF;">' + emp.email + '</div>' +
+              '</div>' +
+            '</div>' +
+          '</td>' +
+          '<td style="padding:12px 16px;"><span style="background:' + col + '20;color:' + col + ';padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;">' + emp.rol + '</span></td>' +
+          '<td style="padding:12px 16px;font-size:13px;color:#6B7280;">' + emp.telefono + '</td>' +
+          '<td style="padding:12px 16px;text-align:center;"><span style="background:' + (emp.activo ? '#D1FAE5' : '#FEE2E2') + ';color:' + (emp.activo ? '#065F46' : '#991B1B') + ';padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;">' + (emp.activo ? '● Activo' : '● Inactivo') + '</span></td>' +
+        '</tr>';
+      }).join('');
+      return _masterCfgSectionHeader('equipo') +
+        '<div style="background:#fff;border:1px solid #E4E4EC;border-radius:14px;overflow:hidden;">' +
+          '<table style="width:100%;border-collapse:collapse;">' +
+            '<thead><tr style="background:#F8FAFC;border-bottom:1.5px solid #E4E4EC;">' +
+              '<th style="padding:11px 16px;text-align:left;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Integrante</th>' +
+              '<th style="padding:11px 16px;text-align:left;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Rol</th>' +
+              '<th style="padding:11px 16px;text-align:left;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Teléfono</th>' +
+              '<th style="padding:11px 16px;text-align:center;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Estado</th>' +
+            '</tr></thead>' +
+            '<tbody>' + rows + '</tbody>' +
+          '</table>' +
+        '</div>';
+    }
+    if(sec === 'bancos'){
+      var bHtml = e.bancos.map(function(b){
+        return '<div style="background:#F8FAFC;border:1px solid #E4E4EC;border-radius:10px;padding:16px 18px;margin-bottom:10px;">' +
+          '<div style="font-size:13px;font-weight:700;color:#1E3A5F;margin-bottom:10px;">🏦 ' + b.name + '</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">' +
+            _masterCfgField('Tipo de cuenta', b.tipo) +
+            _masterCfgField('Número', b.numero) +
+            _masterCfgField('Titular', b.titular) +
+            _masterCfgField('RUT Titular', b.rut) +
+          '</div>' +
+          '<div style="margin-top:10px;">' + _masterCfgField('Email Transferencia', b.email) + '</div>' +
+        '</div>';
+      }).join('');
+      return _masterCfgSectionHeader('bancos') + bHtml;
+    }
+    if(sec === 'ppm'){
+      return _masterCfgSectionHeader('ppm') +
+        _masterCfgSection('PPM — Pago Provisional Mensual',
+          '<div style="font-size:28px;font-weight:900;color:#1E3A5F;font-family:monospace;margin-bottom:8px;">' + e.ppm.toFixed(1) + '%</div>' +
+          '<div style="font-size:13px;color:#6B7280;line-height:1.6;">Porcentaje aplicado sobre las ventas brutas mensuales. Se paga el <b>día 20 de cada mes</b> junto al IVA.</div>'
+        ) +
+        _masterCfgSection('Provisión Primera Categoría',
+          '<div style="font-size:28px;font-weight:900;color:#B45309;font-family:monospace;margin-bottom:8px;">' + e.provisionPrimeraCat + '%</div>' +
+          '<div style="font-size:13px;color:#6B7280;line-height:1.6;">Provisión mensual de utilidades para el Impuesto de Primera Categoría (27% para grandes empresas, 25% para Pyme).</div>'
+        );
+    }
+    if(sec === 'alertas'){
+      var sis = (e.alertas.sistema || []).map(function(a){
+        return '<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #F3F4F6;">' +
+          '<div>' +
+            '<div style="font-size:13px;font-weight:700;color:#0F2033;">' + a.name + '</div>' +
+            '<div style="font-size:12px;color:#9CA3AF;margin-top:2px;">' + a.descripcion + ' · Día ' + a.dia + '</div>' +
+          '</div>' +
+          '<span style="background:' + (a.activa ? '#D1FAE5' : '#F3F4F6') + ';color:' + (a.activa ? '#065F46' : '#9CA3AF') + ';padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;">' + (a.activa ? '● Activa' : '○ Inactiva') + '</span>' +
+        '</div>';
+      }).join('');
+      return _masterCfgSectionHeader('alertas') +
+        _masterCfgSection('Alertas del Sistema', sis || '<div style="color:#9CA3AF;font-size:13px;">Sin alertas configuradas.</div>') +
+        _masterCfgSection('Alertas Personalizadas', '<div style="color:#9CA3AF;font-size:13px;">Sin alertas personalizadas configuradas.</div>');
+    }
+    return '';
+  }
+
+  window.masterCfgSwitch = function(sec){
+    _masterCfgSec = sec;
+    _renderMasterCfgSidebarNav();
+    var el = document.getElementById('escd-panel-configuracion');
+    if(el) el.innerHTML = '<div style="max-width:860px;">' + _masterCfgRenderSection(_masterCfgSec) + '</div>';
+  };
+
+  window.renderMasterConfiguracion = function(){
+    var el = document.getElementById('escd-panel-configuracion');
+    if(!el) return;
+    el.style.display = 'block';
+    el.style.padding = '28px 32px';
+    el.innerHTML = '<div style="max-width:860px;">' + _masterCfgRenderSection(_masterCfgSec) + '</div>';
+    _renderMasterCfgSidebarNav();
   };
 
   // (loginSubmitExisting eliminado — lógica unificada en loginSubmit)

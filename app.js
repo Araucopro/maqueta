@@ -10976,69 +10976,234 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
   // ── Empleados AraucoPro ────────────────────────────────────────────────────
   var MASTER_EMPLEADOS = [
     {
-      id:'AP001', nombre:'Alejandro Contreras', rol:'CEO / Fundador',
+      id:'AP001', nombre:'Alejandro Contreras', rol:'Gerente',
       email:'acontreras@araucopro.com', telefono:'+56 9 8765 4321',
-      fechaInicio:'2024-01-01', sueldoBase:400000, activo:true,
-      rut:'17.234.567-8', avatar:'👨‍💼'
+      fechaInicio:'2024-01-01', sueldoBase:400000, activo:true, encendido:true,
+      rut:'17.234.567-8'
     },
     {
-      id:'AP002', nombre:'Felipe', rol:'Desarrollo',
+      id:'AP002', nombre:'Felipe', rol:'Developer',
       email:'felipe@araucopro.com', telefono:'+56 9 0000 0001',
-      fechaInicio:'2024-03-01', sueldoBase:300000, activo:true,
-      rut:'—', avatar:'👨‍💻'
+      fechaInicio:'2024-03-01', sueldoBase:300000, activo:true, encendido:true,
+      rut:'—'
     },
     {
-      id:'AP003', nombre:'Miguel', rol:'Desarrollo',
+      id:'AP003', nombre:'Miguel', rol:'Developer',
       email:'miguel@araucopro.com', telefono:'+56 9 0000 0002',
-      fechaInicio:'2024-03-01', sueldoBase:300000, activo:true,
-      rut:'—', avatar:'👨‍💻'
+      fechaInicio:'2024-03-01', sueldoBase:300000, activo:true, encendido:true,
+      rut:'—'
+    },
+    {
+      id:'AP004', nombre:'Carles Puyol', rol:'Soporte',
+      email:'cpuyol@araucopro.com', telefono:'+56 9 0000 0003',
+      fechaInicio:'2024-06-01', sueldoBase:250000, activo:true, encendido:true,
+      rut:'—'
+    },
+    {
+      id:'AP005', nombre:'Scarleth Johansson', rol:'Asesor Comercial',
+      email:'sjohansson@araucopro.com', telefono:'+56 9 0000 0004',
+      fechaInicio:'2024-09-01', sueldoBase:350000, activo:true, encendido:true,
+      rut:'—'
     }
   ];
+
+  var _masterRRHHTab     = 'activos';
+  var _masterRRHHMainTab = 'trabajadores';
 
   window.renderMasterRRHH = function(){
     var el = document.getElementById('escd-panel-rrhh-inner');
     if(!el) return;
-    var totalSueldos = MASTER_EMPLEADOS.reduce(function(a,e){ return a + e.sueldoBase; }, 0);
-    el.innerHTML = MASTER_EMPLEADOS.map(function(e){
-      var meses = (function(){
-        var d = new Date(e.fechaInicio), hoy = new Date();
-        return (hoy.getFullYear()-d.getFullYear())*12 + (hoy.getMonth()-d.getMonth());
-      })();
-      var fa = (function(s){ var p=s.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; })(e.fechaInicio);
-      return '<div style="background:#fff;border-radius:14px;border:1px solid #E4E4EC;padding:22px 24px;">' +
-        '<div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">' +
-          '<div style="width:52px;height:52px;border-radius:14px;background:#F0F1F5;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">' + e.avatar + '</div>' +
-          '<div style="flex:1;min-width:0;">' +
-            '<div style="font-size:15px;font-weight:800;color:#0F2033;">' + e.nombre + '</div>' +
-            '<div style="font-size:12px;color:#9CA3AF;">' + e.rol + '</div>' +
-          '</div>' +
-          '<span style="background:#D1FAE5;color:#065F46;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:700;">● Activo</span>' +
-        '</div>' +
-        '<div style="height:1px;background:#F3F4F6;margin-bottom:14px;"></div>' +
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">' +
-          _cfila('Email', e.email) +
-          _cfila('Teléfono', e.telefono) +
-          _cfila('Fecha de ingreso', fa) +
-          _cfila('Antigüedad', meses + ' meses') +
-        '</div>' +
-        '<div style="height:1px;background:#F3F4F6;margin-bottom:12px;"></div>' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-          '<div>' +
-            '<div style="font-size:10px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;">Sueldo base</div>' +
-            '<div style="font-size:18px;font-weight:900;color:#0F5132;">$' + e.sueldoBase.toLocaleString('es-CL') + '</div>' +
-          '</div>' +
-          '<button onclick="alert(\'Editar empleado: ' + e.nombre + '\')" style="background:#F3F4F6;border:none;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:700;color:#374151;cursor:pointer;">Editar</button>' +
-        '</div>' +
-      '</div>';
-    }).join('') +
-    // Resumen total
-    '<div style="background:#0F2033;border-radius:14px;padding:22px 24px;color:#fff;display:flex;align-items:center;justify-content:space-between;">' +
-      '<div>' +
-        '<div style="font-size:11px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Total nómina mensual</div>' +
-        '<div style="font-size:26px;font-weight:900;color:#4ADE80;">$' + totalSueldos.toLocaleString('es-CL') + '</div>' +
-      '</div>' +
-      '<div style="font-size:32px;">👥</div>' +
-    '</div>';
+    el.style.display = 'block'; // override any grid from HTML
+
+    var ROL_COLORS = {
+      'Gerente'         : '#1E3A5F',
+      'Developer'       : '#0F766E',
+      'Soporte'         : '#7C3AED',
+      'Asesor Comercial': '#B45309'
+    };
+    var ROL_ICONS = {
+      'Gerente'         : '👔',
+      'Developer'       : '💻',
+      'Soporte'         : '🎧',
+      'Asesor Comercial': '📊'
+    };
+    var ROL_COLOR = function(r){ return ROL_COLORS[r] || '#6B7280'; };
+    var ROL_ICON  = function(r){ return ROL_ICONS[r]  || '👤'; };
+
+    var activos      = MASTER_EMPLEADOS.filter(function(e){ return e.activo; });
+    var inactivos    = MASTER_EMPLEADOS.filter(function(e){ return !e.activo; });
+    var desvinculados= [];
+
+    // ── Caja "Equipo activo" con chips por rol ──────────────────────────────
+    var rolesAll = [];
+    activos.forEach(function(e){ if(rolesAll.indexOf(e.rol)<0) rolesAll.push(e.rol); });
+    var chipHtml = '<div style="background:#F8FAFC;border:1.5px solid #E5E7EB;border-radius:14px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;flex-wrap:wrap;gap:10px;">'
+      + '<div style="font-size:12px;font-weight:800;color:#6B7280;text-transform:uppercase;letter-spacing:.06em;margin-right:6px;white-space:nowrap;">Equipo activo</div>';
+    rolesAll.forEach(function(rol){
+      var cnt = activos.filter(function(e){ return e.rol===rol; }).length;
+      var col = ROL_COLOR(rol);
+      var ico = ROL_ICON(rol);
+      chipHtml += '<div style="display:flex;align-items:center;gap:6px;background:#fff;border:1.5px solid '+col+'40;border-radius:20px;padding:5px 14px;">'
+        + '<span style="font-size:14px;">' + ico + '</span>'
+        + '<span style="font-size:12px;font-weight:700;color:' + col + ';text-transform:uppercase;letter-spacing:.04em;">' + rol + '</span>'
+        + '<span style="font-size:12px;font-weight:900;color:' + col + ';">' + cnt + '</span>'
+        + '</div>';
+    });
+    chipHtml += '<div style="margin-left:auto;font-size:13px;color:#9CA3AF;white-space:nowrap;">'
+      + activos.length + ' personas en el equipo</div>'
+      + '</div>';
+
+    // ── Tabs principales: Trabajadores / Solicitudes / Vacaciones ──────────
+    var mainTabs = ['trabajadores','solicitudes','vacaciones'];
+    var mainTabLabels = { trabajadores:'Trabajadores', solicitudes:'Solicitudes', vacaciones:'Vacaciones' };
+    var mainTabHtml = '<div style="display:flex;gap:0;border-bottom:2px solid #E5E7EB;margin-bottom:20px;">';
+    mainTabs.forEach(function(t){
+      var act = _masterRRHHMainTab === t;
+      mainTabHtml += '<button onclick="window.masterRRHHMainTabSwitch(\''+t+'\')" style="padding:10px 22px;border:none;background:none;cursor:pointer;font-size:14px;font-weight:'+(act?'800':'500')+';color:'+(act?'#0F2033':'#9CA3AF')+';border-bottom:'+(act?'3px solid #0F2033':'3px solid transparent')+';margin-bottom:-2px;">'
+        + mainTabLabels[t] + '</button>';
+    });
+    mainTabHtml += '</div>';
+
+    var bodyHtml = '';
+
+    if(_masterRRHHMainTab !== 'trabajadores'){
+      bodyHtml = '<div style="color:#9CA3AF;font-size:13px;padding:32px 0;text-align:center;">Sin datos para mostrar.</div>';
+    } else {
+      // ── Sub-tabs ACTIVOS / INACTIVOS / DESVINCULADOS ─────────────────────
+      var subTabs = [
+        { id:'activos',      label:'Activos',      count:activos.length,       color:'#15803D', bg:'#F0FDF4' },
+        { id:'inactivos',    label:'Inactivos',    count:inactivos.length,     color:'#B45309', bg:'#FFFBEB' },
+        { id:'desvinculados',label:'Desvinculados',count:desvinculados.length, color:'#6B7280', bg:'#F9FAFB' }
+      ];
+      var subTabHtml = '<div style="display:flex;gap:10px;margin-bottom:22px;">';
+      subTabs.forEach(function(t){
+        var act = _masterRRHHTab === t.id;
+        subTabHtml += '<button onclick="window.masterRRHHTabSwitch(\''+t.id+'\')" style="flex:1;padding:14px 10px;border-radius:12px;border:'+(act?'2px solid '+t.color:'1.5px solid #E5E7EB')+';background:'+(act?t.bg:'#fff')+';cursor:pointer;text-align:center;">'
+          + '<div style="font-size:22px;font-weight:900;color:'+(act?t.color:'#9CA3AF')+';">' + t.count + '</div>'
+          + '<div style="font-size:11px;font-weight:700;color:'+(act?t.color:'#9CA3AF')+';text-transform:uppercase;letter-spacing:.06em;margin-top:2px;">' + t.label + '</div>'
+          + '</button>';
+      });
+      subTabHtml += '</div>';
+
+      // ── Lista agrupada por rol ──────────────────────────────────────────
+      var lista = _masterRRHHTab === 'activos' ? activos : (_masterRRHHTab === 'inactivos' ? inactivos : desvinculados);
+      var rolesVis = [];
+      lista.forEach(function(e){ if(rolesVis.indexOf(e.rol)<0) rolesVis.push(e.rol); });
+
+      var listaHtml = '';
+      if(!lista.length){
+        listaHtml = '<div style="color:#9CA3AF;font-size:13px;padding:16px 0;">Sin registros.</div>';
+      } else {
+        rolesVis.forEach(function(rol){
+          var grupo = lista.filter(function(e){ return e.rol===rol; });
+          var col   = ROL_COLOR(rol);
+          listaHtml += '<div style="margin-bottom:20px;">'
+            + '<div style="font-size:11px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:8px;">'
+            + '<span style="background:' + col + '18;color:' + col + ';border-radius:20px;padding:3px 14px;text-transform:uppercase;letter-spacing:.05em;">' + rol + '</span>'
+            + '<span style="color:#9CA3AF;font-weight:400;">' + grupo.length + ' persona' + (grupo.length>1?'s':'') + '</span>'
+            + '</div>'
+            + '<div style="border:1.5px solid #E5E7EB;border-radius:12px;overflow:hidden;">';
+          grupo.forEach(function(e, idx){
+            var initials = e.nombre.split(' ').map(function(w){ return w[0]; }).join('').substring(0,2).toUpperCase();
+            var borderTop = idx > 0 ? 'border-top:1px solid #E5E7EB;' : '';
+            var togColor  = e.encendido ? '#16A34A' : '#D1D5DB';
+            var togPos    = e.encendido ? 'right:3px' : 'left:3px';
+            listaHtml += '<div onclick="window.masterAbrirEmpleado(\'' + e.id + '\')" style="background:#fff;padding:14px 16px;'+borderTop+'cursor:pointer;display:flex;align-items:center;gap:14px;" onmouseover="this.style.background=\'#F8FAF9\'" onmouseout="this.style.background=\'#fff\'">'
+              + '<div style="width:40px;height:40px;border-radius:50%;background:'+col+'20;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:'+col+';flex-shrink:0;">' + initials + '</div>'
+              + '<div style="flex:1;min-width:0;">'
+              + '<div style="font-size:14px;font-weight:700;color:#0F2033;">' + e.nombre + '</div>'
+              + '<div style="font-size:12px;color:#9CA3AF;">' + e.email + '</div>'
+              + '<div style="font-size:12px;color:#9CA3AF;">' + e.telefono + '</div>'
+              + '</div>'
+              + '<div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">'
+              + '<div style="width:38px;height:22px;border-radius:11px;background:'+togColor+';position:relative;"><div style="position:absolute;top:3px;'+togPos+';width:16px;height:16px;border-radius:50%;background:#fff;"></div></div>'
+              + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>'
+              + '</div>'
+              + '</div>';
+          });
+          listaHtml += '</div></div>';
+        });
+      }
+
+      bodyHtml = subTabHtml + listaHtml;
+    }
+
+    el.innerHTML = chipHtml + mainTabHtml + bodyHtml;
+  };
+
+  window.masterRRHHMainTabSwitch = function(tab){
+    _masterRRHHMainTab = tab;
+    window.renderMasterRRHH();
+  };
+
+  window.masterRRHHTabSwitch = function(tab){
+    _masterRRHHTab = tab;
+    window.renderMasterRRHH();
+  };
+
+  window.masterAbrirEmpleado = function(id){
+    var e = MASTER_EMPLEADOS.filter(function(x){ return x.id===id; })[0];
+    if(!e) return;
+    var fa = (function(s){ var p=s.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; })(e.fechaInicio);
+    var meses = (function(){
+      var d = new Date(e.fechaInicio), hoy = new Date();
+      return (hoy.getFullYear()-d.getFullYear())*12 + (hoy.getMonth()-d.getMonth());
+    })();
+    // Inyectar drawer si no existe
+    var overlay = document.getElementById('masterEmpDrawerOverlay');
+    if(!overlay){
+      overlay = document.createElement('div');
+      overlay.id = 'masterEmpDrawerOverlay';
+      overlay.style.cssText = 'position:fixed;inset:0;z-index:9997;display:flex;justify-content:flex-end;';
+      overlay.innerHTML = '<div onclick="window.masterCerrarEmpleado()" style="flex:1;background:rgba(0,0,0,.3);"></div>'
+        + '<div id="masterEmpDrawer" style="width:520px;background:#fff;height:100%;overflow-y:auto;box-shadow:-8px 0 32px rgba(0,0,0,.15);display:flex;flex-direction:column;"></div>';
+      document.body.appendChild(overlay);
+    }
+    overlay.style.display = 'flex';
+    var drawer = document.getElementById('masterEmpDrawer');
+    drawer.innerHTML =
+      '<div style="padding:24px 28px;border-bottom:1px solid #F0F1F5;display:flex;align-items:center;justify-content:space-between;">'
+      + '<div style="display:flex;align-items:center;gap:14px;">'
+      + '<div style="width:48px;height:48px;border-radius:50%;background:#E5E7EB;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:#374151;">'
+      + e.nombre.split(' ').map(function(w){return w[0];}).join('').substring(0,2).toUpperCase()
+      + '</div>'
+      + '<div><div style="font-size:17px;font-weight:800;color:#0F2033;">' + e.nombre + '</div>'
+      + '<div style="font-size:12px;color:#9CA3AF;">' + e.rol + '</div></div>'
+      + '</div>'
+      + '<button onclick="window.masterCerrarEmpleado()" style="background:none;border:none;font-size:22px;color:#9CA3AF;cursor:pointer;">✕</button>'
+      + '</div>'
+      + '<div style="padding:24px 28px;flex:1;">'
+      // Sección Identificación
+      + '<div style="font-size:11px;font-weight:800;color:#9CA3AF;text-transform:uppercase;letter-spacing:.07em;margin-bottom:14px;">Identificación</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px;">'
+      + _masterDrawerField('Nombre completo', e.nombre)
+      + _masterDrawerField('RUT', e.rut || '—')
+      + _masterDrawerField('Email', e.email)
+      + _masterDrawerField('Teléfono', e.telefono)
+      + '</div>'
+      // Sección Contrato
+      + '<div style="font-size:11px;font-weight:800;color:#9CA3AF;text-transform:uppercase;letter-spacing:.07em;margin-bottom:14px;">Contrato</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px;">'
+      + _masterDrawerField('Fecha de ingreso', fa)
+      + _masterDrawerField('Antigüedad', meses + ' meses')
+      + _masterDrawerField('Sueldo base', '$' + e.sueldoBase.toLocaleString('es-CL'))
+      + _masterDrawerField('Tipo contrato', 'Indefinido')
+      + '</div>'
+      + '</div>'
+      + '<div style="padding:16px 28px;border-top:1px solid #F0F1F5;display:flex;justify-content:flex-end;gap:10px;">'
+      + '<button onclick="window.masterCerrarEmpleado()" style="background:#F3F4F6;border:none;border-radius:10px;padding:10px 20px;font-size:13px;font-weight:700;color:#374151;cursor:pointer;">Cancelar</button>'
+      + '<button style="background:#0F5132;border:none;border-radius:10px;padding:10px 20px;font-size:13px;font-weight:700;color:#fff;cursor:pointer;">Guardar cambios</button>'
+      + '</div>';
+  };
+
+  function _masterDrawerField(label, val){
+    return '<div><div style="font-size:11px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">' + label + '</div>'
+      + '<div style="background:#F8FAFC;border:1.5px solid #E5E7EB;border-radius:8px;padding:10px 12px;font-size:13px;color:#374151;">' + val + '</div></div>';
+  }
+
+  window.masterCerrarEmpleado = function(){
+    var o = document.getElementById('masterEmpDrawerOverlay');
+    if(o) o.style.display = 'none';
   };
 
   window.masterNuevoEmpleado = function(){

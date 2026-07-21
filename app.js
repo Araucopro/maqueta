@@ -1,3819 +1,94 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>AraucoPro · Desi Avocco</title>
-<style>
-  :root{
-    --bg:#F0F1F5; --card:#FFFFFF; --ink:#1C1B29; --muted:#6B7280; --border:#E4E4EC;
-    --violet:#3B5B7A; --violet-soft:#EFF6FF;
-    --teal:#0E7490; --teal-soft:#E0F4F8;
-    --amber:#B45309; --amber-soft:#FDF1DF;
-    --red:#B91C1C; --red-soft:#FDEAEA;
-    --green:#15803D; --green-soft:#E6F5EA;
-    --mono:'SFMono-Regular', ui-monospace, 'Courier New', monospace;
-    --sans:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  }
-  *{box-sizing:border-box;}
-  html,body{height:100%;}
-  body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:14px; line-height:1.5;}
-
-  /* ===================== APP SHELL ===================== */
-  .app{display:flex; height:100vh; overflow:hidden;}
-
-  /* --- Sidebar --- */
-  .sidebar{width:252px; background:#FAFAFC; border-right:1px solid var(--border); display:flex; flex-direction:column; flex-shrink:0;}
-  .logo-area{padding:22px 20px 18px 20px; border-bottom:1px solid var(--border);}
-  .logo-row{display:flex; align-items:center; gap:10px;}
-  .logo-icon{
-    width:38px; height:38px; border-radius:10px; flex-shrink:0;
-    background:linear-gradient(135deg,#1A1A1A,#0F3D25);
-    display:flex; align-items:center; justify-content:center;
-  }
-  .logo-wordmark{font-size:19px; font-weight:800; letter-spacing:-0.02em; line-height:1.1; color:#0A0A0A;}
-  .logo-wordmark .pro{color:#0F5132;}
-  .logo-tagline{font-size:9.5px; letter-spacing:.08em; color:var(--muted); text-transform:uppercase; margin-top:6px; font-weight:600; text-align:center;}
-
-  .nav-scroll{flex:1; overflow-y:auto; padding:14px 0;}
-  .nav-item{
-    display:flex; align-items:center; gap:11px; padding:11px 20px; color:#374151; font-size:13.5px;
-    font-weight:600; cursor:pointer; border-left:3px solid transparent; user-select:none;
-  }
-  .nav-item .icn{width:18px; text-align:center; flex-shrink:0; font-size:15px;}
-  .nav-item:hover{background:#F0F7FF;}
-  /* Nivel 1 activo: fondo color suave, texto violeta, borde izquierdo marcado */
-  .nav-item.active{background:#EFF6FF; border-left-color:#4A6F8A; color:#2D4A66; font-weight:700;}
-  .nav-item .caret{margin-left:auto; font-size:9px; color:#9CA3AF; display:inline-block; transition:transform .15s;}
-  .nav-item.new-badge::after{
-    content:'NUEVO'; margin-left:auto; font-size:8.5px; font-weight:800; letter-spacing:.04em;
-    background:var(--green-soft); color:var(--green); padding:2px 6px; border-radius:5px;
-  }
-  .nav-item.active.new-badge::after{background:#fff; }
-
-  .sidebar-footer{padding:16px 20px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between;}
-  .toggle{width:38px; height:21px; border-radius:20px; background:var(--violet); position:relative; cursor:pointer;}
-  .toggle::after{content:''; position:absolute; width:16px; height:16px; border-radius:50%; background:#fff; top:2.5px; left:19px; transition:.15s;}
-
-  /* OFF/ON toggle de usuario */
-  .usr-onoff{display:inline-flex; width:44px; height:24px; border-radius:20px; position:relative; cursor:pointer; transition:background .2s; flex-shrink:0;}
-  .usr-onoff.on{background:var(--violet);}
-  .usr-onoff.off{background:#D1D5DB;}
-  .usr-onoff::after{content:''; position:absolute; width:18px; height:18px; border-radius:50%; background:#fff; top:3px; transition:.2s; box-shadow:0 1px 3px #0003;}
-  .usr-onoff.on::after{left:23px;}
-  .usr-onoff.off::after{left:3px;}
-  .usr-row-off td{opacity:.45;}
-  .usr-row-off td:last-child{opacity:1;}
-
-  /* Banner cumpleaños Caja */
-  .bday-banner{display:flex; align-items:center; gap:14px; background:linear-gradient(135deg,#FFF7ED,#FEF3C7); border:1.5px solid #FCD34D; border-radius:14px; padding:14px 20px; margin-bottom:18px; animation:bdayPulse 2s ease-in-out infinite;}
-  @keyframes bdayPulse{0%,100%{box-shadow:0 0 0 0 #FCD34D44;}50%{box-shadow:0 0 0 6px #FCD34D00;}}
-
-  /* --- Topbar --- */
-  .main{flex:1; display:flex; flex-direction:column; overflow:hidden;}
-  .topbar{
-    background:#fff; border-bottom:1px solid var(--border); padding:18px 32px;
-    display:flex; align-items:center; justify-content:space-between; flex-shrink:0;
-  }
-  .topbar h1{font-size:21px; margin:0; letter-spacing:-0.01em;}
-  .topbar .sub{color:var(--muted); font-size:12.5px; margin-top:2px;}
-  .topbar-right{display:flex; align-items:center; gap:18px;}
-  .btn-logout{
-    background:#DC2626; color:#fff; padding:8px 16px; border-radius:8px; font-weight:700; font-size:12.5px;
-    display:flex; align-items:center; gap:6px; cursor:pointer; border:none;
-  }
-  .user-chip{display:flex; align-items:center; gap:9px;}
-  .user-chip .uname{font-weight:700; color:var(--violet); font-size:13px;}
-  .avatar{width:32px;height:32px;border-radius:50%; background:linear-gradient(135deg,#5A8BA8,#1E3A5F); display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px; flex-shrink:0;}
-
-  .filterbar{padding:12px 32px; display:flex; gap:12px; align-items:center; background:#fff; border-bottom:1px solid var(--border); flex-shrink:0; flex-wrap:wrap;}
-  .filterbar select{padding:9px 14px; border:1px solid var(--border); border-radius:9px; font-size:13px; background:#fcfcfd; color:var(--ink);}
-  .filterbar .spacer{flex:1;}
-  .btn-reset{padding:9px 16px; border:1px solid var(--border); border-radius:9px; font-size:12.5px; font-weight:600; color:var(--muted); background:#fff; cursor:pointer;}
-
-  /* ===================== INVENTARIO ===================== */
-  .inv-flip-wrap{perspective:1200px; margin-bottom:22px; position:relative;}
-  .inv-flip-inner{position:relative; transition:transform .55s cubic-bezier(.4,0,.2,1); transform-style:preserve-3d;}
-  .inv-flip-inner.flipped{transform:rotateY(180deg);}
-  .inv-flip-front,.inv-flip-back{background:#fff; border:1px solid var(--border); border-radius:18px; padding:24px 28px; backface-visibility:hidden; -webkit-backface-visibility:hidden;}
-  .inv-flip-back{position:absolute; top:0; left:0; right:0; transform:rotateY(180deg);}
-  .inv-flip-btn{position:absolute; right:18px; top:50%; transform:translateY(-50%); width:36px; height:36px; border-radius:50%; background:var(--violet); color:#fff; border:none; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; z-index:2; transition:background .15s;}
-  .inv-flip-btn:hover{background:#1E3A5F;}
-
-  .inv-dist-title{font-size:15px; font-weight:800; color:var(--ink); margin-bottom:4px;}
-  .inv-dist-sub{font-size:12px; color:var(--muted); margin-bottom:18px;}
-  .inv-dist-total{font-size:12.5px; font-weight:700; color:var(--green); text-align:right; margin-bottom:12px;}
-
-  .inv-cat-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px;}
-  .inv-cat-card{background:#F9FAFB; border:1px solid var(--border); border-radius:12px; padding:14px 16px;}
-  .inv-cat-name{font-size:13px; font-weight:800; color:var(--ink); margin-bottom:8px;}
-  .inv-cat-row{display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;}
-  .inv-cat-val{font-weight:700; color:var(--green);}
-
-  /* Donut chart (CSS) */
-  .inv-donut-wrap{display:flex; gap:32px; align-items:center;}
-  .inv-donut{position:relative; width:160px; height:160px; flex-shrink:0;}
-  .inv-donut svg{width:160px; height:160px; transform:rotate(-90deg);}
-  .inv-donut-legend{flex:1;}
-  .inv-legend-item{display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:12.5px;}
-  .inv-legend-dot{width:10px; height:10px; border-radius:50%; flex-shrink:0;}
-  .inv-legend-bar-wrap{flex:1; height:6px; background:#F3F4F6; border-radius:4px; overflow:hidden;}
-  .inv-legend-bar{height:100%; border-radius:4px;}
-  .inv-legend-pct{font-weight:700; font-size:12px; min-width:38px; text-align:right;}
-
-  /* Tabla productos */
-  .inv-section-header{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; flex-wrap:wrap; gap:10px;}
-  .inv-section-title{font-size:18px; font-weight:800; color:var(--ink);}
-  .inv-header-btns{display:flex; gap:8px; flex-wrap:wrap;}
-  .inv-btn{padding:9px 16px; border-radius:9px; font-size:12.5px; font-weight:700; cursor:pointer; border:1.5px solid #D1D5DB; background:#fff; color:var(--ink); transition:all .15s;}
-  .inv-btn.dark{background:#fff; color:var(--ink); border-color:#9CA3AF;}
-  .inv-btn.green{background:#fff; color:var(--ink); border-color:#9CA3AF;}
-  .inv-btn.blue{background:#fff; color:var(--ink); border-color:#9CA3AF;}
-  .inv-btn:hover{background:#F3F4F6; border-color:#6B7280;}
-
-  .inv-stats-bar{display:flex; gap:24px; margin-bottom:12px; font-size:13px; flex-wrap:wrap;}
-  .inv-stat-chip{font-weight:700; color:var(--violet);}
-  .inv-stat-sep{color:var(--muted);}
-
-  .inv-search-row{display:flex; gap:8px; margin-bottom:0; flex-wrap:wrap;}
-  .inv-search-main{flex:1; min-width:200px;}
-  .inv-search-mini{width:110px;}
-  .inv-search-input{width:100%; padding:8px 12px 8px 32px; border:1px solid var(--border); border-radius:8px; font-size:12.5px; background:#fff; box-sizing:border-box;}
-  .inv-search-input:focus{outline:none; border-color:var(--violet);}
-  .inv-search-icon{position:absolute; left:10px; top:50%; transform:translateY(-50%); font-size:12px; color:#9CA3AF; pointer-events:none;}
-  .inv-search-field{position:relative;}
-
-  .inv-table{width:100%; border-collapse:collapse; font-size:12.5px; margin-top:12px;}
-  .inv-table th{text-align:left; font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); padding:8px 10px; border-bottom:2px solid var(--border);}
-  .inv-table td{padding:10px 10px; border-bottom:1px solid #F0F0F4; vertical-align:middle;}
-  .inv-table tr:hover td{background:#FAFAFA;}
-  .inv-stock-badge{display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; font-size:12px; font-weight:800; color:#fff;}
-  .inv-stock-ok{background:#1F2937;}
-  .inv-stock-low{background:#EF4444;}
-  .inv-markup{color:#16A34A; font-size:11px; font-weight:700;}
-  .inv-pricing-tag{display:inline-block; font-size:10px; font-weight:700; padding:2px 7px; border-radius:10px; background:#EFF6FF; color:var(--violet); margin-top:3px;}
-  .inv-sku{font-family:monospace; font-size:11.5px; color:var(--muted);}
-
-  /* Descuentos */
-  .dsc-header{display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:20px; gap:12px;}
-  .dsc-titulo{font-size:22px; font-weight:800; color:var(--ink);}
-  .dsc-sub{font-size:13px; color:var(--muted); margin-top:2px;}
-  .dsc-table{width:100%; border-collapse:collapse; font-size:13px;}
-  .dsc-table th{text-align:left; font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); padding:8px 12px; border-bottom:2px solid var(--border);}
-  .dsc-table td{padding:12px 12px; border-bottom:1px solid #F0F0F4; vertical-align:middle;}
-  .dsc-table tr:hover td{background:#FAFAFA;}
-  .dsc-estado{display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:800;}
-  .dsc-estado.activa{background:#DCFCE7; color:#15803D;}
-  .dsc-estado.pausada{background:#F3F4F6; color:#6B7280;}
-  .dsc-tipo-badge{display:inline-block; font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:8px; background:#F3F4F6; color:#374151;}
-  .dsc-valor{font-weight:800; color:var(--violet); font-size:14px;}
-
-  /* Transferencias */
-  .tr-header{display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; gap:12px;}
-  .tr-title{font-size:22px; font-weight:800; color:var(--ink);}
-  .tr-sub{font-size:13px; color:var(--muted);}
-  .tr-filters{display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap;}
-  .tr-select{padding:8px 12px; border:1.5px solid var(--border); border-radius:9px; font-size:13px; background:#fff; color:var(--ink); min-width:160px;}
-  .tr-table{width:100%; border-collapse:collapse; font-size:13px;}
-  .tr-table th{text-align:left; font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); padding:8px 12px; border-bottom:2px solid var(--border);}
-  .tr-table td{padding:12px 12px; border-bottom:1px solid #F0F0F4; vertical-align:middle;}
-  .tr-table tr:hover td{background:#FAFAFA;}
-  .tr-estado{display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:800;}
-  .tr-estado.pendiente{background:#FEF9C3; color:#854D0E;}
-  .tr-estado.en-transito{background:#DBEAFE; color:#1D4ED8;}
-  .tr-estado.recibida{background:#DCFCE7; color:#15803D;}
-  .tr-estado.cancelada{background:#FEE2E2; color:#B91C1C;}
-  .tr-arrow{font-size:18px; color:var(--muted);}
-
-  /* ===================== CREAR PRODUCTO ===================== */
-  .cp-stats-bar{display:flex;gap:20px;align-items:center;padding:13px 24px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600;}
-  .cp-stat-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:middle;}
-  .cp-import-zone{margin:14px 24px;border:2px dashed #CBD5E1;border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--muted);}
-  .cp-btn-import{padding:6px 14px;background:#fff;border:1.5px solid var(--border);border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;}
-  .cp-prod-card{margin:14px 24px;border:1.5px solid var(--border);border-radius:16px;overflow:visible;}
-  .cp-prod-header{background:linear-gradient(135deg,#3B5B7A 0%,#2563EB 100%);padding:15px 20px;display:flex;align-items:center;gap:14px;color:#fff;border-radius:14px 14px 0 0;}
-  .cp-prod-icon{width:42px;height:42px;border-radius:10px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
-  .cp-prod-title{font-size:16px;font-weight:800;}
-  .cp-prod-sub{font-size:12px;opacity:.8;}
-  .cp-prod-body{padding:18px 20px;}
-  .cp-grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px;}
-  .cp-field label{display:block;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:5px;}
-  .cp-field input,.cp-field select{width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;box-sizing:border-box;background:#fff;color:var(--ink);}
-  .cp-field input:focus,.cp-field select:focus{border-color:var(--violet);outline:none;box-shadow:0 0 0 3px #EFF6FF;}
-  .cp-cat-dropdown{border:1.5px solid var(--violet);border-top:none;border-radius:0 0 10px 10px;background:#fff;max-height:180px;overflow-y:auto;z-index:20;box-shadow:0 6px 20px #0002;}
-  .cp-cat-option{padding:9px 14px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:4px;}
-  .cp-cat-option:hover{background:#F0F7FF;}
-  .cp-cat-arrow{color:var(--muted);font-size:12px;}
-  .cp-tallas-header{display:flex;justify-content:space-between;align-items:center;margin:16px 0 10px;}
-  .cp-talla-card{border:1.5px solid var(--border);border-radius:12px;padding:13px 14px;margin-bottom:10px;}
-  .cp-talla-grid{display:grid;grid-template-columns:0.9fr 1.1fr 1.1fr 1.4fr 0.7fr 28px;gap:10px;align-items:end;}
-  .cp-talla-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:4px;}
-  .cp-talla-input{width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;box-sizing:border-box;}
-  .cp-talla-input:focus{border-color:var(--violet);outline:none;}
-  .cp-markup-row{margin-top:8px;font-size:12px;font-weight:700;color:var(--violet);display:flex;align-items:center;gap:6px;}
-  .cp-markup-dot{width:9px;height:9px;border-radius:50%;background:var(--violet);display:inline-block;flex-shrink:0;}
-  .cp-btn-add-talla{padding:7px 14px;background:#16A34A;color:#fff;border:none;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;}
-  .cp-btn-del-talla{width:26px;height:26px;border-radius:6px;background:#FEE2E2;color:#B91C1C;border:none;cursor:pointer;font-size:13px;font-weight:700;align-self:flex-end;}
-  .cp-footer{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-top:1px solid var(--border);margin-top:6px;}
-  .cp-btn-add-prod{padding:9px 16px;background:#fff;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;color:var(--violet);}
-  .cp-btn-guardar{padding:9px 18px;background:#16A34A;color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;}
-
-  /* Date range picker filterbar */
-  .dr-wrap{position:relative; display:inline-flex; align-items:center; gap:0;}
-  .dr-input{display:flex; align-items:center; gap:8px; padding:8px 14px; border:1.5px solid var(--border); border-radius:10px; font-size:13px; background:#fff; cursor:pointer; white-space:nowrap; user-select:none; transition:border-color .15s;}
-  .dr-input:hover,.dr-input.open{border-color:var(--violet);}
-  .dr-input .dr-label{color:var(--muted); font-size:12px;}
-  .dr-input .dr-val{font-weight:700; color:var(--ink);}
-  .dr-input .dr-sep{color:var(--muted); margin:0 2px;}
-
-  .dr-panel{position:absolute; top:calc(100% + 8px); right:0; z-index:500; background:#fff; border:1.5px solid var(--border); border-radius:16px; box-shadow:0 8px 32px rgba(0,0,0,.12); padding:20px; display:none; gap:24px; flex-wrap:wrap;}
-  .dr-panel.open{display:flex;}
-  .dr-cal{min-width:220px;}
-  .dr-cal-header{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
-  .dr-cal-title{font-size:13px; font-weight:800; color:var(--ink);}
-  .dr-cal-nav{width:26px; height:26px; border-radius:50%; border:1px solid var(--border); background:#fff; cursor:pointer; font-size:13px; display:flex; align-items:center; justify-content:center; transition:background .12s;}
-  .dr-cal-nav:hover{background:#F3F4F6;}
-  .dr-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:2px;}
-  .dr-dow{font-size:10px; font-weight:700; color:var(--muted); text-align:center; padding:4px 0;}
-  .dr-day{font-size:12px; text-align:center; padding:5px 2px; border-radius:6px; cursor:pointer; transition:all .1s;}
-  .dr-day:hover:not(.dr-empty):not(.dr-other){background:#F3F4F6;}
-  .dr-day.dr-empty,.dr-day.dr-other{color:#D1D5DB; cursor:default;}
-  .dr-day.dr-in-range{background:#EFF6FF; color:var(--violet);}
-  .dr-day.dr-sel-start,.dr-day.dr-sel-end{background:var(--violet); color:#fff; font-weight:700; border-radius:8px;}
-  .dr-day.dr-today{font-weight:800; text-decoration:underline;}
-
-  .dr-footer{display:flex; align-items:center; justify-content:space-between; margin-top:16px; padding-top:14px; border-top:1px solid var(--border); gap:10px;}
-  .dr-clear{font-size:12px; color:var(--muted); cursor:pointer; background:none; border:none; padding:0;}
-  .dr-clear:hover{color:var(--ink);}
-  .dr-apply{padding:7px 18px; background:var(--violet); color:#fff; border:none; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer;}
-
-  .btn-refresh{width:34px; height:34px; border-radius:50%; border:1.5px solid var(--border); background:#fff; font-size:15px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .15s; flex-shrink:0;}
-  .btn-refresh:hover{background:#F3F4F6; border-color:#9CA3AF; transform:rotate(30deg);}
-
-  .content{flex:1; overflow-y:auto; padding:26px 32px 60px 32px;}
-
-  /* ===================== DASHBOARD (view: Caja) ===================== */
-  .section-title{font-size:17px; font-weight:800; margin:26px 0 14px 0;}
-  .eyebrow2{font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:700; margin-bottom:10px; display:flex; align-items:center; gap:6px;}
-
-  .summary-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
-  .summary-card{border-radius:16px; padding:20px 22px; position:relative;}
-  .summary-card.cream{background:#FDF3DC;}
-  .summary-card.blue{background:#E4EDFB;}
-  .summary-card.green{background:#E1F5EA;}
-  .summary-card .eyebrow3{font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; font-weight:700; opacity:.75;}
-  .summary-card.cream .eyebrow3{color:#92400E;}
-  .summary-card.blue .eyebrow3{color:#1D4ED8;}
-  .summary-card.green .eyebrow3{color:#166534;}
-  .summary-card .big{font-size:30px; font-weight:800; margin-top:6px;}
-  .summary-card.cream .big{color:#B45309;}
-  .summary-card.blue .big{color:#1D4ED8;}
-  .summary-card.green .big{color:#166534;}
-  .summary-card .small{font-size:12px; color:var(--muted); margin-top:3px;}
-  .summary-card .badge-icon{
-    position:absolute; top:16px; right:16px; width:34px; height:34px; border-radius:50%;
-    background:rgba(255,255,255,.6); display:flex; align-items:center; justify-content:center; font-size:15px;
-  }
-
-  .stats-grid{display:grid; grid-template-columns:280px 1fr 280px; gap:16px; margin-top:14px;}
-  .mini-stat{
-    background:#fff; border:1px solid var(--border); border-radius:14px; padding:16px 18px;
-    display:flex; align-items:center; gap:14px; margin-bottom:14px;
-  }
-  .mini-stat .ic{width:38px;height:38px;border-radius:10px;background:#FDF3DC;color:#C2740A;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
-  .mini-stat .label{font-size:12px; color:var(--muted);}
-  .mini-stat .val{font-size:19px; font-weight:800; margin-top:2px;}
-
-  .gauge-card{background:#fff; border:1px solid var(--border); border-radius:14px; padding:20px 20px 16px; text-align:center;}
-  .gauge-card .gtitle{font-size:13.5px; font-weight:700; margin-bottom:10px;}
-  .gauge-num{font-size:26px; font-weight:800; margin-top:4px;}
-  .gauge-meta{font-size:12px; color:var(--muted); margin-top:2px;}
-  .gauge-pct{font-size:12.5px; color:var(--red); font-weight:700; margin-top:2px;}
-
-  .stats-header{display:flex; align-items:center; gap:8px; font-size:14px; font-weight:700; margin:24px 0 14px 0;}
-
-  /* ---- Estado de Resultados: cascada P&L ---- */
-  .pl-card{padding:24px 28px;}
-  .pl-title{font-size:15px; font-weight:800; letter-spacing:.03em; margin-bottom:14px;}
-  .pl-row{display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid #F0F0F4; font-size:13.5px;}
-  .pl-row.total{font-weight:800; font-size:14.5px; border-bottom:2px solid var(--ink); border-top:1px solid var(--ink); margin-top:2px;}
-  .pl-row.subtotal{font-weight:800; background:#FAFAFB; padding:9px 10px; border-radius:8px; border-bottom:none; margin:4px 0;}
-  .pl-row .amt{font-family:var(--mono);}
-  .pl-row .amt.neg{color:var(--red);}
-  .pl-section-label{font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin:14px 0 2px 0;}
-
-  details.pl-details{border-bottom:1px solid #F0F0F4;}
-  details.pl-details summary{
-    display:flex; justify-content:space-between; align-items:center; padding:9px 0; cursor:pointer;
-    list-style:none; font-size:13.5px;
-  }
-  details.pl-details summary::-webkit-details-marker{display:none;}
-  details.pl-details summary .sum-label{display:flex; align-items:center; gap:8px;}
-  details.pl-details summary .chev{color:var(--muted); font-size:11px; transition:transform .15s; display:inline-block;}
-  details[open].pl-details summary .chev{transform:rotate(90deg);}
-  .pl-badge{font-size:9.5px; font-weight:700; padding:2px 7px; border-radius:6px;}
-  .pl-badge.locked{background:var(--violet-soft); color:var(--violet);}
-  .pl-badge.manual{background:var(--teal-soft); color:var(--teal);}
-  .pl-detail-body{padding:4px 4px 14px 22px; background:#fafafb; border-radius:8px; margin-bottom:6px;}
-  .pl-glosa{display:flex; justify-content:space-between; align-items:center; padding:8px 0;}
-  .pl-glosa + .pl-glosa{border-top:1px solid var(--border);}
-  .pl-glosa .glabel{font-weight:700; font-size:12.5px;}
-  .pl-glosa .gsub{color:var(--muted); font-size:11.5px; margin-top:1px;}
-  .pl-glosa .gamt{font-family:var(--mono); font-weight:800; font-size:13.5px;}
-
-  #detalleMensualBody tr{cursor:pointer;}
-  #detalleMensualBody tr:hover{background:#FAFAFB;}
-  #detalleMensualBody tr.has-data{background:#FAFAFB;}
-  #detalleMensualBody td, table thead th{font-family:var(--mono); text-align:right;}
-  #detalleMensualBody td:first-child, table thead th:first-child{font-family:var(--sans); font-weight:600; text-align:left;}
-  table thead th{text-align:right;}
-  table thead th:first-child{text-align:left;}
-
-  /* ── MOBILE RESPONSIVE ─────────────────────────────── */
-  /* Botón hamburguesa — oculto en desktop */
-  #mob-menu-btn{
-    display:none; position:fixed; top:14px; left:14px; z-index:300;
-    width:40px; height:40px; border-radius:10px;
-    background:#3B5B7A; color:#fff; font-size:18px; border:none;
-    cursor:pointer; align-items:center; justify-content:center;
-    box-shadow:0 2px 10px rgba(59,91,122,.35);
-  }
-  /* Overlay oscuro detrás del sidebar en móvil */
-  #mob-overlay{
-    display:none; position:fixed; inset:0; background:rgba(0,0,0,.4);
-    z-index:290; backdrop-filter:blur(2px);
-  }
-
-  @media(max-width:768px){
-    /* Mostrar hamburguesa */
-    #mob-menu-btn{ display:flex; }
-
-    /* Sidebar: se sale a la izquierda por defecto */
-    .sidebar{
-      position:fixed; left:-260px; top:0; height:100vh;
-      z-index:295; transition:left .25s ease;
-      box-shadow:4px 0 20px rgba(0,0,0,.12);
-    }
-    /* Sidebar abierto */
-    .sidebar.mob-open{ left:0; }
-
-    /* Área principal: ancho completo */
-    .main-content{ margin-left:0 !important; width:100%; }
-    .app{ flex-direction:column; }
-    .main-content .top-bar{ padding-left:62px; } /* espacio para hamburguesa */
-
-    /* Ajustes de fuente y padding */
-    .top-bar{ padding:12px 16px 12px 62px; }
-    .view-body{ padding:16px; }
-    .card{ margin-bottom:12px; }
-
-    /* Tablas: scroll horizontal */
-    .table-wrap, .overflow-x{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
-    table{ min-width:520px; }
-
-    /* Modal: ancho completo en móvil */
-    .modal-box{ width:96vw !important; max-width:96vw !important; margin:0 2vw; }
-
-    /* POS Caja: columna única */
-    .pos-grid{ grid-template-columns:1fr !important; }
-    .pos-sidebar{ border-left:none; border-top:1px solid var(--border); }
-
-    /* KPIs: 2 columnas en lugar de 4 */
-    .kpi-grid{ grid-template-columns:1fr 1fr !important; }
-
-    /* Pre-balance: columna única */
-    .pb-bs-grid{ grid-template-columns:1fr !important; }
-  }
-
-  @media(max-width:480px){
-    .top-bar h1{ font-size:16px; }
-    .top-bar .sub{ font-size:11px; }
-    .kpi-grid{ grid-template-columns:1fr !important; }
-    .nav-item{ font-size:13px; padding:10px 16px; }
-    /* RRHH sub-tabs: wrap a 2 columnas en mobile */
-    .rrhh-personal-tabs{ flex-wrap:wrap !important; }
-    .rrhh-personal-tabs button{ flex:1 1 calc(50% - 5px) !important; min-width:140px; padding:10px 6px !important; }
-    .rrhh-personal-tabs button div:first-child{ font-size:18px !important; }
-    .rrhh-personal-tabs button div:last-child{ font-size:10px !important; }
-    /* Drawer: border-radius off en mobile */
-    .usr-drawer-panel{ border-radius:0 !important; }
-  }
-</style>
-<style>
-/* ---- estilos reutilizados del módulo de Egresos ---- */
-  :root{
-    --bg:#F5F5F8; --card:#FFFFFF; --ink:#1C1B29; --muted:#6B7280; --border:#E4E4EC;
-    --violet:#3B5B7A; --violet-soft:#EFF6FF;
-    --teal:#0E7490; --teal-soft:#E0F4F8;
-    --amber:#B45309; --amber-soft:#FDF1DF;
-    --red:#B91C1C; --red-soft:#FDEAEA;
-    --green:#15803D; --green-soft:#E6F5EA;
-    --mono:'SFMono-Regular', ui-monospace, 'Courier New', monospace;
-    --sans:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  }
-  *{box-sizing:border-box;}
-  .eyebrow{font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--violet); font-weight:700; margin-bottom:4px;}
-  h1{font-size:22px; margin:0 0 4px 0; letter-spacing:-0.01em;}
-  .sub{color:var(--muted); margin-bottom:12px; font-size:13.5px;}
-  .changelog{
-    background:var(--green-soft); border:1px solid var(--green); border-radius:10px;
-    padding:10px 14px; font-size:12.5px; color:var(--green); margin-bottom:24px;
-  }
-  .changelog b{color:var(--ink);}
-
-  .grid{display:grid; grid-template-columns: 360px 1fr; gap:20px; align-items:start;}
-  @media (max-width:960px){.grid{grid-template-columns:1fr;}}
-
-  .card{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px 22px;}
-  .card h2{font-size:14px; margin:0 0 4px 0;}
-  .card .hint{color:var(--muted); font-size:12.5px; margin-bottom:16px;}
-
-  .step{margin-bottom:20px;}
-  .step-label{font-size:12.5px; font-weight:600; color:var(--ink); margin-bottom:8px; display:flex; gap:6px; align-items:baseline;}
-  .step-num{display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; border-radius:50%; background:var(--violet); color:#fff; font-size:10px; font-weight:700; flex-shrink:0;}
-  .opt{display:block; width:100%; text-align:left; padding:9px 12px; margin-bottom:6px; border:1px solid var(--border); border-radius:9px; background:#fff; color:var(--ink); cursor:pointer; font-size:13px; font-family:var(--sans); transition:all .12s;}
-  .opt:hover{border-color:var(--violet); background:var(--violet-soft);}
-  .opt.active{border-color:var(--violet); background:var(--violet-soft); font-weight:600;}
-  .opt.perdida.active{border-color:var(--red); background:var(--red-soft);}
-  .opt.perdida:hover{border-color:var(--red); background:var(--red-soft);}
-
-  .sub-opt{margin-left:14px; padding:7px 10px; font-size:12px; border-radius:7px;}
-
-  .matrix-title{font-size:12px; font-weight:700; color:var(--muted); margin:20px 0 10px 0; text-transform:uppercase; letter-spacing:.06em;}
-  .matrix{display:grid; grid-template-columns:repeat(4,1fr); gap:4px; width:100%; max-width:100%; box-sizing:border-box;}
-  .cell{border:1px solid var(--border); border-radius:8px; padding:5px 3px; font-size:8.5px; color:var(--muted); background:#fafafb; min-height:38px; text-align:center; overflow-wrap:break-word; word-break:break-word; min-width:0;}
-  .cell .tag{font-weight:700; font-size:9.5px; color:var(--ink); display:block; margin-bottom:2px; line-height:1.2;}
-  .cell.hl{background:var(--violet); color:#fff; border-color:var(--violet);}
-  .cell.hl.perdida{background:var(--red); border-color:var(--red);}
-  .cell.hl .tag{color:#fff;}
-  .row-label{font-size:9px; color:var(--muted); text-align:right; padding-right:3px; display:flex; align-items:center; justify-content:flex-end;}
-
-  .result-badge{margin-top:16px; padding:12px 14px; border-radius:10px; background:var(--violet-soft); border:1px solid var(--violet); font-size:12.5px;}
-  .result-badge.perdida{background:var(--red-soft); border-color:var(--red);}
-  .result-badge b{display:block; color:var(--violet); font-size:13.5px; margin-bottom:2px;}
-  .result-badge.perdida b{color:var(--red);}
-
-  label{display:block; font-size:12px; font-weight:600; margin:14px 0 5px 0; color:var(--ink);}
-  label .req{color:#DC2626;}
-  input[type=text], input[type=number], input[type=date], select{
-    width:100%; padding:9px 11px; border:1px solid var(--border); border-radius:9px; font-size:13px; font-family:var(--sans); background:#fcfcfd; color:var(--ink);
-  }
-  input[type=number], input[type=date]{font-family:var(--mono);}
-  .money-input{font-family:var(--mono); font-weight:600;}
-  input[readonly]{background:#f0f0f4; color:var(--muted);}
-  .field-hint{font-size:11px; color:var(--muted); margin-top:4px;}
-  .row2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
-  .row3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px;}
-
-  .tabs{display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;}
-  .tab{padding:8px 12px; border-radius:8px; border:1px solid var(--border); background:#fff; font-size:12.5px; cursor:pointer; color:var(--muted); font-weight:600;}
-  .tab.active{background:var(--ink); color:#fff; border-color:var(--ink);}
-
-  .vigencia-panel{margin-top:14px; padding:14px 16px; border-radius:10px; background:#fafafb; border:1px dashed var(--border);}
-  .vigencia-panel .desc{font-size:12px; color:var(--muted); margin-bottom:10px;}
-
-  .alert-row{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;}
-  .chip{padding:6px 11px; border-radius:20px; border:1px solid var(--border); font-size:12px; cursor:pointer; background:#fff; color:var(--muted); user-select:none; display:inline-flex; align-items:center; gap:5px;}
-  .chip.on{background:var(--green-soft); border-color:var(--green); color:var(--green); font-weight:600;}
-  .chip .tick{display:none; font-size:11px;}
-  .chip.on .tick{display:inline;}
-
-  .section-divider{margin:22px 0 4px 0; padding-top:16px; border-top:1px solid var(--border); display:flex; align-items:center; gap:8px;}
-  .section-divider .step-num{background:var(--teal);}
-  .section-divider h3{font-size:13px; margin:0; font-weight:700;}
-
-  .doc-tabs{display:flex; gap:6px; margin-top:8px;}
-  .doc-tab{flex:1; text-align:center; padding:10px 8px; border-radius:9px; border:1px solid var(--border); background:#fff; font-size:12px; font-weight:600; color:var(--muted); cursor:pointer;}
-  .doc-tab.active{border-color:var(--teal); background:var(--teal-soft); color:var(--teal);}
-  .monto-registrado{
-    margin-top:10px; padding:10px 14px; border-radius:9px; background:var(--violet-soft); border:1px solid var(--violet);
-    font-size:12.5px; color:var(--violet);
-  }
-  .monto-registrado b{font-family:var(--mono); font-size:14px;}
-  .monto-registrado .edit-link{color:var(--muted); font-size:11px; font-weight:400;}
-
-  .doc-panel{margin-top:12px; padding:14px 16px; border-radius:10px; background:#fafafb; border:1px dashed var(--border);}
-  .warn-box{
-    margin-top:10px; padding:10px 12px; border-radius:8px; background:var(--red-soft); border:1px solid var(--red);
-    color:var(--red); font-size:12px; display:none;
-  }
-  .warn-box.show{display:block;}
-  .ok-box{
-    margin-top:10px; padding:8px 12px; border-radius:8px; background:var(--green-soft); color:var(--green); font-size:11.5px; display:none;
-  }
-  .ok-box.show{display:block;}
-
-  .btn-row{display:flex; justify-content:flex-end; gap:10px; margin-top:20px;}
-  .btn{padding:10px 18px; border-radius:9px; font-size:13px; font-weight:600; cursor:pointer; border:1px solid var(--border);}
-  .btn-primary{background:var(--violet); color:#fff; border-color:var(--violet);}
-  .btn-ghost{background:#fff; color:var(--muted);}
-
-  .preview{margin-top:22px;}
-  .preview h2{font-size:14px; margin-bottom:2px;}
-  table{width:100%; border-collapse:collapse; margin-top:10px; font-size:12.5px;}
-  th{text-align:left; color:var(--muted); font-weight:600; padding:6px 10px; border-bottom:1px solid var(--border); font-size:11px; text-transform:uppercase; letter-spacing:.04em;}
-  td{padding:8px 10px; border-bottom:1px solid #F0F0F4; font-family:var(--mono);}
-  td.month{font-family:var(--sans); font-weight:600;}
-  .badge-inline{display:inline-block; padding:2px 8px; border-radius:6px; font-size:10.5px; font-weight:700; font-family:var(--sans);}
-  .b-fin{background:var(--teal-soft); color:var(--teal);}
-  .b-adm{background:var(--violet-soft); color:var(--violet);}
-  .b-perdida{background:var(--red-soft); color:var(--red);}
-  footer{margin-top:28px; text-align:center; color:var(--muted); font-size:11.5px;}
-
-  /* ---- Ícono de lentes: tooltip con sigla / significado / qué hacer, en cada widget de KPI's ---- */
-  .info-glasses{
-    position:absolute; top:16px; right:16px; font-size:17px; cursor:help; user-select:none; line-height:1;
-  }
-  .info-glasses .tooltip-box{
-    display:none; position:absolute; bottom:calc(100% + 8px); right:0; width:270px; background:#1C1B29; color:#fff;
-    padding:12px 15px; border-radius:10px; font-size:11.5px; line-height:1.55; z-index:200;
-    box-shadow:0 10px 24px rgba(0,0,0,.28); text-align:left; font-weight:400;
-  }
-  .info-glasses .tooltip-box b{color:#fff;}
-  .info-glasses .tooltip-box .qh{color:#B9C4FF; display:block; margin-top:6px;}
-  .info-glasses:hover .tooltip-box{display:block;}
-
-
-  /* ---- Ranking por canal: tarjeta con efecto de vuelta (categoría <-> productos) ---- */
-  .flip-card{perspective:1200px; height:300px;}
-  .flip-card-inner{position:relative; width:100%; height:100%; transition:transform .5s; transform-style:preserve-3d;}
-  .flip-card-inner.flipped{transform:rotateY(180deg);}
-  .flip-face{
-    position:absolute; inset:0; backface-visibility:hidden; border-radius:16px;
-    background:rgba(255,255,255,0.68); backdrop-filter:blur(18px) saturate(110%); -webkit-backdrop-filter:blur(18px) saturate(110%);
-    border:1px solid rgba(255,255,255,0.75); box-shadow:0 10px 28px rgba(31,41,55,.10);
-    padding:18px 20px; overflow-y:auto;
-  }
-  .flip-face.back{transform:rotateY(180deg);}
-  .rank-row{display:flex; align-items:center; gap:10px; padding:9px 0; cursor:pointer; border-bottom:1px solid rgba(0,0,0,.05);}
-  .rank-row:hover .rank-label{color:var(--violet);}
-  .rank-label{font-size:12.5px; font-weight:600; width:110px; flex-shrink:0;}
-  .rank-track{flex:1; height:9px; background:rgba(255,255,255,.6); border-radius:20px; overflow:hidden;}
-  .rank-fill{height:100%; border-radius:20px;}
-  .rank-pct{font-size:11px; font-weight:800; padding:3px 9px; border-radius:20px; background:var(--green-soft); color:var(--green); flex-shrink:0; min-width:38px; text-align:center;}
-  .rank-row:not(.no-click) .rank-track{cursor:pointer;}
-  .rank-back-btn{
-    display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; color:var(--muted);
-    cursor:pointer; margin-bottom:10px; background:none; border:none; padding:0;
-  }
-  .rank-back-btn:hover{color:var(--violet);}
-
-  /* ---- Paneles con degradado + tarjeta glass, para uniformar todo el módulo KPI's ---- */
-  .glass-card{
-    background:rgba(255,255,255,0.68); backdrop-filter:blur(18px) saturate(110%); -webkit-backdrop-filter:blur(18px) saturate(110%);
-    border:1px solid rgba(255,255,255,0.75); box-shadow:0 10px 28px rgba(31,41,55,.10); border-radius:16px;
-  }
-  .kbo-panel-wrap{background:linear-gradient(135deg,#F5F6FC 0%,#F3F7FC 100%); border-radius:20px; padding:18px; margin-bottom:2px;}
-  .okr-panel-wrap{background:linear-gradient(135deg,#F7FBFF 0%,#F8FBFF 100%); border-radius:20px; padding:18px; margin-bottom:20px; margin-left:20px;}
-  .chart-panel-wrap{background:linear-gradient(135deg,#F4F7FB 0%,#F4F9FA 50%,#F3F9F6 100%); border-radius:20px; padding:18px;}
-  .ranking-panel-wrap{background:linear-gradient(135deg,#DCFCE7 0%,#FFEDD5 50%,#DBEAFE 100%); border-radius:20px; padding:18px; margin-top:18px;}
-
-  /* ---- Sección KPI: widgets rectangulares "glass" (estilo Apple), 3x3, con flip a evolución 6 meses ---- */
-  .kpi-glass-panel{
-    background:linear-gradient(135deg,#F5F9FF 0%,#F4F8FB 50%,#F3F9F6 100%);
-    border-radius:20px; padding:26px 28px; margin-top:20px;
-  }
-  .kpi-glass-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:18px; margin-top:16px;}
-  .kpi-glass-card{perspective:1300px; height:158px;}
-  .kpi-glass-inner{position:relative; width:100%; height:100%; transition:transform .5s cubic-bezier(.4,.2,.2,1); transform-style:preserve-3d;}
-  .kpi-glass-inner.flipped{transform:rotateY(180deg);}
-  .kpi-glass-face{
-    position:absolute; inset:0; backface-visibility:hidden; border-radius:16px;
-    background:rgba(255,255,255,0.68); backdrop-filter:blur(18px) saturate(110%); -webkit-backdrop-filter:blur(18px) saturate(110%);
-    border:1px solid rgba(255,255,255,0.75); box-shadow:0 10px 28px rgba(31,41,55,.12);
-    padding:16px 18px;
-  }
-  .kpi-glass-face.front{cursor:pointer;}
-  .kpi-glass-face.back{transform:rotateY(180deg);}
-  .kpi-glass-tag{font-size:9.5px; font-weight:800; letter-spacing:.04em; color:var(--violet); text-transform:uppercase;}
-  .kpi-glass-title{font-size:12.5px; font-weight:700; color:var(--ink); margin-top:2px;}
-  .kpi-glass-value{font-size:22px; font-weight:800; margin-top:6px; color:var(--ink); font-family:var(--mono);}
-  .kpi-glass-trend{font-size:11px; font-weight:700; margin-top:4px;}
-  .kpi-glass-trend.up{color:var(--green);}
-  .kpi-glass-trend.down{color:var(--red);}
-  .kpi-glass-hint{font-size:10px; color:var(--muted); margin-top:8px;}
-
-  .kri-glass-panel{
-    background:linear-gradient(135deg,#FBF6EE 0%,#FBEFEF 100%);
-    border-radius:20px; padding:26px 28px; margin-top:20px;
-  }
-  .kri-glass-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-top:16px;}
-  .kri-glass-card{perspective:1300px; height:158px;}
-  .kri-glass-tag{font-size:9.5px; font-weight:800; letter-spacing:.04em; color:var(--red); text-transform:uppercase;}
-  .kri-ilustrativo{font-size:9px; color:var(--amber); font-weight:700; margin-top:4px;}
-
-  /* ---- Menú acordeón de Facturación (patrón Nubox) ---- */
-  .fact-section-header{
-    display:flex; align-items:center; gap:9px; padding:13px 18px; background:#F5F5F8; cursor:pointer;
-    font-weight:700; font-size:13px; border-bottom:1px solid var(--border); user-select:none;
-  }
-  .fact-section-header:hover{background:#EFEFF3;}
-  .fact-section-header .chev{margin-left:auto; font-size:11px; color:var(--muted); transition:transform .15s;}
-  .fact-section-header.open .chev{transform:rotate(90deg);}
-  .fact-section-items{display:none; border-bottom:1px solid var(--border);}
-  .fact-section-items.open{display:block;}
-  .fact-item{
-    padding:10px 18px 10px 40px; font-size:12.5px; color:var(--ink); cursor:pointer; border-bottom:1px solid #F5F5F8;
-  }
-  .fact-item:last-child{border-bottom:none;}
-  .fact-item:hover{background:#FAFAFB; color:var(--violet);}
-  .fact-item.active{background:var(--violet-soft); color:var(--violet); font-weight:700; border-left:3px solid var(--violet); padding-left:37px;}
-
-  /* ---- Variante del acordeón anidada en el sidebar principal, bajo "Facturación" ---- */
-  /* Nivel 2: group wrapper — sin márgenes laterales para que los ítems ocupen todo el ancho */
-  .fact-sb-group{margin:1px 0; border-radius:0; border:none; transition:background .15s;}
-  .fact-sb-group.open{background:transparent; padding-bottom:2px; margin-bottom:0;}
-
-  /* Nivel 2: header (Cotizaciones, Notas de Venta, Ventas…) — sangría 44px desde el borde */
-  .fact-sb-header{
-    display:flex; align-items:center; gap:9px;
-    padding:9px 20px 9px 44px;  /* nivel 1 arranca en 20px → nivel 2 en 44px = +24px visible */
-    cursor:pointer; font-weight:500; font-size:13px; color:#6B7280;
-    user-select:none; border-radius:0;
-  }
-  .fact-sb-header:hover{background:#F4F4F6; color:#374151;}
-  .fact-sb-header.open{color:#374151; font-weight:600; background:transparent;}
-  .fact-sb-header .chev{margin-left:auto; font-size:9px; color:#C4C4D0; transition:transform .15s;}
-  .fact-sb-header.open .chev{transform:rotate(90deg); color:#9CA3AF;}
-
-  /* Nivel 3: sub-ítems — sangría 62px desde el borde + línea vertical tenue */
-  .fact-sb-items{
-    display:none;
-    margin-left:62px;            /* 44px del header + 18px extra = profundidad de nivel 3 */
-    border-left:1.5px solid #E5E5EA;
-    padding-left:0; margin-right:12px; margin-top:1px;
-  }
-  .fact-sb-items.open{display:block;}
-  .fact-sb-item{
-    padding:7px 10px 7px 14px;
-    font-size:12px; color:#6B7280;
-    cursor:pointer; border-radius:0 8px 8px 0; margin-top:1px;
-    font-weight:400;
-  }
-  .fact-sb-item:hover{background:#F4F4F6; color:#374151;}
-  /* Nivel 3 activo: gris suave — el violeta es exclusivo del nivel 1 */
-  .fact-sb-item.active{
-    background:#EFEFF2;
-    color:#374151; font-weight:600;
-    border-left:2px solid #9CA3AF; padding-left:12px; margin-left:-2px;
-  }
-
-  /* ---- Módulo Configuración ---- */
-  .cfg-shell{display:flex; height:100%; min-height:500px;}
-  .cfg-sidebar{width:196px; border-right:1px solid var(--border); padding:12px 0; flex-shrink:0; background:#FAFAFC;}
-  .cfg-nav-item{
-    display:flex; align-items:center; gap:9px; padding:10px 18px;
-    font-size:13px; color:#4B5563; cursor:pointer; border-left:3px solid transparent;
-    font-weight:500; user-select:none;
-  }
-  .cfg-nav-item:hover{background:#F0F7FF; color:#374151;}
-  .cfg-nav-item.active{background:#EFF6FF; border-left-color:#4A6F8A; color:#2D4A66; font-weight:700;}
-  .cfg-panel{flex:1; padding:0;}
-  .cfg-panel-header{display:flex; align-items:center; justify-content:space-between; margin-bottom:24px;}
-  .cfg-panel-title{font-size:18px; font-weight:800; letter-spacing:-0.01em; margin:0;}
-  .cfg-panel-sub{font-size:12.5px; color:var(--muted); margin-top:3px;}
-  .cfg-edit-btn{
-    display:flex; align-items:center; gap:6px; padding:9px 16px; border:1px solid var(--border);
-    border-radius:9px; background:#fff; font-size:12.5px; font-weight:700; color:var(--violet);
-    cursor:pointer; transition:all .12s;
-  }
-  .cfg-edit-btn:hover{background:var(--violet); color:#fff; border-color:var(--violet);}
-  .cfg-save-row{position:sticky; bottom:0; background:#fff; border-top:1.5px solid var(--border); padding:14px 24px; display:flex; justify-content:flex-end; gap:10px; margin:0 -24px -24px; border-radius:0 0 14px 14px; z-index:10;}
-  .cfg-btn-cancel{padding:9px 20px; border-radius:9px; font-size:13px; font-weight:700; cursor:pointer; border:1.5px solid var(--border); background:#fff; color:var(--muted);}
-  .cfg-btn-cancel:hover{background:#F3F4F6;}
-  .cfg-btn-save{padding:9px 22px; border-radius:9px; font-size:13px; font-weight:700; cursor:pointer; border:none; background:var(--violet); color:#fff;}
-  .cfg-btn-save:hover{opacity:.88;}
-  .cfg-section{background:#fff; border:1px solid var(--border); border-radius:14px; padding:20px 24px; margin-bottom:18px;}
-  .cfg-section-title{font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin:0 0 14px 0; padding-bottom:10px; border-bottom:1px solid var(--border);}
-  .cfg-grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
-  .cfg-grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px;}
-  .cfg-field{margin-bottom:0;}
-  .cfg-field label{display:block; font-size:11.5px; font-weight:600; color:var(--muted); margin-bottom:5px;}
-  .cfg-field .cfg-val{font-size:13.5px; font-weight:600; color:var(--ink); padding:9px 12px; background:#F8F8FC; border:1px solid var(--border); border-radius:8px; min-height:38px;}
-  .cfg-field input, .cfg-field select, .cfg-field textarea{
-    width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:8px;
-    font-size:13px; font-family:var(--sans); background:#fcfcfd; color:var(--ink);
-  }
-  .cfg-field input:focus, .cfg-field select:focus{outline:none; border-color:var(--violet); box-shadow:0 0 0 3px rgba(59,91,122,.08);}
-  .cfg-bank-card{background:#F8FAFC; border:1px solid var(--border); border-radius:10px; padding:14px 18px; margin-bottom:12px;}
-  .cfg-bank-card h4{margin:0 0 8px 0; font-size:13px; color:var(--violet); font-weight:700;}
-  .cfg-bank-fields{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
-  .cfg-logo-area{
-    border:2px dashed var(--border); border-radius:12px; padding:24px; text-align:center;
-    background:#FAFAFC; cursor:pointer; transition:border-color .15s;
-  }
-  .cfg-logo-area:hover{border-color:var(--violet);}
-  .cfg-logo-preview{max-height:60px; max-width:180px; object-fit:contain; margin-bottom:8px;}
-  .cfg-logo-hint{font-size:12px; color:var(--muted);}
-  .cfg-ppm-row{display:flex; align-items:center; gap:16px; flex-wrap:wrap;}
-  .cfg-ppm-field{display:flex; flex-direction:column; gap:5px;}
-  .cfg-ppm-field label{font-size:11.5px; font-weight:600; color:var(--muted);}
-  .cfg-ppm-field input{width:110px; padding:9px 12px; border:1px solid var(--border); border-radius:8px; font-size:14px; font-family:var(--mono); font-weight:700; color:var(--ink);}
-  .cfg-ppm-hint{font-size:12px; color:var(--muted); margin-top:6px; line-height:1.6;}
-  .cfg-users-table{width:100%; border-collapse:collapse; font-size:13px;}
-  .cfg-users-table th{text-align:left; color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.04em; padding:6px 10px; border-bottom:1px solid var(--border);}
-  .cfg-users-table td{padding:10px 10px; border-bottom:1px solid #F0F0F4; vertical-align:middle;}
-  .cfg-role-badge{display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700;}
-  .cfg-role-badge.admin{background:var(--violet-soft); color:var(--violet);}
-  .cfg-role-badge.vendedor{background:var(--teal-soft); color:var(--teal);}
-  .cfg-role-badge.contador{background:var(--amber-soft); color:var(--amber);}
-  .cfg-role-badge.bodeguero{background:var(--green-soft); color:var(--green);}
-  .cfg-role-badge.lectura{background:#F3F4F6; color:#6B7280;}
-  .cfg-save-row{display:flex; justify-content:flex-end; gap:10px; margin-top:20px;}
-  .cfg-btn-cancel{padding:9px 18px; border:1px solid var(--border); border-radius:9px; background:#fff; font-size:13px; font-weight:600; color:var(--muted); cursor:pointer;}
-  .cfg-btn-save{padding:9px 18px; border:1px solid var(--violet); border-radius:9px; background:var(--violet); color:#fff; font-size:13px; font-weight:600; cursor:pointer;}
-  .cfg-admin-only{font-size:11px; color:var(--amber); font-weight:600; display:flex; align-items:center; gap:4px; margin-top:6px;}
-
-  /* ---- Módulo Pre-Balance ---- */
-  .pb-section{background:#fff; border:1px solid var(--border); border-radius:14px; padding:20px 24px; margin-bottom:18px;}
-  .pb-section-title{font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin:0 0 16px 0; padding-bottom:10px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between;}
-  .pb-kpi-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:18px;}
-  .pb-kpi{background:#fff; border:1px solid var(--border); border-radius:12px; padding:16px 18px;}
-  .pb-kpi .label{font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em;}
-  .pb-kpi .value{font-size:22px; font-weight:800; font-family:var(--mono); margin-top:4px; color:var(--ink);}
-  .pb-kpi .value.red{color:var(--red);}
-  .pb-kpi .value.green{color:var(--green);}
-  .pb-kpi .sub{font-size:11.5px; color:var(--muted); margin-top:2px;}
-  .pb-activo-row{display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid #F0F0F4; font-size:13px;}
-  .pb-activo-row:last-child{border-bottom:none;}
-  .pb-activo-tag{font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:10px; background:var(--teal-soft); color:var(--teal); margin-left:8px;}
-  .pb-activo-tag.inventario{background:var(--green-soft); color:var(--green);}
-  .pb-credito-card{background:#F8F8FC; border:1px solid var(--border); border-radius:12px; padding:16px 20px; margin-bottom:12px;}
-  .pb-credito-header{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
-  .pb-credito-nombre{font-size:14px; font-weight:800; color:var(--ink);}
-  .pb-credito-badge{font-size:11px; font-weight:700; padding:3px 10px; border-radius:20px; background:var(--amber-soft); color:var(--amber);}
-  .pb-credito-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:12px;}
-  .pb-credito-item .label{font-size:11px; color:var(--muted); font-weight:600; margin-bottom:2px;}
-  .pb-credito-item .val{font-size:14px; font-weight:800; font-family:var(--mono); color:var(--ink);}
-  .pb-progress{height:8px; background:#E5E7EB; border-radius:20px; margin-top:10px; overflow:hidden;}
-  .pb-progress-fill{height:100%; background:var(--violet); border-radius:20px; transition:width .4s;}
-  .pb-progress-label{font-size:11px; color:var(--muted); margin-top:4px; display:flex; justify-content:space-between;}
-  .pb-add-btn{display:flex; align-items:center; gap:6px; padding:8px 16px; border:1.5px dashed var(--violet); border-radius:9px; color:var(--violet); font-size:13px; font-weight:700; background:transparent; cursor:pointer; width:100%; justify-content:center; margin-top:4px;}
-  .pb-add-btn:hover{background:var(--violet-soft);}
-  .pb-informe-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
-  .pb-informe-card{border:1px solid var(--border); border-radius:12px; padding:18px 20px; cursor:pointer; transition:all .12s; background:#fff;}
-  .pb-informe-card:hover{border-color:var(--violet); background:var(--violet-soft);}
-  .pb-informe-icon{font-size:26px; margin-bottom:8px;}
-  .pb-informe-title{font-size:13.5px; font-weight:700; color:var(--ink);}
-  .pb-informe-sub{font-size:12px; color:var(--muted); margin-top:3px;}
-  .pb-informe-badge{display:inline-block; font-size:10px; font-weight:700; padding:2px 7px; border-radius:6px; background:var(--amber-soft); color:var(--amber); margin-top:6px;}
-  .pb-informe-card.active{border-color:var(--violet); background:var(--violet-soft);}
-
-
-  /* ── Pre-Balance: tabs principales ── */
-  .pb-main-tabs{display:flex;gap:0;margin-bottom:0;border-bottom:2px solid var(--border);padding:0 28px;}
-  .pb-main-tab{padding:13px 22px;font-size:13.5px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .15s;background:none;border-top:none;border-left:none;border-right:none;}
-  .pb-main-tab:hover{color:var(--violet);}
-  .pb-main-tab.active{color:var(--violet);border-bottom-color:var(--violet);}
-
-  /* ── Balance de Trabajo (Tab 2) ── */
-  .bt-wrap{padding:24px 28px 40px;}
-  .bt-panel-datos{background:#F8FBFF;border:1px solid #C7D9EE;border-radius:12px;padding:16px 20px;margin-bottom:20px;}
-  .bt-panel-hd{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;}
-  .bt-panel-hd-title{font-size:12px;font-weight:800;color:var(--violet);text-transform:uppercase;letter-spacing:.06em;}
-  .bt-panel-body{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
-  .bt-field label{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:5px;}
-  .bt-field input{width:100%;padding:8px 11px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:var(--mono);background:#fff;color:var(--ink);}
-  .bt-field input:focus{outline:none;border-color:var(--violet);}
-  .bt-field-hint{font-size:10.5px;color:#9CA3AF;margin-top:3px;}
-
-  .bt-af-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:20px;}
-  .bt-af-table th{padding:7px 12px;text-align:left;font-size:11px;font-weight:700;color:var(--muted);border-bottom:2px solid var(--border);background:#F9FAFB;}
-  .bt-af-table th:not(:first-child){text-align:right;}
-  .bt-af-table td{padding:8px 12px;border-bottom:1px solid #F3F4F6;color:var(--ink);}
-  .bt-af-table td:not(:first-child){text-align:right;font-family:var(--mono);}
-  .bt-af-table tr:last-child td{border-bottom:none;}
-  .bt-af-hd{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;}
-  .bt-af-add{font-size:11.5px;color:var(--violet);font-weight:700;cursor:pointer;background:none;border:none;padding:0;}
-  .bt-af-add:hover{text-decoration:underline;}
-  .bt-af-del{font-size:10px;color:#D1D5DB;cursor:pointer;font-weight:700;}
-  .bt-af-del:hover{color:#B91C1C;}
-
-  .bt-table-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--border);margin-bottom:18px;}
-  .bt-table{width:100%;border-collapse:collapse;font-size:12px;min-width:700px;}
-  .bt-table th{padding:9px 14px;font-size:10.5px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.06em;border-bottom:none;}
-  .bt-table th.cuenta{background:#374151;text-align:left;}
-  .bt-table th.activo{background:#4B5563;}
-  .bt-table th.pasivo{background:#6B7280;}
-  .bt-table th.perdida{background:#6B7280;}
-  .bt-table th.ganancia{background:#4B5563;}
-  .bt-table th:not(.cuenta){text-align:right;width:18%;}
-  .bt-table td{padding:7px 14px;border-bottom:1px solid #F3F4F6;color:var(--ink);vertical-align:middle;}
-  .bt-table td.cuenta{font-weight:500;color:#4B5563;background:#FAFAFA;}
-  .bt-table td.val{text-align:right;font-family:var(--mono);font-size:12px;}
-  .bt-table td.val.has-val{font-weight:700;color:#1F2937;}
-  .bt-table td.val.empty{color:#E5E7EB;}
-  .bt-table tr.bt-section td{background:#F9FAFB;font-weight:800;font-size:10.5px;color:#374151;letter-spacing:.05em;padding:9px 14px 5px;border-bottom:1px solid #E5E7EB;}
-  .bt-table tr.bt-subtotal td{background:#EEF2FF;font-weight:800;font-size:12px;color:#3730A3;}
-  .bt-table tr.bt-subtotal td.val{font-family:var(--mono);}
-  .bt-table tr.bt-util td{background:#FFFBEB;font-weight:700;color:#92400E;font-style:italic;}
-  .bt-table tr.bt-util td.val{font-family:var(--mono);}
-  .bt-table tr.bt-total td{background:#374151;color:#fff;font-weight:800;font-size:12.5px;}
-  .bt-table tr.bt-total td.val{font-family:var(--mono);color:#D1D5DB;}
-  .bt-pill-ok{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:4px 12px;border-radius:20px;background:#DCFCE7;color:#166534;margin-bottom:14px;}
-  .bt-pill-warn{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:4px 12px;border-radius:20px;background:#FEF9C3;color:#854D0E;margin-bottom:14px;}
-  .bt-disclaimer{background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:12px 16px;font-size:12px;color:#78350F;margin-top:16px;}
-
-  /* ── ERC: Estado de Resultados Comparado ── */
-  .erc-modal-box{max-width:860px;width:95vw;max-height:88vh;overflow-y:auto;}
-  .erc-period-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
-  .erc-tab{padding:6px 13px;border-radius:20px;border:1.5px solid var(--border);background:#fff;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .12s;}
-  .erc-tab.active{background:var(--violet);color:#fff;border-color:var(--violet);}
-  .erc-tab:hover:not(.active){border-color:var(--violet);color:var(--violet);}
-  .erc-table{width:100%;border-collapse:collapse;font-size:12.5px;}
-  .erc-table th{padding:8px 10px;text-align:left;font-size:11px;font-weight:700;color:var(--muted);border-bottom:2px solid var(--border);background:#F9FAFB;}
-  .erc-table th:not(:first-child){text-align:right;}
-  .erc-table td{padding:7px 10px;border-bottom:1px solid #F3F4F6;color:var(--ink);vertical-align:middle;}
-  .erc-table td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums;}
-  .erc-table tr.erc-sec td{background:#F9FAFB;font-weight:800;font-size:11px;color:#374151;letter-spacing:.04em;padding:10px 10px 5px;}
-  .erc-table tr.erc-sub td{background:#EFF6FF;font-weight:700;color:var(--violet);}
-  .erc-table tr.erc-total td{background:var(--violet);color:#fff;font-weight:800;font-size:13px;}
-  .erc-var-pos{color:#16A34A;font-weight:700;}
-  .erc-var-neg{color:#DC2626;font-weight:700;}
-
-  /* ── Balance Sheet unificado ── */
-  .pb-bs-wrap{padding:20px 28px 32px 28px; max-width:1200px; margin:0 auto;}
-  .pb-bs-top{margin-bottom:20px; display:flex; justify-content:space-between; align-items:flex-start; gap:12px;}
-  .pb-bs-top-left{flex:1;}
-  .pb-bs-dl-btn{display:flex;align-items:center;gap:5px;padding:7px 14px;border-radius:9px;border:1.5px solid var(--border);background:#fff;color:#6B7280;font-size:12px;font-weight:700;cursor:pointer;transition:all .12s;white-space:nowrap;flex-shrink:0;}
-  .pb-bs-dl-btn:hover{border-color:var(--violet);color:var(--violet);background:var(--violet-soft);}
-  .pb-bs-dl-btn:disabled{opacity:.6;cursor:not-allowed;}
-  .pb-bs-title{font-size:20px; font-weight:900; color:var(--ink); letter-spacing:-0.01em;}
-  .pb-bs-sub{font-size:12.5px; color:var(--muted); margin-top:2px;}
-  .pb-bs-pill{display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; padding:4px 12px; border-radius:20px; margin-top:8px;}
-  .pb-bs-pill.ok{background:#DCFCE7; color:#166534;}
-  .pb-bs-pill.err{background:#FEE2E2; color:#991B1B;}
-  .pb-bs-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
-  .pb-bs-col{display:flex; flex-direction:column; gap:14px;}
-  .pb-bs-block{background:#fff; border:1px solid #E8EDF2; border-radius:13px; overflow:hidden;}
-  .pb-bs-block-hd{padding:9px 16px; font-size:10.5px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; display:flex; justify-content:space-between; align-items:center;}
-  .pb-bs-block-hd.green{background:#F0F7F2; color:#3D5A47; border-bottom:1px solid #D4E6DA;}
-  .pb-bs-block-hd.red{background:#FBF3F3; color:#7A3B3B; border-bottom:1px solid #EDD5D5;}
-  .pb-bs-block-hd.yellow{background:#FDFAF0; color:#7A6430; border-bottom:1px solid #EDE5C0;}
-  .pb-bs-block-hd.dark{background:#2D3748; color:#E5E7EB;}
-  .pb-bs-block-body{padding:2px 16px 10px 16px;}
-  .pb-bs-row{display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #F4F6F8; font-size:12.5px; gap:8px;}
-  .pb-bs-row:last-child{border-bottom:none;}
-  .pb-bs-row .rname{color:#4B5563; font-weight:500; flex:1;}
-  .pb-bs-row .rname.muted{color:#9CA3AF; font-style:italic; font-size:12px;}
-  .pb-bs-row .rname.tag{font-size:11px; color:var(--teal); background:var(--teal-soft); padding:1px 7px; border-radius:8px; font-weight:600; font-style:normal;}
-  .pb-bs-row .rval{font-family:var(--mono); font-weight:700; color:#374151; font-size:12.5px; white-space:nowrap;}
-  .pb-bs-row .rval.auto{color:#6B7280;}
-  .pb-bs-row .rval.neg{color:#9B4444;}
-  .pb-bs-subtotal{display:flex; justify-content:space-between; padding:7px 16px; background:#F9FAFB; border-top:1px solid #E8EDF2; font-size:12px; font-weight:700; color:#374151;}
-  .pb-bs-subtotal .rval{font-family:var(--mono);}
-  .pb-bs-total{display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-radius:10px; margin-top:4px; border:1px solid;}
-  .pb-bs-total.green{background:#EEF5F1; color:#2D4D38; border-color:#C5DDD0;}
-  .pb-bs-total.red{background:#F7EFEF; color:#6B3030; border-color:#DEC8C8;}
-  .pb-bs-total .tlabel{font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase;}
-  .pb-bs-total .tval{font-size:18px; font-weight:800; font-family:var(--mono);}
-  .pb-bs-add-row{padding:5px 0 2px 0;}
-  .pb-bs-add-btn{font-size:11.5px; color:var(--violet); font-weight:700; cursor:pointer; background:none; border:none; padding:0; display:inline-flex; align-items:center; gap:3px;}
-  .pb-bs-add-btn:hover{text-decoration:underline;}
-  .pb-bs-inline-form{background:#F8FBFF; border:1px dashed var(--violet); border-radius:9px; padding:10px 12px; margin:6px 0; display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
-  .pb-bs-inline-form input{border:1px solid var(--border); border-radius:6px; padding:5px 9px; font-size:12.5px; color:var(--ink); background:#fff;}
-  .pb-bs-inline-form input[type=text]{flex:1; min-width:100px;}
-  .pb-bs-inline-form input[type=number]{width:120px; font-family:var(--mono);}
-  .pb-bs-inline-form button{padding:5px 12px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer; border:none;}
-  .pb-bs-inline-form button.ok{background:var(--violet); color:#fff;}
-  .pb-bs-inline-form button.cancel{background:transparent; color:var(--muted); border:1px solid var(--border);}
-  .pb-bs-del{font-size:10px; color:#D1D5DB; cursor:pointer; margin-left:6px; font-weight:700;}
-  .pb-bs-del:hover{color:#B91C1C;}
-  /* Modal Crédito */
-  .cred-grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px;}
-  .cred-grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin-bottom:14px;}
-  .cred-field label{display:block; font-size:11.5px; font-weight:600; color:var(--muted); margin-bottom:5px;}
-  .cred-field input, .cred-field select{width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:8px; font-size:13px; font-family:var(--sans); background:#fcfcfd; color:var(--ink);}
-  .cred-field input:focus, .cred-field select:focus{outline:none; border-color:var(--violet); box-shadow:0 0 0 3px rgba(59,91,122,.08);}
-  .cred-resumen{background:#F0F7FF; border:1px solid #BFDBFE; border-radius:12px; padding:16px 20px; margin-top:6px;}
-  .cred-resumen-title{font-size:12px; font-weight:700; color:var(--violet); text-transform:uppercase; letter-spacing:.05em; margin-bottom:12px;}
-  .cred-resumen-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px;}
-  .cred-resumen-item .label{font-size:11px; color:var(--muted); font-weight:600;}
-  .cred-resumen-item .val{font-size:16px; font-weight:800; font-family:var(--mono); color:var(--violet); margin-top:2px;}
-  .cred-tabla-wrap{max-height:220px; overflow-y:auto; margin-top:14px; border:1px solid var(--border); border-radius:8px;}
-  .cred-tabla{width:100%; border-collapse:collapse; font-size:12px;}
-  .cred-tabla th{position:sticky; top:0; background:#F8F8FC; padding:6px 10px; text-align:right; font-size:10.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); border-bottom:1px solid var(--border);}
-  .cred-tabla th:first-child{text-align:left;}
-  .cred-tabla td{padding:7px 10px; text-align:right; border-bottom:1px solid #F5F5F8; font-family:var(--mono);}
-  .cred-tabla td:first-child{text-align:left; font-family:var(--sans); font-weight:600;}
-  .cred-tabla tr.current-row{background:#EFF6FF;}
-  .cred-tabla tr.current-row td{color:var(--violet); font-weight:700;}
-
-  /* ---- Modal overlay: popup grande para Cotización y Nota de Venta ---- */
-  .modal-overlay{
-    display:none; position:fixed; inset:0; background:rgba(28,27,41,.55);
-    backdrop-filter:blur(4px); z-index:200; align-items:flex-start; justify-content:center;
-    padding:20px; overflow-y:auto;
-  }
-  .modal-overlay.open{display:flex;}
-  .modal-box{
-    background:#fff; border-radius:18px; box-shadow:0 24px 64px rgba(0,0,0,.22);
-    width:100%; max-width:860px; margin:auto; display:flex; flex-direction:column;
-  }
-
-  /* ---- Drawer lateral: ficha trabajador RRHH ---- */
-  .usr-drawer-overlay{
-    display:none; position:fixed; inset:0; z-index:300;
-    background:rgba(15,15,25,.40); backdrop-filter:blur(2px);
-  }
-  .usr-drawer-overlay.open{ display:block; }
-  .usr-drawer-panel{
-    position:fixed; top:0; right:0; bottom:0; width:700px; max-width:96vw;
-    background:#fff; box-shadow:-10px 0 48px rgba(0,0,0,.18);
-    display:flex; flex-direction:column; overflow:hidden;
-    transform:translateX(100%); transition:transform .30s cubic-bezier(.4,0,.2,1);
-    border-radius:18px 0 0 18px;
-  }
-  .usr-drawer-overlay.open .usr-drawer-panel{ transform:translateX(0); }
-  .usr-drawer-header{
-    display:flex; align-items:center; gap:12px;
-    padding:20px 24px 16px; border-bottom:1.5px solid var(--border);
-    background:var(--sidebar); flex-shrink:0;
-  }
-  .usr-drawer-header h2{
-    flex:1; font-size:16px; font-weight:800; color:#fff; margin:0;
-  }
-  .usr-drawer-close{
-    width:32px; height:32px; border-radius:50%; border:none;
-    background:rgba(255,255,255,.18); color:#fff; font-size:18px;
-    cursor:pointer; display:flex; align-items:center; justify-content:center;
-    line-height:1; transition:background .15s;
-  }
-  .usr-drawer-close:hover{ background:rgba(255,255,255,.35); }
-  .usr-drawer-body{ flex:1; overflow-y:auto; padding:0; display:flex; flex-direction:column; }
-  #modalEditarUsuario .usr-tabs{ position:sticky; top:0; background:#fff; z-index:10; margin:0; padding:0 24px; }
-  .usr-drawer-footer{
-    display:flex; justify-content:flex-end; gap:10px;
-    padding:14px 24px; border-top:1.5px solid var(--border); flex-shrink:0;
-    background:#FAFAFA;
-  }
-  .modal-header{
-    padding:18px 24px; border-bottom:1px solid var(--border);
-    display:flex; align-items:center; justify-content:space-between; flex-shrink:0;
-    position:sticky; top:0; background:#fff; z-index:1; border-radius:18px 18px 0 0;
-  }
-  .modal-header h2{margin:0; font-size:17px; font-weight:800; letter-spacing:-0.01em;}
-  .modal-close{
-    width:32px; height:32px; border-radius:8px; border:1px solid var(--border);
-    background:#fff; font-size:18px; cursor:pointer; display:flex; align-items:center;
-    justify-content:center; color:var(--muted); flex-shrink:0; line-height:1;
-  }
-  .modal-close:hover{background:#FEE2E2; color:var(--red);}
-
-  /* ---- Modal Boleta SII ---- */
-  #modalBoleta .modal-box{ max-width:520px; }
-  .boleta-header{
-    background:linear-gradient(135deg,#3B5B7A 0%,#3D5A47 100%);
-    color:#fff; border-radius:14px 14px 0 0; padding:20px 24px 16px;
-    display:flex; align-items:flex-start; justify-content:space-between;
-  }
-  .boleta-header-left h3{ margin:0 0 2px; font-size:15px; font-weight:800; letter-spacing:-.01em; }
-  .boleta-header-left p{ margin:0; font-size:11px; opacity:.75; }
-  .boleta-folio{
-    background:rgba(255,255,255,.15); border-radius:8px; padding:6px 12px;
-    text-align:right; font-size:11px; color:rgba(255,255,255,.85);
-  }
-  .boleta-folio strong{ display:block; font-size:17px; font-weight:800; color:#fff; letter-spacing:.02em; }
-  .boleta-meta{
-    display:grid; grid-template-columns:1fr 1fr; gap:0;
-    border-bottom:1px solid var(--border); font-size:12px;
-  }
-  .boleta-meta-item{ padding:10px 16px; }
-  .boleta-meta-item:nth-child(odd){ border-right:1px solid var(--border); }
-  .boleta-meta-label{ color:var(--muted); font-size:10.5px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; margin-bottom:2px; }
-  .boleta-meta-val{ font-weight:700; color:var(--ink); }
-  .boleta-items{ padding:12px 0; border-bottom:1px solid var(--border); margin:0 0 0 0; }
-  .boleta-items-head{
-    display:grid; grid-template-columns:1fr 48px 80px 80px;
-    padding:6px 16px; background:#F8F9FA; font-size:10.5px; font-weight:700;
-    color:var(--muted); text-transform:uppercase; letter-spacing:.05em;
-  }
-  .boleta-item-row{
-    display:grid; grid-template-columns:1fr 48px 80px 80px;
-    padding:8px 16px; border-bottom:1px solid #F3F4F6; font-size:12.5px;
-  }
-  .boleta-item-row:last-child{ border-bottom:none; }
-  .boleta-item-name{ font-weight:600; color:var(--ink); }
-  .boleta-item-sku{ font-size:10.5px; color:var(--muted); }
-  .boleta-item-qty{ color:var(--muted); font-weight:600; text-align:center; }
-  .boleta-item-precio,.boleta-item-sub{ text-align:right; font-weight:600; }
-  .boleta-item-sub{ color:var(--ink); }
-  .boleta-totales{ padding:12px 16px; border-bottom:1px solid var(--border); }
-  .boleta-total-row{ display:flex; justify-content:space-between; font-size:12.5px; padding:3px 0; }
-  .boleta-total-row.final{
-    font-size:15px; font-weight:800; color:var(--ink); padding-top:10px;
-    margin-top:6px; border-top:2px solid var(--ink);
-  }
-  .boleta-status-bar{
-    padding:10px 16px; display:flex; align-items:center; justify-content:space-between;
-    background:#F8F9FA; font-size:12px;
-  }
-  .boleta-anulada-banner{
-    background:#FEE2E2; color:#B91C1C; text-align:center;
-    padding:8px; font-size:12px; font-weight:700; letter-spacing:.03em;
-  }
-  .btn-boleta-reimp{
-    padding:9px 18px; border-radius:10px; border:1.5px solid var(--border);
-    background:#fff; font-size:13px; font-weight:700; cursor:pointer; display:flex;
-    align-items:center; gap:6px; transition:.15s;
-  }
-  .btn-boleta-reimp:hover{ background:#F0F7FF; border-color:#3B5B7A; color:#3B5B7A; }
-  .btn-boleta-anul{
-    padding:9px 18px; border-radius:10px; border:1.5px solid #FCA5A5;
-    background:#fff; font-size:13px; font-weight:700; color:#DC2626; cursor:pointer;
-    display:flex; align-items:center; gap:6px; transition:.15s;
-  }
-  .btn-boleta-anul:hover{ background:#FEE2E2; }
-  .btn-boleta-anul:disabled{ opacity:.4; cursor:not-allowed; }
-
-
-  /* ---- Configuración Alertas ---- */
-  .alerta-card{
-    background:#fff; border:1.5px solid var(--border); border-radius:14px;
-    padding:16px 20px; display:flex; align-items:flex-start; gap:16px;
-    margin-bottom:12px; transition:.15s;
-  }
-  .alerta-card:hover{ border-color:#3B5B7A; }
-  .alerta-card.inactiva{ opacity:.5; }
-  .alerta-icon{ font-size:22px; flex-shrink:0; margin-top:2px; }
-  .alerta-body{ flex:1; }
-  .alerta-nombre{ font-size:14px; font-weight:700; color:var(--ink); margin-bottom:2px; }
-  .alerta-desc{ font-size:12px; color:var(--muted); margin-bottom:8px; }
-  .alerta-dia-row{ display:flex; align-items:center; gap:8px; }
-  .alerta-dia-row label{ font-size:11.5px; font-weight:600; color:var(--muted); }
-  .alerta-dia-input{
-    width:60px; padding:6px 10px; border:1.5px solid var(--border); border-radius:8px;
-    font-size:14px; font-weight:700; font-family:var(--mono); text-align:center;
-  }
-  .alerta-dia-input:focus{ border-color:#3B5B7A; outline:none; }
-  .alerta-freq-badge{
-    display:inline-block; padding:2px 9px; border-radius:20px; font-size:11px; font-weight:700;
-    background:#EFF6FF; color:#3B5B7A; margin-left:8px;
-  }
-  .alerta-toggle{ flex-shrink:0; }
-  .alerta-toggle input[type=checkbox]{ width:36px; height:20px; cursor:pointer; accent-color:#3B5B7A; }
-  .alerta-custom-header{
-    display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;
-  }
-  .btn-add-alerta{
-    padding:8px 16px; border-radius:10px; border:1.5px solid #3B5B7A;
-    background:#EFF6FF; color:#3B5B7A; font-size:12.5px; font-weight:700; cursor:pointer;
-    display:flex; align-items:center; gap:6px; transition:.15s;
-  }
-  .btn-add-alerta:hover{ background:#3B5B7A; color:#fff; }
-  /* Mini form nueva alerta */
-  .alerta-form{
-    background:#F8FAFC; border:1.5px dashed var(--border); border-radius:14px;
-    padding:16px 20px; margin-bottom:12px; display:none;
-  }
-  .alerta-form.open{ display:block; }
-  .alerta-form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
-  .alerta-form .fg label{ font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; display:block; margin-bottom:4px; }
-  .alerta-form .fg input,
-  .alerta-form .fg select{ width:100%; padding:8px 11px; border:1.5px solid var(--border); border-radius:8px; font-size:13px; box-sizing:border-box; }
-  .alerta-form .fg input:focus,
-  .alerta-form .fg select:focus{ border-color:#3B5B7A; outline:none; }
-  .alerta-form-btns{ display:flex; gap:8px; justify-content:flex-end; }
-
-
-
-
-  /* ── Calendario RRHH ───────────────────────────────────────────────────── */
-  .rrhh-cal-wrap{ background:#fff; border:1.5px solid var(--border); border-radius:14px; padding:16px 20px; margin-bottom:20px; }
-  .rrhh-cal-nav{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
-  .rrhh-cal-nav button{ background:none; border:1.5px solid var(--border); border-radius:8px; padding:5px 12px; cursor:pointer; font-size:14px; }
-  .rrhh-cal-nav button:hover{ background:#F3F4F6; }
-  .rrhh-cal-title{ font-size:15px; font-weight:800; color:var(--ink); }
-  .rrhh-cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
-  .rrhh-cal-dow{ font-size:10.5px; font-weight:700; color:var(--muted); text-align:center; padding:4px 0; text-transform:uppercase; letter-spacing:.04em; }
-  .rrhh-cal-day{ position:relative; border-radius:9px; padding:6px 4px 4px; min-height:56px; cursor:default; border:1.5px solid transparent; transition:.12s; }
-  .rrhh-cal-day:hover{ border-color:#3D5A47; }
-  .rrhh-cal-day.empty{ background:none; cursor:default; pointer-events:none; }
-  .rrhh-cal-day.hoy{ border-color:#3D5A47; background:#F0F7F2; box-shadow:0 0 0 2.5px #3D5A47; }
-  .rrhh-cal-day.hoy .rrhh-day-num{ color:#3D5A47; font-weight:900; }
-  .rrhh-cal-day.selected-dia{ box-shadow:0 0 0 2.5px #1D4ED8; border-color:#1D4ED8; }
-  #rrhh-dia-panel{ margin-bottom:18px; }
-  .rrhh-cal-day.cerrado{ background:#FEF2F2; }
-  .rrhh-cal-day.cerrado .rrhh-day-num{ color:#DC2626; }
-  .rrhh-cal-day.domingo .rrhh-day-num{ color:#9CA3AF; }
-  .rrhh-day-num{ font-size:13px; font-weight:700; color:var(--ink); display:block; text-align:center; margin-bottom:3px; }
-  .rrhh-day-dot-wrap{ display:flex; flex-wrap:wrap; gap:2px; justify-content:center; }
-  .rrhh-day-dot{ width:7px; height:7px; border-radius:50%; flex-shrink:0; }
-  .rrhh-cal-day.cerrado-label::after{ content:'CERRADO'; font-size:7px; font-weight:800; color:#DC2626; display:block; text-align:center; letter-spacing:.04em; margin-top:1px; }
-  /* Tooltip */
-  .rrhh-cal-tooltip{ position:fixed; z-index:9999; background:#1F2937; color:#fff; border-radius:10px; padding:10px 14px; font-size:12px; pointer-events:none; display:none; max-width:220px; box-shadow:0 8px 24px rgba(0,0,0,.2); line-height:1.5; }
-  .rrhh-cal-legend{ display:flex; gap:14px; margin-top:10px; flex-wrap:wrap; }
-  .rrhh-cal-legend-item{ display:flex; align-items:center; gap:5px; font-size:11px; color:var(--muted); }
-
-  /* ── Inventario General Accordion ──────────────────────────────────────── */
-  #invGeneralAccordion{ margin-bottom:14px; }
-  #invGeneralToggle{
-    width:100%; display:flex; align-items:center; gap:10px;
-    padding:10px 16px; border-radius:12px;
-    background:#F9FAFB; border:1.5px solid var(--border);
-    cursor:pointer; text-align:left;
-    transition: background .15s, border-color .15s;
-    font-family: var(--sans);
-  }
-  #invGeneralToggle:hover{ background:#F3F4F6; border-color:#9CA3AF; }
-  #invGeneralToggle[aria-expanded="true"]{
-    border-radius:12px 12px 0 0;
-    background:#fff; border-color:#D1D5DB;
-    border-bottom-color:transparent;
-  }
-  #invGeneralBody{
-    border:1.5px solid #D1D5DB; border-top:none;
-    border-radius:0 0 12px 12px;
-    padding:16px 20px 20px;
-    background:#fff;
-  }
-
-  /* ── Ingresar Mercadería ───────────────────────────────────────────── */
-  #modalIngMerc .modal-box{ max-width:900px; }
-  .im-header-grid{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:20px; }
-  .im-fg label{ font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; display:block; margin-bottom:4px; }
-  .im-fg input,.im-fg select{ width:100%; padding:9px 12px; border:1.5px solid var(--border); border-radius:9px; font-size:13px; box-sizing:border-box; }
-  .im-fg input:focus,.im-fg select:focus{ border-color:#3D5A47; outline:none; }
-  .im-table{ width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:12px; }
-  .im-table th{ padding:8px 10px; background:#F8F9FA; font-size:10.5px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; text-align:left; border-bottom:1px solid var(--border); white-space:nowrap; }
-  .im-table td{ padding:7px 8px; border-bottom:1px solid #F3F4F6; vertical-align:middle; }
-  .im-table tr:hover td{ background:#FAFAFA; }
-  .im-sku-wrap{ position:relative; }
-  .im-sku-input{ width:160px; padding:6px 9px; border:1.5px solid var(--border); border-radius:8px; font-size:12px; font-family:var(--mono); }
-  .im-sku-input:focus{ border-color:#3D5A47; outline:none; }
-  .im-sku-drop{ position:absolute; top:110%; left:0; z-index:50; background:#fff; border:1.5px solid var(--border); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.12); min-width:320px; max-height:180px; overflow-y:auto; display:none; }
-  .im-sku-drop.open{ display:block; }
-  .im-sku-opt{ padding:8px 12px; cursor:pointer; font-size:12px; }
-  .im-sku-opt:hover{ background:#F0F7F2; }
-  .im-sku-opt .opt-sku{ font-family:var(--mono); color:var(--muted); font-size:11px; }
-  .im-num{ width:72px; padding:6px 8px; border:1.5px solid var(--border); border-radius:8px; font-size:13px; font-weight:700; text-align:center; font-family:var(--mono); }
-  .im-num:focus{ border-color:#3D5A47; outline:none; }
-  .im-diff{ font-weight:800; font-size:12px; white-space:nowrap; }
-  .im-diff.ok{ color:#16A34A; }
-  .im-diff.falta{ color:#DC2626; }
-  .im-diff.exceso{ color:#D97706; }
-  .im-cost-prev{ font-size:11px; color:#3D5A47; font-weight:700; white-space:nowrap; }
-  .im-tipo-sel{ padding:5px 8px; border:1.5px solid var(--border); border-radius:8px; font-size:12px; }
-  .im-tipo-sel:focus{ border-color:#3D5A47; outline:none; }
-  .im-del-btn{ background:none; border:none; color:#EF4444; font-size:16px; cursor:pointer; padding:0 4px; }
-  .im-add-btn{ background:none; border:1.5px dashed var(--border); border-radius:9px; padding:8px 16px; font-size:12.5px; font-weight:700; color:#3D5A47; cursor:pointer; width:100%; margin-bottom:4px; }
-  .im-add-btn:hover{ background:#F0F7F2; }
-  /* Resolución discrepancias */
-  .im-disc-card{ border-radius:12px; padding:14px 16px; margin-bottom:10px; }
-  .im-disc-card.falta{ background:#FEF2F2; border:1px solid #FCA5A5; }
-  .im-disc-card.exceso{ background:#FFFBEB; border:1px solid #FDE68A; }
-  .im-disc-title{ font-size:13px; font-weight:700; margin-bottom:4px; }
-  .im-disc-sub{ font-size:11.5px; color:var(--muted); margin-bottom:10px; }
-  .im-disc-opts{ display:flex; flex-direction:column; gap:6px; }
-  .im-disc-opt{ padding:9px 13px; border-radius:9px; border:1.5px solid var(--border); background:#fff; font-size:12.5px; font-weight:600; cursor:pointer; text-align:left; transition:.15s; }
-  .im-disc-opt:hover{ border-color:#3D5A47; background:#F0F7F2; }
-  .im-disc-opt.selected{ border-color:#3D5A47; background:#E8F5ED; }
-  .im-paso{ display:none; }
-  .im-paso.active{ display:block; }
-
-  /* ---- Modal Devolución ---- */
-  #modalDevolucion .modal-box{ max-width:500px; }
-  .dev-step{ display:none; }
-  .dev-step.active{ display:block; }
-  .dev-question{ font-size:14px; font-weight:700; color:var(--ink); margin-bottom:16px; line-height:1.4; }
-  .dev-opts{ display:flex; flex-direction:column; gap:10px; }
-  .dev-opt{
-    padding:14px 18px; border-radius:12px; border:2px solid var(--border);
-    background:#fff; font-size:13px; font-weight:700; color:var(--ink);
-    cursor:pointer; text-align:left; transition:.15s; display:flex; align-items:flex-start; gap:12px;
-  }
-  .dev-opt:hover{ border-color:#3B5B7A; background:#F0F7FF; }
-  .dev-opt .dev-opt-icon{ font-size:20px; flex-shrink:0; }
-  .dev-opt .dev-opt-sub{ font-size:11.5px; font-weight:500; color:var(--muted); margin-top:2px; }
-  .dev-alert{
-    border-radius:12px; padding:14px 16px; margin-bottom:16px;
-    font-size:12.5px; line-height:1.55;
-  }
-  .dev-alert.warn{ background:#FEF9C3; border:1px solid #FDE047; color:#713F12; }
-  .dev-alert.red{ background:#FEE2E2; border:1px solid #FCA5A5; color:#7F1D1D; }
-  .dev-alert.blue{ background:#EFF6FF; border:1px solid #BFDBFE; color:#1E3A5F; }
-  .dev-form-row{ margin-bottom:12px; }
-  .dev-form-row label{ display:block; font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:5px; }
-  .dev-form-row input{ width:100%; padding:9px 12px; border:1.5px solid var(--border); border-radius:9px; font-size:13px; box-sizing:border-box; }
-  .dev-form-row input:focus{ border-color:#3B5B7A; outline:none; }
-  .dev-back{ background:none; border:none; color:var(--muted); font-size:12px; font-weight:600; cursor:pointer; padding:0; margin-bottom:14px; }
-  .dev-back:hover{ color:var(--ink); }
-  /* Sub-asiento en diario */
-  .diario-subasiento td{
-    background:#F8FBF5 !important; font-size:11.5px; color:#3D5A47;
-    border-left:3px solid #3D5A47; padding-top:5px !important; padding-bottom:5px !important;
-  }
-
-  /* eye btn en diario */
-  .btn-eye{
-    width:28px; height:28px; border-radius:7px; border:1.5px solid var(--border);
-    background:#fff; font-size:14px; cursor:pointer; display:inline-flex;
-    align-items:center; justify-content:center; transition:.15s; margin-right:4px;
-    vertical-align:middle;
-  }
-  .btn-eye:hover{ background:#EFF6FF; border-color:#3B5B7A; }
-
-  .modal-body{padding:24px;}
-  .modal-footer{
-    padding:16px 24px; border-top:1px solid var(--border); background:#FAFAFB;
-    display:flex; justify-content:flex-end; gap:12px; border-radius:0 0 18px 18px;
-    position:sticky; bottom:0;
-  }
-  .cot-section{margin-bottom:24px;}
-  .cot-section-title{
-    font-size:13px; font-weight:800; color:var(--ink); margin-bottom:12px;
-    display:flex; align-items:center; gap:7px; padding-bottom:8px; border-bottom:1px solid var(--border);
-  }
-  .cot-company-header{
-    display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:14px;
-    padding:16px 20px; background:#F8F8FC; border:1px solid var(--border); border-radius:12px; margin-bottom:20px;
-  }
-  .cot-company-name{font-size:17px; font-weight:800; color:var(--ink); margin:0 0 2px 0;}
-  .cot-company-meta{font-size:11.5px; color:var(--muted); line-height:1.7; margin-top:4px;}
-  .cot-badge-doc{
-    text-align:center; padding:10px 20px; border:2px solid var(--violet);
-    border-radius:10px; color:var(--violet); font-size:10.5px; font-weight:800; letter-spacing:.05em;
-    min-width:160px;
-  }
-  .cot-badge-doc .cot-num{font-size:19px; margin-top:4px; font-family:var(--mono);}
-  .cot-bank-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
-  .cot-bank-card{background:#F8FAFC; border:1px solid var(--border); border-radius:10px; padding:12px 16px;}
-  .cot-bank-card h4{margin:0 0 6px 0; font-size:12.5px; color:var(--violet); font-weight:700;}
-  .cot-bank-card p{margin:0; font-size:12px; color:var(--muted); line-height:1.7;}
-  .cot-field{margin-bottom:12px;}
-  .cot-field label{font-size:11.5px; font-weight:600; color:var(--muted); margin-bottom:4px; display:block;}
-  .cot-field input,.cot-field select,.cot-field textarea{
-    width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:8px;
-    font-size:13px; font-family:var(--sans); background:#fcfcfd; color:var(--ink); box-sizing:border-box;
-  }
-  .cot-field input:focus,.cot-field select:focus,.cot-field textarea:focus{
-    outline:none; border-color:var(--violet); box-shadow:0 0 0 3px rgba(59,91,122,.08);
-  }
-  .cot-client-grid{display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;}
-  .cot-client-grid2{display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-top:-4px;}
-  .cot-products-row{display:flex; gap:10px; align-items:flex-end;}
-  .cot-products-row .cot-field{flex:1; margin-bottom:0;}
-  .cot-add-btn{
-    padding:10px 16px; background:var(--green); color:#fff; border:none;
-    border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer; white-space:nowrap; height:38px;
-  }
-  .cot-add-btn:hover{background:#166534;}
-  .cot-product-table{width:100%; border-collapse:collapse; margin-top:12px; font-size:12.5px;}
-  .cot-product-table th{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.04em; padding:6px 10px; border-bottom:1px solid var(--border); text-align:left;}
-  .cot-product-table td{padding:9px 10px; border-bottom:1px solid #F0F0F4;}
-  .cot-product-empty{text-align:center; color:var(--muted); padding:20px; font-size:13px;}
-  .cot-descuento-row{display:grid; grid-template-columns:1fr auto auto auto; gap:10px; align-items:flex-end;}
-  .cot-descuento-row .cot-field{margin-bottom:0;}
-  .cot-resumen{background:#F8F8FC; border:1px solid var(--border); border-radius:12px; padding:16px 20px;}
-  .cot-resumen-row{display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid #EBEBF0; font-size:13px;}
-  .cot-resumen-row:last-child{border-bottom:none; font-weight:800; font-size:15px; padding-top:10px; color:var(--ink);}
-  .cot-resumen-row .amt{font-family:var(--mono); font-weight:700;}
-  .cot-vencimiento-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
-  .cot-vencimiento-row input[type=number]{
-    width:80px; padding:9px 10px; border:1px solid var(--border);
-    border-radius:8px; font-size:13px; font-family:var(--mono); text-align:center;
-  }
-  .cot-vencimiento-row select{
-    padding:9px 12px; border:1px solid var(--border); border-radius:8px; font-size:13px;
-  }
-
-  /* ---- Glass genérico reutilizable para el resto del módulo KPI's (KBO, OKR, chart, ranking) ---- */
-  .glass-card{
-    background:rgba(255,255,255,0.68); backdrop-filter:blur(18px) saturate(110%); -webkit-backdrop-filter:blur(18px) saturate(110%);
-    border:1px solid rgba(255,255,255,0.75); box-shadow:0 10px 28px rgba(31,41,55,.12); border-radius:16px;
-  }
-  .glass-panel{border-radius:20px; padding:18px;}
-  .glass-panel-violet{background:linear-gradient(135deg,#F5F9FF 0%,#F4F6FC 100%);}
-  .glass-panel-blue{background:linear-gradient(135deg,#F8FAFC 0%,#F7FAFD 100%);}
-  .glass-panel-teal{background:linear-gradient(135deg,#F1FAF6 0%,#F0FAFB 100%);}
-  .glass-panel-green{background:linear-gradient(135deg,#F8FBF9 0%,#F7FAF8 100%);}
-  .glass-panel-orange{background:linear-gradient(135deg,#FCFAF6 0%,#FBF9F5 100%);}
-  .glass-panel-neutral{background:linear-gradient(135deg,#F6F7F9 0%,#F5F6F8 100%);}
-
-
-  /* ---- Diario Contable ---- */
-  .mes-divider td{
-    background:#E7E9F0; color:var(--ink); font-weight:800; font-size:11.5px; text-transform:uppercase;
-    letter-spacing:.04em; padding:9px 24px; border-bottom:1px solid var(--border);
-  }
-  #diarioContableBody tr.gasto-row:hover{background:#FAFAFB;}
-  .estado-badge{font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:20px; display:inline-flex; align-items:center; gap:4px;}
-  .estado-badge.aprobado{background:var(--green-soft); color:var(--green);}
-  .estado-badge.pendiente{background:var(--amber-soft); color:var(--amber);}
-
-  .accion-wrap{position:relative; display:inline-block;}
-  .btn-kebab{
-    width:30px; height:30px; border-radius:8px; border:1px solid var(--border); background:#fff; color:var(--muted);
-    cursor:pointer; font-size:15px; font-weight:800; line-height:1;
-  }
-  .btn-kebab:hover{background:#F0F0F4;}
-  .accion-menu{
-    display:none; position:absolute; right:0; top:36px; z-index:20; background:#fff; border:1px solid var(--border);
-    border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.12); min-width:200px; padding:6px; text-align:left;
-  }
-  .accion-menu.open{display:block;}
-  .accion-item{
-    display:flex; align-items:center; gap:8px; padding:9px 10px; border-radius:7px; font-size:12.5px; font-weight:600;
-    color:var(--ink); cursor:pointer; white-space:nowrap;
-  }
-  .accion-item:hover{background:#F0F0F4;}
-  .accion-item.disabled{color:#C7C7D1; cursor:not-allowed;}
-  .accion-item.disabled:hover{background:none;}
-  .accion-item .admin-tag{margin-left:auto; font-size:9px; font-weight:700; color:var(--muted); text-transform:uppercase;}
-  .accion-item.danger{color:var(--red);}
-
-  /* ===================== POS DE VENTA ===================== */
-  .pos-section{margin-top:22px;}
-  .pos-eyebrow{font-size:10.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:12px;}
-  .pos-search-wrap{position:relative; margin-bottom:12px;}
-  .pos-search-wrap input{
-    width:100%; padding:12px 16px 12px 44px; border:2px solid var(--border); border-radius:12px;
-    font-size:14px; background:#fff; outline:none; box-sizing:border-box;
-    transition: border-color .15s;
-  }
-  .pos-search-wrap input:focus{border-color:var(--violet);}
-  .pos-search-icon{position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:17px; pointer-events:none;}
-  .pos-results{
-    display:none; position:absolute; top:calc(100% + 4px); left:0; right:0; z-index:50;
-    background:#fff; border:1.5px solid var(--border); border-radius:12px;
-    box-shadow:0 8px 28px rgba(0,0,0,.12); max-height:280px; overflow-y:auto;
-  }
-  .pos-results.open{display:block;}
-  .pos-result-item{
-    display:flex; align-items:center; gap:12px; padding:10px 14px; cursor:pointer;
-    border-bottom:1px solid #F3F4F6; transition:background .1s;
-  }
-  .pos-result-item:last-child{border-bottom:none;}
-  .pos-result-item:hover{background:#F0F7FF;}
-  .pos-result-nombre{font-size:13px; font-weight:600; color:var(--ink); flex:1;}
-  .pos-result-meta{font-size:11.5px; color:var(--muted);}
-  .pos-result-precio{font-size:13px; font-weight:700; color:var(--green); margin-left:auto; white-space:nowrap;}
-  .pos-result-stock-0{color:var(--red);}
-
-  .pos-cart{background:#fff; border:1.5px solid var(--border); border-radius:14px; overflow:hidden;}
-  .pos-cart-empty{
-    text-align:center; padding:32px 20px; color:var(--muted); font-size:13px;
-  }
-  .pos-cart-empty .ec-icon{font-size:36px; margin-bottom:8px;}
-  .pos-cart-items{}
-  .pos-cart-item{
-    display:grid; grid-template-columns:1fr auto auto auto; gap:8px; align-items:center;
-    padding:10px 16px; border-bottom:1px solid #F3F4F6;
-  }
-  .pos-ci-name{font-size:13px; font-weight:600; color:var(--ink);}
-  .pos-ci-meta{font-size:11px; color:var(--muted);}
-  .pos-ci-qty{display:flex; align-items:center; gap:6px;}
-  .pos-qty-btn{
-    width:24px; height:24px; border-radius:6px; border:1px solid var(--border);
-    background:#F9F9FB; font-size:14px; font-weight:700; cursor:pointer; line-height:1;
-    display:flex; align-items:center; justify-content:center;
-  }
-  .pos-qty-btn:hover{background:#EFF6FF; border-color:var(--violet);}
-  .pos-qty-num{font-size:13px; font-weight:700; min-width:18px; text-align:center;}
-  .pos-ci-precio{font-size:13px; font-weight:700; color:var(--ink); white-space:nowrap;}
-  .pos-ci-del{background:none; border:none; color:#D1D5DB; cursor:pointer; font-size:16px; padding:2px 4px;}
-  .pos-ci-del:hover{color:var(--red);}
-
-  .pos-cart-footer{padding:14px 16px; border-top:1px solid #F3F4F6;}
-  .pos-desc-chip{
-    display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:8px;
-    border:1.5px dashed #D1D5DB; background:#FAFAFA; font-size:12.5px; font-weight:600;
-    color:var(--muted); cursor:pointer; margin-bottom:12px; transition: all .15s;
-  }
-  .pos-desc-chip:hover{border-color:var(--violet); color:var(--violet); background:#F0F7FF;}
-  .pos-desc-chip.active{border-style:solid; border-color:var(--green); color:var(--green); background:#F0FDF4;}
-  .pos-desc-chip.disabled{opacity:.4; cursor:not-allowed;}
-  .pos-desc-applied{
-    display:flex; align-items:center; justify-content:space-between; padding:7px 12px;
-    background:#F0FDF4; border:1px solid #BBF7D0; border-radius:8px; margin-bottom:12px;
-  }
-  .pos-desc-applied span{font-size:12.5px; font-weight:600; color:var(--green);}
-  .pos-desc-applied button{background:none; border:none; color:#9CA3AF; cursor:pointer; font-size:14px; padding:0 2px;}
-  .pos-desc-applied button:hover{color:var(--red);}
-
-  .pos-totals{margin-bottom:14px;}
-  .pos-total-row{display:flex; justify-content:space-between; align-items:center; padding:3px 0;}
-  .pos-total-row .label{font-size:12.5px; color:var(--muted);}
-  .pos-total-row .val{font-size:12.5px; font-weight:600; color:var(--ink);}
-  .pos-total-row.grand{border-top:1.5px solid var(--border); margin-top:8px; padding-top:10px;}
-  .pos-total-row.grand .label{font-size:15px; font-weight:700; color:var(--ink);}
-  .pos-total-row.grand .val{font-size:18px; font-weight:800; color:var(--ink);}
-  .pos-total-row.discount .val{color:var(--green);}
-
-  .pos-actions{display:flex; gap:10px; align-items:center;}
-  .pos-pago-select{
-    padding:10px 14px; border:1.5px solid var(--border); border-radius:10px;
-    font-size:13px; font-weight:600; background:#fff; cursor:pointer; outline:none;
-  }
-  .pos-btn-vender{
-    flex:1; padding:11px 20px; background:var(--green); color:#fff; border:none;
-    border-radius:10px; font-size:14px; font-weight:700; cursor:pointer; transition: opacity .15s;
-  }
-  .pos-btn-vender:disabled{opacity:.4; cursor:not-allowed;}
-  .pos-btn-vender:not(:disabled):hover{opacity:.88;}
-
-  /* ===================== DIARIO DE VENTAS ===================== */
-  .diario-sep{display:flex; align-items:center; gap:12px; margin:28px 0 22px; color:var(--muted);}
-  .diario-sep::before,.diario-sep::after{content:''; flex:1; height:1px; background:var(--border);}
-  .diario-sep span{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; white-space:nowrap;}
-
-  .diario-search-wrap{position:relative; margin-bottom:16px;}
-  .diario-search-wrap input{
-    width:100%; padding:11px 16px 11px 44px; border:1.5px solid var(--border); border-radius:11px;
-    font-size:13.5px; background:#fff; outline:none; box-sizing:border-box;
-  }
-  .diario-search-wrap input:focus{border-color:var(--violet);}
-  .diario-search-icon{position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:16px; pointer-events:none;}
-
-  .diario-mes-bar{
-    background:var(--ink); color:#fff; padding:7px 14px; border-radius:8px;
-    font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.07em;
-    margin:18px 0 10px; display:flex; align-items:center; gap:8px;
-  }
-  .diario-dia-bar{
-    display:flex; align-items:center; gap:10px; margin:14px 0 6px;
-  }
-  .diario-dia-bar::after{content:''; flex:1; height:1px; background:var(--border);}
-  .diario-dia-label{
-    font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase;
-    letter-spacing:.06em; white-space:nowrap; background:#fff; padding-right:4px;
-  }
-  /* ORIGEN chip — formato compacto monoespaciado PUREN C1V2 */
-  .origen-chip{
-    display:inline-block;
-    font-family:'SF Mono','Fira Mono','Consolas',monospace;
-    font-size:10.5px; font-weight:600; letter-spacing:.03em;
-    background:#F3F4F6; color:#6B7280;
-    border:1px solid #D1D5DB;
-    padding:2px 7px; border-radius:6px;
-    white-space:nowrap;
-  }
-  /* ── Brújula compacta ── */
-  #cajaBrujulaBody .section-title{ font-size:11.5px; margin:5px 0 4px; }
-  #cajaBrujulaBody .stats-header{ font-size:11.5px; margin:4px 0 6px; }
-  #cajaBrujulaBody .stats-grid{ gap:8px; margin-top:4px; }
-  #cajaBrujulaBody .mini-stat{ padding:8px 10px; margin-bottom:6px; border-radius:10px; gap:8px; }
-  #cajaBrujulaBody .mini-stat .val{ font-size:13px; margin-top:1px; }
-  #cajaBrujulaBody .mini-stat .label{ font-size:11px; }
-  #cajaBrujulaBody .mini-stat .ic{ width:24px; height:24px; font-size:11px; border-radius:7px; }
-  #cajaBrujulaBody .gauge-card{ padding:8px 12px 8px; border-radius:10px; }
-  #cajaBrujulaBody .gauge-card .gtitle{ font-size:11px; margin-bottom:2px; }
-  #cajaBrujulaBody .gauge-num{ font-size:17px; margin-top:1px; }
-  #cajaBrujulaBody .gauge-pct{ font-size:10.5px; margin-top:0; }
-  /* ── Canal dropdown custom ── */
-  .canal-opt{
-    padding:10px 16px; font-size:13px; font-weight:600; cursor:pointer;
-    text-align:center; color:var(--ink); transition:background .1s;
-    border-bottom:1px solid var(--border);
-  }
-  .canal-opt:last-child{ border-bottom:none; }
-  .canal-opt:hover{ background:#F0F7FF; color:var(--violet); }
-  .canal-opt.active{ background:var(--violet-soft); color:var(--violet); }
-  /* ── Fullscreen button ── */
-  .btn-fullscreen{
-    width:32px; height:32px; border-radius:8px; border:1.5px solid var(--border);
-    background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center;
-    font-size:15px; color:var(--muted); transition:background .15s, color .15s;
-    flex-shrink:0;
-  }
-  .btn-fullscreen:hover{ background:#F3F4F6; color:var(--ink); }
-  /* ══ ACORDEÓN BRÚJULA ══ */
-  #cajaBrujulaAccordion{
-    margin-bottom: 14px;
-  }
-  #cajaBrujulaToggle{
-    width:100%; display:flex; align-items:center; gap:10px;
-    padding:10px 16px; border-radius:12px;
-    background:#F9FAFB; border:1.5px solid var(--border);
-    cursor:pointer; text-align:left;
-    transition: background .15s, border-color .15s;
-  }
-  #cajaBrujulaToggle:hover{
-    background:#F3F4F6; border-color:#9CA3AF;
-  }
-  #cajaBrujulaToggle[aria-expanded="true"]{
-    border-radius:12px 12px 0 0;
-    background:#fff; border-color:#D1D5DB;
-    border-bottom-color:transparent;
-  }
-  #cajaBrujulaBody{
-    border:1.5px solid #D1D5DB; border-top:none;
-    border-radius:0 0 12px 12px;
-    padding:0 16px;
-    background:#fff;
-  }
-
-  /* ---- Pantalla Sin Permisos ---- */
-  #view-sin-permisos{
-    display:none; position:absolute; inset:0; z-index:10;
-    background:var(--bg); align-items:center; justify-content:center;
-  }
-  /* Chip "Solo lectura" en topbar */
-  .topbar-readonly-chip{
-    display:inline-flex; align-items:center; gap:5px;
-    padding:3px 10px; border-radius:20px;
-    background:#FEF3C7; color:#B45309;
-    font-size:11px; font-weight:800; letter-spacing:.03em;
-    border:1px solid #FCD34D;
-  }
-  /* Nav items sin acceso — ocultos (display:none aplicado via JS) */
-
-  /* ---- Notificaciones: badge en sidebar ---- */
-  .nav-item{ position:relative; }
-  .notif-badge{
-    position:absolute; top:4px; right:6px;
-    min-width:18px; height:18px; padding:0 4px;
-    background:#EAB308; color:#fff;
-    font-size:10px; font-weight:800; border-radius:9px;
-    display:flex; align-items:center; justify-content:center;
-    line-height:1; box-shadow:0 1px 4px rgba(0,0,0,.18);
-    pointer-events:none;
-  }
-  /* Badge global header */
-  #globalNotifBadge{
-    display:inline-flex; align-items:center; justify-content:center;
-    min-width:18px; height:18px; padding:0 5px;
-    background:#EAB308; color:#fff;
-    font-size:10px; font-weight:800; border-radius:9px;
-    margin-left:6px; vertical-align:middle;
-    box-shadow:0 1px 4px rgba(0,0,0,.18);
-  }
-  #globalNotifBadge:empty{ display:none; }
-  /* ---- Modal Notificaciones ---- */
-  #modalNotificaciones{
-    display:none; position:fixed; inset:0; z-index:9000;
-    background:rgba(0,0,0,.35); align-items:center; justify-content:flex-end;
-  }
-  #modalNotifInner{
-    width:420px; max-width:96vw; height:100vh;
-    background:#fff; box-shadow:-4px 0 24px rgba(0,0,0,.15);
-    display:flex; flex-direction:column; overflow:hidden;
-  }
-  #modalNotifHeader{
-    display:flex; align-items:center; justify-content:space-between;
-    padding:20px 22px 16px; border-bottom:1.5px solid var(--border);
-  }
-  #notifContent{ flex:1; overflow-y:auto; padding:16px 18px; }
-  .diario-table{width:100%; border-collapse:collapse; margin-bottom:8px;}
-  .diario-table th{
-    font-size:10.5px; font-weight:700; color:var(--muted); text-transform:uppercase;
-    letter-spacing:.06em; padding:7px 10px; text-align:left; border-bottom:1.5px solid var(--border);
-  }
-  .diario-table td{
-    font-size:12.5px; padding:10px 10px; border-bottom:1px solid #F3F4F6; vertical-align:middle;
-    color:var(--ink);
-  }
-  .diario-table tr:hover td{background:#FAFAFA;}
-  /* Fila con solicitud pendiente de aprobación */
-  .diario-row-pendiente td{
-    background:#FFFBEB !important;
-    border-left: none;
-  }
-  .diario-row-pendiente td:first-child{
-    border-left: 3px solid #F59E0B;
-  }
-  /* Highlight animado al hacer scroll via irASolicitud() */
-  @keyframes sol-pulse {
-    0%,100%{ box-shadow: inset 0 0 0 2px #F59E0B; background:#FEF3C7; }
-    50%     { box-shadow: inset 0 0 0 3px #D97706; background:#FDE68A; }
-  }
-  .sol-highlight td{ animation: sol-pulse .7s ease 3; }
-  .diario-pago-badge{
-    display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:20px;
-    font-size:11px; font-weight:700;
-  }
-  .diario-pago-badge.efectivo{background:#FEF9C3; color:#854D0E;}
-  .diario-pago-badge.debito{background:#DBEAFE; color:#1D4ED8;}
-  .diario-pago-badge.credito{background:#EFF6FF; color:#2D4A66;}
-  .diario-estado-badge{
-    display:inline-block; padding:2px 8px; border-radius:20px; font-size:11px; font-weight:700;
-  }
-  .diario-estado-badge.pagado{background:#DCFCE7; color:#15803D;}
-  .diario-estado-badge.anulado{background:#FEE2E2; color:#B91C1C;}
-  .diario-prod-list{font-size:12px; color:var(--ink); font-weight:500;}
-  .diario-prod-meta{font-size:11px; color:var(--muted);}
-
-  /* modal descuento manual */
-  .desc-tipo-tabs{display:flex; gap:8px; margin-bottom:18px;}
-  .desc-tipo-tab{
-    flex:1; padding:9px 0; border-radius:9px; border:1.5px solid var(--border);
-    background:#fff; font-size:13px; font-weight:600; cursor:pointer; text-align:center; transition:all .15s;
-  }
-  .desc-tipo-tab.active{border-color:var(--violet); background:#F0F7FF; color:var(--violet);}
-  .desc-preview{
-    background:#F0FDF4; border:1px solid #BBF7D0; border-radius:10px; padding:14px 16px;
-    margin-top:14px; text-align:center;
-  }
-  .desc-preview .total-antes{font-size:12px; color:var(--muted); text-decoration:line-through;}
-  .desc-preview .total-despues{font-size:22px; font-weight:800; color:var(--green);}
-  .desc-preview .ahorro{font-size:12.5px; color:var(--green); font-weight:600;}
-  .desc-tope-warn{background:#FEF9C3; border:1px solid #FDE047; border-radius:8px; padding:8px 12px; font-size:12px; color:#854D0E; margin-top:10px;}
-
-  /* ===================== MODAL USUARIO ===================== */
-  .usr-tabs{display:flex; border-bottom:1.5px solid var(--border); padding:0 24px; overflow-x:auto; flex-shrink:0;}
-  .usr-tab,.nw-tab{padding:12px 16px; font-size:12.5px; font-weight:600; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1.5px; white-space:nowrap; transition:all .15s;}
-  .usr-tab:hover,.nw-tab:hover{color:var(--ink);}
-  .usr-tab.active,.nw-tab.active{color:var(--violet); border-bottom-color:var(--violet);}
-  .usr-tab-panel{display:none;}
-  .usr-tab-panel.active{display:block;}
-  #modalEditarUsuario .usr-tab-panel{ padding:24px 24px 16px; }
-
-  .usr-grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px;}
-  .usr-grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin-bottom:14px;}
-  .usr-field{display:flex; flex-direction:column; gap:5px; margin-bottom:14px;}
-  .usr-field label{font-size:11.5px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em;}
-  .usr-field input,.usr-field select{padding:9px 12px; border:1.5px solid var(--border); border-radius:9px; font-size:13.5px; outline:none; transition:border .15s;}
-  .usr-field input:focus,.usr-field select:focus{border-color:var(--violet);}
-
-  .usr-rol-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px;}
-  .usr-rol-card{
-    border:1.5px solid var(--border); border-radius:10px; padding:10px 12px; cursor:pointer;
-    transition:all .15s; text-align:center;
-  }
-  .usr-rol-card:hover{border-color:var(--violet); background:#F0F7FF;}
-  .usr-rol-card.selected{border-color:var(--violet); background:#F0F7FF;}
-  .usr-rol-card .rol-label{font-size:12.5px; font-weight:700; color:var(--ink);}
-  .usr-rol-card .rol-desc{font-size:10.5px; color:var(--muted); margin-top:3px; line-height:1.4;}
-
-  .usr-modulos-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:16px;}
-  .usr-modulo-item{
-    display:flex; align-items:center; gap:8px; padding:8px 12px;
-    border:1px solid var(--border); border-radius:8px; font-size:12.5px; font-weight:500; cursor:pointer;
-    transition:all .15s;
-  }
-  .usr-modulo-item.on{background:#F0FDF4; border-color:#BBF7D0; color:#15803D;}
-  .usr-modulo-item.off{background:#FAFAFA; color:#9CA3AF;}
-  .usr-modulo-item.base{background:#F0F7FF; border-color:#BFDBFE; color:#2D4A66; cursor:default;}
-  .usr-modulo-label{font-size:10px; font-weight:700; text-transform:uppercase; margin-left:auto; padding:2px 6px; border-radius:4px;}
-  .usr-modulo-label.base{background:#EFF6FF; color:#2D4A66;}
-  .usr-modulo-label.extra{background:#DCFCE7; color:#15803D;}
-
-  .usr-perm-section{margin-bottom:16px;}
-  .usr-perm-title{font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:8px; padding-bottom:5px; border-bottom:1px solid var(--border);}
-  .usr-perm-item{display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #F3F4F6;}
-  .usr-perm-item:last-child{border-bottom:none;}
-  .usr-perm-item input[type=checkbox]{width:16px; height:16px; accent-color:var(--violet); cursor:pointer; flex-shrink:0;}
-  .usr-perm-text{flex:1;}
-  .usr-perm-text .name{font-size:13px; font-weight:600; color:var(--ink);}
-  .usr-perm-text .desc{font-size:11.5px; color:var(--muted);}
-  .usr-perm-tag{font-size:10px; font-weight:700; padding:2px 7px; border-radius:10px; white-space:nowrap;}
-  .usr-perm-tag.gerente{background:#EFF6FF; color:#1E3A5F;}
-  .usr-perm-tag.admin{background:#F0F7FF; color:#2D4A66;}
-
-  .usr-desc-wrap{background:#F9FAFB; border:1px solid var(--border); border-radius:12px; padding:18px 20px; margin-bottom:16px;}
-  .usr-desc-label{font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:12px;}
-  .usr-desc-pct{font-size:28px; font-weight:800; color:var(--violet); text-align:center; margin-bottom:4px;}
-  .usr-desc-pct span{font-size:14px; font-weight:600; color:var(--muted);}
-  .usr-desc-slider{width:100%; accent-color:var(--violet); margin:8px 0;}
-  .usr-desc-equiv{text-align:center; font-size:12.5px; color:var(--muted); margin-top:4px;}
-  .usr-desc-equiv b{color:var(--green);}
-
-  .usr-historial{margin-top:12px;}
-  .usr-hist-item{display:flex; gap:10px; padding:8px 10px; background:#FAFAFA; border-radius:8px; margin-bottom:6px; font-size:12px;}
-  .usr-hist-fecha{color:var(--muted); white-space:nowrap; flex-shrink:0;}
-  .usr-hist-evento{font-weight:600; color:var(--ink); flex:1;}
-  .usr-hist-por{color:var(--muted); font-size:11px;}
-
-  .usr-desvincular-btn{width:100%; padding:10px; background:#FEF2F2; border:1.5px solid #FECACA; border-radius:9px; color:#B91C1C; font-size:13px; font-weight:700; cursor:pointer; margin-top:8px; transition:all .15s;}
-  .usr-desvincular-btn:hover{background:#FEE2E2;}
-
-  /* Historial laboral timeline */
-  .hl-timeline{position:relative; padding-left:28px;}
-  .hl-timeline::before{content:''; position:absolute; left:9px; top:0; bottom:0; width:2px; background:#E5E7EB;}
-  .hl-item{position:relative; margin-bottom:18px;}
-  .hl-dot{position:absolute; left:-24px; top:4px; width:14px; height:14px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 2px currentColor; flex-shrink:0;}
-  .hl-dot.inicio{color:#15803D; background:#15803D;}
-  .hl-dot.felicitacion{color:#1D4ED8; background:#1D4ED8;}
-  .hl-dot.actualizacion{color:#2D4A66; background:#2D4A66;}
-  .hl-dot.falta{color:#B45309; background:#B45309;}
-  .hl-dot.reclamo{color:#DC2626; background:#DC2626;}
-  .hl-dot.desvinculacion{color:#374151; background:#374151;}
-  .hl-dot.reintegracion{color:#1E3A5F; background:#1E3A5F;}
-  .hl-card{background:#fff; border:1px solid var(--border); border-radius:10px; padding:12px 14px;}
-  .hl-card.inicio{border-left:3px solid #15803D;}
-  .hl-card.felicitacion{border-left:3px solid #1D4ED8; background:#EFF6FF;}
-  .hl-card.actualizacion{border-left:3px solid #2D4A66; background:#F0F7FF;}
-  .hl-card.falta{border-left:3px solid #B45309; background:#FFFBEB;}
-  .hl-card.reclamo{border-left:3px solid #DC2626; background:#FEF2F2;}
-  .hl-card.desvinculacion{border-left:3px solid #374151; background:#F9FAFB;}
-  .hl-card.reintegracion{border-left:3px solid #1E3A5F; background:#EFF6FF;}
-  .hl-tipo-badge.reintegracion{background:#DBEAFE; color:#1E3A5F;}
-  .hl-evento{font-size:13px; font-weight:700; color:var(--ink); margin-bottom:3px;}
-  .hl-detalle{font-size:12.5px; color:#4B5563; line-height:1.5; margin-bottom:6px;}
-  .hl-meta{font-size:11px; color:var(--muted);}
-  .hl-tipo-badge{display:inline-block; font-size:10px; font-weight:700; padding:1px 7px; border-radius:10px; margin-right:6px; text-transform:uppercase; letter-spacing:.04em;}
-  .hl-tipo-badge.inicio{background:#DCFCE7; color:#15803D;}
-  .hl-tipo-badge.felicitacion{background:#DBEAFE; color:#1D4ED8;}
-  .hl-tipo-badge.actualizacion{background:#EFF6FF; color:#2D4A66;}
-  .hl-tipo-badge.falta{background:#FEF9C3; color:#854D0E;}
-  .hl-tipo-badge.reclamo{background:#FEE2E2; color:#B91C1C;}
-  .hl-tipo-badge.desvinculacion{background:#F3F4F6; color:#374151;}
-
-  .hl-add-form{background:#F9FAFB; border:1.5px dashed var(--border); border-radius:10px; padding:14px; margin-top:4px;}
-  .hl-add-title{font-size:11.5px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:10px;}
-  .hl-tipo-btns{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;}
-  .hl-tipo-btn{padding:4px 10px; border-radius:20px; border:1.5px solid var(--border); background:#fff; font-size:11.5px; font-weight:600; cursor:pointer; transition:all .15s;}
-  .hl-tipo-btn:hover,.hl-tipo-btn.sel{border-color:var(--violet); background:#F0F7FF; color:var(--violet);}
-
-</style>
-</head>
-<body>
-<!-- Hamburguesa y overlay para móvil -->
-<button id="mob-menu-btn" onclick="toggleMobSidebar()" aria-label="Abrir menú">☰</button>
-<div id="mob-overlay" onclick="toggleMobSidebar()"></div>
-
-<div class="app">
-
-  <!-- ===================== SIDEBAR ===================== -->
-  <div class="sidebar" id="appSidebar">
-    <div class="logo-area">
-      <div class="logo-row">
-        <div class="logo-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <path d="M4 18V10L12 4L20 10V18" stroke="white" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M9 18V13H15V18" stroke="white" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M4 18H20" stroke="white" stroke-width="2" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <div style="flex:1;">
-          <div class="logo-wordmark">Arauco<span class="pro">Pro</span></div>
-        </div>
-      </div>
-      <div class="logo-tagline">ERP · CRM · POS · SHOPIFY · SII</div>
-    </div>
-
-    <div class="nav-scroll">
-      <div class="nav-item new-badge" data-view="caja"><span class="icn">🏠</span>Caja</div>
-      <div class="nav-item new-badge" data-view="inventario" id="navInventario"><span class="icn">📦</span>Inventario<span class="caret" id="inventarioCaret">▾</span></div>
-      <div id="inventarioSidebarMenu" style="display:none;"></div>
-      <div class="nav-item new-badge" data-view="facturacion" id="navFacturacion"><span class="icn">🧾</span>Comercial<span class="caret" id="facturacionCaret">▾</span></div>
-      <div id="facturacionSidebarMenu" style="display:none;"></div>
-      <div class="nav-item new-badge" data-view="egresos"><span class="icn">💸</span>Egresos</div>
-      <div class="nav-item new-badge" data-view="kpis"><span class="icn">📈</span>KPI's</div>
-      <div class="nav-item new-badge" data-view="resultados"><span class="icn">📊</span>Estado de Resultados</div>
-      <div class="nav-item new-badge" data-view="prebalance" id="navPrebalance"><span class="icn">⚖️</span>Pre-Balance</div>
-      <div class="nav-item new-badge" data-view="informes" id="navInformes"><span class="icn">📑</span>Informes</div>
-      <div class="nav-item new-badge" data-view="rrhh"><span class="icn">👥</span>Recursos Humanos</div>
-      <div class="nav-item new-badge" data-view="configuracion" id="navConfiguracion"><span class="icn">⚙️</span>Configuración<span class="caret" id="configuracionCaret">▾</span></div>
-      <div id="configuracionSidebarMenu" style="display:none;"></div>
-    </div>
-
-    <div class="sidebar-footer">
-      <span style="font-size:12.5px; font-weight:600; color:var(--muted);">Modo Claro</span>
-      <div class="toggle"></div>
-    </div>
-  </div>
-
-  <!-- ===================== MAIN ===================== -->
-  <div class="main">
-    <div class="topbar">
-      <div>
-        <h1 id="topbarTitle">Bienvenido, Alejandro Contreras</h1>
-        <div class="sub" id="topbarSub">Tienda: DESI AVOCCO</div>
-      </div>
-      <div class="topbar-right">
-        <!-- Chip solo lectura — visible solo si el rol tiene soloLectura:true -->
-        <span id="topbarReadonlyChip" class="topbar-readonly-chip" style="display:none;">🔒 Solo lectura</span>
-        <button id="btnFullscreen" class="btn-fullscreen" onclick="toggleFullscreen()" title="Pantalla completa">⛶</button>
-        <div class="btn-logout">⏻ Logout</div>
-        <div class="user-chip">
-          <span class="uname">Alejandro Contreras</span>
-          <div class="avatar">AC</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="filterbar" id="filterbarCaja">
-      <!-- Dropdown custom centrado — solo gerente/admin -->
-      <div id="sucursalSelectorWrap" style="display:none; align-items:center; flex:1; position:relative;">
-        <div id="canalDropdownTrigger" onclick="canalDropdownToggle()"
-          style="width:100%; padding:8px 36px 8px 14px; border:1px solid var(--border); border-radius:9px;
-                 font-size:13px; font-weight:600; background:#fff; color:var(--ink); cursor:pointer;
-                 text-align:center; user-select:none; position:relative; box-sizing:border-box;">
-          <span id="canalDropdownLabel">🏢 Todos los canales de venta</span>
-          <span style="position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:11px; color:var(--muted);" id="canalDropdownArrow">▾</span>
-        </div>
-        <div id="canalDropdownMenu" style="display:none; position:absolute; top:calc(100% + 4px); left:0; right:0; z-index:200;
-             background:#fff; border:1px solid var(--border); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.10); overflow:hidden;">
-        </div>
-      </div>
-    </div>
-
-    <div class="content">
-
-      <!-- ===================== VISTA: CAJA (dashboard) ===================== -->
-      <div id="view-caja">
-        <div id="bdayBannerCaja"></div>
-
-        <!-- ══ ACORDEÓN BRÚJULA — colapsa al scroll/clic en POS ══ -->
-        <div id="cajaBrujulaAccordion">
-
-          <!-- Header siempre visible — toggle -->
-          <button id="cajaBrujulaToggle" onclick="cajaBrujulaAbrir()" aria-expanded="false">
-            <span id="cajaBrujulaArrow" style="font-size:13px;transition:transform .25s;">▶</span>
-            <span style="font-size:12.5px;font-weight:700;letter-spacing:.03em;">Ver avances del mes</span>
-            <span id="cajaBrujulaHint" style="margin-left:auto;font-size:11px;color:var(--muted);font-weight:400;">Ver resumen</span>
-          </button>
-
-          <!-- Contenido colapsable -->
-          <div id="cajaBrujulaBody" style="display:none;overflow:hidden;">
-
-            <div style="padding:10px 0 8px;">
-              <div class="eyebrow2" style="margin-top:0;margin-bottom:6px;">✦ Resumen diario</div>
-              <div style="display:flex; border:2px solid var(--ink); border-radius:12px; overflow:hidden; background:#fff; position:relative;">
-                <div class="summary-card cream" style="flex:1.3; border-radius:0; display:flex; flex-direction:column; justify-content:center; position:relative; padding:12px 16px;">
-                  <div class="eyebrow3">Ventas Totales Hoy</div>
-                  <div class="big" style="font-size:26px;">1.480.000</div>
-                  <div class="small">9 ventas hoy — Efectivo + Débito/Crédito/Web</div>
-                  <div class="badge-icon" style="width:24px;height:24px;font-size:11px;">🧾</div>
-                </div>
-                <div style="flex:1; display:flex; flex-direction:column; position:relative; border-left:2px solid var(--ink);">
-                  <div class="summary-card green" style="border-radius:0; flex:1; padding:10px 14px; border-bottom:1px solid rgba(0,0,0,.1);">
-                    <div class="eyebrow3">Efectivo</div>
-                    <div class="big" style="font-size:16px;">360.000</div>
-                    <div class="small">3 ventas hoy</div>
-                    <div class="badge-icon" style="width:22px; height:22px; font-size:11px;">💵</div>
-                  </div>
-                  <div class="summary-card blue" style="border-radius:0; flex:1; padding:10px 14px;">
-                    <div class="eyebrow3">Débito / Crédito / Web</div>
-                    <div class="big" style="font-size:16px;">1.120.000</div>
-                    <div class="small">6 ventas hoy</div>
-                    <div class="badge-icon" style="width:22px; height:22px; font-size:11px;">💳</div>
-                  </div>
-                  <div style="position:absolute; left:-14px; top:50%; transform:translateY(-50%); width:28px; height:28px; border-radius:50%; background:var(--ink); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px; box-shadow:0 2px 8px rgba(0,0,0,.25); z-index:2;">+</div>
-                </div>
-              </div>
-
-              <div class="section-title">Desempeño del mes de julio</div>
-              <div class="stats-header">📊 Panel de estadísticas globales</div>
-              <div class="stats-grid">
-                <div>
-                  <div class="mini-stat"><div class="ic">🧾</div><div><div class="label">Boletas Emitidas</div><div class="val">780</div></div></div>
-                  <div class="mini-stat"><div class="ic">🧾</div><div><div class="label">Facturas Emitidas</div><div class="val">12</div></div></div>
-                  <div class="mini-stat"><div class="ic">📊</div><div><div class="label">Mark Up Promedio</div><div class="val" id="cajaMargenBruto">—</div></div></div>
-                </div>
-                <div class="gauge-card" id="cajaMesGaugeCard"></div>
-                <div>
-                  <div class="mini-stat"><div class="ic">$</div><div><div class="label">Depósitos bancarios de hoy (o pendientes): 6</div><div class="val">$850.000</div></div></div>
-                  <div class="mini-stat"><div class="ic">$</div><div><div class="label">Ventas de hoy: 9</div><div class="val">$1.480.000</div></div></div>
-                  <div class="mini-stat"><div class="ic">🧾</div><div><div class="label">Ticket promedio</div><div class="val">$36.538</div></div></div>
-                </div>
-              </div>
-            </div>
-
-          </div><!-- /cajaBrujulaBody -->
-        </div><!-- /cajaBrujulaAccordion -->
-
-        <!-- ========== POS DE VENTA — siempre visible ========== -->
-        <div class="pos-section">
-          <div class="pos-eyebrow">✦ Punto de venta</div>
-          <div class="pos-search-wrap">
-            <span class="pos-search-icon">🔍</span>
-            <input id="posSearch" placeholder="Código de barras o nombre del producto…" autocomplete="off"
-              oninput="posHandleSearch(this.value)" onkeydown="posHandleKey(event)">
-            <div class="pos-results" id="posResults"></div>
-          </div>
-
-          <div class="pos-cart" id="posCart">
-            <div id="posCartItems">
-              <div class="pos-cart-empty"><div class="ec-icon">🛒</div>El carrito está vacío<br>Agrega productos para comenzar una venta.</div>
-            </div>
-            <div class="pos-cart-footer" id="posCartFooter" style="display:none;">
-              <div id="posDescChipWrap">
-                <div class="pos-desc-chip disabled" id="posDescChip" onclick="posAbrirDescuento()">🏷️ Aplicar descuento</div>
-              </div>
-              <div id="posDescApplied" style="display:none;" class="pos-desc-applied">
-                <span id="posDescAppliedLabel">—</span>
-                <button onclick="posQuitarDescuento()">×</button>
-              </div>
-              <div class="pos-totals">
-                <div class="pos-total-row"><span class="label">Subtotal</span><span class="val" id="posSubtotal">$0</span></div>
-                <div class="pos-total-row discount" id="posDescRow" style="display:none;"><span class="label">Descuento</span><span class="val" id="posDescVal">—</span></div>
-                <div class="pos-total-row grand"><span class="label">Total</span><span class="val" id="posTotal">$0</span></div>
-              </div>
-              <div class="pos-actions">
-                <select class="pos-pago-select" id="posTipoPago">
-                  <option value="efectivo">💵 Efectivo</option>
-                  <option value="debito">💳 Débito</option>
-                  <option value="credito">💳 Crédito</option>
-                </select>
-                <button class="pos-btn-vender" id="posBtnVender" onclick="posEjecutarVenta()">Vender →</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- ════ DIARIO DE VENTAS — siempre visible, debajo del POS ════ -->
-        <div id="cajadiarioWrap" style="margin-top:8px; margin-bottom:18px;">
-          <div class="diario-sep"><span>Diario de ventas</span></div>
-          <div style="display:flex; gap:10px; align-items:center; margin-bottom:16px;">
-            <div class="diario-search-wrap" style="flex:1; margin-bottom:0;">
-              <span class="diario-search-icon">🔍</span>
-              <input id="diarioSearch" placeholder="Buscar por producto, código, talla, tipo de pago, estado…" oninput="renderDiario()">
-            </div>
-            <div class="dr-wrap" id="drWrap">
-              <div class="dr-input" id="drInput" onclick="drToggle()">
-                <span style="font-size:15px;">📅</span>
-                <span class="dr-label">Período:</span>
-                <span class="dr-val" id="drDisplay">Todas las fechas</span>
-                <span style="color:var(--muted); font-size:11px; margin-left:4px;">▾</span>
-              </div>
-              <div class="dr-panel" id="drPanel">
-                <div class="dr-cal" id="drCal0"></div>
-                <div class="dr-cal" id="drCal1"></div>
-                <div style="width:100%;">
-                  <div class="dr-footer">
-                    <button class="dr-clear" onclick="drClear()">↺ Limpiar filtro</button>
-                    <button class="dr-apply" onclick="drApply()">Aplicar</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <button class="btn-refresh" onclick="drClear()" title="Quitar filtro de fecha">↺</button>
-          </div>
-          <div id="diariBannerPendientes" style="display:none; background:#FFFBEB; border:1.5px solid #FCD34D;
-               border-radius:10px; padding:10px 14px; margin-bottom:12px;"></div>
-          <div id="diarioContent"></div>
-        </div><!-- /cajadiarioWrap -->
-
-      </div>
-
-      <!-- ===================== VISTA: INVENTARIO ===================== -->
-      <div id="view-inventario" style="display:none;">
-        <!-- Banner de solicitudes pendientes en Inventario — visible solo Admin/Gerente -->
-        <div id="invBannerPendientes" style="display:none; background:#FFFBEB; border:1.5px solid #FCD34D;
-             border-radius:10px; padding:10px 14px; margin-bottom:12px;"></div>
-        <div id="invContent"></div>
-      </div>
-
-      <!-- ===================== VISTA: KPI's ===================== -->
-      <div id="view-kpis" style="display:none;">
-        <div style="margin-bottom:20px;"></div>
-
-        <!-- ===== Fila 1: KBO — objetivo de negocio, editable ===== -->
-        <div class="kbo-panel-wrap">
-        <div class="glass-card" style="padding:24px 28px; position:relative;">
-          <span class="info-glasses">👓
-            <div class="tooltip-box">
-              <b>KBO</b> — Key Business Objective<br>
-              La dirección estratégica de más alto nivel del negocio. No se mide directo: es la brújula que guía todo lo demás.
-              <span class="qh">Qué hacer: revísalo y ajústalo solo cuando cambie la estrategia anual — no en el día a día.</span>
-            </div>
-          </span>
-          <div class="eyebrow2" style="margin-bottom:6px;">🎯 Objetivo de Negocio (KBO)</div>
-          <div class="hint" style="margin-bottom:12px;">La brújula de más alto nivel — todo lo demás en este módulo debería apuntar hacia acá.</div>
-          <div contenteditable="true" id="kboText" style="font-size:16px; font-weight:700; line-height:1.5; padding:14px 16px; border:1px dashed rgba(255,255,255,.9); border-radius:10px; background:rgba(255,255,255,.4); outline:none; color:var(--ink);">Ser la marca líder en calzado y vestuario outdoor de La Araucanía, reconocida por su autenticidad y su anclaje en la identidad sureña.</div>
-          <div class="hint" style="margin-top:8px;">✏️ Haz clic en el texto para editarlo.</div>
-        </div>
-        </div>
-
-        <div style="display:flex; justify-content:center; margin:2px 0;"><div style="font-size:20px; color:var(--muted); line-height:1;">⌄</div></div>
-
-        <!-- ===== Fila 2: OKR — objetivos trimestrales, se desprenden del KBO ===== -->
-        <div class="okr-panel-wrap">
-        <div class="glass-card" style="padding:24px 28px; position:relative; border-left:4px solid var(--violet);">
-          <span class="info-glasses">👓
-            <div class="tooltip-box">
-              <b>OKR</b> — Objectives and Key Results<br>
-              Un Objetivo (cualitativo, inspirador) + 3-4 Key Results (medibles) que prueban si se logró. Conecta el KBO con el día a día.
-              <span class="qh">Qué hacer: revisar el avance cada semana. Si un Key Result no se mueve en un mes, es señal de replantear el objetivo, no de esperar.</span>
-            </div>
-          </span>
-          <div class="eyebrow2" style="margin-bottom:6px; color:var(--violet);">🧭 Objetivos del Trimestre (OKR)</div>
-          <div class="hint" style="margin-bottom:14px;">Se desprenden del KBO de arriba. Todo el equipo los debería tener presentes, no solo el administrador.</div>
-
-          <label style="display:block; font-size:12px; font-weight:600; margin-bottom:5px;">Objetivo</label>
-          <div contenteditable="true" id="okrObjetivo" style="font-size:14px; font-weight:700; padding:10px 14px; border:1px dashed rgba(255,255,255,.9); border-radius:9px; background:rgba(255,255,255,.4); outline:none; margin-bottom:14px;">Consolidar el canal mayorista sin perder la identidad de marca en tienda física.</div>
-
-          <label style="display:block; font-size:12px; font-weight:600; margin-bottom:5px;">Resultados clave (medibles)</label>
-          <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px;">
-            <div style="width:20px; height:20px; border-radius:50%; background:var(--violet-soft); color:var(--violet); font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0;">1</div>
-            <div contenteditable="true" class="okr-kr" style="flex:1; font-size:13px; padding:8px 12px; border:1px dashed rgba(255,255,255,.9); border-radius:8px; background:rgba(255,255,255,.4); outline:none;">Subir Canal Mayorista de 20% a 30% de la venta total</div>
-          </div>
-          <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px;">
-            <div style="width:20px; height:20px; border-radius:50%; background:var(--violet-soft); color:var(--violet); font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0;">2</div>
-            <div contenteditable="true" class="okr-kr" style="flex:1; font-size:13px; padding:8px 12px; border:1px dashed rgba(255,255,255,.9); border-radius:8px; background:rgba(255,255,255,.4); outline:none;">Mantener margen de ganancia sobre 30% durante el trimestre</div>
-          </div>
-          <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px;">
-            <div style="width:20px; height:20px; border-radius:50%; background:var(--violet-soft); color:var(--violet); font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0;">3</div>
-            <div contenteditable="true" class="okr-kr" style="flex:1; font-size:13px; padding:8px 12px; border:1px dashed rgba(255,255,255,.9); border-radius:8px; background:rgba(255,255,255,.4); outline:none;">Reducir mermas de inventario bajo 2% de las ventas del mes</div>
-          </div>
-
-          <div style="margin-top:14px; background:rgba(255,255,255,.45); border-radius:10px; padding:12px 16px; display:flex; gap:10px; align-items:flex-start;">
-            <span style="font-size:16px;">📅</span>
-            <div class="hint" style="margin:0; color:var(--violet);">Reunión de <b>30 minutos, una vez por semana</b>, liderada por el administrador, con todo el equipo revisando el avance de estos 3 resultados.</div>
-          </div>
-        </div>
-        </div>
-
-        <div class="chart-panel-wrap">
-        <div class="glass-card" style="padding:24px 28px; position:relative;">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:14px; margin-bottom:4px;">
-            <h2 style="margin:0; flex:1 1 320px; min-width:0;">Evolución de Ventas Totales</h2>
-            <div style="display:flex; gap:10px; flex-wrap:nowrap; align-items:flex-start; flex-shrink:0;">
-              <div style="display:flex; gap:10px; flex-wrap:wrap;" id="canalSummaryBoxes"></div>
-              <span class="info-glasses" style="position:relative; top:0; right:0;">👓
-                <div class="tooltip-box">
-                  <b>KPI</b> — Key Performance Indicator<br>
-                  Mide desempeño continuo contra un objetivo operacional. Es el termómetro del día a día del negocio.
-                  <span class="qh">Qué hacer: revisarlo seguido (semanal/mensual) y usarlo para decidir — si un número no cambiaría ninguna decisión tuya, no vale la pena seguir midiéndolo.</span>
-                </div>
-              </span>
-            </div>
-          </div>
-          <div class="hint" style="margin-bottom:16px;">Pasa el mouse sobre el gráfico para ver la distribución de ventas por canal en cada mes.</div>
-
-          <div id="kpiChartWrap" style="position:relative;">
-            <svg id="kpiChartSvg" viewBox="0 0 1000 320" style="width:100%; height:auto; display:block;"></svg>
-            <div id="kpiTooltip" style="display:none; position:absolute; background:#1C1B29; color:#fff; padding:10px 14px; border-radius:9px; font-size:12px; line-height:1.6; pointer-events:none; z-index:10; box-shadow:0 8px 20px rgba(0,0,0,.25); white-space:nowrap;"></div>
-          </div>
-
-          <div style="display:flex; gap:24px; margin-top:14px; flex-wrap:wrap;" id="canalLegend"></div>
-        </div>
-        </div>
-
-        <div class="ranking-panel-wrap">
-        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px;" id="rankingCards"></div>
-        </div>
-
-        <div class="kpi-glass-panel">
-          <div class="section-title" style="margin:0;">KPI</div>
-          <div class="hint" style="margin-top:2px;">Clic en cualquier tarjeta para ver su evolución de los últimos 6 meses.</div>
-          <div class="kpi-glass-grid" id="kpiGlassGrid"></div>
-        </div>
-
-        <div class="kri-glass-panel">
-          <div class="section-title" style="margin:0; color:var(--red);">KRI</div>
-          <div class="hint" style="margin-top:2px;">Señales de riesgo — no miden desempeño, miden qué tan expuesto queda el negocio. Clic para ver su evolución.</div>
-          <div class="kri-glass-grid" id="kriGlassGrid"></div>
-        </div>
-      </div>
-
-      <!-- ===================== VISTA: ESTADO DE RESULTADOS ===================== -->
-      <div id="view-resultados" style="display:none;">
-        <div style="display:flex; align-items:center; gap:10px; margin-bottom:20px;">
-          <span style="color:var(--muted); font-size:13px;" id="resultadosSub">Tienda: DESI AVOCCO — período:</span>
-          <select id="periodoSelect" style="padding:6px 10px; border:1px solid var(--border); border-radius:8px; font-size:12.5px; background:#fcfcfd; color:var(--ink); font-weight:600;">
-            <option value="mes_actual">Mes actual (Julio)</option>
-            <option value="q1">Q1 (Ene–Mar)</option>
-            <option value="q2">Q2 (Abr–Jun)</option>
-            <option value="q3">Q3 (Jul–Sep)</option>
-            <option value="q4">Q4 (Oct–Dic)</option>
-            <option value="ult3">Últimos 3 meses</option>
-            <option value="ult6">Últimos 6 meses</option>
-            <option value="ano_actual" selected>Presente año (2026)</option>
-            <option value="ano_anterior">Año anterior (2025)</option>
-            <option value="ult12">Últimos 12 meses</option>
-          </select>
-        </div>
-
-        <div class="summary-grid" style="grid-template-columns:repeat(6,1fr);">
-          <div class="summary-card green" style="padding:14px 16px;"><div class="eyebrow3">Ventas Brutas</div><div class="big" style="font-size:20px;" id="cardVentasBrutas">$698.118</div></div>
-          <div class="summary-card blue" style="padding:14px 16px;"><div class="eyebrow3">Costo Mercadería</div><div class="big" style="font-size:20px;" id="cardCostoMerc">$0</div></div>
-          <div class="summary-card" style="padding:14px 16px; background:#EFF6FF;"><div class="eyebrow3" style="color:var(--violet);">Gastos + Impuestos</div><div class="big" style="font-size:20px; color:var(--violet);" id="cardGastos">$0</div><div style="font-size:10px; color:#4A6F8A; margin-top:3px;" id="cardGastosHint">Gastos $0 · Imp. $0</div></div>
-          <div class="summary-card cream" style="padding:14px 16px;"><div class="eyebrow3">Utilidad</div><div class="big" style="font-size:20px;" id="cardUtilidad">$547.057</div></div>
-          <div class="summary-card green" style="padding:14px 16px;"><div class="eyebrow3">Margen de Ganancia (ROS)</div><div class="big" style="font-size:20px;" id="cardMargen">78.4%</div></div>
-          <div class="summary-card" style="padding:14px 16px; background:#ECFDF5; border:1.5px solid #6EE7B7;"><div class="eyebrow3" style="color:#065F46;">Retorno de Inversión (ROI)</div><div class="big" style="font-size:20px; color:#065F46;" id="cardROI">—</div><div style="font-size:10px; color:#6B7280; margin-top:3px;" id="cardROIHint">Utilidad ÷ Inversión</div></div>
-        </div>
-
-        <div class="card" style="margin-top:18px; padding:22px 26px;">
-          <h2 style="margin:0 0 4px 0;">Evolución mensual de Ventas Brutas</h2>
-          <div class="hint" style="margin-bottom:16px;">Una barra por mes del período elegido, para ver cómo evoluciona el negocio en el tiempo.</div>
-          <div id="monthlyChartWrap" style="position:relative;">
-            <div id="monthlyChart" style="display:flex; align-items:flex-end; gap:8px; height:210px; border-bottom:2px solid var(--ink); padding-top:10px;"></div>
-            <div id="monthlyChartTooltip" style="display:none; position:absolute; background:#1C1B29; color:#fff; padding:10px 14px; border-radius:9px; font-size:12px; line-height:1.6; pointer-events:none; z-index:10; box-shadow:0 8px 20px rgba(0,0,0,.25); white-space:nowrap;"></div>
-          </div>
-          <div id="compLegend" style="display:flex; gap:24px; margin-top:14px; flex-wrap:wrap;"></div>
-        </div>
-
-        <div class="card pl-card" style="margin-top:18px;">
-          <div class="pl-title">ESTADO DE RESULTADOS</div>
-          <div class="hint" id="periodoCardLabel" style="margin-top:-8px; margin-bottom:14px;">2026</div>
-
-          <div class="pl-row"><span>Ventas Brutas <span style="font-weight:400; font-size:11px; color:var(--muted);">(IVA incluido)</span></span><span class="amt" id="plVentasNetas">$698.118</span></div>
-          <div class="pl-row"><span>(-) Costo neto mercaderías</span><span class="amt neg" id="plCostoMerc">$0</span></div>
-          <div class="pl-row subtotal"><span>Utilidad Bruta</span><span class="amt" id="plUtilidadBruta">$698.118</span></div>
-
-          <div class="pl-section-label">(-) Gastos Operativos</div>
-
-          <details class="pl-details">
-            <summary>
-              <span class="sum-label"><span class="chev">▸</span>Gastos de Ventas <span class="pl-badge locked" style="background:#F0F0F4; color:var(--muted);">mixto</span></span>
-              <span class="amt neg" id="glosaComisionTotal">($11.653.-)</span>
-            </summary>
-            <div class="pl-detail-body" id="gastosVentaGlosas">
-              <!-- glosas generadas dinámicamente por JS -->
-            </div>
-          </details>
-
-          <details class="pl-details">
-            <summary>
-              <span class="sum-label"><span class="chev">▸</span>Gastos Administrativos <span class="pl-badge manual">📝 Ingresado por ti en Egresos</span></span>
-              <span class="amt neg" id="plGastosAdmin">($15.000.-)</span>
-            </summary>
-            <div class="pl-detail-body" id="gastosAdminGlosas">
-              <!-- glosas generadas dinámicamente por JS -->
-            </div>
-          </details>
-
-          <div class="pl-row subtotal"><span>Utilidad Operativa <span style="font-weight:400; font-size:11px; color:var(--muted);">(EBIT)</span></span><span class="amt" id="plUtilidadOperativa">$671.465</span></div>
-
-          <div class="pl-row"><span>Ingresos Financieros</span><span class="amt" id="plIngresosFin">$0</span></div>
-
-          <details class="pl-details">
-            <summary>
-              <span class="sum-label"><span class="chev">▸</span>Gastos Financieros <span class="pl-badge manual">📝 Ingresado por ti en Egresos</span></span>
-              <span class="amt" id="glosaCuotaBanco" style="color:#C7C7D1;">$0.-</span>
-            </summary>
-            <div class="pl-detail-body">
-              <div class="pl-glosa">
-                <div><div class="glabel">Intereses crédito bancario</div><div class="gsub" id="glosaCuotaBancoSub">Préstamo $142.090.000 · 0,88% mensual · 6 cuotas jul–dic 2026</div></div>
-                <div class="gamt" id="glosaCuotaBanco2" style="color:#C7C7D1;">$0.-</div>
-              </div>
-              <div class="field-hint" style="padding:0 0 4px 0;" id="glosaCuotaBancoNota">Intereses del período — el capital ($142.090.000) se refleja en el Pre-Balance como pasivo.</div>
-            </div>
-          </details>
-
-          <div class="pl-row"><span>Otros Ingresos</span><span class="amt" id="plOtrosIng">$0</span></div>
-          <div class="pl-row"><span>(-) Otros Gastos</span><span class="amt neg" id="plOtrosGast">$0</span></div>
-
-          <div class="pl-row subtotal"><span>Utilidad (Pérdida) antes de Impuestos</span><span class="amt" id="plUtilidadAntesImp">$671.465</span></div>
-
-          <!-- ── BLOQUE IVA ── -->
-          <div class="pl-section-label">IVA</div>
-          <div class="pl-row" style="padding-left:14px; flex-direction:column; align-items:stretch; gap:2px;">
-            <div style="display:flex; justify-content:space-between;">
-              <span>IVA Débito <span style="color:var(--muted); font-weight:400;">— IVA en ventas del período</span></span>
-              <span class="amt neg" id="plDebitoFiscal">($111.464.-)</span>
-            </div>
-            <div class="field-hint" style="padding:0;" id="plDebitoFiscalNota">Ventas brutas $698.118 ÷ 1,19 = Ventas netas $586.654 → IVA Débito = $698.118 − $586.654 = $111.464.-</div>
-          </div>
-          <div class="pl-row" style="padding-left:14px;">
-            <span>IVA Crédito <span style="color:var(--muted); font-weight:400;">— IVA soportado en compras del período</span></span>
-            <span class="amt" id="plCreditoFiscal">$8.000.-</span>
-          </div>
-          <div class="field-hint" style="padding:0 0 6px 14px;" id="plRemanenteNota">Remanente a favor disponible al cierre del período: $0.-</div>
-          <div class="pl-row subtotal" style="padding-left:14px;">
-            <span>IVA A PAGAR <span style="color:var(--muted); font-weight:400; text-transform:none;">(Débito − Crédito)</span></span>
-            <span class="amt neg" id="plIvaPagar">($103.464.-)</span>
-          </div>
-
-          <!-- ── BLOQUE IMPUESTO A LA RENTA ── -->
-          <div class="pl-section-label" style="margin-top:10px;">Impuesto a la Renta</div>
-          <div class="pl-row" style="padding-left:14px;">
-            <span>Impuesto 1ª Categoría (25%) <span style="color:var(--muted); font-weight:400;" id="plRentaSub"></span></span>
-            <span class="amt neg" id="plRenta">$0</span>
-          </div>
-          <div class="pl-row" style="padding-left:14px;">
-            <span>(-) PPM aportado <span style="color:var(--muted); font-weight:400;" id="plPpmSub">— 3% sobre ventas brutas del período</span></span>
-            <span class="amt" id="plPpm">$0</span>
-          </div>
-          <div class="pl-row subtotal" style="padding-left:14px;">
-            <span>Impuesto a la Renta a pagar <span style="color:var(--muted); font-weight:400; text-transform:none;" id="plRentaAPagarSub"></span></span>
-            <span class="amt neg" id="plRentaAPagar">$0</span>
-          </div>
-
-          <div class="pl-row total"><span>Utilidad Neta</span><span class="amt" id="plUtilidadNeta">$547.057</span></div>
-        </div>
-
-        <div class="card" style="margin-top:18px; padding:0; overflow:hidden;">
-          <div style="padding:20px 24px 14px 24px; display:flex; justify-content:space-between; align-items:baseline;">
-            <div>
-              <h2 style="margin:0;">Detalle mensual</h2>
-              <div class="hint" style="margin:2px 0 0 0;">Responde al período seleccionado arriba. Pasa el mouse sobre Gastos e Impuestos para ver el detalle.</div>
-            </div>
-            <div class="field-hint" id="detalleMesesLabel" style="white-space:nowrap;">12 meses</div>
-          </div>
-          <table style="margin-top:0;">
-            <thead>
-              <tr>
-                <th style="padding-left:24px; text-align:left;">Mes</th>
-                <th style="text-align:right;">Ventas Brutas</th>
-                <th style="text-align:right;">Costo Neto</th>
-                <th style="text-align:right;">Gastos+Pérdidas</th>
-                <th style="text-align:right;">Préstamos Bancarios</th>
-                <th style="text-align:right;">IVA 19%+PPM</th>
-                <th style="text-align:right;">Imp. Renta (25%)</th>
-                <th style="text-align:right; padding-right:24px;">Utilidad</th>
-              </tr>
-            </thead>
-            <tbody id="detalleMensualBody">
-              <!-- filas generadas por JS -->
-            </tbody>
-            <tfoot>
-              <tr style="background:#FAFAFB; font-weight:800;">
-                <td style="padding-left:24px;">Total período</td>
-                <td style="text-align:right;" id="totVentas">$0</td>
-                <td style="text-align:right;" id="totCostos">$0</td>
-                <td style="text-align:right;" id="totGastos">$0</td>
-                <td style="text-align:right;" id="totPrestamos">$0</td>
-                <td style="text-align:right;" id="totImpuestos">$0</td>
-                <td style="text-align:right;" id="totRenta">$0</td>
-                <td style="text-align:right; padding-right:24px;" id="totUtilidad">$0</td>
-              </tr>
-            </tfoot>
-          </table>
-          <div id="detalleTooltip" style="display:none; position:fixed; background:#1C1B29; color:#fff; padding:10px 14px; border-radius:9px; font-size:12px; line-height:1.6; pointer-events:none; z-index:100; box-shadow:0 8px 20px rgba(0,0,0,.25); white-space:nowrap;"></div>
-        </div>
-      </div>
-
-      <!-- ===================== VISTA: COMERCIAL (Cotizaciones + esqueleto Ventas/Compras, referencia Nubox/Haulmer) ===================== -->
-      <div id="view-facturacion" style="display:none;">
-        <div class="eyebrow2" style="display:none;">🧾 Comercial</div>
-        <div style="margin-bottom:20px;color:var(--muted);font-size:13px;">Cotizaciones, ventas y compras. La parte de facturación electrónica es un esqueleto de referencia, estructurado sobre el sistema real (Nubox/Haulmer) que ya usan en Clínica Jánica.</div>
-
-        <!-- ---- Panel de contenido (el menú vive desplegado en el sidebar, bajo "Comercial") ---- -->
-        <div class="card" id="facturacionContent" style="min-height:420px;"></div>
-      </div>
-
-      <div id="view-egresos" style="display:none;">
-        <!-- Banner solicitudes pendientes en Egresos -->
-        <div id="egresosBannerPendientes" style="display:none; background:#FFFBEB; border:1.5px solid #FCD34D;
-             border-radius:10px; padding:10px 14px; margin-bottom:12px;"></div>
-        <!-- ── LIQUIDACIONES DEL MES ──────────────────────────────────── -->
-        <div id="remuCard" style="background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:20px 22px;margin-bottom:22px;transition:opacity .4s;">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-            <div>
-              <div style="font-size:15px;font-weight:800;color:var(--ink);">&#128176; Remuneraciones — <span id="remuMesLabel">Julio 2026</span></div>
-              <div style="font-size:12px;color:var(--muted);">Imposiciones Previred vencen el <strong style="color:#DC2626;" id="remuFechaVenc">10 de Agosto</strong></div>
-            </div>
-            <div style="display:flex;align-items:center;gap:12px;">
-              <span id="previredTickVerde" style="display:none;font-size:22px;color:#15803D;font-weight:900;">✓</span>
-              <div style="background:#FEF2F2;border:1.5px solid #FCA5A5;border-radius:8px;padding:6px 13px;font-size:12px;font-weight:700;color:#DC2626;">
-                &#9203; Previred: <span id="remuPreviredFecha">10-Ago-2026</span>
-              </div>
-              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;">
-                <div id="previredToggleWrap" onclick="previredPagado()" style="position:relative;width:42px;height:24px;border-radius:12px;background:#D1D5DB;cursor:pointer;transition:background .25s;flex-shrink:0;">
-                  <div id="previredToggleThumb" style="position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .25s;"></div>
-                </div>
-                <span id="previredToggleLabel" style="font-size:13px;font-weight:700;color:#6B7280;white-space:nowrap;">Ya fue pagado</span>
-              </label>
-            </div>
-          </div>
-          <div id="remuTabla" style="overflow-x:auto;"></div>
-          <div id="remuTotales" style="margin-top:14px;padding-top:12px;border-top:1.5px solid var(--border);display:grid;grid-template-columns:repeat(3,1fr);gap:12px;"></div>
-        </div>
-
-        <!-- ── AVISO IVA (aparece desde el día 15) ─────────────────────── -->
-        <div id="ivaCard" style="background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:20px 22px;margin-bottom:22px;display:none;transition:opacity .4s;">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-            <div>
-              <div style="font-size:15px;font-weight:800;color:var(--ink);">🧾 IVA a pagar — <span id="ivaMesLabel">Julio 2026</span></div>
-              <div style="font-size:12px;color:var(--muted);">Declaración SII vence el <strong style="color:#B45309;" id="ivaFechaVenc">12 de Agosto</strong></div>
-            </div>
-            <div style="display:flex;align-items:center;gap:12px;">
-              <span id="ivaTickVerde" style="display:none;font-size:22px;color:#15803D;font-weight:900;">✓</span>
-              <div style="background:#FDF4E7;border:1.5px solid #FCD34D;border-radius:8px;padding:6px 13px;font-size:12px;font-weight:700;color:#B45309;">
-                &#9203; SII: <span id="ivaFechaBadge">12-Ago-2026</span>
-              </div>
-              <!-- Toggle "Ya fue pagado" -->
-              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;">
-                <div id="ivaToggleWrap" onclick="ivaPagado()" style="position:relative;width:42px;height:24px;border-radius:12px;background:#D1D5DB;cursor:pointer;transition:background .25s;flex-shrink:0;">
-                  <div id="ivaToggleThumb" style="position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .25s;"></div>
-                </div>
-                <span id="ivaToggleLabel" style="font-size:13px;font-weight:700;color:#6B7280;white-space:nowrap;">Ya fue pagado</span>
-              </label>
-            </div>
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;padding-top:12px;border-top:1.5px solid var(--border);">
-            <div style="background:#F8FAFC;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;">
-              <div style="font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:700;">IVA DÉBITO (VENTAS)</div>
-              <div style="font-size:18px;font-weight:800;color:var(--ink);font-family:var(--mono);" id="ivaDebitoVal">$0</div>
-            </div>
-            <div style="background:#FEF2F2;border:1.5px solid #FCA5A5;border-radius:10px;padding:12px 14px;">
-              <div style="font-size:11px;color:#DC2626;margin-bottom:4px;font-weight:700;">IVA CRÉDITO (COMPRAS)</div>
-              <div style="font-size:18px;font-weight:800;color:#DC2626;font-family:var(--mono);" id="ivaCreditoVal">$0</div>
-            </div>
-            <div style="background:#FDF4E7;border:1.5px solid #FCD34D;border-radius:10px;padding:12px 14px;">
-              <div style="font-size:11px;color:#B45309;margin-bottom:4px;font-weight:700;">A PAGAR AL SII</div>
-              <div style="font-size:18px;font-weight:800;color:#B45309;font-family:var(--mono);" id="ivaPagarVal">$0</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="eyebrow2" style="display:none;">💸 Egresos</div>
-        <div class="section-title" style="margin-top:0;">Agregar y clasificar un gasto</div>
-        <div style="color:var(--muted); font-size:13px; margin-bottom:20px;">Tienda: DESI AVOCCO — el sistema arma la categoría, la vigencia y el tratamiento de IVA solo, a partir de 3 preguntas.</div>
-
-  <div class="grid">
-    <!-- ===== GUÍA ===== -->
-    <div class="card">
-      <h2>Guía de clasificación</h2>
-      <div class="hint">3 preguntas. El sistema arma la categoría completa.</div>
-
-      <div class="step">
-        <div class="step-label"><span class="step-num">1</span> ¿Para qué es este egreso?</div>
-        <button class="opt" data-nat="admin">Pagar personal y mantener el negocio (arriendo, luz, internet, dominio, emails, ERP)</button>
-        <button class="opt" data-nat="venta">Vender o promocionar mis productos (viáticos, radio, redes sociales)</button>
-        <button class="opt" data-nat="fin">Pagar créditos o intereses</button>
-        <button class="opt" data-nat="fin" style="border-color:var(--violet); color:var(--violet); font-weight:700;" onclick="openModal('modalCredito')">🏦 Registrar cuota de crédito bancario → Pre-Balance</button>
-        <button class="opt perdida" data-nat="perdida">Es una pérdida de este mes (garantía, merma, robo)</button>
-      </div>
-
-      <div class="step">
-        <div class="step-label"><span class="step-num">2</span> ¿Con qué frecuencia ocurre este gasto?</div>
-        <button class="opt" data-comp="fijo">Es de todos los meses</button>
-        <button class="opt" data-comp="puntual">Es puntual (pasó una sola vez)</button>
-      </div>
-
-      <div class="matrix-title">Mapa de clasificación</div>
-      <div class="matrix" id="matrix">
-        <div></div><div class="row-label" style="grid-column:1/2;"></div>
-      </div>
-
-      <div class="result-badge" id="resultBadge">
-        <b>Selecciona ambas preguntas</b>
-        El sistema completará la categoría y la vigencia automáticamente.
-      </div>
-    </div>
-
-    <!-- ===== FORMULARIO ===== -->
-    <div class="card">
-      <h2>Agregar Nuevo Gasto</h2>
-      <div class="hint">Categoría y vigencia se completan solas desde la guía.</div>
-
-      <label>Nombre del gasto <span class="req">*</span></label>
-      <input type="text" id="nombre" placeholder="Ej: Arriendo local / Cuota crédito banco / Merma bodega julio">
-
-      <div class="row2">
-        <div>
-          <label>Categoría (automático) <span class="req">*</span></label>
-          <select id="catSelect">
-            <option value="">Selecciona en la guía →</option>
-            <option value="admin">Gasto de Administración</option>
-            <option value="venta">Gasto de Venta</option>
-            <option value="fin">Gasto Financiero</option>
-            <option value="perdida">Pérdida (garantía / merma / robo)</option>
-          </select>
-        </div>
-        <div>
-          <label>Comportamiento (automático)</label>
-          <select id="compSelect">
-            <option value="">—</option>
-            <option value="fijo">Fijo</option>
-            <option value="puntual">Puntual</option>
-          </select>
-        </div>
-      </div>
-
-      <label style="margin-top:20px;" id="vigenciaLabel">Vigencia (deriva de tu respuesta en la guía)</label>
-      <div class="tabs" id="vigenciaTabs">
-        <div class="tab" data-tab="recurrente">Recurrente indefinido</div>
-        <div class="tab" data-tab="prorrateo">Prorrateo</div>
-        <div class="tab" data-tab="unico">Pago único</div>
-      </div>
-      <div class="field-hint" id="vigenciaHint">Si eliges "Es puntual", la vigencia se fija automáticamente en Pago único. Si eliges "Es de todos los meses", puedes elegir entre Recurrente o Prorrateo.</div>
-
-      <div class="vigencia-panel" id="panel-unico" style="display:none;">
-        <div class="desc">Impacta un solo mes. Ej: robo puntual, garantía de un cliente, reparación.</div>
-        <div class="row2">
-          <div><label>Fecha</label><input type="date" value="2026-07-13"></div>
-          <div><label>Monto <span class="req">*</span></label><input type="text" inputmode="numeric" class="money-input" id="montoUnico" placeholder="$0.-"></div>
-        </div>
-      </div>
-
-      <div class="vigencia-panel" id="panel-prorrateo" style="display:none;">
-        <div class="desc">Un monto se distribuye en el tiempo entre dos fechas. Cuotas de crédito y gastos prorrateados (dominios, seguros) son el mismo patrón — solo cambia si conoces el total o la cuota.</div>
-        <div class="tabs">
-          <div class="tab prorrateo-mode-tab active" data-mode="total">Sé el monto total</div>
-          <div class="tab prorrateo-mode-tab" data-mode="cuota">Sé el monto por cuota/mes</div>
-        </div>
-
-        <div id="prorrateo-modo-total" style="margin-top:14px;">
-          <div class="row2">
-            <div><label>Monto total <span class="req">*</span></label><input type="text" inputmode="numeric" class="money-input" id="montoProrrateoTotal" placeholder="$45.000.-"></div>
-            <div><label>Cantidad de meses/cuotas</label><input type="number" id="prorrateoCantidadA" placeholder="12" value="12"></div>
-          </div>
-          <div class="field-hint" id="prorrateoResultA">→ se registran $0.-/mes</div>
-        </div>
-
-        <div id="prorrateo-modo-cuota" style="margin-top:14px; display:none;">
-          <div class="row2">
-            <div><label>Monto por cuota/mes <span class="req">*</span></label><input type="text" inputmode="numeric" class="money-input" id="montoProrrateoCuota" placeholder="$1.500.000.-"></div>
-            <div><label>Cantidad de cuotas</label><input type="number" id="prorrateoCantidadB" placeholder="4" value="4"></div>
-          </div>
-          <div class="field-hint" id="prorrateoResultB">→ total $0.-</div>
-        </div>
-
-        <div class="row2" style="margin-top:14px;">
-          <div><label>Fecha de inicio</label><input type="date" id="fechaInicioProrrateo"></div>
-          <div><label>Fecha de término (automático)</label><input type="date" id="fechaTerminoProrrateo" readonly></div>
-        </div>
-        <label style="margin-top:12px;">Alertas de vencimiento (útil para renovaciones)</label>
-        <div class="field-hint" style="margin-top:-2px; margin-bottom:2px;">Selecciona si quieres ser notificado para la renovación, y con cuánta anticipación.</div>
-        <div class="alert-row">
-          <div class="chip"><span class="tick">✓</span>15 días antes</div>
-          <div class="chip"><span class="tick">✓</span>5 días antes</div>
-          <div class="chip"><span class="tick">✓</span>3 días antes</div>
-          <div class="chip"><span class="tick">✓</span>El mismo día</div>
-        </div>
-      </div>
-
-      <div class="vigencia-panel" id="panel-recurrente" style="display:none;">
-        <div class="desc">Se repite mes a mes con el mismo monto, sin fecha de término conocida.</div>
-        <div class="row2">
-          <div><label>Monto total <span class="req">*</span></label><input type="text" inputmode="numeric" class="money-input" id="montoRecurrente" placeholder="$0.-" value="$23.000.-"></div>
-          <div><label>Día de cobro/pago</label><input type="number" placeholder="5"></div>
-        </div>
-      </div>
-
-      <!-- ===== MODULO 3: DOCUMENTO / IVA ===== -->
-      <div class="section-divider"><span class="step-num">3</span><h3>Documento tributario e IVA</h3></div>
-
-      <label style="margin-top:16px;">¿Con qué respaldo cuenta este gasto?</label>
-      <div class="doc-tabs">
-        <div class="doc-tab active" data-doc="facturaafecta">Factura Afecta</div>
-        <div class="doc-tab" data-doc="exentaboleta">Factura Exenta o Boleta</div>
-        <div class="doc-tab" data-doc="informal">Sin respaldo tributario</div>
-      </div>
-
-      <div class="doc-panel" id="doc-facturaafecta">
-        <div class="desc">Factura afecta a IVA. El monto anotado se toma como el total pagado; el sistema calcula el desglose solo.</div>
-        <div class="row3">
-          <div><label>Total pagado</label><input type="text" id="out-total-facturaafecta" readonly></div>
-          <div><label>Monto Neto</label><input type="text" id="out-neto-facturaafecta" readonly></div>
-          <div><label>IVA (19%)</label><input type="text" id="out-iva-facturaafecta" readonly></div>
-        </div>
-        <div class="ok-box show">✓ Genera crédito fiscal IVA. Se descuenta del IVA a pagar del mes.</div>
-      </div>
-
-      <div class="doc-panel" id="doc-exentaboleta" style="display:none;">
-        <div class="desc">Factura Exenta y Boleta reciben el mismo tratamiento: no hay IVA que desglosar ni crédito fiscal que recuperar. El monto completo es gasto.</div>
-        <label>Total pagado</label>
-        <input type="text" id="out-total-exentaboleta" readonly>
-        <div class="warn-box show">⚠ No genera crédito fiscal IVA. Igual es válido como gasto para renta.</div>
-      </div>
-
-      <div class="doc-panel" id="doc-informal" style="display:none;">
-        <div class="desc">Se registra el monto tal cual lo anotaste, sin desglose de IVA.</div>
-        <label>Monto</label>
-        <input type="text" id="out-monto-informal" readonly>
-        <div class="warn-box show">⚠ Gasto sin respaldo tributario: no genera crédito fiscal IVA y puede ser observado como "gasto rechazado" por el SII. Se marcará internamente como "no documentado".</div>
-      </div>
-
-      <div class="btn-row">
-        <div class="btn btn-ghost">Cancelar</div>
-        <div class="btn btn-primary">Agregar Gasto</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="card preview">
-    <h2>Vista previa: cómo queda registrado</h2>
-    <table>
-      <tr><th>Campo</th><th>Valor</th></tr>
-      <tr><td>Categoría</td><td id="pv-cat">—</td></tr>
-      <tr><td>Comportamiento</td><td id="pv-comp">—</td></tr>
-      <tr><td>Vigencia</td><td id="pv-vig">—</td></tr>
-      <tr><td>Documento</td><td id="pv-doc">Factura</td></tr>
-      <tr><td>¿Genera crédito fiscal IVA?</td><td id="pv-iva">Sí</td></tr>
-    </table>
-  </div>
-
-  <div class="card" style="margin-top:18px; padding:0; overflow:visible;">
-    <div style="padding:20px 24px 14px 24px;">
-      <h2 style="margin:0;">Diario Contable</h2>
-      <div class="hint" style="margin:2px 0 0 0;">Todos los gastos ingresados, agrupados por mes. Solo un administrador puede aprobar o editar.</div>
-    </div>
-    <table style="margin-top:0;">
-      <thead>
-        <tr>
-          <th style="padding-left:24px;">Egreso</th>
-          <th>Categoría</th>
-          <th>Fecha Facturación</th>
-          <th>Monto Total</th>
-          <th style="padding-right:24px;">Acción</th>
-        </tr>
-      </thead>
-      <tbody id="diarioContableBody">
-        <!-- filas generadas por JS -->
-      </tbody>
-    </table>
-  </div>
-
-
-      </div><!-- /view-egresos content wrapper closes below after grid+preview -->
-
-      <!-- ===================== VISTA: PRE-BALANCE ===================== -->
-      <div id="view-prebalance" style="display:none;">
-        <!-- Tabs principales -->
-        <div class="pb-main-tabs">
-          <button class="pb-main-tab active" id="pbTab1" onclick="switchPbTab(1)">⚖️ Pre-Balance de Gestión</button>
-          <button class="pb-main-tab" id="pbTab2" onclick="switchPbTab(2)">📋 Balance de Trabajo Estimado</button>
-        </div>
-        <div id="pbPanel"><!-- Renderizado por JS --></div>
-        <div id="pbPanel2" style="display:none;"><!-- Balance de Trabajo --></div>
-      </div>
-
-      <!-- ===================== VISTA: INFORMES ===================== -->
-      <div id="view-informes" style="display:none;">
-        <div style="padding:32px 28px;">
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; max-width:760px;">
-            <div class="pb-informe-card" onclick="document.getElementById('navPrebalance').click()" title="Ver Pre-Balance">
-              <div class="pb-informe-icon">⚖️</div>
-              <div class="pb-informe-title">Pre-Balance</div>
-              <div class="pb-informe-sub">Activos, Pasivos y Patrimonio Neto</div>
-              <span class="pb-informe-badge" style="background:#DCFCE7;color:#166534;">Ver informe</span>
-            </div>
-            <div class="pb-informe-card" onclick="openERComparado()" title="Estado de Resultados Comparado">
-              <div class="pb-informe-icon">📊</div>
-              <div class="pb-informe-title">Estado de Resultados Comparado</div>
-              <div class="pb-informe-sub">Trimestres y semestres 2025 vs 2026</div>
-              <span class="pb-informe-badge" style="background:#EFF6FF;color:#2D4A66;">Ver comparativa</span>
-            </div>
-            <div class="pb-informe-card"><div class="pb-informe-icon">📉</div><div class="pb-informe-title">Tabla de Amortización</div><div class="pb-informe-sub">Desglose cuota por cuota</div><span class="pb-informe-badge">Próximamente</span></div>
-            <div class="pb-informe-card"><div class="pb-informe-icon">💰</div><div class="pb-informe-title">Flujo de Caja Proyectado</div><div class="pb-informe-sub">Proyección 6–12 meses</div><span class="pb-informe-badge">Próximamente</span></div>
-            <div class="pb-informe-card"><div class="pb-informe-icon">📋</div><div class="pb-informe-title">Informe de Pasivos</div><div class="pb-informe-sub">Resumen de deudas y vencimientos</div><span class="pb-informe-badge">Próximamente</span></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ===================== VISTA: CONFIGURACIÓN ===================== -->
-      <div id="view-configuracion" style="display:none;">
-        <div id="cfgPanel"><!-- Renderizado por JS --></div>
-      </div>
-
-      <!-- ====== VIEW: RRHH ====== -->
-      <div id="view-rrhh" style="display:none;">
-        <div style="padding:0 28px 28px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
-            <div>
-              <div style="font-size:20px;font-weight:800;color:var(--ink);display:none;">Recursos Humanos</div>
-              <div style="font-size:12.5px;color:var(--muted);display:none;">Gestion de personas y equipo</div>
-            </div>
-            <button class="btn btn-primary" onclick="abrirSolicitudRRHH()" style="gap:6px;">+ Solicitar Permiso</button>
-          </div>
-
-          <!-- Calendario RRHH -->
-          <div class="rrhh-cal-wrap">
-            <div class="rrhh-cal-nav">
-              <button onclick="rrhhCalPrev()">&#9664;</button>
-              <div id="rrhhCalTitle" style="font-size:16px;font-weight:700;color:var(--ink);">-</div>
-              <button onclick="rrhhCalNext()">&#9654;</button>
-            </div>
-            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;margin-bottom:6px;">
-              <div style="font-size:11px;font-weight:700;color:var(--muted);padding:4px 0;">Lun</div>
-              <div style="font-size:11px;font-weight:700;color:var(--muted);padding:4px 0;">Mar</div>
-              <div style="font-size:11px;font-weight:700;color:var(--muted);padding:4px 0;">Mie</div>
-              <div style="font-size:11px;font-weight:700;color:var(--muted);padding:4px 0;">Jue</div>
-              <div style="font-size:11px;font-weight:700;color:var(--muted);padding:4px 0;">Vie</div>
-              <div style="font-size:11px;font-weight:700;color:#e57373;padding:4px 0;">Sab</div>
-              <div style="font-size:11px;font-weight:700;color:#e57373;padding:4px 0;">Dom</div>
-            </div>
-            <div id="rrhhCalGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;"></div>
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;flex-wrap:wrap;gap:10px;">
-              <div style="display:flex;gap:14px;flex-wrap:wrap;">
-                <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);"><div style="width:12px;height:12px;border-radius:3px;background:#4CAF50;"></div> Trabajando</div>
-                <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);"><div style="width:12px;height:12px;border-radius:3px;background:#FF9800;"></div> Permiso</div>
-                <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);"><div style="width:12px;height:12px;border-radius:3px;background:#2196F3;"></div> Vacaciones</div>
-                <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);"><div style="width:12px;height:12px;border-radius:3px;background:#9C27B0;"></div> Feriado</div>
-                <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);"><div style="width:12px;height:12px;border-radius:3px;background:#EF4444;"></div> Licencia</div>
-                <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);"><div style="width:12px;height:12px;border-radius:3px;background:#eee;"></div> Sin actividad</div>
-              </div>
-              <button onclick="abrirModalReporteCierre()" style="display:flex;align-items:center;gap:7px;background:none;border:none;cursor:pointer;font-size:13px;font-weight:700;color:var(--ink);padding:0;" title="Generar y enviar reporte de planilla al contador">
-                Enviar Reporte de cierre de mes
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-              </button>
-            </div>
-            <!-- Panel día seleccionado — dentro de la tarjeta del calendario -->
-            <div id="rrhh-dia-panel" style="margin-top:16px;"></div>
-          </div>
-          <div id="rrhh-cal-tooltip" style="position:fixed;background:#222;color:#fff;padding:8px 12px;border-radius:8px;font-size:12px;display:none;z-index:9999;pointer-events:none;max-width:220px;"></div>
-
-          <!-- Resumen equipo -->
-          <div id="rrhh-resumen" style="margin-bottom:18px;"></div>
-
-          <!-- Tabs RRHH -->
-          <div class="usr-tabs" style="margin:0 0 18px;">
-            <div class="usr-tab active" id="rrhhTabBtn-trabajadores" onclick="switchRRHHTab('trabajadores')">Trabajadores</div>
-            <div class="usr-tab" id="rrhhTabBtn-solicitudes" onclick="switchRRHHTab('solicitudes')">Solicitudes</div>
-            <div class="usr-tab" id="rrhhTabBtn-vacaciones" onclick="switchRRHHTab('vacaciones')">Vacaciones</div>
-          </div>
-          <div class="usr-tab-panel active" id="rrhhTab-trabajadores">
-            <div id="rrhh-trabajadores-list"></div>
-          </div>
-          <div class="usr-tab-panel" id="rrhhTab-solicitudes">
-            <div id="rrhh-solicitudes-list"></div>
-          </div>
-          <div class="usr-tab-panel" id="rrhhTab-vacaciones">
-            <div id="rrhh-vacaciones-list"></div>
-          </div>
-        </div>
-      </div>
-
-    </div><!-- /content -->
-  </div><!-- /main -->
-</div><!-- /app -->
-
-<!-- ===================== PANEL LATERAL: NOTIFICACIONES ===================== -->
-<div id="modalNotificaciones" onclick="if(event.target===this)this.style.display='none'">
-  <div id="modalNotifInner">
-    <div id="modalNotifHeader">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <span style="font-size:22px;">🔔</span>
-        <div>
-          <div style="font-size:15px;font-weight:800;color:var(--ink);">Solicitudes pendientes</div>
-          <div style="font-size:11.5px;color:var(--muted);">Aprobaciones requeridas</div>
-        </div>
-      </div>
-      <button onclick="document.getElementById('modalNotificaciones').style.display='none'"
-        style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);line-height:1;">✕</button>
-    </div>
-    <div id="notifContent" style="flex:1;overflow-y:auto;padding:16px 18px;">
-      <!-- Inyectado por renderPanelNotificaciones() -->
-    </div>
-  </div>
-</div>
-
-<!-- ===================== MODAL: AGREGAR / EDITAR LOCAL ===================== -->
-<div class="modal-overlay" id="modalLocal" onclick="if(event.target===this)closeModal('modalLocal')" style="display:none;">
-  <div class="modal-box" id="modalLocalBox" style="max-width:600px;width:95vw;max-height:90vh;overflow-y:auto;">
-    <!-- Contenido inyectado por abrirModalLocal() -->
-  </div>
-</div>
-
-<!-- ===================== MODAL: ESTADO DE RESULTADOS COMPARADO ===================== -->
-<div class="modal-overlay" id="modalERC" onclick="if(event.target===this)closeModal('modalERC')" style="display:none;">
-  <div class="modal-box erc-modal-box">
-    <div class="modal-header">
-      <h2>📊 Estado de Resultados Comparado</h2>
-      <button class="modal-close" onclick="closeModal('modalERC')">×</button>
-    </div>
-    <div class="modal-body" id="ercContent" style="padding:20px 24px 28px;">
-      <!-- Renderizado por JS -->
-    </div>
-  </div>
-</div>
-
-<!-- ===================== MODAL: NUEVA COTIZACIÓN ===================== -->
-<div class="modal-overlay" id="modalCotizacion" onclick="if(event.target===this)closeModal('modalCotizacion')">
-  <div class="modal-box">
-    <div class="modal-header">
-      <h2>📋 Nueva Cotización</h2>
-      <button class="modal-close" onclick="closeModal('modalCotizacion')">×</button>
-    </div>
-    <div class="modal-body">
-
-      <!-- Encabezado empresa + N° doc -->
-      <div class="cot-company-header">
-        <div>
-          <p class="cot-company-name" id="cotEmpNombre">DESI AVOCCO</p>
-          <p class="cot-company-meta" id="cotEmpMeta">
-            VENTA AL POR MAYOR DE VESTUARIO, CALZADO, TECNOLOGÍA Y ACCESORIOS<br>
-            🏢 Almargo 593, Purén, La Araucanía<br>
-            ✉️ alejandro.contreras@d3si.cl
-          </p>
-          <p style="font-size:12px; color:var(--muted); margin:8px 0 0 0;">📅 Emisión: <b id="cotFechaEmision"></b></p>
-        </div>
-        <div class="cot-badge-doc">
-          <span id="cotRutBadge">R.U.T.: 77.058.146-K</span><br>COTIZACIÓN ELECTRÓNICA
-          <div class="cot-num" id="cotNumero">N° 5101</div>
-        </div>
-      </div>
-
-      <!-- Datos de transferencia bancaria -->
-      <div class="cot-section">
-        <div class="cot-section-title">🏦 Datos de Transferencia Bancaria</div>
-        <div class="cot-bank-grid" id="cotBancosGrid">
-          <div class="cot-bank-card">
-            <h4>Banco Chile</h4>
-            <p>Cta Cte: 144 032 6403<br>Razón Social: D3SI SpA<br>RUT: 77.058.146-K<br>Email: alejandro.contreras@d3si.cl</p>
-          </div>
-          <div class="cot-bank-card">
-            <h4>Banco Estado</h4>
-            <p>Cta Cte: 629 0034 9276<br>Razón Social: D3SI SpA<br>RUT: 77.058.146-K<br>Email: alejandro.contreras@d3si.cl</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Vencimiento -->
-      <div class="cot-section">
-        <div class="cot-section-title">📅 Vencimiento</div>
-        <div class="cot-vencimiento-row">
-          <span style="font-size:13px; color:var(--muted);">Esta cotización tiene validez de</span>
-          <input type="number" id="cotVencimientoDias" value="30" min="1" max="365" onchange="recalcCotVencimiento()">
-          <select onchange="recalcCotVencimiento()" id="cotVencimientoUnidad">
-            <option value="dias">Días</option>
-            <option value="semanas">Semanas</option>
-          </select>
-          <span style="font-size:13px; color:var(--muted);">— vence el <b id="cotFechaVencimiento"></b></span>
-        </div>
-      </div>
-
-      <!-- Datos del cliente -->
-      <div class="cot-section">
-        <div class="cot-section-title">👤 Datos del Cliente</div>
-        <div class="cot-client-grid">
-          <div class="cot-field"><label>RUT</label><input type="text" id="cotRut" placeholder="76.123.456-7" oninput="autocompletarCliente()"></div>
-          <div class="cot-field"><label>Razón Social</label><input type="text" id="cotRazonSocial" placeholder="Empresa SpA"></div>
-          <div class="cot-field"><label>Giro</label><input type="text" id="cotGiro" placeholder="Comercio al por mayor"></div>
-        </div>
-        <div class="cot-client-grid2">
-          <div class="cot-field"><label>Comuna</label><input type="text" id="cotComuna" placeholder="Temuco"></div>
-          <div class="cot-field"><label>Email</label><input type="email" id="cotEmail" placeholder="cliente@empresa.cl"></div>
-          <div class="cot-field"><label>Teléfono</label><input type="text" id="cotTelefono" placeholder="+56 9 1234 5678"></div>
-        </div>
-      </div>
-
-      <!-- Agregar productos -->
-      <div class="cot-section">
-        <div class="cot-section-title">📦 Agregar Productos</div>
-        <div class="cot-products-row">
-          <div class="cot-field" style="flex:2;">
-            <label>Producto / Descripción</label>
-            <select id="cotProductoSelect">
-              <option value="">Buscar producto existente…</option>
-              <option value="Zapatilla Trail Pucón">Zapatilla Trail Pucón — $49.990</option>
-              <option value="Bota Trekking Araucanía">Bota Trekking Araucanía — $89.990</option>
-              <option value="Chaqueta Cortavientos">Chaqueta Cortavientos — $59.990</option>
-              <option value="Mochila 20L">Mochila 20L — $35.990</option>
-              <option value="Polerón Merino">Polerón Merino — $44.990</option>
-              <option value="Pantalón Trekking">Pantalón Trekking — $39.990</option>
-            </select>
-          </div>
-          <div class="cot-field" style="width:90px;">
-            <label>Cantidad</label>
-            <input type="number" id="cotCantidad" value="1" min="1" style="text-align:center;">
-          </div>
-          <div class="cot-field" style="width:130px;">
-            <label>Precio unit. neto</label>
-            <input type="text" id="cotPrecioUnit" placeholder="$0" style="font-family:var(--mono);">
-          </div>
-          <button class="cot-add-btn" onclick="agregarProductoCot()">+ Agregar</button>
-        </div>
-        <table class="cot-product-table">
-          <thead><tr><th>#</th><th>Descripción</th><th style="text-align:right;">Cant.</th><th style="text-align:right;">P. Unit. Neto</th><th style="text-align:right;">Total Neto</th><th></th></tr></thead>
-          <tbody id="cotProductoBody"><tr><td colspan="6" class="cot-product-empty">Sin productos agregados todavía.</td></tr></tbody>
-        </table>
-      </div>
-
-      <!-- Descuentos / Cargos -->
-      <div class="cot-section">
-        <div class="cot-section-title">% Descuentos / Cargos</div>
-        <div class="cot-descuento-row">
-          <div class="cot-field"><label>Descripción</label><input type="text" id="cotDescuentoDesc" placeholder="Ej: descuento por volumen"></div>
-          <div class="cot-field" style="width:140px;"><label>Tipo</label>
-            <select id="cotDescuentoTipo"><option value="desc">Descuento</option><option value="cargo">Cargo</option></select>
-          </div>
-          <div class="cot-field" style="width:110px;"><label>Porcentaje</label>
-            <input type="number" id="cotDescuentoPct" placeholder="0-100" min="0" max="100" style="font-family:var(--mono);">
-          </div>
-          <button class="cot-add-btn" onclick="agregarDescuentoCot()">Agregar</button>
-        </div>
-        <div id="cotDescuentosList" style="margin-top:8px;"></div>
-      </div>
-
-      <!-- Observaciones -->
-      <div class="cot-section">
-        <div class="cot-section-title">📝 Otras Observaciones</div>
-        <div class="cot-field cot-obs">
-          <textarea id="cotObservaciones" placeholder="Observaciones adicionales sobre la cotización…"></textarea>
-        </div>
-      </div>
-
-      <!-- Resumen financiero -->
-      <div class="cot-section" style="margin-bottom:0;">
-        <div class="cot-section-title">$ Resumen Financiero</div>
-        <div class="cot-resumen">
-          <div class="cot-resumen-row"><span>Monto Neto:</span><span class="amt" id="cotResMneto">$0</span></div>
-          <div class="cot-resumen-row"><span>Subtotal:</span><span class="amt" id="cotResSubtotal">$0</span></div>
-          <div class="cot-resumen-row"><span>IVA (19%):</span><span class="amt" id="cotResIva">$0</span></div>
-          <div class="cot-resumen-row"><span>Monto Total:</span><span class="amt" id="cotResTotal">$0</span></div>
-        </div>
-      </div>
-
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeModal('modalCotizacion')">Cancelar</button>
-      <button class="btn btn-primary" onclick="generarCotizacion()">Generar Cotización</button>
-    </div>
-  </div>
-</div>
-
-<!-- ===================== MODAL: NUEVA NOTA DE VENTA ===================== -->
-<div class="modal-overlay" id="modalNotaVenta" onclick="if(event.target===this)closeModal('modalNotaVenta')">
-  <div class="modal-box">
-    <div class="modal-header">
-      <h2>📓 Nueva Nota de Venta</h2>
-      <button class="modal-close" onclick="closeModal('modalNotaVenta')">×</button>
-    </div>
-    <div class="modal-body">
-
-      <!-- Encabezado -->
-      <div class="cot-company-header">
-        <div>
-          <p class="cot-company-name" id="nvEmpNombre">DESI AVOCCO</p>
-          <p class="cot-company-meta" id="nvEmpMeta">
-            VENTA AL POR MAYOR DE VESTUARIO, CALZADO, TECNOLOGÍA Y ACCESORIOS<br>
-            🏢 Almargo 593, Purén, La Araucanía
-          </p>
-          <p style="font-size:12px; color:var(--muted); margin:8px 0 0 0;">📅 Fecha: <b id="nvFechaEmision"></b></p>
-        </div>
-        <div class="cot-badge-doc" style="border-color:var(--teal); color:var(--teal);">
-          <span id="nvRutBadge">R.U.T.: 77.058.146-K</span><br>NOTA DE VENTA
-          <div class="cot-num" id="nvNumero" style="color:var(--teal);">N° NV-1006</div>
-        </div>
-      </div>
-
-      <!-- Datos del cliente -->
-      <div class="cot-section">
-        <div class="cot-section-title">👤 Datos del Cliente</div>
-        <div class="cot-client-grid">
-          <div class="cot-field"><label>RUT</label><input type="text" id="nvRut" placeholder="76.123.456-7"></div>
-          <div class="cot-field"><label>Nombre / Razón Social</label><input type="text" id="nvNombre" placeholder="Juan Pérez / Empresa SpA"></div>
-          <div class="cot-field"><label>Giro</label><input type="text" id="nvGiro" placeholder="Comercio"></div>
-        </div>
-        <div class="cot-client-grid2">
-          <div class="cot-field"><label>Email</label><input type="email" id="nvEmail" placeholder="cliente@email.cl"></div>
-          <div class="cot-field"><label>Teléfono</label><input type="text" id="nvTelefono" placeholder="+56 9 …"></div>
-          <div class="cot-field"><label>Forma de pago</label>
-            <select id="nvFormaPago">
-              <option>Efectivo</option>
-              <option>Transferencia</option>
-              <option>Débito</option>
-              <option>Crédito</option>
-              <option>Crédito 30 días</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <!-- Productos -->
-      <div class="cot-section">
-        <div class="cot-section-title">📦 Productos</div>
-        <div class="cot-products-row">
-          <div class="cot-field" style="flex:2;">
-            <label>Producto</label>
-            <select id="nvProductoSelect">
-              <option value="">Buscar producto existente…</option>
-              <option value="Zapatilla Trail Pucón">Zapatilla Trail Pucón — $49.990</option>
-              <option value="Bota Trekking Araucanía">Bota Trekking Araucanía — $89.990</option>
-              <option value="Chaqueta Cortavientos">Chaqueta Cortavientos — $59.990</option>
-              <option value="Mochila 20L">Mochila 20L — $35.990</option>
-              <option value="Polerón Merino">Polerón Merino — $44.990</option>
-            </select>
-          </div>
-          <div class="cot-field" style="width:90px;"><label>Cantidad</label><input type="number" id="nvCantidad" value="1" min="1" style="text-align:center;"></div>
-          <div class="cot-field" style="width:130px;"><label>Precio unit.</label><input type="text" id="nvPrecioUnit" placeholder="$0" style="font-family:var(--mono);"></div>
-          <button class="cot-add-btn" onclick="agregarProductoNV()">+ Agregar</button>
-        </div>
-        <table class="cot-product-table">
-          <thead><tr><th>#</th><th>Descripción</th><th style="text-align:right;">Cant.</th><th style="text-align:right;">P. Unit.</th><th style="text-align:right;">Total</th><th></th></tr></thead>
-          <tbody id="nvProductoBody"><tr><td colspan="6" class="cot-product-empty">Sin productos agregados.</td></tr></tbody>
-        </table>
-      </div>
-
-      <!-- Observaciones -->
-      <div class="cot-section">
-        <div class="cot-section-title">📝 Observaciones</div>
-        <div class="cot-field cot-obs">
-          <textarea id="nvObservaciones" placeholder="Observaciones…"></textarea>
-        </div>
-      </div>
-
-      <!-- Resumen -->
-      <div class="cot-section" style="margin-bottom:0;">
-        <div class="cot-section-title">$ Resumen Financiero</div>
-        <div class="cot-resumen">
-          <div class="cot-resumen-row"><span>Monto Neto:</span><span class="amt" id="nvResMneto">$0</span></div>
-          <div class="cot-resumen-row"><span>IVA (19%):</span><span class="amt" id="nvResIva">$0</span></div>
-          <div class="cot-resumen-row"><span>Monto Total:</span><span class="amt" id="nvResTotal">$0</span></div>
-        </div>
-      </div>
-
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeModal('modalNotaVenta')">Cancelar</button>
-      <button class="btn btn-primary" style="background:var(--teal); border-color:var(--teal);" onclick="generarNotaVenta()">Crear Nota de Venta</button>
-    </div>
-  </div>
-</div>
-
-<!-- ===================== MODAL: REPORTE CIERRE MES ===================== -->
-<div class="modal-overlay" id="modalReporteCierre" onclick="if(event.target===this)closeModal('modalReporteCierre')">
-  <div class="modal-box" style="max-width:1020px;width:96vw;max-height:92vh;display:flex;flex-direction:column;">
-    <div class="modal-header" style="flex-shrink:0;">
-      <h2>📊 Reporte de cierre de mes — <span id="rcMesTitulo" style="font-weight:500;"></span></h2>
-      <button class="modal-close" onclick="closeModal('modalReporteCierre')">×</button>
-    </div>
-    <div style="display:flex;gap:0;flex:1;overflow:hidden;">
-      <!-- IZQUIERDA: planilla -->
-      <div style="flex:1.6;overflow-y:auto;padding:20px 18px 20px 24px;border-right:1.5px solid var(--border);">
-        <div style="font-size:11.5px;color:var(--muted);margin-bottom:12px;" id="rcResumen"></div>
-        <div style="font-size:11px;font-weight:800;color:#6B7280;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;">Planilla de remuneraciones</div>
-        <div id="rcTabla" style="overflow-x:auto;margin-bottom:16px;"></div>
-        <div id="rcTotal" style="background:#F0F7F2;border:1.5px solid #BBF7D0;border-radius:10px;padding:12px 16px;margin-bottom:16px;"></div>
-        <div style="font-size:11px;font-weight:800;color:#6B7280;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;">Destinatarios</div>
-        <div id="rcDestinatarios"></div>
-      </div>
-      <!-- DERECHA: observaciones -->
-      <div style="flex:1;overflow-y:auto;padding:20px 24px 20px 18px;display:flex;flex-direction:column;gap:0;">
-        <div style="font-size:11px;font-weight:800;color:#6B7280;text-transform:uppercase;letter-spacing:.04em;margin-bottom:12px;">Observaciones del cierre</div>
-        <div id="rcObservaciones" style="flex:1;"></div>
-        <div style="margin-top:20px;padding-top:16px;border-top:1.5px solid var(--border);">
-          <button id="rcBtnEnviar" onclick="generarYEnviarReporte()" style="width:100%;padding:13px;border:none;border-radius:10px;background:var(--accent);color:#fff;font-size:13.5px;font-weight:700;cursor:pointer;margin-bottom:8px;">
-            📤 Generar PDF y registrar en Egresos
-          </button>
-          <button onclick="abrirPDFReporte()" style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:10px;background:#fff;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink);">
-            👁️ Solo previsualizar PDF
-          </button>
-          <button onclick="closeModal('modalReporteCierre')" style="width:100%;padding:8px;border:none;border-radius:10px;background:none;font-size:12.5px;font-weight:600;cursor:pointer;color:#9CA3AF;margin-top:4px;">
-            Cancelar
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ===================== MODAL: FINIQUITO / DESVINCULACIÓN ===================== -->
-<div class="modal-overlay" id="modalFiniquito" onclick="if(event.target===this)closeModal('modalFiniquito')">
-  <div class="modal-box" style="max-width:540px;">
-    <div class="modal-header">
-      <h2>🚫 Registrar Desvinculación</h2>
-      <button class="modal-close" onclick="closeModal('modalFiniquito')">×</button>
-    </div>
-    <div class="modal-body" style="padding:24px;">
-
-      <!-- Info trabajador -->
-      <div id="finiquitoWorkerInfo" style="background:#F8FAFC;border:1.5px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:20px;display:flex;align-items:center;gap:12px;">
-        <div id="finiquitoAvatar" style="width:40px;height:40px;border-radius:50%;background:#F3F4F6;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;"></div>
-        <div>
-          <div id="finiquitoNombre" style="font-weight:700;font-size:14px;color:var(--ink);"></div>
-          <div id="finiquitoMeta" style="font-size:11.5px;color:var(--muted);margin-top:2px;"></div>
-        </div>
-      </div>
-
-      <!-- Causal -->
-      <div class="usr-field" style="margin-bottom:14px;">
-        <label>Causal de desvinculación</label>
-        <select id="finiquitoCausal" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;">
-          <option value="necesidades_empresa">Art. 161 — Necesidades de la empresa</option>
-          <option value="mutuo_acuerdo">Art. 159 N°1 — Mutuo acuerdo</option>
-          <option value="renuncia">Art. 159 N°2 — Renuncia voluntaria</option>
-          <option value="termino_plazo">Art. 159 N°4 — Término contrato a plazo fijo</option>
-          <option value="falta_grave">Art. 160 — Falta grave / causal disciplinaria</option>
-          <option value="caso_fortuito">Art. 159 N°6 — Caso fortuito / fuerza mayor</option>
-        </select>
-      </div>
-
-      <!-- Fecha finiquito -->
-      <div class="usr-field" style="margin-bottom:14px;">
-        <label>Fecha de firma finiquito</label>
-        <input type="date" id="finiquitoFecha" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;box-sizing:border-box;" oninput="recalcFiniquito()">
-      </div>
-
-      <!-- Cálculo indemnización -->
-      <div id="finiquitoCalcBox" style="background:#F0F7F2;border:1.5px solid #BBD9C4;border-radius:10px;padding:14px 16px;margin-bottom:14px;">
-        <div style="font-size:11px;font-weight:800;color:#3D5A47;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;">Indemnización Art. 163 CT — cálculo automático</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;color:var(--muted);margin-bottom:10px;">
-          <div>Inicio contrato: <strong id="fcInicio" style="color:var(--ink);">—</strong></div>
-          <div>Años servicio: <strong id="fcAnios" style="color:var(--ink);">—</strong></div>
-          <div>Años computables (tope 11): <strong id="fcAniosTope" style="color:var(--ink);">—</strong></div>
-          <div>Base cálculo (bruto imponible): <strong id="fcBase" style="color:var(--ink);">—</strong></div>
-        </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid #BBD9C4;padding-top:10px;">
-          <div style="font-size:13px;font-weight:700;color:#3D5A47;">Monto sugerido:</div>
-          <div id="fcMonto" style="font-size:18px;font-weight:900;color:#3D5A47;">$0</div>
-        </div>
-        <div id="fcTributario" style="font-size:10.5px;color:#6B7280;margin-top:6px;"></div>
-      </div>
-
-      <!-- Monto real pagado -->
-      <div class="usr-field" style="margin-bottom:14px;">
-        <label>Monto finiquito pagado <span style="font-size:11px;color:var(--muted);font-weight:400;">(editable si difiere del cálculo)</span></label>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span style="font-size:14px;font-weight:700;color:var(--muted);">$</span>
-          <input type="number" id="finiquitoMonto" min="0" style="flex:1;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;" placeholder="0">
-        </div>
-      </div>
-
-      <!-- Notas -->
-      <div class="usr-field">
-        <label>Detalle / observaciones</label>
-        <textarea id="finiquitoDetalle" rows="3" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;resize:vertical;box-sizing:border-box;" placeholder="Motivo, condiciones del acuerdo, observaciones…"></textarea>
-      </div>
-
-      <div style="background:#FEF9C3;border:1px solid #FDE047;border-radius:8px;padding:10px 12px;margin-top:14px;font-size:11.5px;color:#854D0E;line-height:1.5;">
-        ⚠️ Al confirmar: el monto se registrará en <strong>Egresos</strong> del mes de la firma y en <strong>Estado de Resultados</strong>. Esta acción es permanente.
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeModal('modalFiniquito')">Cancelar</button>
-      <button class="btn" style="background:#B91C1C;color:#fff;border:none;" onclick="confirmarFiniquito()">🚫 Confirmar desvinculación</button>
-    </div>
-  </div>
-</div>
-
-<!-- ===================== MODAL: RESET CLAVE ===================== -->
-<div class="modal-overlay" id="modalResetClave" onclick="if(event.target===this)closeModal('modalResetClave')">
-  <div class="modal-box" style="max-width:420px;">
-    <div class="modal-header">
-      <h2>🔑 Resetear clave</h2>
-      <button class="modal-close" onclick="closeModal('modalResetClave')">×</button>
-    </div>
-    <div class="modal-body" style="padding:24px;">
-      <div style="background:#F8FAFC;border:1.5px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:20px;">
-        <div style="font-size:13px;font-weight:700;color:var(--ink);" id="resetClaveNombre">—</div>
-        <div style="font-size:12px;color:var(--muted);margin-top:2px;" id="resetClaveEmail">—</div>
-      </div>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Se enviará un email al trabajador con su usuario y la nueva clave que ingreses abajo. Puede ser de 4 a 8 dígitos o letras.</p>
-      <label style="font-size:12.5px;font-weight:700;color:var(--ink);display:block;margin-bottom:6px;">Nueva clave</label>
-      <input id="resetClaveInput" type="text" maxlength="8" placeholder="ej: 1234"
-        style="width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:9px;font-size:15px;letter-spacing:4px;font-weight:700;box-sizing:border-box;"/>
-      <input type="hidden" id="resetClaveUserId"/>
-      <div id="resetClaveError" style="color:#EF4444;font-size:12px;margin-top:6px;min-height:16px;"></div>
-      <div style="display:flex;gap:10px;margin-top:20px;">
-        <button onclick="closeModal('modalResetClave')" style="flex:1;padding:10px;border:1.5px solid var(--border);border-radius:9px;background:#fff;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink);">Cancelar</button>
-        <button onclick="confirmarResetClave()" style="flex:2;padding:10px;border:none;border-radius:9px;background:var(--accent);color:#fff;font-size:13px;font-weight:700;cursor:pointer;">📧 Enviar nueva clave</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ===================== DRAWER: FICHA TRABAJADOR ===================== -->
-<div class="usr-drawer-overlay" id="modalEditarUsuario" onclick="if(event.target===this)closeModal('modalEditarUsuario')">
-  <div class="usr-drawer-panel">
-    <div class="usr-drawer-header">
-      <h2 id="usrModalTitle">👤 Ficha del trabajador</h2>
-      <button class="usr-drawer-close" onclick="closeModal('modalEditarUsuario')">×</button>
-    </div>
-    <div class="usr-drawer-body">
-      <div class="usr-tabs">
-        <div class="usr-tab active" onclick="switchUsrTab('datos')">👤 Personal</div>
-        <div class="usr-tab" onclick="switchUsrTab('contrato')">📋 Contrato</div>
-        <div class="usr-tab" onclick="switchUsrTab('acceso')">🔐 Acceso</div>
-        <div class="usr-tab" onclick="switchUsrTab('permisos')">☑️ Permisos</div>
-        <div class="usr-tab" onclick="switchUsrTab('descuentos')">🏷️ Descuentos</div>
-        <div class="usr-tab" onclick="switchUsrTab('historial')">📁 Historial</div>
-        <div class="usr-tab" onclick="switchUsrTab('rrhh')">👷 RRHH</div>
-      </div>
-
-      <!-- TAB 1: PERSONAL -->
-      <div class="usr-tab-panel active" id="usrTab-datos">
-        <div style="font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;">Identificación</div>
-        <div class="usr-grid2">
-          <div class="usr-field"><label>Nombre completo</label><input id="usrNombre" placeholder="Nombre y apellido"></div>
-          <div class="usr-field"><label>RUT</label><input id="usrRut" placeholder="12.345.678-9"></div>
-        </div>
-        <div class="usr-grid2">
-          <div class="usr-field"><label>Fecha de nacimiento</label><input id="usrFechaNacimiento" type="date"></div>
-          <div class="usr-field"><label>Teléfono</label><input id="usrTelefono" placeholder="+56 9 XXXX XXXX"></div>
-        </div>
-        <div style="height:1px;background:var(--border);margin:14px 0;"></div>
-        <div style="font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;">Contacto</div>
-        <div class="usr-field"><label>Email</label><input id="usrEmail" type="email" placeholder="correo@empresa.cl"></div>
-        <div class="usr-field"><label>Domicilio personal</label><input id="usrDomicilio" placeholder="Calle, número, ciudad"></div>
-      </div>
-
-      <!-- TAB 2: CONTRATO -->
-      <div class="usr-tab-panel" id="usrTab-contrato">
-
-        <!-- Sección: Datos del contrato -->
-        <div style="font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;">Datos del contrato</div>
-        <div class="usr-grid2">
-          <div class="usr-field"><label>Fecha de ingreso</label><input id="usrFechaInicio" type="date"></div>
-          <div class="usr-field"><label>Tipo de contrato</label>
-            <select id="usrTipoContrato" onchange="actualizarSueldoLiquido(); toggleCamposContrato(); toggleMutual();">
-              <option value="remuneracion">Contrato laboral (liquidación)</option>
-              <option value="honorarios">Boleta de honorarios</option>
-              <option value="factura_exenta">Factura exenta (sin retención)</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Campos condicionales contrato laboral -->
-        <div id="usrCamposContrato" style="display:none;">
-          <div class="usr-grid2">
-            <div class="usr-field">
-              <label>Duración del contrato</label>
-              <select id="usrDuracionContrato" onchange="togglePlazoMeses(); actualizarSueldoLiquido();">
-                <option value="indefinido">Indefinido</option>
-                <option value="plazo_fijo">Plazo fijo</option>
-              </select>
-            </div>
-            <div class="usr-field" id="usrPlazoMesesWrap" style="display:none;">
-              <label>Duración plazo fijo
-                <span id="usrContratoNumBadge" style="display:none;margin-left:6px;font-size:10px;font-weight:700;background:#FEF3C7;color:#92400E;border-radius:20px;padding:2px 8px;"></span>
-              </label>
-              <select id="usrPlazoMeses" onchange="evaluarContratosPlazo()">
-                <option value="3">3 meses</option>
-                <option value="6">6 meses</option>
-                <option value="9">9 meses</option>
-                <option value="12">12 meses</option>
-                <option value="18">18 meses</option>
-                <option value="24">24 meses</option>
-              </select>
-              <div id="usrAvisoPlazos" style="font-size:11px;margin-top:5px;"></div>
-            </div>
-          </div>
-          <div class="usr-grid2">
-            <div class="usr-field">
-              <label>Jornada laboral</label>
-              <select id="usrJornada">
-                <option value="completa">Jornada completa</option>
-                <option value="parcial">Jornada parcial</option>
-                <option value="sin_jornada">Sin jornada fija (Art. 22 C.T.)</option>
-              </select>
-            </div>
-            <div class="usr-field">
-              <label>Horas semanales <span style="font-weight:400;color:var(--muted);">(1–56)</span></label>
-              <input id="usrHorasSemanales" type="number" min="1" max="56" placeholder="42" style="font-family:var(--mono);">
-              <div style="font-size:10.5px;color:var(--muted);margin-top:3px;">Ordinaria: máx. 42 h · Con HH.EE.: tope 56 h (Art. 22 y 31 C.T.)</div>
-            </div>
-          </div>
-
-          <div style="height:1px;background:var(--border);margin:14px 0;"></div>
-          <div style="font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;">Previsión</div>
-
-          <div class="usr-grid2">
-            <div class="usr-field">
-              <label>Previsión de salud</label>
-              <select id="usrPrevision" onchange="toggleIsapre(); actualizarSueldoLiquido();">
-                <option value="fonasa">Fonasa (7%)</option>
-                <option value="isapre">Isapre (cotización variable)</option>
-              </select>
-              <div id="usrIsapreWrap" style="margin-top:8px;display:none;">
-                <select id="usrIsapre" style="width:100%;" onchange="actualizarSueldoLiquido();">
-                  <option value="nueva_mas_vida">Nueva Más Vida</option>
-                  <option value="colmena">Colmena</option>
-                  <option value="banmedica">Banmédica</option>
-                  <option value="consalud">Consalud</option>
-                  <option value="cruz_blanca">Cruz Blanca</option>
-                  <option value="vida_3">Vida 3</option>
-                  <option value="esencial">Esencial</option>
-                </select>
-              </div>
-            </div>
-            <div class="usr-field">
-              <label>Fondo de pensión (AFP)</label>
-              <select id="usrAFP" onchange="actualizarSueldoLiquido();">
-                <option value="uno">AFP Uno &nbsp;(com. 0.46%)</option>
-                <option value="modelo">AFP Modelo &nbsp;(com. 0.58%)</option>
-                <option value="planvital">AFP PlanVital &nbsp;(com. 1.16%)</option>
-                <option value="habitat">AFP Hábitat &nbsp;(com. 1.27%)</option>
-                <option value="capital">AFP Capital &nbsp;(com. 1.44%)</option>
-                <option value="cuprum">AFP Cuprum &nbsp;(com. 1.44%)</option>
-                <option value="provida">AFP ProVida &nbsp;(com. 1.45%)</option>
-              </select>
-            </div>
-          </div>
-          <div class="usr-grid2">
-            <div class="usr-field" id="usrMutualWrap">
-              <label>Mutual de Seguridad (Ley 16.744)</label>
-              <select id="usrMutual" style="width:100%;" onchange="actualizarSueldoLiquido();">
-                <option value="achs">ACHS &nbsp;(0.90%)</option>
-                <option value="mutual_seguridad">Mutual CChC &nbsp;(0.85%)</option>
-                <option value="ist">IST &nbsp;(0.95%)</option>
-              </select>
-            </div>
-            <div class="usr-field" id="usrGratWrap">
-              <label>Gratificación legal</label>
-              <select id="usrGratificacion" style="width:100%;" onchange="actualizarSueldoLiquido();">
-                <option value="art50">📋 Art. 50 — 25% separada (tope $219.115/mes)</option>
-                <option value="absorcion">✅ Absorción — incluida en sueldo base</option>
-              </select>
-              <div style="font-size:10.5px;color:#9CA3AF;margin-top:4px;">Si sueldo = IMM ($553.553) la absorción es ilegal (DT 190/13)</div>
-            </div>
-          </div>
-
-          <div style="height:1px;background:var(--border);margin:14px 0;"></div>
-          <div style="font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;">Remuneración pactada</div>
-
-          <div class="usr-field" style="max-width:280px;">
-            <label>Sueldo base bruto ($)</label>
-            <input id="usrSueldoBase" oninput="actualizarSueldoLiquido()" type="number" placeholder="ej: 620000" style="font-family:var(--mono);font-size:15px;font-weight:700;">
-            <div style="font-size:10.5px;color:var(--muted);margin-top:4px;">Monto bruto imponible según contrato, sin gratificación</div>
-          </div>
-        </div>
-
-        <!-- Calculadora live (honorarios y factura exenta también) -->
-        <div id="usrCalculadoraCard" style="margin-top:16px;"></div>
-
-        <div id="usrHistorialWrap" style="display:none;"></div>
-        <button class="usr-desvincular-btn" id="usrDesvincularBtn" onclick="desvincularUsuario()" style="margin-top:16px;">🚫 Registrar desvinculación</button>
-      </div>
-
-      <!-- TAB RRHH -->
-      <div class="usr-tab-panel" id="usrTab-rrhh">
-        <!-- Vacaciones -->
-        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;">Vacaciones legales</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;" id="usrVacGrid">
-          <div style="background:#F0F7F2;border:1.5px solid #BBD9C4;border-radius:10px;padding:12px;text-align:center;">
-            <div style="font-size:22px;font-weight:800;color:#3D5A47;" id="usrVacAcum">—</div>
-            <div style="font-size:11px;color:var(--muted);margin-top:2px;">Días acumulados</div>
-          </div>
-          <div style="background:#FEF9EC;border:1.5px solid #FDE68A;border-radius:10px;padding:12px;text-align:center;">
-            <div style="font-size:22px;font-weight:800;color:#B45309;" id="usrVacTomados">—</div>
-            <div style="font-size:11px;color:var(--muted);margin-top:2px;">Tomados este año</div>
-          </div>
-          <div style="background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:10px;padding:12px;text-align:center;">
-            <div style="font-size:22px;font-weight:800;color:#1D4ED8;" id="usrVacDisp">—</div>
-            <div style="font-size:11px;color:var(--muted);margin-top:2px;">Disponibles</div>
-          </div>
-        </div>
-        <!-- Solicitudes -->
-        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;">Solicitudes RRHH</div>
-        <div id="usrSolicitudesRRHH" style="font-size:12.5px;color:var(--muted);">Sin solicitudes registradas.</div>
-        <div style="margin-top:12px;">
-          <button onclick="abrirSolicitudRRHH()" style="width:100%;padding:10px 16px;background:#3D5A47;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;">
-            + Registrar solicitud del trabajador
-          </button>
-        </div>
-        <div style="margin-top:10px;padding:10px 14px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;font-size:11.5px;color:#92400E;">
-          ⚠️ Cada solicitud aprobada debe ser conversada personalmente con el <b>Administrador</b> antes de su resolución.
-        </div>
-
-        <!-- Conceptos del mes -->
-        <div style="margin-top:20px;border-top:1.5px solid var(--border);padding-top:16px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-            <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;">Conceptos de liquidación del mes</div>
-            <button onclick="toggleFormConcepto()" style="padding:4px 12px;border:1.5px solid var(--border);border-radius:7px;background:#fff;font-size:11.5px;font-weight:700;cursor:pointer;color:var(--ink);">+ Agregar</button>
-          </div>
-          <!-- form agregar concepto (oculto por defecto) -->
-          <div id="formConceptoWrap" style="display:none;background:#F8FAFC;border:1.5px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px;">
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
-              <div>
-                <label style="font-size:11.5px;font-weight:700;color:var(--ink);display:block;margin-bottom:4px;">Tipo</label>
-                <select id="cncTipo" onchange="actualizarSignoConcepto()" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:12.5px;">
-                  <optgroup label="— Adicionales (+)">
-                    <option value="bono">⭐ Bono / Gratificación</option>
-                    <option value="asignacionColacion">🍽️ Asignación colación</option>
-                    <option value="asignacionMovilizacion">🚌 Asignación movilización</option>
-                  </optgroup>
-                  <optgroup label="— Descuentos (−)">
-                    <option value="ausencia">⛔ Ausencia injustificada</option>
-                    <option value="anticipo">💸 Anticipo de sueldo</option>
-                    <option value="cuotaSindical">🤝 Cuota sindical</option>
-                    <option value="embargo">⚖️ Embargo judicial</option>
-                    <option value="prestamo">🏦 Préstamo empresa (cuota)</option>
-                  </optgroup>
-                </select>
-              </div>
-              <div>
-                <label style="font-size:11.5px;font-weight:700;color:var(--ink);display:block;margin-bottom:4px;">Monto <span id="cncSignoLabel" style="color:#15803D;">+</span></label>
-                <input id="cncMonto" type="number" min="1" placeholder="ej: 50000" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:12.5px;box-sizing:border-box;"/>
-              </div>
-            </div>
-            <div style="margin-bottom:10px;">
-              <label style="font-size:11.5px;font-weight:700;color:var(--ink);display:block;margin-bottom:4px;">Detalle / descripción</label>
-              <input id="cncDetalle" type="text" placeholder="ej: Bono desempeño Q3 2026" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:12.5px;box-sizing:border-box;"/>
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
-              <div>
-                <label style="font-size:11.5px;font-weight:700;color:var(--ink);display:block;margin-bottom:4px;">Mes de aplicación</label>
-                <input id="cncMes" type="month" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:12.5px;box-sizing:border-box;"/>
-              </div>
-              <div id="cncCuotasWrap" style="display:none;">
-                <label style="font-size:11.5px;font-weight:700;color:var(--ink);display:block;margin-bottom:4px;">Cuota N° / Total cuotas</label>
-                <div style="display:flex;gap:6px;align-items:center;">
-                  <input id="cncCuota" type="number" min="1" value="1" style="width:56px;padding:8px 8px;border:1.5px solid var(--border);border-radius:8px;font-size:12px;"/>
-                  <span style="color:var(--muted);">de</span>
-                  <input id="cncTotalCuotas" type="number" min="1" value="12" style="width:56px;padding:8px 8px;border:1.5px solid var(--border);border-radius:8px;font-size:12px;"/>
-                </div>
-              </div>
-            </div>
-            <div style="display:flex;gap:8px;">
-              <button onclick="toggleFormConcepto()" style="flex:1;padding:8px;border:1.5px solid var(--border);border-radius:8px;background:#fff;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink);">Cancelar</button>
-              <button onclick="guardarConceptoLiquidacion()" style="flex:2;padding:8px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;">Guardar concepto</button>
-            </div>
-          </div>
-          <div id="usrConceptosMes" style="font-size:12.5px;color:var(--muted);">Sin conceptos registrados este mes.</div>
-        </div>
-      </div>
-
-      <!-- TAB 2: ACCESO Y MÓDULOS -->
-      <div class="usr-tab-panel" id="usrTab-acceso">
-        <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:10px;">Rol base</div>
-        <div class="usr-rol-grid" id="usrRolGrid"></div>
-
-        <!-- Sucursales asignadas — solo para cajero/vendedor/bodeguero -->
-        <div id="usrSucursalSec" style="display:none; margin-bottom:16px;">
-          <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:8px;">Sucursales / Bodegas asignadas</div>
-          <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">El usuario operará en los locales marcados. El primero en seleccionarse es la sucursal principal.</div>
-          <div id="usrSucursalGrid" style="display:flex; flex-direction:column; gap:7px;"></div>
-        </div>
-
-        <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:10px; margin-top:4px;">Módulos accesibles</div>
-        <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">Los módulos del rol base están marcados en violeta. Puedes agregar módulos extra (verde) para este usuario específico.</div>
-        <div class="usr-modulos-grid" id="usrModulosGrid"></div>
-      </div>
-
-      <!-- TAB 3: PERMISOS GRANULARES -->
-      <div class="usr-tab-panel" id="usrTab-permisos">
-        <div style="font-size:12px; color:var(--muted); margin-bottom:16px;">Permisos adicionales sobre el perfil base del rol. Se activan individualmente para este usuario.</div>
-        <div class="usr-perm-section">
-          <div class="usr-perm-title">Ventas y Caja</div>
-          <div class="usr-perm-item">
-            <input type="checkbox" id="perm-aplicarDescuento">
-            <div class="usr-perm-text"><div class="name">Aplicar descuento en venta</div><div class="desc">Puede usar el chip de descuento en el POS (hasta su tope autorizado)</div></div>
-          </div>
-          <div class="usr-perm-item">
-            <input type="checkbox" id="perm-solicitarAnulacion">
-            <div class="usr-perm-text"><div class="name">Solicitar anulación de boleta</div><div class="desc">Admin o Gerente deben autorizar — queda registro en el diario</div></div>
-            <span class="usr-perm-tag admin">Admin autoriza</span>
-          </div>
-          <div class="usr-perm-item">
-            <input type="checkbox" id="perm-crearCotizacion">
-            <div class="usr-perm-text"><div class="name">Crear cotizaciones y notas de venta</div><div class="desc">Acceso a Comercial → Cotizaciones y Notas de Venta</div></div>
-          </div>
-        </div>
-        <div class="usr-perm-section">
-          <div class="usr-perm-title">Inventario</div>
-          <div class="usr-perm-item">
-            <input type="checkbox" id="perm-registrarMerma">
-            <div class="usr-perm-text"><div class="name">Registrar mermas, robos y pérdidas</div><div class="desc">Puede ingresar el registro — Gerente autoriza y toma decisión final</div></div>
-            <span class="usr-perm-tag gerente">Gerente autoriza</span>
-          </div>
-        </div>
-        <div class="usr-perm-section">
-          <div class="usr-perm-title">Egresos y Reportes</div>
-          <div class="usr-perm-item">
-            <input type="checkbox" id="perm-ingresarEgreso">
-            <div class="usr-perm-text"><div class="name">Ingresar egresos</div><div class="desc">Puede registrar gastos — Admin edita/autoriza, Gerente cambia estado final</div></div>
-          </div>
-          <div class="usr-perm-item">
-            <input type="checkbox" id="perm-exportarInformes">
-            <div class="usr-perm-text"><div class="name">Exportar e imprimir informes</div><div class="desc">Puede descargar reportes en PDF o Excel</div></div>
-          </div>
-          <div class="usr-perm-item">
-            <input type="checkbox" id="perm-borrarRegistros">
-            <div class="usr-perm-text"><div class="name">Borrar registros</div><div class="desc">Puede eliminar datos (egresos, cotizaciones, NV). Uso con precaución.</div></div>
-            <span class="usr-perm-tag admin">Solo Admin+</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- TAB 4: DESCUENTOS -->
-      <div class="usr-tab-panel" id="usrTab-descuentos">
-        <div style="font-size:12px; color:var(--muted); margin-bottom:16px;">Define hasta qué porcentaje puede aplicar este usuario a su discreción en una venta. Los descuentos pre-configurados en Inventario se aplican automáticamente y no consumen este tope.</div>
-        <div class="usr-desc-wrap">
-          <div class="usr-desc-label">Descuento máximo autorizado</div>
-          <div class="usr-desc-pct" id="usrDescPctDisplay">0 <span>%</span></div>
-          <input type="range" class="usr-desc-slider" id="usrDescSlider" min="0" max="25" step="1" value="0" oninput="usrDescUpdate()">
-          <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#9CA3AF; margin-top:2px;"><span>Sin descuento</span><span>5%</span><span>10%</span><span>15%</span><span>20%</span><span>25%</span></div>
-          <div class="usr-desc-equiv" id="usrDescEquiv">Equivale a <b>$0</b> sobre el ticket promedio de la tienda ($36.538)</div>
-        </div>
-        <div class="usr-field">
-          <label>Tope en monto fijo (opcional, si prefiere definirlo en $)</label>
-          <input id="usrDescMonto" type="number" placeholder="Ej: 10000 (deja en 0 para usar solo el %)" oninput="usrDescMontoUpdate()">
-        </div>
-        <div style="background:#F0FDF4; border:1px solid #BBF7D0; border-radius:10px; padding:12px 14px; font-size:12.5px; color:#15803D;">
-          ✅ Si se define tanto % como $, el sistema aplicará el <b>mayor beneficio</b> para el cliente dentro del tope autorizado.
-        </div>
-      </div>
-
-      <!-- TAB 5: Historial laboral -->
-      <div class="usr-tab-panel" id="usrTab-historial">
-        <div id="usrHistorialTimeline" style="margin-bottom:20px;"></div>
-
-        <!-- Formulario agregar entrada -->
-        <div class="hl-add-form">
-          <div class="hl-add-title">+ Agregar evento al historial</div>
-          <div class="hl-tipo-btns" id="hlTipoBtns">
-            <button class="hl-tipo-btn" data-tipo="felicitacion" onclick="hlSelTipo(this)">⭐ Felicitación</button>
-            <button class="hl-tipo-btn" data-tipo="actualizacion" onclick="hlSelTipo(this)">✏️ Actualización</button>
-            <button class="hl-tipo-btn" data-tipo="falta" onclick="hlSelTipo(this)">⚠️ Falta</button>
-            <button class="hl-tipo-btn" data-tipo="reclamo" onclick="hlSelTipo(this)">🚨 Reclamo</button>
-            <button class="hl-tipo-btn" data-tipo="desvinculacion" onclick="hlSelTipo(this)">🚫 Desvinculación</button>
-          </div>
-          <div class="usr-field" style="margin-bottom:10px;">
-            <label>Título del evento</label>
-            <input id="hlEvento" type="text" placeholder="Ej: Reconocimiento por desempeño">
-          </div>
-          <div class="usr-field" style="margin-bottom:12px;">
-            <label>Detalle (opcional)</label>
-            <textarea id="hlDetalle" rows="2" style="resize:vertical; font-size:13px; padding:8px 10px; border:1.5px solid var(--border); border-radius:8px; width:100%; box-sizing:border-box;" placeholder="Descripción adicional del evento..."></textarea>
-          </div>
-          <button onclick="hlAgregarEntrada()" style="padding:8px 18px; background:var(--violet); color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer;">Registrar evento</button>
-        </div>
-      </div>
-    </div>
-    <div class="usr-drawer-footer">
-      <button class="btn btn-ghost" onclick="closeModal('modalEditarUsuario')">Cancelar</button>
-      <button class="btn btn-primary" onclick="guardarUsuario()">Guardar cambios</button>
-    </div>
-  </div>
-</div>
-
-<!-- ===================== MODAL: AGREGAR CLIENTE ===================== -->
-<div class="modal-overlay" id="modalAgregarCliente" onclick="if(event.target===this)closeModal('modalAgregarCliente')">
-  <div class="modal-box" style="max-width:600px;">
-    <div class="modal-header">
-      <div class="modal-title">👥 Agregar Cliente</div>
-      <button class="modal-close" onclick="closeModal('modalAgregarCliente')">✕</button>
-    </div>
-    <div class="modal-body" id="modalAgregarClienteBody"></div>
-    <div class="modal-footer">
-      <button class="btn-secondary" onclick="closeModal('modalAgregarCliente')">Cancelar</button>
-      <button class="btn-primary" onclick="guardarContacto('clientes')">Guardar Cliente</button>
-    </div>
-  </div>
-</div>
-
-<!-- ===================== MODAL: AGREGAR PROVEEDOR ===================== -->
-<div class="modal-overlay" id="modalAgregarProveedor" onclick="if(event.target===this)closeModal('modalAgregarProveedor')">
-  <div class="modal-box" style="max-width:600px;">
-    <div class="modal-header">
-      <div class="modal-title">🏭 Agregar Proveedor</div>
-      <button class="modal-close" onclick="closeModal('modalAgregarProveedor')">✕</button>
-    </div>
-    <div class="modal-body" id="modalAgregarProveedorBody"></div>
-    <div class="modal-footer">
-      <button class="btn-secondary" onclick="closeModal('modalAgregarProveedor')">Cancelar</button>
-      <button class="btn-primary" onclick="guardarContacto('proveedores')">Guardar Proveedor</button>
-    </div>
-  </div>
-</div>
-
-<!-- ===================== MODAL: CREAR PRODUCTO ===================== -->
-<div class="modal-overlay" id="modalCrearProducto" onclick="if(event.target===this)closeModal('modalCrearProducto')">
-  <div class="modal-box" style="max-width:700px; max-height:92vh; display:flex; flex-direction:column; padding:0; overflow:hidden;">
-    <div class="modal-header" style="padding:16px 24px; border-bottom:1px solid var(--border); flex-shrink:0;">
-      <div class="modal-title">📦 Crear Productos</div>
-      <button class="modal-close" onclick="closeModal('modalCrearProducto')">✕</button>
-    </div>
-    <div id="cpModalBody" style="overflow-y:auto; flex:1;"></div>
-  </div>
-</div>
-
-<!-- ===================== MODAL: NUEVA TRANSFERENCIA ===================== -->
-<div class="modal-overlay" id="modalNuevaTransferencia" onclick="if(event.target===this)closeModal('modalNuevaTransferencia')">
-  <div class="modal-box" style="max-width:520px;">
-    <div class="modal-header">
-      <div class="modal-title">🔄 Nueva Transferencia</div>
-      <button class="modal-close" onclick="closeModal('modalNuevaTransferencia')">✕</button>
-    </div>
-    <div class="modal-body">
-      <div class="usr-field">
-        <label>Origen</label>
-        <select id="trModalOrigen" style="width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:10px; font-size:13px;"></select>
-      </div>
-      <div class="usr-field">
-        <label>Destino</label>
-        <select id="trModalDestino" style="width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:10px; font-size:13px;"></select>
-      </div>
-      <div class="usr-field">
-        <label>Producto / ítem a transferir</label>
-        <input id="trModalProducto" placeholder="Ej: D3SI® La Fusta Talla 40" style="width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:10px; font-size:13px; box-sizing:border-box;">
-      </div>
-      <div class="usr-field">
-        <label>Cantidad</label>
-        <input id="trModalQty" type="number" min="1" placeholder="Ej: 5" style="width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:10px; font-size:13px; box-sizing:border-box;">
-      </div>
-      <div class="usr-field">
-        <label>Notas (opcional)</label>
-        <textarea id="trModalNotas" rows="2" placeholder="Motivo de la transferencia…" style="width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:10px; font-size:13px; box-sizing:border-box; resize:vertical;"></textarea>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn-secondary" onclick="closeModal('modalNuevaTransferencia')">Cancelar</button>
-      <button class="btn-primary" onclick="confirmarTransferencia()">Crear Transferencia</button>
-    </div>
-  </div>
-</div>
-
-<!-- ===================== MODAL: AGREGAR DESCUENTO ===================== -->
-<div class="modal-overlay" id="modalAgregarDescuento" onclick="if(event.target===this)closeModal('modalAgregarDescuento')">
-  <div class="modal-box" style="max-width:580px; max-height:88vh; overflow-y:auto;">
-    <div class="modal-header">
-      <div class="modal-title">🏷️ Crear Descuento</div>
-      <button class="modal-close" onclick="closeModal('modalAgregarDescuento')">✕</button>
-    </div>
-    <div class="modal-body">
-      <div class="usr-field">
-        <label>Nombre del descuento</label>
-        <input id="dscNombre" placeholder="Ej: Rebajas de Invierno" style="width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:10px; font-size:13px; box-sizing:border-box;">
-      </div>
-      <div class="usr-field">
-        <label>Tipo de descuento</label>
-        <div id="dscModalTipoGrid" style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:6px;"></div>
-      </div>
-      <div id="dscCamposDinamicos" style="margin-top:6px;"></div>
-      <div class="usr-field">
-        <label>Alcance / descripción breve</label>
-        <input id="dscAlcance" placeholder="Ej: Todo el stock de calzado" style="width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:10px; font-size:13px; box-sizing:border-box;">
-      </div>
-      <div class="usr-field">
-        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-          <input type="checkbox" id="dscVigenciaCb" onchange="dscToggleVigencia(this)">
-          Definir período de vigencia
-        </label>
-        <div id="dscVigenciaFechas" style="display:none; gap:10px; margin-top:8px;">
-          <div style="flex:1;">
-            <div style="font-size:11px; font-weight:700; color:var(--muted); margin-bottom:4px;">DESDE</div>
-            <input type="date" id="dscFechaInicio" style="width:100%; padding:8px 10px; border:1.5px solid var(--border); border-radius:8px; font-size:13px; box-sizing:border-box;">
-          </div>
-          <div style="flex:1;">
-            <div style="font-size:11px; font-weight:700; color:var(--muted); margin-bottom:4px;">HASTA</div>
-            <input type="date" id="dscFechaFin" style="width:100%; padding:8px 10px; border:1.5px solid var(--border); border-radius:8px; font-size:13px; box-sizing:border-box;">
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn-secondary" onclick="closeModal('modalAgregarDescuento')">Cancelar</button>
-      <button class="btn-primary" onclick="guardarDescuento()">Crear Descuento</button>
-    </div>
-  </div>
-</div>
-
-<!-- ===================== MODAL: NUEVO USUARIO ===================== -->
-<div class="modal-overlay" id="modalNuevoUsuario" onclick="if(event.target===this)closeModal('modalNuevoUsuario')">
-  <div class="modal-box" style="max-width:640px; max-height:88vh; overflow-y:auto;">
-    <div class="modal-header">
-      <span id="nuevoUsrTitle">➕ Nuevo Usuario</span>
-      <button class="modal-close" onclick="closeModal('modalNuevoUsuario')">×</button>
-    </div>
-    <div style="padding:8px 8px 0;">
-      <div class="usr-tabs">
-        <div class="nw-tab active" onclick="switchNwTab('datos')">👤 Datos personales</div>
-        <div class="nw-tab" onclick="switchNwTab('acceso')">🔐 Acceso y módulos</div>
-        <div class="nw-tab" onclick="switchNwTab('permisos')">☑️ Permisos</div>
-        <div class="nw-tab" onclick="switchNwTab('descuentos')">🏷️ Descuentos</div>
-        <div class="nw-tab" onclick="switchNwTab('historial')">📋 Historial</div>
-      </div>
-
-      <!-- TAB 1 -->
-      <div class="usr-tab-panel active" id="nwTab-datos">
-        <div class="usr-grid2">
-          <div class="usr-field"><label>Nombre completo *</label><input id="nwNombre" placeholder="Nombre y apellido"></div>
-          <div class="usr-field"><label>RUT *</label><input id="nwRut" placeholder="12.345.678-9"></div>
-        </div>
-        <div class="usr-field"><label>Domicilio personal</label><input id="nwDomicilio" placeholder="Calle, número, ciudad"></div>
-        <div class="usr-grid2">
-          <div class="usr-field"><label>Email *</label><input id="nwEmail" type="email" placeholder="correo@empresa.cl"></div>
-          <div class="usr-field"><label>Teléfono</label><input id="nwTelefono" placeholder="+56 9 XXXX XXXX"></div>
-        </div>
-        <div class="usr-grid2">
-          <div class="usr-field"><label>Fecha de inicio *</label><input id="nwFechaInicio" type="date"></div>
-          <div class="usr-field"><label>Fecha de nacimiento</label><input id="nwFechaNacimiento" type="date"></div>
-        </div>
-        <div class="usr-grid2">
-          <div class="usr-field"><label>Tipo de contrato</label>
-            <select id="nwTipoContrato">
-              <option value="indefinido">Indefinido</option>
-              <option value="plazo-fijo">Plazo Fijo</option>
-              <option value="part-time">Part-time</option>
-              <option value="honorarios">Honorarios</option>
-            </select>
-          </div>
-          <div class="usr-field">
-            <label>Jornada laboral</label>
-            <select id="usrJornada">
-              <option value="completa">Jornada completa</option>
-              <option value="parcial">Jornada parcial</option>
-              <option value="sin_jornada">Sin jornada fija (Art. 22 C.T.)</option>
-            </select>
-          </div>
-          <div class="usr-field">
-            <label>Horas semanales <span style="font-weight:400;color:var(--muted);">(1–56)</span></label>
-            <input id="nwHorasSemanales" type="number" min="1" max="56" placeholder="42"
-              style="font-family:var(--mono);"
-              title="Jornada ordinaria máx. 42 h/sem · Con horas extra tope legal 56 h/sem">
-            <div style="font-size:10.5px;color:var(--muted);margin-top:3px;">Ordinaria: máx. 42 h · Con HH.EE.: tope 56 h (Art. 22 y 31 C.T.)</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- TAB 2 -->
-      <div class="usr-tab-panel" id="nwTab-acceso">
-        <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:10px;">Rol base</div>
-        <div class="usr-rol-grid" id="nwRolGrid"></div>
-
-        <!-- Sucursales — solo para cajero/vendedor/bodeguero -->
-        <div id="nwSucursalSec" style="display:none; margin-bottom:16px;">
-          <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:8px;">Sucursales / Bodegas asignadas</div>
-          <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">El primer local seleccionado será la sucursal principal del usuario.</div>
-          <div id="nwSucursalGrid" style="display:flex; flex-direction:column; gap:7px;">
-            ${TIENDAS_BODEGAS.map(t=>`
-              <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding:6px 10px;border:1.5px solid var(--border);border-radius:9px;background:#fff;font-weight:500;color:var(--ink);">
-                <input type="checkbox" name="nwSucursal" value="${t.id}" style="accent-color:var(--violet);width:14px;height:14px;">
-                <span style="font-size:16px;">${t.tipo==='tienda'?'🏪':'🏭'}</span>
-                <span>${t.nombre}</span>
-                <span style="font-size:10.5px;color:var(--muted);margin-left:2px;">${t.tipo==='tienda'?'Tienda':'Bodega'}</span>
-              </label>`).join('')}
-          </div>
-        </div>
-
-        <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:10px; margin-top:4px;">Módulos accesibles</div>
-        <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">Los módulos del rol base están marcados en violeta. Puedes agregar extras en verde.</div>
-        <div class="usr-modulos-grid" id="nwModulosGrid"></div>
-      </div>
-
-      <!-- TAB 3 -->
-      <div class="usr-tab-panel" id="nwTab-permisos">
-        <div style="font-size:12px; color:var(--muted); margin-bottom:14px;">Permisos granulares adicionales para este usuario, independiente del rol base.</div>
-        <div id="nwPermisosPanel"></div>
-      </div>
-
-      <!-- TAB 4 -->
-      <div class="usr-tab-panel" id="nwTab-descuentos">
-        <div style="font-size:12px; color:var(--muted); margin-bottom:16px;">Define el tope de descuento que puede aplicar este usuario a su discreción en una venta.</div>
-        <div class="usr-desc-wrap">
-          <div class="usr-desc-label">Descuento máximo autorizado</div>
-          <div class="usr-desc-pct" id="nwDescPctDisplay">0 <span>%</span></div>
-          <input type="range" class="usr-desc-slider" id="nwDescSlider" min="0" max="25" step="1" value="0" oninput="nwDescUpdate()">
-          <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#9CA3AF; margin-top:2px;"><span>Sin descuento</span><span>5%</span><span>10%</span><span>15%</span><span>20%</span><span>25%</span></div>
-          <div class="usr-desc-equiv" id="nwDescEquiv">Equivale a <b>$0</b> sobre el ticket promedio</div>
-        </div>
-        <div class="usr-field">
-          <label>Tope en monto fijo (opcional)</label>
-          <input id="nwDescMonto" type="number" placeholder="Ej: 10000 (deja en 0 para usar solo el %)">
-        </div>
-      </div>
-
-      <!-- TAB 5 -->
-      <div class="usr-tab-panel" id="nwTab-historial">
-        <div style="background:#F0FDF4; border:1px solid #BBF7D0; border-radius:10px; padding:14px; font-size:13px; color:#15803D; margin-bottom:16px;">
-          🟢 Al crear el usuario se registrará automáticamente el evento de <b>inicio de relación laboral</b> en el historial.
-        </div>
-        <div class="usr-field">
-          <label>Detalle del inicio (opcional)</label>
-          <textarea id="nwInicioDetalle" rows="3" style="resize:vertical; font-size:13px; padding:8px 10px; border:1.5px solid var(--border); border-radius:8px; width:100%; box-sizing:border-box;" placeholder="Descripción del cargo, área, condiciones especiales..."></textarea>
-        </div>
-      </div>
-    </div>
-
-    <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeModal('modalNuevoUsuario')">Cancelar</button>
-      <button class="btn btn-primary" onclick="crearUsuario()">Crear usuario</button>
-    </div>
-  </div>
-</div>
-
-<!-- ===================== MODAL: DESCUENTO MANUAL ===================== -->
-<div class="modal-overlay" id="modalDescuentoManual" onclick="if(event.target===this)closeModal('modalDescuentoManual')">
-  <div class="modal-box" style="max-width:400px;">
-    <div class="modal-header">
-      <h2>🏷️ Aplicar Descuento</h2>
-      <button class="modal-close" onclick="closeModal('modalDescuentoManual')">×</button>
-    </div>
-    <div class="modal-body">
-      <div class="desc-tipo-tabs">
-        <button class="desc-tipo-tab active" id="descTabPct" onclick="posDescTipoSwitch('pct')">% Porcentaje</button>
-        <button class="desc-tipo-tab" id="descTabMonto" onclick="posDescTipoSwitch('monto')">$ Monto fijo</button>
-      </div>
-      <div class="cred-field">
-        <label id="descInputLabel">Porcentaje de descuento (%)</label>
-        <input id="descValorInput" type="number" min="0" placeholder="Ej: 10" oninput="posDescPreview()">
-      </div>
-      <div class="desc-tope-warn" id="descTopeWarn" style="display:none;"></div>
-      <div class="desc-preview" id="descPreview" style="display:none;">
-        <div class="total-antes" id="descAntes">—</div>
-        <div class="total-despues" id="descDespues">—</div>
-        <div class="ahorro" id="descAhorro">—</div>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeModal('modalDescuentoManual')">Cancelar</button>
-      <button class="btn btn-primary" id="descConfirmarBtn" onclick="posConfirmarDescuento()">Aplicar</button>
-    </div>
-  </div>
-</div>
-
-<!-- ===================== MODAL: CRÉDITO BANCARIO ===================== -->
-<div class="modal-overlay" id="modalCredito" onclick="if(event.target===this)closeModal('modalCredito')">
-  <div class="modal-box" style="max-width:720px;">
-    <div class="modal-header">
-      <h2>🏦 Registrar Crédito Bancario</h2>
-      <button class="modal-close" onclick="closeModal('modalCredito')">×</button>
-    </div>
-    <div class="modal-body">
-      <!-- Institución -->
-      <div class="cred-grid2">
-        <div class="cred-field"><label>Institución bancaria</label><input id="credBanco" placeholder="Ej: Banco Chile, Scotiabank…"></div>
-        <div class="cred-field"><label>Cuenta corriente de pago</label><input id="credCuenta" placeholder="Ej: Cta Cte 144 032 6403"></div>
-      </div>
-      <!-- Montos -->
-      <div class="cred-grid3">
-        <div class="cred-field"><label>Capital solicitado ($)</label><input id="credCapital" type="number" placeholder="0" oninput="recalcCredito()"></div>
-        <div class="cred-field"><label>Cuota mensual pactada ($)</label><input id="credCuota" type="number" placeholder="0" oninput="recalcCredito()"></div>
-        <div class="cred-field"><label>N° de cuotas total</label><input id="credNCuotas" type="number" placeholder="Ej: 48" oninput="recalcCredito()"></div>
-      </div>
-      <!-- Tasa -->
-      <div class="cred-grid2" style="margin-bottom:14px;">
-        <div class="cred-field">
-          <label>Tasa de interés</label>
-          <div style="display:flex; gap:8px; align-items:center;">
-            <input id="credTasa" type="number" step="0.01" placeholder="Ej: 18" style="flex:1;" oninput="recalcCredito()">
-            <select id="credTasaTipo" style="width:130px;" onchange="recalcCredito()">
-              <option value="anual">% anual (CAE)</option>
-              <option value="mensual">% mensual</option>
-            </select>
-          </div>
-        </div>
-        <div class="cred-field"><label>Fecha de 1ª cuota</label><input id="credFechaInicio" type="date" oninput="recalcCredito()"></div>
-      </div>
-
-      <!-- Resumen calculado -->
-      <div class="cred-resumen" id="credResumen" style="display:none;">
-        <div class="cred-resumen-title">📊 Resumen calculado</div>
-        <div class="cred-resumen-grid">
-          <div class="cred-resumen-item"><div class="label">Cuota actual</div><div class="val" id="credCuotaActual">—</div></div>
-          <div class="cred-resumen-item"><div class="label">Saldo pendiente</div><div class="val" id="credSaldo">—</div></div>
-          <div class="cred-resumen-item"><div class="label">Capital amortizado</div><div class="val" id="credCapitalPagado">—</div></div>
-          <div class="cred-resumen-item"><div class="label">Interés este mes</div><div class="val" id="credInteresMes">—</div></div>
-          <div class="cred-resumen-item"><div class="label">Capital este mes</div><div class="val" id="credCapitalMes">—</div></div>
-          <div class="cred-resumen-item"><div class="label">Total interés pagado</div><div class="val" id="credTotalInteres">—</div></div>
-        </div>
-        <!-- Tabla amortización -->
-        <div class="cred-tabla-wrap" id="credTablaWrap"></div>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeModal('modalCredito')">Cancelar</button>
-      <button class="btn btn-primary" onclick="guardarCredito()">Guardar en Pre-Balance</button>
-    </div>
-  </div>
-</div><script>
   // ===================== MOCK: PRODUCTOS =====================
   const PRODUCTOS_MOCK = [
-    {sku:'7602640213838', nombre:'Pantalon Kannu Primera Capa Mujer', talla:'XS', marca:'Kannu', categoria:'Vestuario', precio:18990, stock:3},
-    {sku:'7602640213845', nombre:'Pantalon Kannu Primera Capa Mujer', talla:'M',  marca:'Kannu', categoria:'Vestuario', precio:18990, stock:5},
-    {sku:'7602640213852', nombre:'Pantalon Kannu Primera Capa Hombre', talla:'L', marca:'Kannu', categoria:'Vestuario', precio:19990, stock:2},
-    {sku:'7602640210523', nombre:'Polar Kannu Cuadritos Verde', talla:'XL',       marca:'Kannu', categoria:'Vestuario', precio:28989, stock:4},
-    {sku:'1959490524840', nombre:'D3SI® La Fusta Outdoor Senderismo Trekking', talla:'36', marca:'D3SI', categoria:'Calzado', precio:86990, stock:2},
-    {sku:'1959490524857', nombre:'D3SI® La Fusta Outdoor Senderismo Trekking', talla:'38', marca:'D3SI', categoria:'Calzado', precio:86990, stock:1},
-    {sku:'1959490524864', nombre:'D3SI® Laniakea', talla:'36', marca:'D3SI', categoria:'Calzado', precio:89900, stock:3},
-    {sku:'7884887286732', nombre:'Pantalon Ellus Cotele Hombre', talla:'50', marca:'Ellus', categoria:'Vestuario', precio:38990, stock:2},
-    {sku:'1126276498700', nombre:'Chaleco Trekking Acolchado Hombre', talla:'L', marca:'Kannu', categoria:'Vestuario', precio:24990, stock:6},
-    {sku:'1126276498701', nombre:'Chaleco Trekking Acolchado Mujer', talla:'S',  marca:'Kannu', categoria:'Vestuario', precio:24990, stock:3},
-    {sku:'4521800001234', nombre:'Smartwatch D3SI Sport Pro', talla:'Único', marca:'D3SI', categoria:'Tecnología', precio:49990, stock:5},
-    {sku:'4521800001235', nombre:'Audífonos Bluetooth K200', talla:'Único', marca:'Kannu', categoria:'Tecnología', precio:19990, stock:8},
-    {sku:'8800000001111', nombre:'Cinturón Cuero Trekking', talla:'M', marca:'Ellus', categoria:'Accesorios', precio:9990, stock:10},
-    {sku:'8800000001112', nombre:'Mochila Hiking 30L', talla:'Único', marca:'D3SI', categoria:'Accesorios', precio:39990, stock:4},
+    {sku:'7602640213838', name:'Pantalon Kannu Primera Capa Mujer', size:'XS', brand:'Kannu', categoria:'Vestuario', precio:18990, stock:3},
+    {sku:'7602640213845', name:'Pantalon Kannu Primera Capa Mujer', size:'M',  brand:'Kannu', categoria:'Vestuario', precio:18990, stock:5},
+    {sku:'7602640213852', name:'Pantalon Kannu Primera Capa Hombre', size:'L', brand:'Kannu', categoria:'Vestuario', precio:19990, stock:2},
+    {sku:'7602640210523', name:'Polar Kannu Cuadritos Verde', size:'XL',       brand:'Kannu', categoria:'Vestuario', precio:28989, stock:4},
+    {sku:'1959490524840', name:'D3SI® La Fusta Outdoor Senderismo Trekking', size:'36', brand:'D3SI', categoria:'Calzado', precio:86990, stock:2},
+    {sku:'1959490524857', name:'D3SI® La Fusta Outdoor Senderismo Trekking', size:'38', brand:'D3SI', categoria:'Calzado', precio:86990, stock:1},
+    {sku:'1959490524864', name:'D3SI® Laniakea', size:'36', brand:'D3SI', categoria:'Calzado', precio:89900, stock:3},
+    {sku:'7884887286732', name:'Pantalon Ellus Cotele Hombre', size:'50', brand:'Ellus', categoria:'Vestuario', precio:38990, stock:2},
+    {sku:'1126276498700', name:'Chaleco Trekking Acolchado Hombre', size:'L', brand:'Kannu', categoria:'Vestuario', precio:24990, stock:6},
+    {sku:'1126276498701', name:'Chaleco Trekking Acolchado Mujer', size:'S',  brand:'Kannu', categoria:'Vestuario', precio:24990, stock:3},
+    {sku:'4521800001234', name:'Smartwatch D3SI Sport Pro', size:'Único', brand:'D3SI', categoria:'Tecnología', precio:49990, stock:5},
+    {sku:'4521800001235', name:'Audífonos Bluetooth K200', size:'Único', brand:'Kannu', categoria:'Tecnología', precio:19990, stock:8},
+    {sku:'8800000001111', name:'Cinturón Cuero Trekking', size:'M', brand:'Ellus', categoria:'Accesorios', precio:9990, stock:10},
+    {sku:'8800000001112', name:'Mochila Hiking 30L', size:'Único', brand:'D3SI', categoria:'Accesorios', precio:39990, stock:4},
   ];
 
   // ===================== MOCK: VENTAS DIARIO =====================
   let VENTAS_DIARIO = [
-    {id:'V2026-0060',fecha:new Date('2026-12-26T16:39:00'),items:[{sku:'CAL-D3S-004',nombre:'D3SI La Fusta Outdoor Senderismo',talla:'40',qty:1,precio:86990},{sku:'CAL-D3S-001',nombre:'Avocco Trail Vento Andes',talla:'39',qty:1,precio:99900}],tipoPago:'credito',total:186890,estado:'pagado'},
-    {id:'V2026-0059',fecha:new Date('2026-12-20T12:43:00'),items:[{sku:'CAL-D3S-005',nombre:'D3SI Outdoor Provincia Marine',talla:'38',qty:1,precio:84990}],tipoPago:'debito',total:84990,estado:'pagado'},
-    {id:'V2026-0058',fecha:new Date('2026-12-14T11:42:00'),items:[{sku:'VAL-KAN-001',nombre:'Polar Kannu Deportivo',talla:'XL',qty:2,precio:45499},{sku:'CAL-D3S-008',nombre:'D3SI Fitz Roy Fucsia Waterproof',talla:'39',qty:2,precio:79990},{sku:'VAL-KAN-002',nombre:'Parka Kannu Outdoor Azul',talla:'L',qty:2,precio:69989}],tipoPago:'efectivo',total:390956,estado:'pagado'},
-    {id:'V2026-0057',fecha:new Date('2026-12-09T15:50:00'),items:[{sku:'CAL-D3S-005',nombre:'D3SI Outdoor Provincia Marine',talla:'38',qty:1,precio:84990}],tipoPago:'credito',total:84990,estado:'pagado'},
-    {id:'V2026-0056',fecha:new Date('2026-12-05T15:35:00'),items:[{sku:'CAL-D3S-005',nombre:'D3SI Outdoor Provincia Marine',talla:'37',qty:1,precio:84990},{sku:'CAL-D3S-007',nombre:'D3SI Outdoor Escultor Vibram',talla:'43',qty:1,precio:87900},{sku:'VAL-KAN-001',nombre:'Polar Kannu Deportivo',talla:'XL',qty:2,precio:45499}],tipoPago:'debito',total:263888,estado:'pagado'},
-    {id:'V2026-0055',fecha:new Date('2026-11-26T14:25:00'),items:[{sku:'ACC-LIP-001',nombre:'Gorros Lippi Wool Beanie',talla:'L-XL',qty:2,precio:24990},{sku:'VAL-KAN-002',nombre:'Parka Kannu Outdoor Azul',talla:'M',qty:2,precio:69989},{sku:'CAL-D3S-009',nombre:'D3SI Provincia Brown Hiking',talla:'38',qty:2,precio:86990}],tipoPago:'credito',total:363938,estado:'pagado'},
-    {id:'V2026-0054',fecha:new Date('2026-11-20T15:04:00'),items:[{sku:'CAL-D3S-004',nombre:'D3SI La Fusta Outdoor Senderismo',talla:'41',qty:1,precio:86990},{sku:'VAL-KAN-003',nombre:'C.Viento Kannu Active Hombre',talla:'M',qty:1,precio:42989},{sku:'CAL-D3S-009',nombre:'D3SI Provincia Brown Hiking',talla:'37',qty:2,precio:86990}],tipoPago:'debito',total:303959,estado:'pagado'},
-    {id:'V2026-0053',fecha:new Date('2026-11-14T15:57:00'),items:[{sku:'CAL-D3S-006',nombre:'D3SI Laniakea Mujer',talla:'38',qty:2,precio:89900},{sku:'VAL-KAN-001',nombre:'Polar Kannu Deportivo',talla:'XL',qty:1,precio:45499}],tipoPago:'efectivo',total:225299,estado:'pagado'},
-    {id:'V2026-0052',fecha:new Date('2026-11-09T10:38:00'),items:[{sku:'CAL-D3S-006',nombre:'D3SI Laniakea Mujer',talla:'36',qty:1,precio:89900},{sku:'ACC-LIP-001',nombre:'Gorros Lippi Wool Beanie',talla:'L-XL',qty:1,precio:24990},{sku:'VAL-KAN-001',nombre:'Polar Kannu Deportivo',talla:'L',qty:1,precio:45499}],tipoPago:'credito',total:160389,estado:'pagado'},
-    {id:'V2026-0051',fecha:new Date('2026-11-05T19:53:00'),items:[{sku:'ACC-OTR-001',nombre:'Jockey Oneill Blanco',talla:'U',qty:2,precio:14990},{sku:'CAL-D3S-006',nombre:'D3SI Laniakea Mujer',talla:'40',qty:2,precio:89900}],tipoPago:'debito',total:209780,estado:'pagado'},
-    {id:'V2026-0050',fecha:new Date('2026-10-26T15:21:00'),items:[{sku:'CAL-D3S-004',nombre:'D3SI La Fusta Outdoor Senderismo',talla:'36',qty:1,precio:86990}],tipoPago:'credito',total:86990,estado:'anulado'},
-    {id:'V2026-0049',fecha:new Date('2026-10-20T13:52:00'),items:[{sku:'CAL-D3S-002',nombre:'Avocco Trail Vento Jaguar Carbon',talla:'43',qty:1,precio:99900},{sku:'ACC-OTR-001',nombre:'Jockey Oneill Blanco',talla:'U',qty:1,precio:14990},{sku:'CAL-D3S-004',nombre:'D3SI La Fusta Outdoor Senderismo',talla:'42',qty:2,precio:86990}],tipoPago:'debito',total:288870,estado:'pagado'},
-    {id:'V2026-0048',fecha:new Date('2026-10-14T13:10:00'),items:[{sku:'CAL-D3S-001',nombre:'Avocco Trail Vento Andes',talla:'40',qty:2,precio:99900},{sku:'VBJ-KAN-001',nombre:'Pantalon Kannu 1a Capa Mujer',talla:'XL',qty:1,precio:19990}],tipoPago:'efectivo',total:219790,estado:'pagado'},
-    {id:'V2026-0047',fecha:new Date('2026-10-09T11:56:00'),items:[{sku:'CAL-D3S-002',nombre:'Avocco Trail Vento Jaguar Carbon',talla:'42',qty:2,precio:99900},{sku:'VAL-KAN-001',nombre:'Polar Kannu Deportivo',talla:'XL',qty:1,precio:45499},{sku:'ACC-LIP-001',nombre:'Gorros Lippi Wool Beanie',talla:'S-M',qty:1,precio:24990}],tipoPago:'credito',total:270289,estado:'pagado'},
-    {id:'V2026-0046',fecha:new Date('2026-10-05T19:15:00'),items:[{sku:'ACC-LIP-001',nombre:'Gorros Lippi Wool Beanie',talla:'L-XL',qty:1,precio:24990}],tipoPago:'debito',total:24990,estado:'pagado'},
-    {id:'V2026-0045',fecha:new Date('2026-09-26T13:23:00'),items:[{sku:'VAL-KAN-001',nombre:'Polar Kannu Deportivo',talla:'XL',qty:1,precio:45499},{sku:'CAL-D3S-007',nombre:'D3SI Outdoor Escultor Vibram',talla:'41',qty:1,precio:87900}],tipoPago:'credito',total:133399,estado:'pagado'},
-    {id:'V2026-0044',fecha:new Date('2026-09-20T17:02:00'),items:[{sku:'CAL-D3S-009',nombre:'D3SI Provincia Brown Hiking',talla:'39',qty:1,precio:86990},{sku:'CAL-D3S-002',nombre:'Avocco Trail Vento Jaguar Carbon',talla:'40',qty:1,precio:99900}],tipoPago:'debito',total:186890,estado:'pagado'},
-    {id:'V2026-0043',fecha:new Date('2026-09-14T11:47:00'),items:[{sku:'CAL-D3S-001',nombre:'Avocco Trail Vento Andes',talla:'39',qty:2,precio:99900},{sku:'VBJ-KAN-001',nombre:'Pantalon Kannu 1a Capa Mujer',talla:'S',qty:2,precio:19990}],tipoPago:'efectivo',total:239780,estado:'pagado'},
-    {id:'V2026-0042',fecha:new Date('2026-09-09T19:27:00'),items:[{sku:'CAL-D3S-004',nombre:'D3SI La Fusta Outdoor Senderismo',talla:'41',qty:1,precio:86990},{sku:'VAL-KAN-002',nombre:'Parka Kannu Outdoor Azul',talla:'XL',qty:2,precio:69989},{sku:'CAL-D3S-005',nombre:'D3SI Outdoor Provincia Marine',talla:'36',qty:1,precio:84990}],tipoPago:'credito',total:311958,estado:'pagado'},
-    {id:'V2026-0041',fecha:new Date('2026-09-05T13:18:00'),items:[{sku:'ACC-LIP-001',nombre:'Gorros Lippi Wool Beanie',talla:'S-M',qty:1,precio:24990}],tipoPago:'debito',total:24990,estado:'pagado'},
-    {id:'V2026-0040',fecha:new Date('2026-08-26T11:16:00'),items:[{sku:'ACC-OTR-001',nombre:'Jockey Oneill Blanco',talla:'U',qty:1,precio:14990},{sku:'VAL-KAN-002',nombre:'Parka Kannu Outdoor Azul',talla:'XL',qty:1,precio:69989}],tipoPago:'credito',total:84979,estado:'pagado'},
-    {id:'V2026-0039',fecha:new Date('2026-08-20T13:10:00'),items:[{sku:'ACC-LIP-001',nombre:'Gorros Lippi Wool Beanie',talla:'S-M',qty:2,precio:24990}],tipoPago:'debito',total:49980,estado:'pagado'},
-    {id:'V2026-0038',fecha:new Date('2026-08-14T14:56:00'),items:[{sku:'CAL-D3S-009',nombre:'D3SI Provincia Brown Hiking',talla:'38',qty:1,precio:86990}],tipoPago:'efectivo',total:86990,estado:'pagado'},
-    {id:'V2026-0037',fecha:new Date('2026-08-09T10:34:00'),items:[{sku:'CAL-D3S-001',nombre:'Avocco Trail Vento Andes',talla:'42',qty:1,precio:99900}],tipoPago:'credito',total:99900,estado:'pagado'},
-    {id:'V2026-0036',fecha:new Date('2026-08-05T14:59:00'),items:[{sku:'VAL-KAN-002',nombre:'Parka Kannu Outdoor Azul',talla:'XL',qty:2,precio:69989}],tipoPago:'debito',total:139978,estado:'pagado'},
-    {id:'V2026-0035',fecha:new Date('2026-07-26T13:25:00'),items:[{sku:'CAL-D3S-004',nombre:'D3SI La Fusta Outdoor Senderismo',talla:'36',qty:1,precio:86990},{sku:'CAL-D3S-007',nombre:'D3SI Outdoor Escultor Vibram',talla:'42',qty:2,precio:87900},{sku:'CAL-D3S-004',nombre:'D3SI La Fusta Outdoor Senderismo',talla:'41',qty:1,precio:86990}],tipoPago:'credito',total:349780,estado:'anulado'},
-    {id:'V2026-0034',fecha:new Date('2026-07-20T15:07:00'),items:[{sku:'CAL-D3S-003',nombre:'Avocco Trail Vento Patriot Carbon',talla:'39',qty:1,precio:99900},{sku:'ACC-OTR-001',nombre:'Jockey Oneill Blanco',talla:'U',qty:1,precio:14990},{sku:'VAL-KAN-001',nombre:'Polar Kannu Deportivo',talla:'M',qty:1,precio:45499}],tipoPago:'debito',total:160389,estado:'pagado'},
-    {id:'V2026-0033',fecha:new Date('2026-07-14T17:58:00'),items:[{sku:'VAL-KAN-003',nombre:'C.Viento Kannu Active Hombre',talla:'L',qty:1,precio:42989},{sku:'VAL-KAN-003',nombre:'C.Viento Kannu Active Hombre',talla:'M',qty:1,precio:42989},{sku:'CAL-D3S-001',nombre:'Avocco Trail Vento Andes',talla:'43',qty:2,precio:99900}],tipoPago:'efectivo',total:285778,estado:'pagado'},
-    {id:'V2026-0032',fecha:new Date('2026-07-09T12:03:00'),items:[{sku:'CAL-D3S-005',nombre:'D3SI Outdoor Provincia Marine',talla:'39',qty:2,precio:84990},{sku:'CAL-D3S-003',nombre:'Avocco Trail Vento Patriot Carbon',talla:'40',qty:2,precio:99900}],tipoPago:'credito',total:369780,estado:'pagado'},
-    {id:'V2026-0031',fecha:new Date('2026-07-05T15:16:00'),items:[{sku:'CAL-D3S-004',nombre:'D3SI La Fusta Outdoor Senderismo',talla:'42',qty:1,precio:86990},{sku:'CAL-D3S-003',nombre:'Avocco Trail Vento Patriot Carbon',talla:'42',qty:1,precio:99900}],tipoPago:'debito',total:186890,estado:'pagado'},
-    {id:'V2026-0030',fecha:new Date('2026-06-26T15:31:00'),items:[{sku:'CAL-D3S-002',nombre:'Avocco Trail Vento Jaguar Carbon',talla:'41',qty:1,precio:99900}],tipoPago:'credito',total:99900,estado:'pagado'},
-    {id:'V2026-0029',fecha:new Date('2026-06-20T19:34:00'),items:[{sku:'CAL-D3S-008',nombre:'D3SI Fitz Roy Fucsia Waterproof',talla:'37',qty:1,precio:79990},{sku:'CAL-D3S-008',nombre:'D3SI Fitz Roy Fucsia Waterproof',talla:'36',qty:1,precio:79990}],tipoPago:'debito',total:159980,estado:'pagado'},
-    {id:'V2026-0028',fecha:new Date('2026-06-14T15:11:00'),items:[{sku:'CAL-D3S-004',nombre:'D3SI La Fusta Outdoor Senderismo',talla:'42',qty:1,precio:86990}],tipoPago:'efectivo',total:86990,estado:'pagado'},
-    {id:'V2026-0027',fecha:new Date('2026-06-09T10:15:00'),items:[{sku:'ACC-OTR-001',nombre:'Jockey Oneill Blanco',talla:'U',qty:1,precio:14990},{sku:'CAL-D3S-001',nombre:'Avocco Trail Vento Andes',talla:'42',qty:2,precio:99900}],tipoPago:'credito',total:214790,estado:'pagado'},
-    {id:'V2026-0026',fecha:new Date('2026-06-05T15:26:00'),items:[{sku:'VAL-KAN-002',nombre:'Parka Kannu Outdoor Azul',talla:'2XL',qty:2,precio:69989}],tipoPago:'debito',total:139978,estado:'pagado'},
-    {id:'V2026-0025',fecha:new Date('2026-05-26T12:06:00'),items:[{sku:'CAL-D3S-004',nombre:'D3SI La Fusta Outdoor Senderismo',talla:'41',qty:2,precio:86990},{sku:'CAL-D3S-004',nombre:'D3SI La Fusta Outdoor Senderismo',talla:'40',qty:2,precio:86990},{sku:'CAL-D3S-004',nombre:'D3SI La Fusta Outdoor Senderismo',talla:'42',qty:2,precio:86990}],tipoPago:'credito',total:521940,estado:'pagado'},
-    {id:'V2026-0024',fecha:new Date('2026-05-20T14:04:00'),items:[{sku:'CAL-D3S-009',nombre:'D3SI Provincia Brown Hiking',talla:'37',qty:1,precio:86990},{sku:'CAL-D3S-001',nombre:'Avocco Trail Vento Andes',talla:'39',qty:1,precio:99900},{sku:'CAL-D3S-004',nombre:'D3SI La Fusta Outdoor Senderismo',talla:'36',qty:1,precio:86990}],tipoPago:'debito',total:273880,estado:'pagado'},
-    {id:'V2026-0023',fecha:new Date('2026-05-14T14:01:00'),items:[{sku:'CAL-D3S-004',nombre:'D3SI La Fusta Outdoor Senderismo',talla:'40',qty:1,precio:86990}],tipoPago:'efectivo',total:86990,estado:'pagado'},
-    {id:'V2026-0022',fecha:new Date('2026-05-09T17:28:00'),items:[{sku:'CAL-D3S-007',nombre:'D3SI Outdoor Escultor Vibram',talla:'41',qty:1,precio:87900},{sku:'VAL-KAN-003',nombre:'C.Viento Kannu Active Hombre',talla:'M',qty:2,precio:42989},{sku:'VAL-KAN-002',nombre:'Parka Kannu Outdoor Azul',talla:'XL',qty:2,precio:69989}],tipoPago:'credito',total:313856,estado:'pagado'},
-    {id:'V2026-0021',fecha:new Date('2026-05-05T13:33:00'),items:[{sku:'ACC-OTR-001',nombre:'Jockey Oneill Blanco',talla:'U',qty:1,precio:14990},{sku:'CAL-D3S-003',nombre:'Avocco Trail Vento Patriot Carbon',talla:'42',qty:1,precio:99900}],tipoPago:'debito',total:114890,estado:'pagado'},
-    {id:'V2026-0020',fecha:new Date('2026-04-26T10:46:00'),items:[{sku:'ACC-LIP-001',nombre:'Gorros Lippi Wool Beanie',talla:'L-XL',qty:1,precio:24990},{sku:'CAL-D3S-001',nombre:'Avocco Trail Vento Andes',talla:'40',qty:1,precio:99900}],tipoPago:'credito',total:124890,estado:'anulado'},
-    {id:'V2026-0019',fecha:new Date('2026-04-20T09:07:00'),items:[{sku:'CAL-D3S-004',nombre:'D3SI La Fusta Outdoor Senderismo',talla:'40',qty:2,precio:86990},{sku:'VBJ-KAN-001',nombre:'Pantalon Kannu 1a Capa Mujer',talla:'S',qty:1,precio:19990},{sku:'VAL-KAN-001',nombre:'Polar Kannu Deportivo',talla:'L',qty:2,precio:45499}],tipoPago:'debito',total:284968,estado:'pagado'},
-    {id:'V2026-0018',fecha:new Date('2026-04-14T19:32:00'),items:[{sku:'CAL-D3S-009',nombre:'D3SI Provincia Brown Hiking',talla:'36',qty:2,precio:86990}],tipoPago:'efectivo',total:173980,estado:'pagado'},
-    {id:'V2026-0017',fecha:new Date('2026-04-09T17:48:00'),items:[{sku:'CAL-D3S-008',nombre:'D3SI Fitz Roy Fucsia Waterproof',talla:'36',qty:2,precio:79990}],tipoPago:'credito',total:159980,estado:'pagado'},
-    {id:'V2026-0016',fecha:new Date('2026-04-05T13:27:00'),items:[{sku:'CAL-D3S-008',nombre:'D3SI Fitz Roy Fucsia Waterproof',talla:'38',qty:1,precio:79990},{sku:'VAL-KAN-002',nombre:'Parka Kannu Outdoor Azul',talla:'M',qty:2,precio:69989},{sku:'VBJ-KAN-001',nombre:'Pantalon Kannu 1a Capa Mujer',talla:'M',qty:1,precio:19990}],tipoPago:'debito',total:239958,estado:'pagado'},
-    {id:'V2026-0015',fecha:new Date('2026-03-26T15:24:00'),items:[{sku:'VBJ-KAN-001',nombre:'Pantalon Kannu 1a Capa Mujer',talla:'XL',qty:1,precio:19990}],tipoPago:'credito',total:19990,estado:'pagado'},
-    {id:'V2026-0014',fecha:new Date('2026-03-20T11:40:00'),items:[{sku:'CAL-D3S-007',nombre:'D3SI Outdoor Escultor Vibram',talla:'42',qty:1,precio:87900},{sku:'CAL-D3S-003',nombre:'Avocco Trail Vento Patriot Carbon',talla:'42',qty:1,precio:99900},{sku:'VBJ-KAN-001',nombre:'Pantalon Kannu 1a Capa Mujer',talla:'XS',qty:1,precio:19990}],tipoPago:'debito',total:207790,estado:'pagado'},
-    {id:'V2026-0013',fecha:new Date('2026-03-14T18:27:00'),items:[{sku:'VAL-KAN-003',nombre:'C.Viento Kannu Active Hombre',talla:'L',qty:2,precio:42989}],tipoPago:'efectivo',total:85978,estado:'pagado'},
-    {id:'V2026-0012',fecha:new Date('2026-03-09T13:08:00'),items:[{sku:'ACC-LIP-001',nombre:'Gorros Lippi Wool Beanie',talla:'L-XL',qty:1,precio:24990},{sku:'VAL-KAN-002',nombre:'Parka Kannu Outdoor Azul',talla:'2XL',qty:2,precio:69989},{sku:'ACC-LIP-001',nombre:'Gorros Lippi Wool Beanie',talla:'L-XL',qty:1,precio:24990}],tipoPago:'credito',total:189958,estado:'pagado'},
-    {id:'V2026-0011',fecha:new Date('2026-03-05T12:58:00'),items:[{sku:'CAL-D3S-004',nombre:'D3SI La Fusta Outdoor Senderismo',talla:'41',qty:1,precio:86990},{sku:'CAL-D3S-004',nombre:'D3SI La Fusta Outdoor Senderismo',talla:'36',qty:2,precio:86990},{sku:'CAL-D3S-007',nombre:'D3SI Outdoor Escultor Vibram',talla:'42',qty:1,precio:87900}],tipoPago:'debito',total:348870,estado:'pagado'},
-    {id:'V2026-0010',fecha:new Date('2026-02-26T19:44:00'),items:[{sku:'ACC-LIP-001',nombre:'Gorros Lippi Wool Beanie',talla:'S-M',qty:1,precio:24990},{sku:'CAL-D3S-009',nombre:'D3SI Provincia Brown Hiking',talla:'37',qty:1,precio:86990},{sku:'CAL-D3S-008',nombre:'D3SI Fitz Roy Fucsia Waterproof',talla:'39',qty:2,precio:79990}],tipoPago:'credito',total:271960,estado:'pagado'},
-    {id:'V2026-0009',fecha:new Date('2026-02-20T19:17:00'),items:[{sku:'VAL-KAN-002',nombre:'Parka Kannu Outdoor Azul',talla:'XL',qty:1,precio:69989},{sku:'CAL-D3S-006',nombre:'D3SI Laniakea Mujer',talla:'38',qty:1,precio:89900}],tipoPago:'debito',total:159889,estado:'pagado'},
-    {id:'V2026-0008',fecha:new Date('2026-02-14T15:17:00'),items:[{sku:'CAL-D3S-002',nombre:'Avocco Trail Vento Jaguar Carbon',talla:'40',qty:1,precio:99900},{sku:'VBJ-KAN-001',nombre:'Pantalon Kannu 1a Capa Mujer',talla:'M',qty:1,precio:19990},{sku:'ACC-OTR-001',nombre:'Jockey Oneill Blanco',talla:'U',qty:1,precio:14990}],tipoPago:'efectivo',total:134880,estado:'pagado'},
-    {id:'V2026-0007',fecha:new Date('2026-02-09T18:12:00'),items:[{sku:'CAL-D3S-009',nombre:'D3SI Provincia Brown Hiking',talla:'36',qty:2,precio:86990},{sku:'CAL-D3S-002',nombre:'Avocco Trail Vento Jaguar Carbon',talla:'42',qty:2,precio:99900}],tipoPago:'credito',total:373780,estado:'pagado'},
-    {id:'V2026-0006',fecha:new Date('2026-02-05T09:46:00'),items:[{sku:'CAL-D3S-006',nombre:'D3SI Laniakea Mujer',talla:'38',qty:2,precio:89900}],tipoPago:'debito',total:179800,estado:'pagado'},
-    {id:'V2026-0005',fecha:new Date('2026-01-26T10:24:00'),items:[{sku:'VBJ-KAN-001',nombre:'Pantalon Kannu 1a Capa Mujer',talla:'M',qty:1,precio:19990}],tipoPago:'credito',total:19990,estado:'anulado'},
-    {id:'V2026-0004',fecha:new Date('2026-01-20T13:09:00'),items:[{sku:'VAL-KAN-003',nombre:'C.Viento Kannu Active Hombre',talla:'M',qty:2,precio:42989}],tipoPago:'debito',total:85978,estado:'pagado'},
-    {id:'V2026-0003',fecha:new Date('2026-01-14T09:48:00'),items:[{sku:'CAL-D3S-001',nombre:'Avocco Trail Vento Andes',talla:'43',qty:1,precio:99900},{sku:'VAL-KAN-003',nombre:'C.Viento Kannu Active Hombre',talla:'L',qty:2,precio:42989},{sku:'CAL-D3S-004',nombre:'D3SI La Fusta Outdoor Senderismo',talla:'42',qty:2,precio:86990}],tipoPago:'efectivo',total:359858,estado:'pagado'},
-    {id:'V2026-0002',fecha:new Date('2026-01-09T12:32:00'),items:[{sku:'CAL-D3S-001',nombre:'Avocco Trail Vento Andes',talla:'39',qty:1,precio:99900}],tipoPago:'credito',total:99900,estado:'pagado'},
-    {id:'V2026-0001',fecha:new Date('2026-01-05T18:27:00'),items:[{sku:'CAL-D3S-002',nombre:'Avocco Trail Vento Jaguar Carbon',talla:'40',qty:2,precio:99900},{sku:'CAL-D3S-004',nombre:'D3SI La Fusta Outdoor Senderismo',talla:'40',qty:1,precio:86990},{sku:'VAL-KAN-003',nombre:'C.Viento Kannu Active Hombre',talla:'S',qty:1,precio:42989}],tipoPago:'debito',total:329779,estado:'pagado'}
+    {id:'V2026-0060',fecha:new Date('2026-12-26T16:39:00'),items:[{sku:'CAL-D3S-004',name:'D3SI La Fusta Outdoor Senderismo',size:'40',qty:1,precio:86990},{sku:'CAL-D3S-001',name:'Avocco Trail Vento Andes',size:'39',qty:1,precio:99900}],tipoPago:'credito',total:186890,estado:'pagado'},
+    {id:'V2026-0059',fecha:new Date('2026-12-20T12:43:00'),items:[{sku:'CAL-D3S-005',name:'D3SI Outdoor Provincia Marine',size:'38',qty:1,precio:84990}],tipoPago:'debito',total:84990,estado:'pagado'},
+    {id:'V2026-0058',fecha:new Date('2026-12-14T11:42:00'),items:[{sku:'VAL-KAN-001',name:'Polar Kannu Deportivo',size:'XL',qty:2,precio:45499},{sku:'CAL-D3S-008',name:'D3SI Fitz Roy Fucsia Waterproof',size:'39',qty:2,precio:79990},{sku:'VAL-KAN-002',name:'Parka Kannu Outdoor Azul',size:'L',qty:2,precio:69989}],tipoPago:'efectivo',total:390956,estado:'pagado'},
+    {id:'V2026-0057',fecha:new Date('2026-12-09T15:50:00'),items:[{sku:'CAL-D3S-005',name:'D3SI Outdoor Provincia Marine',size:'38',qty:1,precio:84990}],tipoPago:'credito',total:84990,estado:'pagado'},
+    {id:'V2026-0056',fecha:new Date('2026-12-05T15:35:00'),items:[{sku:'CAL-D3S-005',name:'D3SI Outdoor Provincia Marine',size:'37',qty:1,precio:84990},{sku:'CAL-D3S-007',name:'D3SI Outdoor Escultor Vibram',size:'43',qty:1,precio:87900},{sku:'VAL-KAN-001',name:'Polar Kannu Deportivo',size:'XL',qty:2,precio:45499}],tipoPago:'debito',total:263888,estado:'pagado'},
+    {id:'V2026-0055',fecha:new Date('2026-11-26T14:25:00'),items:[{sku:'ACC-LIP-001',name:'Gorros Lippi Wool Beanie',size:'L-XL',qty:2,precio:24990},{sku:'VAL-KAN-002',name:'Parka Kannu Outdoor Azul',size:'M',qty:2,precio:69989},{sku:'CAL-D3S-009',name:'D3SI Provincia Brown Hiking',size:'38',qty:2,precio:86990}],tipoPago:'credito',total:363938,estado:'pagado'},
+    {id:'V2026-0054',fecha:new Date('2026-11-20T15:04:00'),items:[{sku:'CAL-D3S-004',name:'D3SI La Fusta Outdoor Senderismo',size:'41',qty:1,precio:86990},{sku:'VAL-KAN-003',name:'C.Viento Kannu Active Hombre',size:'M',qty:1,precio:42989},{sku:'CAL-D3S-009',name:'D3SI Provincia Brown Hiking',size:'37',qty:2,precio:86990}],tipoPago:'debito',total:303959,estado:'pagado'},
+    {id:'V2026-0053',fecha:new Date('2026-11-14T15:57:00'),items:[{sku:'CAL-D3S-006',name:'D3SI Laniakea Mujer',size:'38',qty:2,precio:89900},{sku:'VAL-KAN-001',name:'Polar Kannu Deportivo',size:'XL',qty:1,precio:45499}],tipoPago:'efectivo',total:225299,estado:'pagado'},
+    {id:'V2026-0052',fecha:new Date('2026-11-09T10:38:00'),items:[{sku:'CAL-D3S-006',name:'D3SI Laniakea Mujer',size:'36',qty:1,precio:89900},{sku:'ACC-LIP-001',name:'Gorros Lippi Wool Beanie',size:'L-XL',qty:1,precio:24990},{sku:'VAL-KAN-001',name:'Polar Kannu Deportivo',size:'L',qty:1,precio:45499}],tipoPago:'credito',total:160389,estado:'pagado'},
+    {id:'V2026-0051',fecha:new Date('2026-11-05T19:53:00'),items:[{sku:'ACC-OTR-001',name:'Jockey Oneill Blanco',size:'U',qty:2,precio:14990},{sku:'CAL-D3S-006',name:'D3SI Laniakea Mujer',size:'40',qty:2,precio:89900}],tipoPago:'debito',total:209780,estado:'pagado'},
+    {id:'V2026-0050',fecha:new Date('2026-10-26T15:21:00'),items:[{sku:'CAL-D3S-004',name:'D3SI La Fusta Outdoor Senderismo',size:'36',qty:1,precio:86990}],tipoPago:'credito',total:86990,estado:'anulado'},
+    {id:'V2026-0049',fecha:new Date('2026-10-20T13:52:00'),items:[{sku:'CAL-D3S-002',name:'Avocco Trail Vento Jaguar Carbon',size:'43',qty:1,precio:99900},{sku:'ACC-OTR-001',name:'Jockey Oneill Blanco',size:'U',qty:1,precio:14990},{sku:'CAL-D3S-004',name:'D3SI La Fusta Outdoor Senderismo',size:'42',qty:2,precio:86990}],tipoPago:'debito',total:288870,estado:'pagado'},
+    {id:'V2026-0048',fecha:new Date('2026-10-14T13:10:00'),items:[{sku:'CAL-D3S-001',name:'Avocco Trail Vento Andes',size:'40',qty:2,precio:99900},{sku:'VBJ-KAN-001',name:'Pantalon Kannu 1a Capa Mujer',size:'XL',qty:1,precio:19990}],tipoPago:'efectivo',total:219790,estado:'pagado'},
+    {id:'V2026-0047',fecha:new Date('2026-10-09T11:56:00'),items:[{sku:'CAL-D3S-002',name:'Avocco Trail Vento Jaguar Carbon',size:'42',qty:2,precio:99900},{sku:'VAL-KAN-001',name:'Polar Kannu Deportivo',size:'XL',qty:1,precio:45499},{sku:'ACC-LIP-001',name:'Gorros Lippi Wool Beanie',size:'S-M',qty:1,precio:24990}],tipoPago:'credito',total:270289,estado:'pagado'},
+    {id:'V2026-0046',fecha:new Date('2026-10-05T19:15:00'),items:[{sku:'ACC-LIP-001',name:'Gorros Lippi Wool Beanie',size:'L-XL',qty:1,precio:24990}],tipoPago:'debito',total:24990,estado:'pagado'},
+    {id:'V2026-0045',fecha:new Date('2026-09-26T13:23:00'),items:[{sku:'VAL-KAN-001',name:'Polar Kannu Deportivo',size:'XL',qty:1,precio:45499},{sku:'CAL-D3S-007',name:'D3SI Outdoor Escultor Vibram',size:'41',qty:1,precio:87900}],tipoPago:'credito',total:133399,estado:'pagado'},
+    {id:'V2026-0044',fecha:new Date('2026-09-20T17:02:00'),items:[{sku:'CAL-D3S-009',name:'D3SI Provincia Brown Hiking',size:'39',qty:1,precio:86990},{sku:'CAL-D3S-002',name:'Avocco Trail Vento Jaguar Carbon',size:'40',qty:1,precio:99900}],tipoPago:'debito',total:186890,estado:'pagado'},
+    {id:'V2026-0043',fecha:new Date('2026-09-14T11:47:00'),items:[{sku:'CAL-D3S-001',name:'Avocco Trail Vento Andes',size:'39',qty:2,precio:99900},{sku:'VBJ-KAN-001',name:'Pantalon Kannu 1a Capa Mujer',size:'S',qty:2,precio:19990}],tipoPago:'efectivo',total:239780,estado:'pagado'},
+    {id:'V2026-0042',fecha:new Date('2026-09-09T19:27:00'),items:[{sku:'CAL-D3S-004',name:'D3SI La Fusta Outdoor Senderismo',size:'41',qty:1,precio:86990},{sku:'VAL-KAN-002',name:'Parka Kannu Outdoor Azul',size:'XL',qty:2,precio:69989},{sku:'CAL-D3S-005',name:'D3SI Outdoor Provincia Marine',size:'36',qty:1,precio:84990}],tipoPago:'credito',total:311958,estado:'pagado'},
+    {id:'V2026-0041',fecha:new Date('2026-09-05T13:18:00'),items:[{sku:'ACC-LIP-001',name:'Gorros Lippi Wool Beanie',size:'S-M',qty:1,precio:24990}],tipoPago:'debito',total:24990,estado:'pagado'},
+    {id:'V2026-0040',fecha:new Date('2026-08-26T11:16:00'),items:[{sku:'ACC-OTR-001',name:'Jockey Oneill Blanco',size:'U',qty:1,precio:14990},{sku:'VAL-KAN-002',name:'Parka Kannu Outdoor Azul',size:'XL',qty:1,precio:69989}],tipoPago:'credito',total:84979,estado:'pagado'},
+    {id:'V2026-0039',fecha:new Date('2026-08-20T13:10:00'),items:[{sku:'ACC-LIP-001',name:'Gorros Lippi Wool Beanie',size:'S-M',qty:2,precio:24990}],tipoPago:'debito',total:49980,estado:'pagado'},
+    {id:'V2026-0038',fecha:new Date('2026-08-14T14:56:00'),items:[{sku:'CAL-D3S-009',name:'D3SI Provincia Brown Hiking',size:'38',qty:1,precio:86990}],tipoPago:'efectivo',total:86990,estado:'pagado'},
+    {id:'V2026-0037',fecha:new Date('2026-08-09T10:34:00'),items:[{sku:'CAL-D3S-001',name:'Avocco Trail Vento Andes',size:'42',qty:1,precio:99900}],tipoPago:'credito',total:99900,estado:'pagado'},
+    {id:'V2026-0036',fecha:new Date('2026-08-05T14:59:00'),items:[{sku:'VAL-KAN-002',name:'Parka Kannu Outdoor Azul',size:'XL',qty:2,precio:69989}],tipoPago:'debito',total:139978,estado:'pagado'},
+    {id:'V2026-0035',fecha:new Date('2026-07-26T13:25:00'),items:[{sku:'CAL-D3S-004',name:'D3SI La Fusta Outdoor Senderismo',size:'36',qty:1,precio:86990},{sku:'CAL-D3S-007',name:'D3SI Outdoor Escultor Vibram',size:'42',qty:2,precio:87900},{sku:'CAL-D3S-004',name:'D3SI La Fusta Outdoor Senderismo',size:'41',qty:1,precio:86990}],tipoPago:'credito',total:349780,estado:'anulado'},
+    {id:'V2026-0034',fecha:new Date('2026-07-20T15:07:00'),items:[{sku:'CAL-D3S-003',name:'Avocco Trail Vento Patriot Carbon',size:'39',qty:1,precio:99900},{sku:'ACC-OTR-001',name:'Jockey Oneill Blanco',size:'U',qty:1,precio:14990},{sku:'VAL-KAN-001',name:'Polar Kannu Deportivo',size:'M',qty:1,precio:45499}],tipoPago:'debito',total:160389,estado:'pagado'},
+    {id:'V2026-0033',fecha:new Date('2026-07-14T17:58:00'),items:[{sku:'VAL-KAN-003',name:'C.Viento Kannu Active Hombre',size:'L',qty:1,precio:42989},{sku:'VAL-KAN-003',name:'C.Viento Kannu Active Hombre',size:'M',qty:1,precio:42989},{sku:'CAL-D3S-001',name:'Avocco Trail Vento Andes',size:'43',qty:2,precio:99900}],tipoPago:'efectivo',total:285778,estado:'pagado'},
+    {id:'V2026-0032',fecha:new Date('2026-07-09T12:03:00'),items:[{sku:'CAL-D3S-005',name:'D3SI Outdoor Provincia Marine',size:'39',qty:2,precio:84990},{sku:'CAL-D3S-003',name:'Avocco Trail Vento Patriot Carbon',size:'40',qty:2,precio:99900}],tipoPago:'credito',total:369780,estado:'pagado'},
+    {id:'V2026-0031',fecha:new Date('2026-07-05T15:16:00'),items:[{sku:'CAL-D3S-004',name:'D3SI La Fusta Outdoor Senderismo',size:'42',qty:1,precio:86990},{sku:'CAL-D3S-003',name:'Avocco Trail Vento Patriot Carbon',size:'42',qty:1,precio:99900}],tipoPago:'debito',total:186890,estado:'pagado'},
+    {id:'V2026-0030',fecha:new Date('2026-06-26T15:31:00'),items:[{sku:'CAL-D3S-002',name:'Avocco Trail Vento Jaguar Carbon',size:'41',qty:1,precio:99900}],tipoPago:'credito',total:99900,estado:'pagado'},
+    {id:'V2026-0029',fecha:new Date('2026-06-20T19:34:00'),items:[{sku:'CAL-D3S-008',name:'D3SI Fitz Roy Fucsia Waterproof',size:'37',qty:1,precio:79990},{sku:'CAL-D3S-008',name:'D3SI Fitz Roy Fucsia Waterproof',size:'36',qty:1,precio:79990}],tipoPago:'debito',total:159980,estado:'pagado'},
+    {id:'V2026-0028',fecha:new Date('2026-06-14T15:11:00'),items:[{sku:'CAL-D3S-004',name:'D3SI La Fusta Outdoor Senderismo',size:'42',qty:1,precio:86990}],tipoPago:'efectivo',total:86990,estado:'pagado'},
+    {id:'V2026-0027',fecha:new Date('2026-06-09T10:15:00'),items:[{sku:'ACC-OTR-001',name:'Jockey Oneill Blanco',size:'U',qty:1,precio:14990},{sku:'CAL-D3S-001',name:'Avocco Trail Vento Andes',size:'42',qty:2,precio:99900}],tipoPago:'credito',total:214790,estado:'pagado'},
+    {id:'V2026-0026',fecha:new Date('2026-06-05T15:26:00'),items:[{sku:'VAL-KAN-002',name:'Parka Kannu Outdoor Azul',size:'2XL',qty:2,precio:69989}],tipoPago:'debito',total:139978,estado:'pagado'},
+    {id:'V2026-0025',fecha:new Date('2026-05-26T12:06:00'),items:[{sku:'CAL-D3S-004',name:'D3SI La Fusta Outdoor Senderismo',size:'41',qty:2,precio:86990},{sku:'CAL-D3S-004',name:'D3SI La Fusta Outdoor Senderismo',size:'40',qty:2,precio:86990},{sku:'CAL-D3S-004',name:'D3SI La Fusta Outdoor Senderismo',size:'42',qty:2,precio:86990}],tipoPago:'credito',total:521940,estado:'pagado'},
+    {id:'V2026-0024',fecha:new Date('2026-05-20T14:04:00'),items:[{sku:'CAL-D3S-009',name:'D3SI Provincia Brown Hiking',size:'37',qty:1,precio:86990},{sku:'CAL-D3S-001',name:'Avocco Trail Vento Andes',size:'39',qty:1,precio:99900},{sku:'CAL-D3S-004',name:'D3SI La Fusta Outdoor Senderismo',size:'36',qty:1,precio:86990}],tipoPago:'debito',total:273880,estado:'pagado'},
+    {id:'V2026-0023',fecha:new Date('2026-05-14T14:01:00'),items:[{sku:'CAL-D3S-004',name:'D3SI La Fusta Outdoor Senderismo',size:'40',qty:1,precio:86990}],tipoPago:'efectivo',total:86990,estado:'pagado'},
+    {id:'V2026-0022',fecha:new Date('2026-05-09T17:28:00'),items:[{sku:'CAL-D3S-007',name:'D3SI Outdoor Escultor Vibram',size:'41',qty:1,precio:87900},{sku:'VAL-KAN-003',name:'C.Viento Kannu Active Hombre',size:'M',qty:2,precio:42989},{sku:'VAL-KAN-002',name:'Parka Kannu Outdoor Azul',size:'XL',qty:2,precio:69989}],tipoPago:'credito',total:313856,estado:'pagado'},
+    {id:'V2026-0021',fecha:new Date('2026-05-05T13:33:00'),items:[{sku:'ACC-OTR-001',name:'Jockey Oneill Blanco',size:'U',qty:1,precio:14990},{sku:'CAL-D3S-003',name:'Avocco Trail Vento Patriot Carbon',size:'42',qty:1,precio:99900}],tipoPago:'debito',total:114890,estado:'pagado'},
+    {id:'V2026-0020',fecha:new Date('2026-04-26T10:46:00'),items:[{sku:'ACC-LIP-001',name:'Gorros Lippi Wool Beanie',size:'L-XL',qty:1,precio:24990},{sku:'CAL-D3S-001',name:'Avocco Trail Vento Andes',size:'40',qty:1,precio:99900}],tipoPago:'credito',total:124890,estado:'anulado'},
+    {id:'V2026-0019',fecha:new Date('2026-04-20T09:07:00'),items:[{sku:'CAL-D3S-004',name:'D3SI La Fusta Outdoor Senderismo',size:'40',qty:2,precio:86990},{sku:'VBJ-KAN-001',name:'Pantalon Kannu 1a Capa Mujer',size:'S',qty:1,precio:19990},{sku:'VAL-KAN-001',name:'Polar Kannu Deportivo',size:'L',qty:2,precio:45499}],tipoPago:'debito',total:284968,estado:'pagado'},
+    {id:'V2026-0018',fecha:new Date('2026-04-14T19:32:00'),items:[{sku:'CAL-D3S-009',name:'D3SI Provincia Brown Hiking',size:'36',qty:2,precio:86990}],tipoPago:'efectivo',total:173980,estado:'pagado'},
+    {id:'V2026-0017',fecha:new Date('2026-04-09T17:48:00'),items:[{sku:'CAL-D3S-008',name:'D3SI Fitz Roy Fucsia Waterproof',size:'36',qty:2,precio:79990}],tipoPago:'credito',total:159980,estado:'pagado'},
+    {id:'V2026-0016',fecha:new Date('2026-04-05T13:27:00'),items:[{sku:'CAL-D3S-008',name:'D3SI Fitz Roy Fucsia Waterproof',size:'38',qty:1,precio:79990},{sku:'VAL-KAN-002',name:'Parka Kannu Outdoor Azul',size:'M',qty:2,precio:69989},{sku:'VBJ-KAN-001',name:'Pantalon Kannu 1a Capa Mujer',size:'M',qty:1,precio:19990}],tipoPago:'debito',total:239958,estado:'pagado'},
+    {id:'V2026-0015',fecha:new Date('2026-03-26T15:24:00'),items:[{sku:'VBJ-KAN-001',name:'Pantalon Kannu 1a Capa Mujer',size:'XL',qty:1,precio:19990}],tipoPago:'credito',total:19990,estado:'pagado'},
+    {id:'V2026-0014',fecha:new Date('2026-03-20T11:40:00'),items:[{sku:'CAL-D3S-007',name:'D3SI Outdoor Escultor Vibram',size:'42',qty:1,precio:87900},{sku:'CAL-D3S-003',name:'Avocco Trail Vento Patriot Carbon',size:'42',qty:1,precio:99900},{sku:'VBJ-KAN-001',name:'Pantalon Kannu 1a Capa Mujer',size:'XS',qty:1,precio:19990}],tipoPago:'debito',total:207790,estado:'pagado'},
+    {id:'V2026-0013',fecha:new Date('2026-03-14T18:27:00'),items:[{sku:'VAL-KAN-003',name:'C.Viento Kannu Active Hombre',size:'L',qty:2,precio:42989}],tipoPago:'efectivo',total:85978,estado:'pagado'},
+    {id:'V2026-0012',fecha:new Date('2026-03-09T13:08:00'),items:[{sku:'ACC-LIP-001',name:'Gorros Lippi Wool Beanie',size:'L-XL',qty:1,precio:24990},{sku:'VAL-KAN-002',name:'Parka Kannu Outdoor Azul',size:'2XL',qty:2,precio:69989},{sku:'ACC-LIP-001',name:'Gorros Lippi Wool Beanie',size:'L-XL',qty:1,precio:24990}],tipoPago:'credito',total:189958,estado:'pagado'},
+    {id:'V2026-0011',fecha:new Date('2026-03-05T12:58:00'),items:[{sku:'CAL-D3S-004',name:'D3SI La Fusta Outdoor Senderismo',size:'41',qty:1,precio:86990},{sku:'CAL-D3S-004',name:'D3SI La Fusta Outdoor Senderismo',size:'36',qty:2,precio:86990},{sku:'CAL-D3S-007',name:'D3SI Outdoor Escultor Vibram',size:'42',qty:1,precio:87900}],tipoPago:'debito',total:348870,estado:'pagado'},
+    {id:'V2026-0010',fecha:new Date('2026-02-26T19:44:00'),items:[{sku:'ACC-LIP-001',name:'Gorros Lippi Wool Beanie',size:'S-M',qty:1,precio:24990},{sku:'CAL-D3S-009',name:'D3SI Provincia Brown Hiking',size:'37',qty:1,precio:86990},{sku:'CAL-D3S-008',name:'D3SI Fitz Roy Fucsia Waterproof',size:'39',qty:2,precio:79990}],tipoPago:'credito',total:271960,estado:'pagado'},
+    {id:'V2026-0009',fecha:new Date('2026-02-20T19:17:00'),items:[{sku:'VAL-KAN-002',name:'Parka Kannu Outdoor Azul',size:'XL',qty:1,precio:69989},{sku:'CAL-D3S-006',name:'D3SI Laniakea Mujer',size:'38',qty:1,precio:89900}],tipoPago:'debito',total:159889,estado:'pagado'},
+    {id:'V2026-0008',fecha:new Date('2026-02-14T15:17:00'),items:[{sku:'CAL-D3S-002',name:'Avocco Trail Vento Jaguar Carbon',size:'40',qty:1,precio:99900},{sku:'VBJ-KAN-001',name:'Pantalon Kannu 1a Capa Mujer',size:'M',qty:1,precio:19990},{sku:'ACC-OTR-001',name:'Jockey Oneill Blanco',size:'U',qty:1,precio:14990}],tipoPago:'efectivo',total:134880,estado:'pagado'},
+    {id:'V2026-0007',fecha:new Date('2026-02-09T18:12:00'),items:[{sku:'CAL-D3S-009',name:'D3SI Provincia Brown Hiking',size:'36',qty:2,precio:86990},{sku:'CAL-D3S-002',name:'Avocco Trail Vento Jaguar Carbon',size:'42',qty:2,precio:99900}],tipoPago:'credito',total:373780,estado:'pagado'},
+    {id:'V2026-0006',fecha:new Date('2026-02-05T09:46:00'),items:[{sku:'CAL-D3S-006',name:'D3SI Laniakea Mujer',size:'38',qty:2,precio:89900}],tipoPago:'debito',total:179800,estado:'pagado'},
+    {id:'V2026-0005',fecha:new Date('2026-01-26T10:24:00'),items:[{sku:'VBJ-KAN-001',name:'Pantalon Kannu 1a Capa Mujer',size:'M',qty:1,precio:19990}],tipoPago:'credito',total:19990,estado:'anulado'},
+    {id:'V2026-0004',fecha:new Date('2026-01-20T13:09:00'),items:[{sku:'VAL-KAN-003',name:'C.Viento Kannu Active Hombre',size:'M',qty:2,precio:42989}],tipoPago:'debito',total:85978,estado:'pagado'},
+    {id:'V2026-0003',fecha:new Date('2026-01-14T09:48:00'),items:[{sku:'CAL-D3S-001',name:'Avocco Trail Vento Andes',size:'43',qty:1,precio:99900},{sku:'VAL-KAN-003',name:'C.Viento Kannu Active Hombre',size:'L',qty:2,precio:42989},{sku:'CAL-D3S-004',name:'D3SI La Fusta Outdoor Senderismo',size:'42',qty:2,precio:86990}],tipoPago:'efectivo',total:359858,estado:'pagado'},
+    {id:'V2026-0002',fecha:new Date('2026-01-09T12:32:00'),items:[{sku:'CAL-D3S-001',name:'Avocco Trail Vento Andes',size:'39',qty:1,precio:99900}],tipoPago:'credito',total:99900,estado:'pagado'},
+    {id:'V2026-0001',fecha:new Date('2026-01-05T18:27:00'),items:[{sku:'CAL-D3S-002',name:'Avocco Trail Vento Jaguar Carbon',size:'40',qty:2,precio:99900},{sku:'CAL-D3S-004',name:'D3SI La Fusta Outdoor Senderismo',size:'40',qty:1,precio:86990},{sku:'VAL-KAN-003',name:'C.Viento Kannu Active Hombre',size:'S',qty:1,precio:42989}],tipoPago:'debito',total:329779,estado:'pagado'}
   ];
 
   // ===================== HELPERS GLOBALES =====================
   // Alias al usuario logueado (CONFIG_EMPRESA se define después — acceso lazy vía getter)
   const USUARIO_ACTUAL = { get id(){ return CONFIG_EMPRESA?.usuarioActual?.id || 'U001'; },
-                            get nombre(){ return CONFIG_EMPRESA?.usuarioActual?.nombre || 'Usuario'; },
-                            get rol(){ return CONFIG_EMPRESA?.usuarioActual?.rol || 'gerente'; } };
+                            get name(){ return CONFIG_EMPRESA?.usuarioActual?.name || 'Usuario'; },
+                            // alias para compatibilidad con código que aún use .nombre
+                            get nombre(){ return this.name; },
+                            get role(){ return CONFIG_EMPRESA?.usuarioActual?.role || 'gerente'; },
+                            // alias legacy
+                            get rol(){ return this.role; } };
 
   /* ── Selector de sucursal (filterbar) ── */
   let SUCURSAL_FILTRO = 'todas'; // 'todas' | 'T1' | 'T2' | ...
@@ -3825,7 +100,7 @@
     const wrap = document.getElementById('sucursalSelectorWrap');
     if(!wrap) return;
 
-    const rol = CONFIG_EMPRESA?.usuarioActual?.rol || 'gerente';
+    const rol = CONFIG_EMPRESA?.usuarioActual?.role || 'gerente';
     const puedeVer = ['gerente','admin'].includes(rol);
     wrap.style.display = puedeVer ? 'flex' : 'none';
     if(!puedeVer) return;
@@ -3905,7 +180,7 @@
     else {
       const t = (typeof TIENDAS_BODEGAS !== 'undefined') ? TIENDAS_BODEGAS.find(x=>x.id===val) : null;
       const short = SUCURSAL_SHORT[val] || val;
-      sub.textContent = `DESI AVOCCO — Sucursal ${short}${t ? ' · '+t.nombre : ''}`;
+      sub.textContent = `DESI AVOCCO — Sucursal ${short}${t ? ' · '+t.name : ''}`;
     }
   };
 
@@ -4186,13 +461,13 @@
   // ===================== DESCUENTOS CONFIGURADOS =====================
   // Los descuentos pre-configurados en Inventario → Descuentos
   let DESCUENTOS_CONFIG = [
-    {id:'D001', nombre:'10% D3SI Laniakea Talla 36', tipo:'por_modelo', activo:true, valor:10, modelo:'D3SI® Laniakea', vigencia:null},
-    {id:'D002', nombre:'10% Pantalon Ellus T50', tipo:'por_talla', activo:true, valor:10, talla:'50', vigencia:null},
-    {id:'D003', nombre:'10% Polar Kannu 2XL', tipo:'por_talla', activo:true, valor:10, talla:'2XL', vigencia:null},
+    {id:'D001', name:'10% D3SI Laniakea Talla 36', tipo:'por_modelo', activo:true, valor:10, modelo:'D3SI® Laniakea', vigencia:null},
+    {id:'D002', name:'10% Pantalon Ellus T50', tipo:'por_talla', activo:true, valor:10, size:'50', vigencia:null},
+    {id:'D003', name:'10% Polar Kannu 2XL', tipo:'por_talla', activo:true, valor:10, size:'2XL', vigencia:null},
   ];
 
   // Autorización de descuento del usuario actual (en %) — lazy para que CONFIG_EMPRESA esté disponible
-  function getDescuentoTope(){ return (typeof CONFIG_EMPRESA !== 'undefined' && CONFIG_EMPRESA?.usuarioActual?.rol === 'admin') ? 25 : 15; }
+  function getDescuentoTope(){ return (typeof CONFIG_EMPRESA !== 'undefined' && CONFIG_EMPRESA?.usuarioActual?.role === 'admin') ? 25 : 15; }
 
   // ===================== POS — ESTADO =====================
   let posCarrito = [];         // [{producto, qty}]
@@ -4208,9 +483,9 @@
     const lower = q.toLowerCase();
     const matches = PRODUCTOS_MOCK.filter(p =>
       p.sku.includes(q) ||
-      p.nombre.toLowerCase().includes(lower) ||
-      p.talla.toLowerCase().includes(lower) ||
-      p.marca.toLowerCase().includes(lower) ||
+      p.name.toLowerCase().includes(lower) ||
+      p.size.toLowerCase().includes(lower) ||
+      p.brand.toLowerCase().includes(lower) ||
       p.categoria.toLowerCase().includes(lower)
     ).slice(0, 8);
 
@@ -4219,8 +494,8 @@
     res.innerHTML = matches.map(p=>`
       <div class="pos-result-item" data-sku="${p.sku}" onclick="posAgregarPorSku('${p.sku}')">
         <div>
-          <div class="pos-result-nombre">${p.nombre} <span style="font-weight:400; color:var(--muted);">T.${p.talla}</span></div>
-          <div class="pos-result-meta">${p.marca} · ${p.categoria} · SKU ${p.sku} · Stock: <span class="${p.stock===0?'pos-result-stock-0':''}">${p.stock}</span></div>
+          <div class="pos-result-nombre">${p.name} <span style="font-weight:400; color:var(--muted);">T.${p.size}</span></div>
+          <div class="pos-result-meta">${p.brand} · ${p.categoria} · SKU ${p.sku} · Stock: <span class="${p.stock===0?'pos-result-stock-0':''}">${p.stock}</span></div>
         </div>
         <div class="pos-result-precio">${fmtPeso(p.precio)}</div>
       </div>`).join('');
@@ -4301,8 +576,8 @@
     itemsEl.innerHTML = posCarrito.map(c=>`
       <div class="pos-cart-item">
         <div>
-          <div class="pos-ci-name">${c.producto.nombre} <span style="font-weight:400; color:var(--muted);">T.${c.producto.talla}</span></div>
-          <div class="pos-ci-meta">${c.producto.marca} · ${c.producto.categoria}</div>
+          <div class="pos-ci-name">${c.producto.name} <span style="font-weight:400; color:var(--muted);">T.${c.producto.size}</span></div>
+          <div class="pos-ci-meta">${c.producto.brand} · ${c.producto.categoria}</div>
         </div>
         <div class="pos-ci-qty">
           <button class="pos-qty-btn" onclick="posCambiarQty('${c.producto.sku}',-1)">−</button>
@@ -4359,11 +634,11 @@
       } else if(d.tipo==='por_categoria'){
         ahorro = posCarrito.filter(c=>c.producto.categoria===d.categoria).reduce((s,c)=>s+c.producto.precio*c.qty,0) * d.valor / 100;
       } else if(d.tipo==='por_marca'){
-        ahorro = posCarrito.filter(c=>c.producto.marca===d.marca).reduce((s,c)=>s+c.producto.precio*c.qty,0) * d.valor / 100;
+        ahorro = posCarrito.filter(c=>c.producto.brand===d.brand).reduce((s,c)=>s+c.producto.precio*c.qty,0) * d.valor / 100;
       } else if(d.tipo==='por_modelo'){
-        ahorro = posCarrito.filter(c=>c.producto.nombre===d.modelo).reduce((s,c)=>s+c.producto.precio*c.qty,0) * d.valor / 100;
+        ahorro = posCarrito.filter(c=>c.producto.name===d.modelo).reduce((s,c)=>s+c.producto.precio*c.qty,0) * d.valor / 100;
       } else if(d.tipo==='por_talla'){
-        ahorro = posCarrito.filter(c=>c.producto.talla===d.talla).reduce((s,c)=>s+c.producto.precio*c.qty,0) * d.valor / 100;
+        ahorro = posCarrito.filter(c=>c.producto.size===d.size).reduce((s,c)=>s+c.producto.precio*c.qty,0) * d.valor / 100;
       } else if(d.tipo==='pct_directo'){
         ahorro = sub * d.valor / 100;
       } else if(d.tipo==='monto_directo'){
@@ -4381,7 +656,7 @@
 
     if(mejorDesc && mejorAhorro > 0){
       const d = mejorDesc.d;
-      posDescuento = {tipo:'monto', valor:Math.round(mejorAhorro), label:`${d.nombre} (−${fmtPeso(Math.round(mejorAhorro))})`, autoConfig:true};
+      posDescuento = {tipo:'monto', valor:Math.round(mejorAhorro), label:`${d.name} (−${fmtPeso(Math.round(mejorAhorro))})`, autoConfig:true};
     } else if(posDescuento && posDescuento.autoConfig){
       posDescuento = null;
     }
@@ -4487,7 +762,7 @@
     const nuevaVenta = {
       id: 'V' + String(VENTAS_DIARIO.length + 1).padStart(3,'0') + '_' + Date.now(),
       fecha: new Date(),
-      items: posCarrito.map(c=>({sku:c.producto.sku, nombre:c.producto.nombre, talla:c.producto.talla, qty:c.qty, precio:c.producto.precio})),
+      items: posCarrito.map(c=>({sku:c.producto.sku, name:c.producto.name, size:c.producto.size, qty:c.qty, precio:c.producto.precio})),
       tipoPago: pago,
       total,
       estado: 'pagado',
@@ -4541,9 +816,9 @@
           v.id.toLowerCase().includes(q) ||
           origenStr.includes(q) ||
           v.items.some(i=>
-            i.nombre.toLowerCase().includes(q) ||
+            i.name.toLowerCase().includes(q) ||
             i.sku.includes(q) ||
-            i.talla.toLowerCase().includes(q)
+            i.size.toLowerCase().includes(q)
           );
       });
     }
@@ -4573,7 +848,7 @@
         lastDia = dia;
       }
 
-      const prodHtml = v.items.map(i=>`<div class="diario-prod-list">${i.nombre} <span class="diario-prod-meta">T.${i.talla}${i.qty>1?' ×'+i.qty:''}</span></div>`).join('');
+      const prodHtml = v.items.map(i=>`<div class="diario-prod-list">${i.name} <span class="diario-prod-meta">T.${i.size}${i.qty>1?' ×'+i.qty:''}</span></div>`).join('');
       const pagoClass = v.tipoPago==='efectivo'?'efectivo':v.tipoPago==='debito'?'debito':'credito';
       const pagoBadge = v.tipoPago==='efectivo'?'💵 Efectivo':v.tipoPago==='debito'?'💳 Débito':'💳 Crédito';
 
@@ -4640,7 +915,7 @@
       agregarSolicitud({
         tipo:'anulacion', ventaId:id, motivo, modulo:'caja',
         solicitadoPor: USUARIO_ACTUAL.id,
-        nombreSolicitante: usr.nombre || 'Usuario'
+        nombreSolicitante: usr.name || 'Usuario'
       });
       showToast('⚠️ Solicitud de anulación enviada a Administración', 'warn');
     }
@@ -4648,7 +923,7 @@
 
   // ===================== CONFIG_EMPRESA — fuente única de verdad =====================
   const CONFIG_EMPRESA = {
-    nombre: 'DESI AVOCCO',
+    name: 'DESI AVOCCO',
     razonSocial: 'D3SI SpA',
     rut: '77.058.146-K',
     giro: 'VENTA AL POR MAYOR DE VESTUARIO, CALZADO, TECNOLOGÍA Y ACCESORIOS',
@@ -4662,23 +937,23 @@
     metaMensual: 30000000,
     diasHabiles: 22,
     bancos: [
-      {nombre:'Banco Chile',  tipo:'Cta Cte', numero:'144 032 6403', titular:'D3SI SpA', rut:'77.058.146-K', email:'alejandro.contreras@d3si.cl'},
-      {nombre:'Banco Estado', tipo:'Cta Cte', numero:'629 0034 9276', titular:'D3SI SpA', rut:'77.058.146-K', email:'alejandro.contreras@d3si.cl'}
+      {name:'Banco Chile',  tipo:'Cta Cte', numero:'144 032 6403', titular:'D3SI SpA', rut:'77.058.146-K', email:'alejandro.contreras@d3si.cl'},
+      {name:'Banco Estado', tipo:'Cta Cte', numero:'629 0034 9276', titular:'D3SI SpA', rut:'77.058.146-K', email:'alejandro.contreras@d3si.cl'}
     ],
     ppm: 1.0,
     provisionPrimeraCat: 25,
     alertas: {
       sistema: [
-        { id:'imposiciones', nombre:'Pago de imposiciones previsionales', descripcion:'AFP, Isapre/Fonasa de los trabajadores', dia:10, activa:true },
-        { id:'sii',          nombre:'Pago de impuestos SII — F29',        descripcion:'IVA débito neto + PPM del mes anterior', dia:20, activa:true },
-        { id:'cierre',       nombre:'Preparación cierre de mes',           descripcion:'Cálculo de remuneraciones y liquidaciones de sueldo', dia:29, activa:true }
+        { id:'imposiciones', name:'Pago de imposiciones previsionales', descripcion:'AFP, Isapre/Fonasa de los trabajadores', dia:10, activa:true },
+        { id:'sii',          name:'Pago de impuestos SII — F29',        descripcion:'IVA débito neto + PPM del mes anterior', dia:20, activa:true },
+        { id:'cierre',       name:'Preparación cierre de mes',           descripcion:'Cálculo de remuneraciones y liquidaciones de sueldo', dia:29, activa:true }
       ],
       custom: [
-        { id:'ext001', nombre:'Revisión de extintores', descripcion:'Inspección semestral obligatoria', frecuencia:'semestral', dia:15, activa:true },
-        { id:'aud001', nombre:'Auditoría interna',       descripcion:'Revisión trimestral de cuentas y procesos', frecuencia:'trimestral', dia:1, activa:true }
+        { id:'ext001', name:'Revisión de extintores', descripcion:'Inspección semestral obligatoria', frecuencia:'semestral', dia:15, activa:true },
+        { id:'aud001', name:'Auditoría interna',       descripcion:'Revisión trimestral de cuentas y procesos', frecuencia:'trimestral', dia:1, activa:true }
       ]
     },
-    usuarioActual: {nombre:'Alejandro Contreras', rol:'gerente'}
+    usuarioActual: {name:'Alejandro Contreras', role:'gerente'}
   };
 
   // ===================== DEFINICIÓN DE ROLES =====================
@@ -4715,7 +990,7 @@
 
   // Devuelve los módulos a los que el rol actual tiene acceso
   function modulosPermitidos(){
-    const rol = CONFIG_EMPRESA?.usuarioActual?.rol || 'gerente';
+    const rol = CONFIG_EMPRESA?.usuarioActual?.role || 'gerente';
     return ROL_PERMISOS[rol]?.modulos || TODOS_MODULOS;
   }
   function rolPuedeVerModulo(view){
@@ -4729,10 +1004,10 @@
   };
 
   let USUARIOS_MOCK = [
-    { id:'U001', nombre:'Alejandro Contreras', rut:'17.234.567-8',
+    { id:'U001', name:'Alejandro Contreras', rut:'17.234.567-8',
       domicilio:'Almargo 593, Purén', email:'alejandro.contreras@d3si.cl',
       telefono:'+56 9 8765 4321', fechaInicio:'2020-01-15', fechaNacimiento:'1990-07-16', tipoContrato:'remuneracion', duracionContrato:'indefinido', prevision:'isapre', isapre:'banmedica', afp:'cuprum', gratificacion:'absorcion', horasSemanales:42, sueldoBase:2500000, /* cumple mañana 16-jul */
-      rol:'gerente', sucursales:['T1','T2'], sucursalPrincipal:'T1', activo:true, encendido:true, modulosExtra:[],
+      role:'gerente', sucursales:['T1','T2'], sucursalPrincipal:'T1', activo:true, encendido:true, modulosExtra:[],
       permisos:{ aplicarDescuento:true, solicitarAnulacion:true, crearCotizacion:true,
         ingresarEgreso:true, registrarMerma:true, exportarInformes:true, borrarRegistros:true },
       descuentoMaxPct:25, historial:[
@@ -4743,10 +1018,10 @@
         {id:'CM001',mes:'2026-07',tipo:'asignacionColacion',detalle:'Asignación colación julio 2026',monto:60000,estado:'aprobado',creadoPor:'Sistema'},
         {id:'CM002',mes:'2026-07',tipo:'asignacionMovilizacion',detalle:'Asignación movilización julio 2026',monto:40000,estado:'aprobado',creadoPor:'Sistema'},
       ] },
-    { id:'U002', nombre:'Rosa Flores', rut:'15.432.876-5',
+    { id:'U002', name:'Rosa Flores', rut:'15.432.876-5',
       domicilio:'Los Aromos 234, Purén', email:'rosa.flores@desiavocco.cl',
       telefono:'+56 9 7654 3210', fechaInicio:'2022-06-01', fechaNacimiento:'1995-07-15', tipoContrato:'remuneracion', duracionContrato:'plazo_fijo', plazoMeses:12, numContratosPlazoFijo:1, prevision:'fonasa', afp:'habitat', gratificacion:'art50', horasSemanales:42, sueldoBase:620000, /* cumple hoy 15-jul */
-      rol:'vendedor', sucursales:['T2'], sucursalPrincipal:'T2', activo:true, encendido:true, modulosExtra:[],
+      role:'vendedor', sucursales:['T2'], sucursalPrincipal:'T2', activo:true, encendido:true, modulosExtra:[],
       permisos:{ aplicarDescuento:true, solicitarAnulacion:true, crearCotizacion:true,
         ingresarEgreso:true, registrarMerma:true, exportarInformes:false, borrarRegistros:false },
       descuentoMaxPct:15, historial:[
@@ -4764,10 +1039,10 @@
       conceptosMes:[
         {id:'CM003',mes:'2026-07',tipo:'anticipo',detalle:'Anticipo sueldo julio 2026',monto:-150000,estado:'aprobado',creadoPor:'Alejandro Contreras'},
       ] },
-    { id:'U003', nombre:'Carlos Fuentes', rut:'14.321.765-4',
+    { id:'U003', name:'Carlos Fuentes', rut:'14.321.765-4',
       domicilio:'Villa Ñancul 45, Purén', email:'carlos.f@desiavocco.cl',
       telefono:'+56 9 6543 2109', fechaInicio:'2021-03-15', fechaNacimiento:'1988-03-22', tipoContrato:'remuneracion', horasSemanales:42, sueldoBase:580000, afp:'capital', gratificacion:'art50',
-      rol:'bodeguero', sucursales:['B1','B2'], sucursalPrincipal:'B1', activo:true, encendido:false, modulosExtra:[],
+      role:'bodeguero', sucursales:['B1','B2'], sucursalPrincipal:'B1', activo:true, encendido:false, modulosExtra:[],
       permisos:{ aplicarDescuento:false, solicitarAnulacion:false, crearCotizacion:false,
         ingresarEgreso:false, registrarMerma:true, exportarInformes:false, borrarRegistros:false },
       descuentoMaxPct:0, historial:[
@@ -4776,10 +1051,10 @@
       solicitudesRRHH:[
         {tipo:'licencia', detalle:'Licencia medica enfermedad comun 2026-07-14 al 2026-07-18', fecha:'2026-07-14', estado:'aprobado'},
       ] },
-    { id:'U006', nombre:'Pedro Espinoza', rut:'18.765.432-1',
+    { id:'U006', name:'Pedro Espinoza', rut:'18.765.432-1',
       domicilio:'Villa El Roble 22, Purén', email:'pedro.e@desiavocco.cl',
       telefono:'+56 9 3210 9876', fechaInicio:'2025-03-01', fechaNacimiento:'1998-04-14', tipoContrato:'remuneracion', horasSemanales:42, sueldoBase:530000, afp:'planvital', gratificacion:'art50',
-      rol:'cajero', sucursales:['T1'], sucursalPrincipal:'T1', activo:true, encendido:true, modulosExtra:[],
+      role:'cajero', sucursales:['T1'], sucursalPrincipal:'T1', activo:true, encendido:true, modulosExtra:[],
       permisos:{ aplicarDescuento:false, solicitarAnulacion:true, crearCotizacion:false,
         ingresarEgreso:false, registrarMerma:false, exportarInformes:false, borrarRegistros:false },
       descuentoMaxPct:0, historial:[
@@ -4792,10 +1067,10 @@
       conceptosMes:[
         {id:'CM004',mes:'2026-07',tipo:'bono',detalle:'Bono desempeño Q2 2026',monto:50000,estado:'aprobado',creadoPor:'Alejandro Contreras'},
       ] },
-    { id:'U005', nombre:'Ramón Flores', rut:'13.876.543-2',
+    { id:'U005', name:'Ramón Flores', rut:'13.876.543-2',
       domicilio:'Los Boldos 12, Purén', email:'ramon.f@desiavocco.cl',
       telefono:'+56 9 4321 0987', fechaInicio:'2021-08-01', fechaNacimiento:'1992-11-05', tipoContrato:'remuneracion',
-      rol:'vendedor', sucursales:['T1'], sucursalPrincipal:'T1', activo:false, modulosExtra:[],
+      role:'vendedor', sucursales:['T1'], sucursalPrincipal:'T1', activo:false, modulosExtra:[],
       permisos:{ aplicarDescuento:true, solicitarAnulacion:true, crearCotizacion:true,
         ingresarEgreso:false, registrarMerma:false, exportarInformes:false, borrarRegistros:false },
       descuentoMaxPct:10,
@@ -4807,10 +1082,10 @@
         {fecha:'2024-02-20T11:00:00', tipo:'reclamo',       evento:'Reclamo de cliente', detalle:'Cliente reportó cobro incorrecto en venta del 18/02/2024. Se realizó devolución. Se conversó con el trabajador y aceptó la situación.', por:'Alejandro Contreras'},
         {fecha:'2026-06-30T17:45:00', tipo:'desvinculacion',evento:'Desvinculación — Término de contrato', detalle:'Contrato a plazo fijo no renovado. Desvinculación en buenos términos. Se pagó finiquito completo el 30/06/2026.', por:'Alejandro Contreras'},
       ] },
-    { id:'U004', nombre:'Valentina Ríos', rut:'16.543.987-6',
+    { id:'U004', name:'Valentina Ríos', rut:'16.543.987-6',
       domicilio:'Calle Los Pinos 78, Temuco', email:'valentina.r@desiavocco.cl',
       telefono:'+56 9 5432 1098', fechaInicio:'2023-01-01', fechaNacimiento:'1985-08-30', tipoContrato:'honorarios',
-      rol:'contador', activo:false, modulosExtra:[],
+      role:'contador', activo:false, modulosExtra:[],
       permisos:{ aplicarDescuento:false, solicitarAnulacion:false, crearCotizacion:false,
         ingresarEgreso:false, registrarMerma:false, exportarInformes:true, borrarRegistros:false },
       descuentoMaxPct:0,
@@ -4933,7 +1208,7 @@
   const VIEW_ALIAS_REV = { facturacion:'comercial' };
 
   function aplicarFiltroSidebar(){
-    const rol = CONFIG_EMPRESA?.usuarioActual?.rol || 'gerente';
+    const rol = CONFIG_EMPRESA?.usuarioActual?.role || 'gerente';
     const rd = ROL_PERMISOS[rol] || {};
     const permitidos = modulosPermitidos();
 
@@ -4953,7 +1228,7 @@
 
   // Pantalla "Sin permisos" mostrada cuando se intenta navegar a un módulo no autorizado
   function mostrarSinPermisos(view){
-    const rol = CONFIG_EMPRESA?.usuarioActual?.rol || '—';
+    const rol = CONFIG_EMPRESA?.usuarioActual?.role || '—';
     const rd  = ROL_PERMISOS[rol] || {};
     const label = MODULOS_LABELS[view] || view;
     // Ocultar todas las vistas
@@ -5041,10 +1316,10 @@
     renderCfgPanel(sec);
   };
 
-  function isAdmin(){ return ['admin','gerente'].includes(CONFIG_EMPRESA.usuarioActual.rol); }
-  function isGerente(){ return CONFIG_EMPRESA.usuarioActual.rol === 'gerente'; }
+  function isAdmin(){ return ['admin','gerente'].includes(CONFIG_EMPRESA.usuarioActual.role); }
+  function isGerente(){ return CONFIG_EMPRESA.usuarioActual.role === 'gerente'; }
   // Puede editar Pre-Balance: gerente, admin o contador
-  function puedEditarPB(){ return ['admin','gerente','contador'].includes(CONFIG_EMPRESA.usuarioActual.rol); }
+  function puedEditarPB(){ return ['admin','gerente','contador'].includes(CONFIG_EMPRESA.usuarioActual.role); }
   // Puede eliminar ítems del Pre-Balance: solo gerente/admin
   function puedEliminarPB(){ return isAdmin(); }
 
@@ -5090,7 +1365,7 @@
       <div class="cfg-section">
         <div class="cfg-section-title">Identificación</div>
         <div class="cfg-grid2" style="margin-bottom:14px;">
-          <div class="cfg-field"><label>Nombre de Fantasía</label>${v(e.nombre,'cfgNombre')}</div>
+          <div class="cfg-field"><label>Nombre de Fantasía</label>${v(e.name,'cfgNombre')}</div>
           <div class="cfg-field"><label>Razón Social</label>${v(e.razonSocial,'cfgRazonSocial')}</div>
         </div>
         <div class="cfg-grid2" style="margin-bottom:14px;">
@@ -5121,7 +1396,7 @@
 
   window.guardarEmpresa = function(){
     const get = id => { const el=document.getElementById(id); return el ? el.value : null; };
-    if(get('cfgNombre'))      CONFIG_EMPRESA.nombre       = get('cfgNombre');
+    if(get('cfgNombre'))      CONFIG_EMPRESA.name       = get('cfgNombre');
     if(get('cfgRazonSocial')) CONFIG_EMPRESA.razonSocial  = get('cfgRazonSocial');
     if(get('cfgRut'))         CONFIG_EMPRESA.rut          = get('cfgRut');
     if(get('cfgEmail'))       CONFIG_EMPRESA.email        = get('cfgEmail');
@@ -5133,7 +1408,7 @@
     cfgModoEdicion = false;
     renderCfgPanel('empresa');
     // Sincronizar topbar
-    document.getElementById('topbarSub').textContent = 'Tienda: '+CONFIG_EMPRESA.nombre;
+    document.getElementById('topbarSub').textContent = 'Tienda: '+CONFIG_EMPRESA.name;
   };
 
   // ---- Sección Datos Bancarios ----
@@ -5141,7 +1416,7 @@
     const editando = cfgModoEdicion && isAdmin();
     const bancosHtml = CONFIG_EMPRESA.bancos.map((b,i)=>`
       <div class="cfg-bank-card">
-        <h4>${editando ? `<input id="bNombre${i}" value="${b.nombre}" style="font-weight:700; color:var(--violet); border:1px solid var(--border); border-radius:6px; padding:4px 8px; font-size:13px; width:auto;">` : b.nombre}</h4>
+        <h4>${editando ? `<input id="bNombre${i}" value="${b.name}" style="font-weight:700; color:var(--violet); border:1px solid var(--border); border-radius:6px; padding:4px 8px; font-size:13px; width:auto;">` : b.name}</h4>
         <div class="cfg-bank-fields">
           <div class="cfg-field"><label>Tipo de Cuenta</label>${editando ? `<input id="bTipo${i}" value="${b.tipo}">` : `<div class="cfg-val">${b.tipo}</div>`}</div>
           <div class="cfg-field"><label>Número</label>${editando ? `<input id="bNum${i}" value="${b.numero}" style="font-family:var(--mono);">` : `<div class="cfg-val" style="font-family:var(--mono);">${b.numero}</div>`}</div>
@@ -5172,7 +1447,7 @@
   window.guardarBancos = function(){
     CONFIG_EMPRESA.bancos.forEach((b,i)=>{
       const g = id => { const el=document.getElementById(id); return el ? el.value : null; };
-      if(g('bNombre'+i))  b.nombre = g('bNombre'+i);
+      if(g('bNombre'+i))  b.name = g('bNombre'+i);
       if(g('bTipo'+i))    b.tipo   = g('bTipo'+i);
       if(g('bNum'+i))     b.numero = g('bNum'+i);
       if(g('bTit'+i))     b.titular= g('bTit'+i);
@@ -5253,7 +1528,7 @@
       <div class="alerta-card${a.activa?'':' inactiva'}" id="alerta-card-${a.id}">
         <div class="alerta-icon">🏛️</div>
         <div class="alerta-body">
-          <div class="alerta-nombre">${a.nombre}</div>
+          <div class="alerta-nombre">${a.name}</div>
           <div class="alerta-desc">${a.descripcion}</div>
           <div class="alerta-dia-row">
             <label>Día del mes:</label>
@@ -5271,7 +1546,7 @@
       <div class="alerta-card${a.activa?'':' inactiva'}" id="alerta-card-${a.id}">
         <div class="alerta-icon">${freqIcon[a.frecuencia]||'📌'}</div>
         <div class="alerta-body">
-          <div class="alerta-nombre">${a.nombre} <span class="alerta-freq-badge">${freqLabel[a.frecuencia]||a.frecuencia}</span></div>
+          <div class="alerta-nombre">${a.name} <span class="alerta-freq-badge">${freqLabel[a.frecuencia]||a.frecuencia}</span></div>
           <div class="alerta-desc">${a.descripcion}</div>
           <div class="alerta-dia-row">
             <label>Día del ciclo:</label>
@@ -5400,12 +1675,12 @@
     // --- Activos ---
     const activos = USUARIOS_MOCK.filter(u => u.activo);
     const sucursalChip = u => {
-      if(!ROLES_CON_SUCURSAL.includes(u.rol)) return '';
+      if(!ROLES_CON_SUCURSAL.includes(u.role)) return '';
       const sids = u.sucursales || [];
       if(!sids.length) return '<span style="font-size:10.5px;color:#9CA3AF;">Sin sucursal</span>';
       const nombres = sids.map(sid=>{
         const t = TIENDAS_BODEGAS.find(x=>x.id===sid);
-        return t ? t.nombre.replace('Tienda ','').replace('Bodega ','') : sid;
+        return t ? t.name.replace('Tienda ','').replace('Bodega ','') : sid;
       });
       return nombres.map(n=>`<span style="display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:8px;background:#F0FDF4;color:#15803D;margin-right:3px;">${n}</span>`).join('');
     };
@@ -5415,12 +1690,12 @@
       return `
       <tr class="${on?'':'usr-row-off'}">
         <td>
-          <div style="font-weight:700; font-size:13px;">${u.nombre}</div>
+          <div style="font-weight:700; font-size:13px;">${u.name}</div>
           <div style="font-size:11px; color:var(--muted);">${u.rut||''}</div>
         </td>
         <td style="color:var(--muted); font-size:12px;">${u.email}</td>
         <td>
-          ${rolBadge(u.rol)}
+          ${rolBadge(u.role)}
           <div style="margin-top:4px;">${sucursalChip(u)}</div>
         </td>
         <td>${on
@@ -5450,11 +1725,11 @@
       return `
       <tr style="opacity:.8;">
         <td>
-          <div style="font-weight:700; font-size:13px; color:#6B7280;">${u.nombre}</div>
+          <div style="font-weight:700; font-size:13px; color:#6B7280;">${u.name}</div>
           <div style="font-size:11px; color:var(--muted);">${u.rut||''}</div>
         </td>
         <td style="color:var(--muted); font-size:12px;">${u.email}</td>
-        <td>${rolBadge(u.rol)}</td>
+        <td>${rolBadge(u.role)}</td>
         <td>
           <span style="color:#9CA3AF; font-size:12px; display:block;">○ Desvinculado</span>
           <span style="color:#9CA3AF; font-size:10.5px;">${fechaDesv}</span>
@@ -5482,12 +1757,12 @@
       bodeguero:'Bodeguero',trabajador:'Trabajador',contador:'Contador',auditor:'Auditor'};
 
     const sucursalChips = u => {
-      if(!ROLES_CON_SUCURSAL.includes(u.rol)) return '';
+      if(!ROLES_CON_SUCURSAL.includes(u.role)) return '';
       const sids = u.sucursales || [];
       if(!sids.length) return '';
       return sids.map(sid=>{
         const t = TIENDAS_BODEGAS.find(x=>x.id===sid);
-        const n = t ? t.nombre.replace('Tienda ','').replace('Bodega ','') : sid;
+        const n = t ? t.name.replace('Tienda ','').replace('Bodega ','') : sid;
         return `<span style="font-size:10px;font-weight:700;padding:1px 7px;border-radius:8px;background:#F0FDF4;color:#15803D;margin-right:3px;">${n}</span>`;
       }).join('');
     };
@@ -5495,7 +1770,7 @@
     const cardsActivos = (() => {
       let html = '';
       ROLES_ORDEN_CFG.forEach(rol => {
-        const grupo = activos.filter(u => u.rol === rol);
+        const grupo = activos.filter(u => u.role === rol);
         if(!grupo.length) return;
         const color = ROLES_COLORS[rol] || '#6B7280';
         const label = ROLES_LABELS_MAP[rol] || rol;
@@ -5519,11 +1794,11 @@
             <div style="display:flex;align-items:center;gap:12px;">
               <!-- Avatar -->
               <div style="width:40px;height:40px;border-radius:50%;background:${color}20;color:${color};font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;opacity:${on?'1':'.55'};">
-                ${u.nombre.split(' ').map(n=>n[0]).join('').substring(0,2)}
+                ${u.name.split(' ').map(n=>n[0]).join('').substring(0,2)}
               </div>
               <!-- Info -->
               <div style="flex:1;min-width:0;">
-                <div style="font-weight:700;font-size:13.5px;color:var(--ink);opacity:${on?'1':'.75'};">${u.nombre}</div>
+                <div style="font-weight:700;font-size:13.5px;color:var(--ink);opacity:${on?'1':'.75'};">${u.name}</div>
                 <div style="font-size:11px;color:var(--muted);">${u.rut||''} · ${u.email}</div>
                 ${sucursalChips(u) ? `<div style="margin-top:4px;">${sucursalChips(u)}</div>` : ''}
                 ${!on ? `<div style="font-size:11px;color:#B45309;font-weight:600;margin-top:3px;">⏸ Sin acceso al sistema · desactivado temporalmente</div>` : ''}
@@ -5566,22 +1841,22 @@
         const borderTop = idx > 0 ? 'border-top:1px solid #E5E7EB;' : '';
         const desv = [...(u.historial||[])].filter(h=>h.tipo==='desvinculacion').sort((x,y)=>new Date(y.fecha)-new Date(x.fecha));
         const fechaDesv = desv.length ? new Date(desv[0].fecha).toLocaleDateString('es-CL',{day:'2-digit',month:'short',year:'numeric'}) : '—';
-        const color = ROLES_COLORS[u.rol] || '#9CA3AF';
+        const color = ROLES_COLORS[u.role] || '#9CA3AF';
         // Desvinculados: visibles para gerente/admin/auditor (en modo solo-lectura, gerente puede reintegrar)
-        const puedeVerDesv = ['gerente','admin','auditor'].includes(CONFIG_EMPRESA.usuarioActual.rol);
+        const puedeVerDesv = ['gerente','admin','auditor'].includes(CONFIG_EMPRESA.usuarioActual.role);
         const clickAttr = puedeVerDesv ? `onclick="window.abrirEditarUsuario('${u.id}')" style="cursor:pointer;"` : '';
         const hoverAttrs = puedeVerDesv ? `onmouseover="this.style.background='#F5F5F5'" onmouseout="this.style.background='#FAFAFA'"` : '';
         html += `<div ${clickAttr} ${hoverAttrs} style="background:#FAFAFA;padding:12px 16px;${borderTop}opacity:.8;transition:background .12s;">
           <div style="display:flex;align-items:center;gap:12px;">
             <div style="width:38px;height:38px;border-radius:50%;background:#F3F4F6;color:#9CA3AF;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-              ${u.nombre.split(' ').map(n=>n[0]).join('').substring(0,2)}
+              ${u.name.split(' ').map(n=>n[0]).join('').substring(0,2)}
             </div>
             <div style="flex:1;min-width:0;">
-              <div style="font-weight:700;font-size:13px;color:#6B7280;">${u.nombre}</div>
+              <div style="font-weight:700;font-size:13px;color:#6B7280;">${u.name}</div>
               <div style="font-size:11px;color:var(--muted);">${u.rut||''} · ${u.email}</div>
             </div>
             <div style="text-align:right;flex-shrink:0;">
-              ${rolBadge(u.rol)}
+              ${rolBadge(u.role)}
               <div style="font-size:10.5px;color:#9CA3AF;margin-top:4px;">○ Desvinculado ${fechaDesv}</div>
             </div>
             ${puedeVerDesv ? '<div style="color:#D1D5DB;font-size:18px;margin-left:4px;">›</div>' : ''}
@@ -5660,10 +1935,10 @@
     const u = USUARIOS_MOCK.find(x=>x.id===id);
     if(!u) return;
     usrEditandoId = id;
-    document.getElementById('usrModalTitle').textContent = '👤 ' + u.nombre;
+    document.getElementById('usrModalTitle').textContent = '👤 ' + u.name;
 
     // Tab Personal
-    document.getElementById('usrNombre').value           = u.nombre || '';
+    document.getElementById('usrNombre').value           = u.name || '';
     document.getElementById('usrRut').value              = u.rut || '';
     document.getElementById('usrDomicilio').value        = u.domicilio || '';
     document.getElementById('usrEmail').value            = u.email || '';
@@ -5689,7 +1964,7 @@
     const _rolesConDesc = ['gerente','admin','cajero','vendedor'];
     document.querySelectorAll('#modalEditarUsuario .usr-tab').forEach(t=>{
       if(t.textContent.includes('Descuentos'))
-        t.style.display = _rolesConDesc.includes(u.rol||'') ? '' : 'none';
+        t.style.display = _rolesConDesc.includes(u.role||'') ? '' : 'none';
     });
     // Resetear a tab Personal al abrir
     switchUsrTab('datos');
@@ -5739,12 +2014,12 @@
 
     // ---- Modo solo-lectura para desvinculados ----
     const esDesvinculado = !u.activo;
-    const esGerente = CONFIG_EMPRESA.usuarioActual.rol === 'gerente';
+    const esGerente = CONFIG_EMPRESA.usuarioActual.role === 'gerente';
     const puedeEditar_modal = !esDesvinculado; // desvinculados son solo-lectura para todos
 
     // Banner de estado en el header
     const drawerHeader = document.getElementById('usrModalTitle');
-    drawerHeader.textContent = (esDesvinculado ? '🚫 ' : '👤 ') + u.nombre;
+    drawerHeader.textContent = (esDesvinculado ? '🚫 ' : '👤 ') + u.name;
 
     // Banner de solo-lectura visible en tab datos
     let bannerEl = document.getElementById('usrDesvinculadoBanner');
@@ -5796,9 +2071,9 @@
     }
 
     // Tab 2: Rol, sucursales y módulos
-    usrRenderRolGrid(u.rol);
-    usrRenderModulosGrid(u.rol, u.modulosExtra || []);
-    usrRenderSucursalGrid(u.rol, u.sucursales || []);
+    usrRenderRolGrid(u.role);
+    usrRenderModulosGrid(u.role, u.modulosExtra || []);
+    usrRenderSucursalGrid(u.role, u.sucursales || []);
 
     // Tab 3: Permisos
     const pp = u.permisos || {};
@@ -5858,7 +2133,7 @@
       return `<label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding:6px 10px;border:1.5px solid var(--border);border-radius:9px;background:#fff;font-weight:500;color:var(--ink);">
         <input type="checkbox" name="usrSucursal" value="${t.id}" ${checked} style="accent-color:var(--violet);width:14px;height:14px;">
         <span style="font-size:16px;">${t.tipo==='tienda'?'🏪':'🏭'}</span>
-        <span>${t.nombre}</span>
+        <span>${t.name}</span>
         <span style="font-size:10.5px;color:var(--muted);margin-left:2px;">${t.tipo==='tienda'?'Tienda':'Bodega'}</span>
       </label>`;
     }).join('');
@@ -5899,7 +2174,7 @@
   window.guardarUsuario = function(){
     const u = USUARIOS_MOCK.find(x=>x.id===usrEditandoId);
     if(!u) return;
-    u.nombre        = document.getElementById('usrNombre').value.trim() || u.nombre;
+    u.name        = document.getElementById('usrNombre').value.trim() || u.name;
     u.rut           = document.getElementById('usrRut').value.trim();
     u.domicilio     = document.getElementById('usrDomicilio').value.trim();
     u.email         = document.getElementById('usrEmail').value.trim();
@@ -5919,9 +2194,9 @@
     u.sueldoBase       = parseInt(document.getElementById('usrSueldoBase').value)||0;
     // Rol (desde la card seleccionada en el grid de edición)
     const selCard = document.querySelector('#usrRolGrid .usr-rol-card.selected');
-    if(selCard) u.rol = Object.keys(ROL_PERMISOS)[Array.from(document.querySelectorAll('#usrRolGrid .usr-rol-card')).indexOf(selCard)];
+    if(selCard) u.role = Object.keys(ROL_PERMISOS)[Array.from(document.querySelectorAll('#usrRolGrid .usr-rol-card')).indexOf(selCard)];
     // Sucursales asignadas
-    if(ROLES_CON_SUCURSAL.includes(u.rol)){
+    if(ROLES_CON_SUCURSAL.includes(u.role)){
       const checks = document.querySelectorAll('input[name="usrSucursal"]:checked');
       u.sucursales = Array.from(checks).map(c=>c.value);
       u.sucursalPrincipal = u.sucursales[0] || null;
@@ -5939,7 +2214,7 @@
     u.descuentoMaxPct   = parseInt(document.getElementById('usrDescSlider').value)||0;
     u.descuentoMaxMonto = parseFloat(document.getElementById('usrDescMonto').value)||0;
 
-    u.historial.push({fecha: new Date().toISOString(), tipo:'actualizacion', evento:'Actualización de datos personales', por: CONFIG_EMPRESA.usuarioActual.nombre});
+    u.historial.push({fecha: new Date().toISOString(), tipo:'actualizacion', evento:'Actualización de datos personales', por: CONFIG_EMPRESA.usuarioActual.name});
     closeModal('modalEditarUsuario');
     // Re-render the correct view depending on where modal was opened from
     var currentView = document.querySelector('.view.active')?.id || '';
@@ -5954,7 +2229,7 @@
   window.iniciarReintegracion = function(id){
     const u = USUARIOS_MOCK.find(x=>x.id===id);
     if(!u) return;
-    if(CONFIG_EMPRESA.usuarioActual.rol !== 'gerente'){ showToast('Solo el Gerente puede reintegrar trabajadores','error'); return; }
+    if(CONFIG_EMPRESA.usuarioActual.role !== 'gerente'){ showToast('Solo el Gerente puede reintegrar trabajadores','error'); return; }
 
     // Modal simple de razón
     const razon = prompt('Razón de reintegración (obligatoria):\n\nEj: Reintegración por mandato judicial · Necesidad operacional · Acuerdo voluntario', '');
@@ -5968,12 +2243,12 @@
       fecha: new Date().toISOString(),
       tipo:  'reintegracion',
       evento: 'Reintegración al equipo',
-      detalle: razon.trim() + ' · Reintegrado por: '+CONFIG_EMPRESA.usuarioActual.nombre+'. Este registro es permanente.',
-      por: CONFIG_EMPRESA.usuarioActual.nombre
+      detalle: razon.trim() + ' · Reintegrado por: '+CONFIG_EMPRESA.usuarioActual.name+'. Este registro es permanente.',
+      por: CONFIG_EMPRESA.usuarioActual.name
     });
 
     closeModal('modalEditarUsuario');
-    showToast(u.nombre+' reintegrado al equipo. Registro permanente en hoja de vida.', 'ok');
+    showToast(u.name+' reintegrado al equipo. Registro permanente en hoja de vida.', 'ok');
     var cv = (document.querySelector('.view.active')||{}).id||'';
     if(cv==='view-rrhh' && typeof renderRRHH==='function') setTimeout(renderRRHH,30);
     else renderCfgPanel(cfgSeccionActiva);
@@ -5987,7 +2262,7 @@
       // Reactivar
       u.activo = true;
       u.encendido = true;
-      u.historial.push({fecha:new Date().toISOString(), tipo:'actualizacion', evento:'Usuario reactivado', por:CONFIG_EMPRESA.usuarioActual.nombre});
+      u.historial.push({fecha:new Date().toISOString(), tipo:'actualizacion', evento:'Usuario reactivado', por:CONFIG_EMPRESA.usuarioActual.name});
       closeModal('modalEditarUsuario');
       renderCfgPanel(cfgSeccionActiva);
     } else {
@@ -6006,7 +2281,7 @@
     var cv = (document.querySelector('.view.active')||{}).id||'';
     if(cv==='view-rrhh' && typeof renderRRHH==='function') renderRRHH();
     else renderCfgPanel(cfgSeccionActiva);
-    showToast(u.encendido ? u.nombre+' reactivado — acceso restaurado' : u.nombre+' desactivado — sin acceso al sistema', u.encendido?'ok':'warn');
+    showToast(u.encendido ? u.name+' reactivado — acceso restaurado' : u.name+' desactivado — sin acceso al sistema', u.encendido?'ok':'warn');
   };
 
   // ---- Abrir modal finiquito ----
@@ -6017,13 +2292,13 @@
     finiquitoUsrId = id;
 
     // Poblar info trabajador
-    const initials = u.nombre.split(' ').map(n=>n[0]).join('').substring(0,2);
-    const rd = ROL_PERMISOS[u.rol]||{};
+    const initials = u.name.split(' ').map(n=>n[0]).join('').substring(0,2);
+    const rd = ROL_PERMISOS[u.role]||{};
     document.getElementById('finiquitoAvatar').textContent = initials;
     document.getElementById('finiquitoAvatar').style.background = (rd.bg||'#F3F4F6');
     document.getElementById('finiquitoAvatar').style.color = (rd.color||'#374151');
-    document.getElementById('finiquitoNombre').textContent = u.nombre;
-    document.getElementById('finiquitoMeta').textContent = (rd.label||u.rol)+' · '+u.email;
+    document.getElementById('finiquitoNombre').textContent = u.name;
+    document.getElementById('finiquitoMeta').textContent = (rd.label||u.role)+' · '+u.email;
 
     // Prellenar fecha hoy
     document.getElementById('finiquitoFecha').value = new Date().toISOString().split('T')[0];
@@ -6116,7 +2391,7 @@
     // 1. Marcar usuario desvinculado
     u.activo    = false;
     u.encendido = false;
-    u.finiquito = { causal, fecha, monto, detalle, registradoPor: CONFIG_EMPRESA.usuarioActual.nombre };
+    u.finiquito = { causal, fecha, monto, detalle, registradoPor: CONFIG_EMPRESA.usuarioActual.name };
 
     // 2. Entrada en historial laboral
     const detalleHistorial = causalesLabel[causal]
@@ -6128,7 +2403,7 @@
       evento: 'Desvinculación — '+causalesLabel[causal],
       detalle: detalleHistorial,
       montoFiniquito: monto,
-      por: CONFIG_EMPRESA.usuarioActual.nombre
+      por: CONFIG_EMPRESA.usuarioActual.name
     });
 
     // 3. Registrar en Egresos
@@ -6137,18 +2412,18 @@
         id: 'E-FIN-'+u.id+'-'+fecha.replace(/-/g,''),
         fecha: fecha,
         categoria: 'Remuneraciones',
-        descripcion: 'Finiquito — '+u.nombre,
+        descripcion: 'Finiquito — '+u.name,
         monto: monto,
         estado: 'aprobado',
         tipo: 'finiquito',
         detalle: causalesLabel[causal],
-        creadoPor: CONFIG_EMPRESA.usuarioActual.nombre
+        creadoPor: CONFIG_EMPRESA.usuarioActual.name
       });
     }
 
     closeModal('modalFiniquito');
     closeModal('modalEditarUsuario');
-    showToast('Desvinculación de '+u.nombre+' registrada'+( monto>0 ? ' · $'+monto.toLocaleString('es-CL')+' añadido a Egresos':'' ), 'ok');
+    showToast('Desvinculación de '+u.name+' registrada'+( monto>0 ? ' · $'+monto.toLocaleString('es-CL')+' añadido a Egresos':'' ), 'ok');
 
     // Refrescar vista
     var cv = (document.querySelector('.view.active')||{}).id||'';
@@ -6225,7 +2500,7 @@
       tipo: hlTipoSeleccionado,
       evento,
       detalle: detalle || undefined,
-      por: CONFIG_EMPRESA.usuarioActual.nombre
+      por: CONFIG_EMPRESA.usuarioActual.name
     });
 
     // Si es desvinculación, marcar usuario como inactivo
@@ -6270,7 +2545,7 @@
     const u = USUARIOS_MOCK.find(x=>x.id===id);
     if(!u) return;
     // Populate modal
-    document.getElementById('resetClaveNombre').textContent = u.nombre;
+    document.getElementById('resetClaveNombre').textContent = u.name;
     document.getElementById('resetClaveEmail').textContent = u.email;
     document.getElementById('resetClaveInput').value = '1234';
     document.getElementById('resetClaveUserId').value = id;
@@ -6291,7 +2566,7 @@
   function buildPDFContent(d) {
     var TIPO_ICONS_PDF = { licencia:'Licencia médica', luto:'Luto (Art.66 C.T.)', permiso:'Permiso administrativo', diaCompleto:'Permiso día completo', mediaMañana:'Permiso ½ mañana', mediaTarde:'Permiso ½ tarde', horasExtra:'HH.EE. aprobadas' };
     var rows = d.remMes.map(function(r){
-      var u = USUARIOS_MOCK.find(function(x){ return x.nombre===r.nombre; });
+      var u = USUARIOS_MOCK.find(function(x){ return x.name===r.name; });
       var novs = u ? (u.solicitudesRRHH||[]).filter(function(s){
         return s.fecha && s.fecha.startsWith(d.mesPrefijo) && s.estado==='aprobado'
           && ['licencia','luto','permiso','diaCompleto','mediaMañana','mediaTarde','horasExtra'].includes(s.tipo);
@@ -6301,7 +2576,7 @@
         : '<span style="color:#9CA3AF;font-size:11px;">Sin novedades</span>';
       var esSII = (r.tipoContrato==='honorarios'||r.tipoContrato==='factura_exenta');
       return '<tr>'
-        + '<td style="padding:9px 12px;border-bottom:1px solid #E5E7EB;vertical-align:top;"><b>'+r.nombre+'</b><br><span style="color:#6B7280;font-size:11px;">'+r.rol+'</span></td>'
+        + '<td style="padding:9px 12px;border-bottom:1px solid #E5E7EB;vertical-align:top;"><b>'+r.name+'</b><br><span style="color:#6B7280;font-size:11px;">'+r.role+'</span></td>'
         + '<td style="padding:9px 12px;border-bottom:1px solid #E5E7EB;vertical-align:top;">'+(d.tipoLabel[r.tipoContrato]||r.tipoContrato)+'</td>'
         + '<td style="padding:9px 12px;border-bottom:1px solid #E5E7EB;vertical-align:top;color:'+(esSII?'#B45309':'#1D4ED8')+';font-weight:600;">'+(d.docLabel[r.tipoContrato]||'—')+(esSII?'<div style="font-size:10px;color:#9CA3AF;font-weight:400;">Pendiente recepción SII</div>':'')+'</td>'
         + '<td style="padding:9px 12px;border-bottom:1px solid #E5E7EB;vertical-align:top;">'+novHtml+'</td>'
@@ -6311,11 +2586,11 @@
         + '<td style="padding:9px 12px;border-bottom:1px solid #E5E7EB;text-align:right;color:#1D4ED8;vertical-align:top;">$'+r.totalCostoEmpresa.toLocaleString('es-CL')+'</td>'
         + '</tr>';
     }).join('');
-    var destList = d.destinatarios.map(function(u){ return u.nombre+' &lt;'+u.email+'&gt;'; }).join(' · ');
+    var destList = d.destinatarios.map(function(u){ return u.name+' &lt;'+u.email+'&gt;'; }).join(' · ');
     var fechaHoy = new Date().toLocaleDateString('es-CL',{day:'2-digit',month:'long',year:'numeric'});
     return '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Reporte Cierre '+d.mesLabel+'</title>'
       +'<style>body{font-family:Arial,sans-serif;color:#111;margin:0;padding:32px;font-size:13px;}h1{font-size:20px;font-weight:900;margin:0 0 4px;}table{width:100%;border-collapse:collapse;margin-bottom:24px;}th{background:#F8FAFC;padding:8px 12px;text-align:left;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid #E5E7EB;}th.r,td.r{text-align:right;}.totbox{display:flex;gap:0;background:linear-gradient(135deg,#F0F7F2,#EFF6FF);border:1.5px solid #BBD9C4;border-radius:10px;padding:16px 22px;margin-bottom:24px;justify-content:flex-end;}.totitem{max-width:220px;padding:0 22px;border-right:1.5px solid #D1FAE5;text-align:right;}.totitem:last-child{border-right:none;padding-right:0;}.totitem label{font-size:10px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:3px;}.totitem .val{font-size:18px;font-weight:900;display:block;}.totitem .sub{font-size:9px;color:#9CA3AF;display:block;margin-top:2px;}.footer{border-top:1.5px solid #E5E7EB;padding-top:12px;margin-top:4px;font-size:10.5px;color:#9CA3AF;}@media print{button{display:none;}}</style></head><body>'
-      +'<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;"><div><h1>Reporte de Cierre — '+d.mesLabel+'</h1><div style="color:#6B7280;font-size:12px;">'+CONFIG_EMPRESA.nombre+' · Emitido: '+fechaHoy+'</div></div>'
+      +'<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;"><div><h1>Reporte de Cierre — '+d.mesLabel+'</h1><div style="color:#6B7280;font-size:12px;">'+CONFIG_EMPRESA.name+' · Emitido: '+fechaHoy+'</div></div>'
       +'<button onclick="window.print()" style="padding:8px 18px;background:#1D4ED8;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">🖨️ Imprimir / PDF</button></div>'
       +'<table><thead><tr><th>Nombre / Rol</th><th>Tipo contrato</th><th>Documento a cursar</th><th>Novedades del mes</th><th class="r">Sueldo base</th><th class="r">Desc. Previred</th><th class="r">Líquido estimado</th><th class="r">Costo empresa</th></tr></thead><tbody>'+rows+'</tbody></table>'
       +'<div class="totbox">'      +'<div class="totitem right"><label>💵 A pagar a trabajadores</label><span class="val" style="color:#15803D;font-size:18px;">$'+d.totalLiquido.toLocaleString('es-CL')+'</span><span class="sub">Líquido a depositar a cada persona</span></div>'      +'<div class="totitem right"><label>🏛️ A pagar a Previred</label><span class="val" style="color:#1D4ED8;font-size:18px;">$'+(d.totalCosto-d.totalLiquido).toLocaleString('es-CL')+'</span><span class="sub">AFP + Salud + Mutual · vence día 10</span></div>'      +'<div class="totitem right" style="border-left:2px solid #E5E7EB;"><label>📊 Costo total planilla</label><span class="val" style="font-size:18px;">$'+d.totalCosto.toLocaleString('es-CL')+'</span><span class="sub">Bruto + carga previsional empleador</span></div>'      +'</div>'
@@ -6341,8 +2616,8 @@
     USUARIOS_MOCK.filter(function(u){ return u.activo; }).forEach(function(u){
       (u.solicitudesRRHH||[]).forEach(function(s){
         if(s.fecha && s.fecha.startsWith(mesPrefijo) && s.estado==='pendiente') {
-          if(s.tipo==='horasExtra') pendientesHHEE.push({ nombre:u.nombre, detalle:s.detalle });
-          else pendientesSolic.push({ nombre:u.nombre, tipo:s.tipo, detalle:s.detalle });
+          if(s.tipo==='horasExtra') pendientesHHEE.push({ name:u.name, detalle:s.detalle });
+          else pendientesSolic.push({ name:u.name, tipo:s.tipo, detalle:s.detalle });
         }
       });
     });
@@ -6358,7 +2633,7 @@
     // Enriquecer con cálculo dinámico según AFP y Gratificación registradas en ficha de cada trabajador
     var TOPE_GRAT_MENSUAL = 219115; // 4.75 × IMM $553.553 ÷ 12 (vigente desde mayo 2026)
     remMes = remMes.map(function(r) {
-      var u = USUARIOS_MOCK.find(function(x){ return x.nombre === r.nombre; });
+      var u = USUARIOS_MOCK.find(function(x){ return x.name === r.name; });
       var afpKey = (u && u.afp) || r.afp || '';
       if(r.tipoContrato === 'remuneracion' || r.tipoContrato === 'remuneracion_liquidacion') {
         // Gratificación
@@ -6428,7 +2703,7 @@
       totalBase    += (r._imponible || r.sueldoBase);
       totalLiquido += r.sueldoLiquido;
       totalCosto   += r.totalCostoEmpresa;
-      var u = USUARIOS_MOCK.find(function(x){ return x.nombre===r.nombre; });
+      var u = USUARIOS_MOCK.find(function(x){ return x.name===r.name; });
       var novs = u ? novedadesMes(u) : [];
       var cncs = u ? conceptosMesUsuario(u) : [];
       var CONCEPTO_ICONS_R = {bono:'⭐',asignacionColacion:'🍽️',asignacionMovilizacion:'🚌',ausencia:'⛔',anticipo:'💸',cuotaSindical:'🤝',embargo:'⚖️',prestamo:'🏦'};
@@ -6462,7 +2737,7 @@
         afpBadge = '<div style="font-size:10px;color:#0369A1;margin-top:3px;">'+afpLabel+' &nbsp;'+afpComPct+'% com.</div>';
       }
       tbody += '<tr style="border-bottom:1px solid #F3F4F6;vertical-align:top;">'
-        + '<td style="padding:9px 10px;"><div style="font-weight:700;font-size:12.5px;">'+r.nombre+'</div><div style="font-size:11px;color:#6B7280;">'+r.rol+'</div></td>'
+        + '<td style="padding:9px 10px;"><div style="font-weight:700;font-size:12.5px;">'+r.name+'</div><div style="font-size:11px;color:#6B7280;">'+r.role+'</div></td>'
         + '<td style="padding:9px 10px;font-size:12px;color:var(--muted);">'+(tipoLabel[r.tipoContrato]||r.tipoContrato)+afpBadge+'</td>'
         + '<td style="padding:9px 10px;">'+docBadge+'</td>'
         + '<td style="padding:9px 10px;">'+novHtml+'</td>'
@@ -6510,10 +2785,10 @@
     var destinatarios = [];
     var destHtml = '';
     ROLES_DEST.forEach(function(rd){
-      var users = USUARIOS_MOCK.filter(function(u){ return u.rol===rd.key; });
+      var users = USUARIOS_MOCK.filter(function(u){ return u.role===rd.key; });
       // Add external from config
       if(CONFIG_EMPRESA.contadores && rd.key==='contador') {
-        CONFIG_EMPRESA.contadores.forEach(function(c){ users.push({nombre:c.nombre,email:c.email,rol:'contador'}); });
+        CONFIG_EMPRESA.contadores.forEach(function(c){ users.push({name:c.name,email:c.email,role:'contador'}); });
       }
       var rp = ROL_PERMISOS[rd.key]||{};
       if(users.length) {
@@ -6521,7 +2796,7 @@
         destHtml += users.map(function(u){
           return '<div style="display:flex;align-items:center;gap:8px;padding:7px 12px;background:#F8FAFC;border:1px solid var(--border);border-radius:9px;font-size:12.5px;margin-bottom:5px;">'
             +'<span style="background:'+(rp.bg||'#F3F4F6')+';color:'+(rp.color||'#374151')+';border-radius:20px;padding:1px 8px;font-size:11px;font-weight:700;white-space:nowrap;">'+rd.label+'</span>'
-            +'<span style="font-weight:700;color:var(--ink);">'+u.nombre+'</span>'
+            +'<span style="font-weight:700;color:var(--ink);">'+u.name+'</span>'
             +'<span style="color:var(--muted);font-size:11.5px;">'+u.email+'</span>'
             +'</div>';
         }).join('');
@@ -6543,7 +2818,7 @@
 
     // HH.EE. pendientes
     if(pendientesHHEE.length) {
-      var hhDetail = pendientesHHEE.map(function(p){ return '<div style="margin-top:4px;font-size:11.5px;color:#92400E;">⚠ <b>'+p.nombre+':</b> '+p.detalle+'</div>'; }).join('');
+      var hhDetail = pendientesHHEE.map(function(p){ return '<div style="margin-top:4px;font-size:11.5px;color:#92400E;">⚠ <b>'+p.name+':</b> '+p.detalle+'</div>'; }).join('');
       obsHtml += obsItem('block','🚫 '+pendientesHHEE.length+' HH.EE. pendiente'+(pendientesHHEE.length>1?'s':'')+' de revisión',hhDetail+'<div style="margin-top:5px;font-size:11px;color:#92400E;">Aprueba o rechaza en la ficha del trabajador antes de enviar.</div>','#B45309');
     } else {
       obsHtml += obsItem('ok','✅ Sin horas extras pendientes','Todas las horas extra del mes están resueltas.','#15803D');
@@ -6551,13 +2826,13 @@
 
     // Otras solicitudes pendientes
     if(pendientesSolic.length) {
-      var solDetail = pendientesSolic.map(function(p){ return '<div style="margin-top:4px;font-size:11.5px;color:#92400E;">⚠ <b>'+p.nombre+'</b> — '+p.tipo+': '+p.detalle+'</div>'; }).join('');
+      var solDetail = pendientesSolic.map(function(p){ return '<div style="margin-top:4px;font-size:11.5px;color:#92400E;">⚠ <b>'+p.name+'</b> — '+p.tipo+': '+p.detalle+'</div>'; }).join('');
       obsHtml += obsItem('warn','⚠️ '+pendientesSolic.length+' solicitud'+(pendientesSolic.length>1?'es':'')+' RRHH pendiente'+(pendientesSolic.length>1?'s':''),solDetail,'#B45309');
     }
 
     // Honorarios / factura exenta
     if(extPendientes.length) {
-      var extDetail = extPendientes.map(function(r){ return '<div style="margin-top:4px;font-size:11.5px;color:#6B7280;">• <b>'+r.nombre+'</b> ('+r.tipoContrato+'): $'+r.sueldoBase.toLocaleString('es-CL')+'</div>'; }).join('');
+      var extDetail = extPendientes.map(function(r){ return '<div style="margin-top:4px;font-size:11.5px;color:#6B7280;">• <b>'+r.name+'</b> ('+r.tipoContrato+'): $'+r.sueldoBase.toLocaleString('es-CL')+'</div>'; }).join('');
       obsHtml += obsItem('info','ℹ️ '+extPendientes.length+' pago'+(extPendientes.length>1?'s':'')+' pendiente'+(extPendientes.length>1?'s':'')+' de recepción SII',extDetail+'<div style="margin-top:5px;font-size:11px;color:#6B7280;">Se contabilizarán en Egresos al recibir el documento validado en módulo SII Compras.</div>','#4B5563');
     }
 
@@ -6608,7 +2883,7 @@
         estado: 'aprobado',
         tipo: 'remuneraciones',
         detalle: d.remMes.length+' trabajadores · Previred incluido',
-        creadoPor: CONFIG_EMPRESA.usuarioActual.nombre
+        creadoPor: CONFIG_EMPRESA.usuarioActual.name
       });
     }
 
@@ -6706,7 +2981,7 @@
     var wrap = document.getElementById('formConceptoWrap');
     if(wrap) wrap.style.display='none';
     renderConceptosMes(u);
-    showToast('✅ Concepto guardado para '+u.nombre.split(' ')[0]);
+    showToast('✅ Concepto guardado para '+u.name.split(' ')[0]);
   };
 
   window.eliminarConceptoMes = function(userId, conceptoId){
@@ -6767,7 +3042,7 @@
       fecha: new Date().toISOString(),
       tipo: 'actualizacion',
       evento: nuevoEstado ? 'Acceso restaurado (ON)' : 'Acceso suspendido temporalmente (OFF)',
-      por: CONFIG_EMPRESA.usuarioActual.nombre
+      por: CONFIG_EMPRESA.usuarioActual.name
     });
     renderCfgPanel(cfgSeccionActiva);
   };
@@ -6776,7 +3051,7 @@
   function renderBdayCaja(){
     const el = document.getElementById('bdayBannerCaja');
     if(!el) return;
-    const u = USUARIOS_MOCK.find(x=>x.nombre===CONFIG_EMPRESA.usuarioActual.nombre);
+    const u = USUARIOS_MOCK.find(x=>x.name===CONFIG_EMPRESA.usuarioActual.name);
     if(!u || !u.fechaNacimiento) { el.innerHTML=''; return; }
     const ahora = new Date();
     const h = ahora.getHours();
@@ -6789,7 +3064,7 @@
       <div class="bday-banner">
         <div style="font-size:36px; flex-shrink:0;">🎂</div>
         <div>
-          <div style="font-size:15px; font-weight:800; color:#92400E;">¡Felicitaciones en el día de tu cumpleaños, ${u.nombre.split(' ')[0]}!</div>
+          <div style="font-size:15px; font-weight:800; color:#92400E;">¡Felicitaciones en el día de tu cumpleaños, ${u.name.split(' ')[0]}!</div>
           <div style="font-size:13px; color:#B45309; margin-top:3px;">Hoy cumples ${edad} años. Un abrazo grande de todo el equipo de DESI AVOCCO 🎉</div>
         </div>
       </div>`;
@@ -7141,7 +3416,7 @@
       fechaInicio:        fecha,
       fechaNacimiento:    document.getElementById('nwFechaNacimiento').value || undefined,
       tipoContrato:       document.getElementById('nwTipoContrato').value,
-      rol:                nwRolSeleccionado,
+      role:                nwRolSeleccionado,
       sucursales:         nwSucursales,
       sucursalPrincipal:  nwSucursalPrincipal,
       activo:             true,
@@ -7154,7 +3429,7 @@
         tipo:   'inicio',
         evento: 'Incorporación al equipo',
         detalle: detalle || `Inicio como ${ROL_PERMISOS[nwRolSeleccionado]?.label||nwRolSeleccionado}.`,
-        por:    CONFIG_EMPRESA.usuarioActual.nombre
+        por:    CONFIG_EMPRESA.usuarioActual.name
       }]
     });
 
@@ -7188,7 +3463,7 @@
   }
 
   function renderCumpleanosAlert(){
-    const rol = CONFIG_EMPRESA.usuarioActual.rol;
+    const rol = CONFIG_EMPRESA.usuarioActual.role;
     if(!['gerente','admin'].includes(rol)) return '';
     const cumple = getCumpleanosHoy();
     if(!cumple.length) return '';
@@ -7198,7 +3473,7 @@
       return `<div style="display:flex; align-items:center; gap:12px; padding:12px 16px; background:${esHoy?'#FFF7ED':'#FAFAFA'}; border:1.5px solid ${esHoy?'#FED7AA':'#E5E7EB'}; border-radius:12px; margin-bottom:8px;">
         <div style="font-size:28px; flex-shrink:0;">${esHoy?'🎂':'🎁'}</div>
         <div>
-          <div style="font-size:13px; font-weight:700; color:var(--ink);">${u.nombre} cumple ${edad} años ${esHoy?'<span style="color:#EA580C; font-weight:800;">HOY</span>':'mañana'}</div>
+          <div style="font-size:13px; font-weight:700; color:var(--ink);">${u.name} cumple ${edad} años ${esHoy?'<span style="color:#EA580C; font-weight:800;">HOY</span>':'mañana'}</div>
           <div style="font-size:12px; color:var(--muted); margin-top:1px;">${esHoy?'¡No olvides felicitarlo/a!':'Recuerda felicitarlo/a mañana.'}</div>
         </div>
       </div>`;
@@ -7216,1065 +3491,1065 @@
   ];
 
   const INV_CATS = [
-    {nombre:'Calzado',        color:'#2563EB', productos:197, stock:2727, costo:87788546, pct:91.7},
-    {nombre:'Vestuario Alto', color:'#16A34A', productos:128, stock:484,  costo:5706462,  pct:6.0},
-    {nombre:'Vestuario Bajo', color:'#0891B2', productos:27,  stock:126,  costo:1210136,  pct:1.3},
-    {nombre:'Accesorios',     color:'#4A6F8A', productos:32,  stock:127,  costo:1034066,  pct:1.1},
+    {name:'Calzado',        color:'#2563EB', productos:197, stock:2727, costo:87788546, pct:91.7},
+    {name:'Vestuario Alto', color:'#16A34A', productos:128, stock:484,  costo:5706462,  pct:6.0},
+    {name:'Vestuario Bajo', color:'#0891B2', productos:27,  stock:126,  costo:1210136,  pct:1.3},
+    {name:'Accesorios',     color:'#4A6F8A', productos:32,  stock:127,  costo:1034066,  pct:1.1},
   ];
 
   const INV_PRODUCTOS = [
-    {sku:'CAL-D3S-001-00', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.70, talla:'34', stockC:6, stockT:6, nombre:'Avocco Trail Vento Andes'},
-    {sku:'CAL-D3S-001-01', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'35', stockC:3, stockT:3, nombre:'Avocco Trail Vento Andes'},
-    {sku:'CAL-D3S-001-02', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'36', stockC:0, stockT:0, nombre:'Avocco Trail Vento Andes'},
-    {sku:'CAL-D3S-001-03', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'37', stockC:0, stockT:0, nombre:'Avocco Trail Vento Andes'},
-    {sku:'CAL-D3S-001-04', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'38', stockC:2, stockT:2, nombre:'Avocco Trail Vento Andes'},
-    {sku:'CAL-D3S-001-05', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'39', stockC:8, stockT:8, nombre:'Avocco Trail Vento Andes'},
-    {sku:'CAL-D3S-001-06', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'40', stockC:29, stockT:29, nombre:'Avocco Trail Vento Andes'},
-    {sku:'CAL-D3S-001-07', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'41', stockC:27, stockT:27, nombre:'Avocco Trail Vento Andes'},
-    {sku:'CAL-D3S-001-08', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'42', stockC:22, stockT:22, nombre:'Avocco Trail Vento Andes'},
-    {sku:'CAL-D3S-001-09', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'43', stockC:29, stockT:29, nombre:'Avocco Trail Vento Andes'},
-    {sku:'CAL-D3S-001-10', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'44', stockC:18, stockT:18, nombre:'Avocco Trail Vento Andes'},
-    {sku:'CAL-D3S-001-11', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'45', stockC:12, stockT:12, nombre:'Avocco Trail Vento Andes'},
-    {sku:'CAL-D3S-002-01', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'39', stockC:17, stockT:17, nombre:'Avocco® Trail Vento Jaguar Carbon™'},
-    {sku:'CAL-D3S-002-02', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'40', stockC:27, stockT:27, nombre:'Avocco® Trail Vento Jaguar Carbon™'},
-    {sku:'CAL-D3S-002-03', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'41', stockC:20, stockT:20, nombre:'Avocco® Trail Vento Jaguar Carbon™'},
-    {sku:'CAL-D3S-002-04', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'42', stockC:13, stockT:13, nombre:'Avocco® Trail Vento Jaguar Carbon™'},
-    {sku:'CAL-D3S-002-05', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'43', stockC:23, stockT:23, nombre:'Avocco® Trail Vento Jaguar Carbon™'},
-    {sku:'CAL-D3S-002-06', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'44', stockC:14, stockT:14, nombre:'Avocco® Trail Vento Jaguar Carbon™'},
-    {sku:'CAL-D3S-002-07', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'45', stockC:6, stockT:6, nombre:'Avocco® Trail Vento Jaguar Carbon™'},
-    {sku:'CAL-D3S-003-01', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'35', stockC:1, stockT:1, nombre:'Avocco® Trail Vento Patriot Carbon™'},
-    {sku:'CAL-D3S-003-02', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'36', stockC:1, stockT:1, nombre:'Avocco® Trail Vento Patriot Carbon™'},
-    {sku:'CAL-D3S-003-03', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'37', stockC:0, stockT:0, nombre:'Avocco® Trail Vento Patriot Carbon™'},
-    {sku:'CAL-D3S-003-04', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'38', stockC:0, stockT:0, nombre:'Avocco® Trail Vento Patriot Carbon™'},
-    {sku:'CAL-D3S-003-05', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'39', stockC:13, stockT:13, nombre:'Avocco® Trail Vento Patriot Carbon™'},
-    {sku:'CAL-D3S-003-06', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'40', stockC:24, stockT:24, nombre:'Avocco® Trail Vento Patriot Carbon™'},
-    {sku:'CAL-D3S-003-07', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'41', stockC:30, stockT:30, nombre:'Avocco® Trail Vento Patriot Carbon™'},
-    {sku:'CAL-D3S-003-08', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'42', stockC:16, stockT:16, nombre:'Avocco® Trail Vento Patriot Carbon™'},
-    {sku:'CAL-D3S-003-09', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'43', stockC:21, stockT:21, nombre:'Avocco® Trail Vento Patriot Carbon™'},
-    {sku:'CAL-D3S-003-10', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'44', stockC:18, stockT:18, nombre:'Avocco® Trail Vento Patriot Carbon™'},
-    {sku:'CAL-D3S-003-11', marca:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, talla:'45', stockC:13, stockT:13, nombre:'Avocco® Trail Vento Patriot Carbon™'},
-    {sku:'CAL-KAN-001-01', marca:'KANNU', cat:'Calzado', costo:3000, precio:6990, markup:2.33, talla:'NEGRO', stockC:1, stockT:1, nombre:'BANDANA'},
-    {sku:'CAL-KAN-001-02', marca:'KANNU', cat:'Calzado', costo:3000, precio:6990, markup:2.33, talla:'NARANJO MEDIO', stockC:2, stockT:2, nombre:'BANDANA'},
-    {sku:'CAL-KAN-001-03', marca:'KANNU', cat:'Calzado', costo:3000, precio:6990, markup:2.33, talla:'CELESTE', stockC:2, stockT:2, nombre:'BANDANA'},
-    {sku:'CAL-KAN-001-04', marca:'KANNU', cat:'Calzado', costo:3000, precio:6990, markup:2.33, talla:'BEIGE MEDIO', stockC:2, stockT:2, nombre:'BANDANA'},
-    {sku:'CAL-KAN-001-05', marca:'KANNU', cat:'Calzado', costo:3000, precio:6990, markup:2.33, talla:'MORADO', stockC:2, stockT:2, nombre:'BANDANA'},
-    {sku:'ACC-GNO-001-01', marca:'Gnomo', cat:'Accesorios', costo:12600, precio:26990, markup:2.14, talla:'Multicolor', stockC:0, stockT:0, nombre:'Banano Albar 3L'},
-    {sku:'ACC-GNO-001-02', marca:'Gnomo', cat:'Accesorios', costo:12600, precio:26990, markup:2.14, talla:'Multicolor blue', stockC:1, stockT:1, nombre:'Banano Albar 3L'},
-    {sku:'ACC-DOI-001-01', marca:'Doite', cat:'Accesorios', costo:4618, precio:11990, markup:2.6, talla:'stadium', stockC:2, stockT:2, nombre:'Banano Doite'},
-    {sku:'ACC-DOI-001-02', marca:'Doite', cat:'Accesorios', costo:4618, precio:11990, markup:2.6, talla:'Argus', stockC:4, stockT:4, nombre:'Banano Doite'},
-    {sku:'ACC-GNO-002-01', marca:'Gnomo', cat:'Accesorios', costo:10079, precio:21990, markup:2.18, talla:'multicolor', stockC:1, stockT:1, nombre:'Banano Kazbu'},
-    {sku:'ACC-GNO-002-02', marca:'Gnomo', cat:'Accesorios', costo:10079, precio:21990, markup:2.18, talla:'azul', stockC:0, stockT:0, nombre:'Banano Kazbu'},
-    {sku:'ACC-MOR-001-01', marca:'Mormaii', cat:'Accesorios', costo:11000, precio:24990, markup:2.27, talla:'Frontal', stockC:2, stockT:2, nombre:'Banano Moramii'},
-    {sku:'ACC-MOR-001-02', marca:'Mormaii', cat:'Accesorios', costo:11000, precio:24990, markup:2.27, talla:'Cruzado', stockC:2, stockT:2, nombre:'Banano Moramii'},
-    {sku:'ACC-OTR-001-01', marca:'Otro', cat:'Accesorios', costo:5900, precio:16990, markup:2.88, talla:'Rojo', stockC:5, stockT:5, nombre:'Banano Trail Kannu 1.5 LT'},
-    {sku:'ACC-OTR-001-02', marca:'Otro', cat:'Accesorios', costo:5900, precio:16990, markup:2.88, talla:'Negro', stockC:0, stockT:0, nombre:'Banano Trail Kannu 1.5 LT'},
-    {sku:'CAL-KAN-002-01', marca:'Kannu', cat:'Calzado', costo:2710, precio:6990, markup:2.58, talla:'Azul', stockC:0, stockT:0, nombre:'Bandana Coolmax Kannu'},
-    {sku:'CAL-KAN-002-02', marca:'Kannu', cat:'Calzado', costo:2710, precio:6990, markup:2.58, talla:'Cafe medio', stockC:0, stockT:0, nombre:'Bandana Coolmax Kannu'},
-    {sku:'CAL-KAN-002-03', marca:'Kannu', cat:'Calzado', costo:2710, precio:6990, markup:2.58, talla:'Turquesa', stockC:0, stockT:0, nombre:'Bandana Coolmax Kannu'},
-    {sku:'CAL-KAN-002-04', marca:'Kannu', cat:'Calzado', costo:2710, precio:6990, markup:2.58, talla:'Rosado', stockC:0, stockT:0, nombre:'Bandana Coolmax Kannu'},
-    {sku:'CAL-KAN-002-05', marca:'Kannu', cat:'Calzado', costo:2710, precio:6990, markup:2.58, talla:'Azul marino', stockC:0, stockT:0, nombre:'Bandana Coolmax Kannu'},
-    {sku:'ACC-OTR-002-01', marca:'Otro', cat:'Accesorios', costo:10079, precio:22990, markup:2.28, talla:'Billetera Inoch', stockC:3, stockT:3, nombre:'Billetera Gnomo'},
-    {sku:'ACC-OTR-002-02', marca:'Otro', cat:'Accesorios', costo:10079, precio:22990, markup:2.28, talla:'Tarjetero Cilibir', stockC:1, stockT:1, nombre:'Billetera Gnomo'},
-    {sku:'ACC-OTR-002-03', marca:'Otro', cat:'Accesorios', costo:10079, precio:22990, markup:2.28, talla:'Billetera Cuero Gnomo Cafe & Negra', stockC:31, stockT:31, nombre:'Billetera Gnomo'},
-    {sku:'CAL-PUM-001-01', marca:'Puma', cat:'Calzado', costo:19438, precio:34988, markup:1.8, talla:'U', stockC:2, stockT:2, nombre:'Bolso Puma Deportivo'},
-    {sku:'CAL-OTR-002-01', marca:'Otro', cat:'Calzado', costo:4800, precio:9990, markup:2.08, talla:'Verde Agua', stockC:12, stockT:12, nombre:'Botella 1 litro Tritan'},
-    {sku:'CAL-OTR-002-02', marca:'Otro', cat:'Calzado', costo:4800, precio:9990, markup:2.08, talla:'Negra', stockC:9, stockT:9, nombre:'Botella 1 litro Tritan'},
-    {sku:'CAL-OTR-003-01', marca:'Otro', cat:'Calzado', costo:7990, precio:15990, markup:2.0, talla:'U Negra', stockC:8, stockT:8, nombre:'Botella 750ml Kannu'},
-    {sku:'CAL-OTR-003-02', marca:'Otro', cat:'Calzado', costo:7990, precio:15990, markup:2.0, talla:'U Blanca', stockC:10, stockT:10, nombre:'Botella 750ml Kannu'},
-    {sku:'CAL-GNO-001-01', marca:'Gnomo', cat:'Calzado', costo:12600, precio:24990, markup:1.98, talla:'Azul', stockC:0, stockT:0, nombre:'Botella Termica 651 Gnomo'},
-    {sku:'CAL-GNO-001-02', marca:'Gnomo', cat:'Calzado', costo:12600, precio:24990, markup:1.98, talla:'Celeste', stockC:0, stockT:0, nombre:'Botella Termica 651 Gnomo'},
-    {sku:'CAL-KAN-003-01', marca:'KANNU', cat:'Calzado', costo:14100, precio:28990, markup:2.06, talla:'M', stockC:1, stockT:1, nombre:'CAMISA FITZ ROY KHAKI OSCURO'},
-    {sku:'CAL-KAN-003-02', marca:'KANNU', cat:'Calzado', costo:14100, precio:28990, markup:2.06, talla:'L', stockC:0, stockT:0, nombre:'CAMISA FITZ ROY KHAKI OSCURO'},
-    {sku:'CAL-KAN-003-03', marca:'KANNU', cat:'Calzado', costo:14100, precio:28990, markup:2.06, talla:'XL', stockC:0, stockT:0, nombre:'CAMISA FITZ ROY KHAKI OSCURO'},
-    {sku:'CAL-OTR-004-01', marca:'Otro', cat:'Calzado', costo:4200, precio:9990, markup:2.38, talla:'sur m1', stockC:1, stockT:1, nombre:'Calcentin Invisible Mormaii'},
-    {sku:'CAL-OTR-004-02', marca:'Otro', cat:'Calzado', costo:4200, precio:9990, markup:2.38, talla:'sur 2', stockC:1, stockT:1, nombre:'Calcentin Invisible Mormaii'},
-    {sku:'CAL-OTR-004-03', marca:'Otro', cat:'Calzado', costo:4200, precio:9990, markup:2.38, talla:'Sur 1', stockC:1, stockT:1, nombre:'Calcentin Invisible Mormaii'},
-    {sku:'CAL-CAT-001-01', marca:'Caterpillar', cat:'Calzado', costo:7500, precio:19990, markup:2.67, talla:'TRIPACK BLANCO', stockC:0, stockT:0, nombre:'Calcentines Caterpillar'},
-    {sku:'CAL-CAT-001-02', marca:'Caterpillar', cat:'Calzado', costo:7500, precio:19990, markup:2.67, talla:'ML- NEGRO 1 PAR', stockC:1, stockT:1, nombre:'Calcentines Caterpillar'},
-    {sku:'CAL-CAT-001-03', marca:'Caterpillar', cat:'Calzado', costo:7500, precio:19990, markup:2.67, talla:'M-L GRIS 1 PAR', stockC:2, stockT:2, nombre:'Calcentines Caterpillar'},
-    {sku:'CAL-CAT-001-04', marca:'Caterpillar', cat:'Calzado', costo:7500, precio:19990, markup:2.67, talla:'TRIPACK GRIS OSCURO', stockC:1, stockT:1, nombre:'Calcentines Caterpillar'},
-    {sku:'VBJ-OTR-001-01', marca:'Otro', cat:'Vestuario Bajo', costo:5453, precio:18990, markup:3.48, talla:'3 Pack Ellus Largo Diseño', stockC:4, stockT:4, nombre:'Calcetin 3Pack'},
-    {sku:'VBJ-OTR-001-02', marca:'Otro', cat:'Vestuario Bajo', costo:5453, precio:18990, markup:3.48, talla:'3 Pack Calcetin Lineas Ellus', stockC:5, stockT:5, nombre:'Calcetin 3Pack'},
-    {sku:'VBJ-OTR-001-03', marca:'Otro', cat:'Vestuario Bajo', costo:5453, precio:18990, markup:3.48, talla:'Tricolor', stockC:5, stockT:5, nombre:'Calcetin 3Pack'},
-    {sku:'VBJ-OTR-002-01', marca:'Otro', cat:'Vestuario Bajo', costo:5541, precio:16990, markup:3.07, talla:'Largo L/XL', stockC:1, stockT:1, nombre:'Calcetin 3Pack Gnomo'},
-    {sku:'VBJ-OTR-002-02', marca:'Otro', cat:'Vestuario Bajo', costo:5541, precio:16990, markup:3.07, talla:'Largo S/M', stockC:0, stockT:0, nombre:'Calcetin 3Pack Gnomo'},
-    {sku:'VBJ-OTR-002-03', marca:'Otro', cat:'Vestuario Bajo', costo:5541, precio:16990, markup:3.07, talla:'Corto S/M', stockC:0, stockT:0, nombre:'Calcetin 3Pack Gnomo'},
-    {sku:'VBJ-OTR-002-04', marca:'Otro', cat:'Vestuario Bajo', costo:5541, precio:16990, markup:3.07, talla:'CortoL/XL', stockC:0, stockT:0, nombre:'Calcetin 3Pack Gnomo'},
-    {sku:'VBJ-MOR-001-01', marca:'Mormaii', cat:'Vestuario Bajo', costo:4500, precio:16990, markup:3.78, talla:'40-45', stockC:3, stockT:3, nombre:'Calcetin tricolor Mormaii'},
-    {sku:'VBJ-MOR-002-01', marca:'Mormaii', cat:'Vestuario Bajo', costo:5000, precio:15990, markup:3.2, talla:'blanco', stockC:3, stockT:3, nombre:'Calcetines tripack'},
-    {sku:'VBJ-MOR-002-02', marca:'Mormaii', cat:'Vestuario Bajo', costo:5000, precio:15990, markup:3.2, talla:'negro', stockC:4, stockT:4, nombre:'Calcetines tripack'},
-    {sku:'CAL-HUS-001-01', marca:'Hush Puppies', cat:'Calzado', costo:10000, precio:19990, markup:2.0, talla:'39', stockC:0, stockT:0, nombre:'Calzado Vicuña Hush Puppies'},
-    {sku:'CAL-HUS-001-02', marca:'Hush Puppies', cat:'Calzado', costo:10000, precio:19990, markup:2.0, talla:'40', stockC:1, stockT:1, nombre:'Calzado Vicuña Hush Puppies'},
-    {sku:'CAL-NOR-001-01', marca:'Norseg', cat:'Calzado', costo:19990, precio:37990, markup:1.9, talla:'39', stockC:1, stockT:1, nombre:'Calzado seguridad Norseg'},
-    {sku:'CAL-KIV-001-01', marca:'Kivul', cat:'Calzado', costo:7000, precio:34990, markup:5.0, talla:'Celeste -  M', stockC:1, stockT:1, nombre:'Camisa Kivul Manga Corta'},
-    {sku:'CAL-KIV-001-02', marca:'Kivul', cat:'Calzado', costo:7000, precio:34990, markup:5.0, talla:'Verde - S', stockC:1, stockT:1, nombre:'Camisa Kivul Manga Corta'},
-    {sku:'CAL-KIV-001-03', marca:'Kivul', cat:'Calzado', costo:7000, precio:34990, markup:5.0, talla:'Verde - L', stockC:2, stockT:2, nombre:'Camisa Kivul Manga Corta'},
-    {sku:'CAL-KIV-001-04', marca:'Kivul', cat:'Calzado', costo:7000, precio:34990, markup:5.0, talla:'Verde - M', stockC:3, stockT:3, nombre:'Camisa Kivul Manga Corta'},
-    {sku:'CAL-KIV-001-05', marca:'Kivul', cat:'Calzado', costo:7000, precio:34990, markup:5.0, talla:'Celeste - XL', stockC:2, stockT:2, nombre:'Camisa Kivul Manga Corta'},
-    {sku:'CAL-KIV-001-06', marca:'Kivul', cat:'Calzado', costo:7000, precio:34990, markup:5.0, talla:'Celeste - L', stockC:1, stockT:1, nombre:'Camisa Kivul Manga Corta'},
-    {sku:'CAL-KOS-001-01', marca:'Kostumo', cat:'Calzado', costo:7000, precio:29990, markup:4.28, talla:'Verde Olivo - S', stockC:0, stockT:0, nombre:'Camisa Kostumo Manga Corta'},
-    {sku:'CAL-KOS-001-02', marca:'Kostumo', cat:'Calzado', costo:7000, precio:29990, markup:4.28, talla:'Rosado - S', stockC:2, stockT:2, nombre:'Camisa Kostumo Manga Corta'},
-    {sku:'CAL-KOS-001-03', marca:'Kostumo', cat:'Calzado', costo:7000, precio:29990, markup:4.28, talla:'Rosado - M', stockC:3, stockT:3, nombre:'Camisa Kostumo Manga Corta'},
-    {sku:'CAL-ZAR-001-01', marca:'Zara', cat:'Calzado', costo:11500, precio:37990, markup:3.3, talla:'Camiza Azul Corta', stockC:1, stockT:1, nombre:'Camisa Manga Corta Zara'},
-    {sku:'CAL-POT-001-01', marca:'Potros', cat:'Calzado', costo:8950, precio:19990, markup:2.23, talla:'XL  -  Celeste 571', stockC:2, stockT:2, nombre:'Camisa Potros Manga corta Edimburgo'},
-    {sku:'CAL-POT-001-02', marca:'Potros', cat:'Calzado', costo:8950, precio:19990, markup:2.23, talla:'XL  - verde 512', stockC:2, stockT:2, nombre:'Camisa Potros Manga corta Edimburgo'},
-    {sku:'CAL-POT-001-03', marca:'Potros', cat:'Calzado', costo:8950, precio:19990, markup:2.23, talla:'2XL  -  Celeste 571', stockC:0, stockT:0, nombre:'Camisa Potros Manga corta Edimburgo'},
-    {sku:'CAL-POT-001-04', marca:'Potros', cat:'Calzado', costo:8950, precio:19990, markup:2.23, talla:'m  -  Celeste 571', stockC:1, stockT:1, nombre:'Camisa Potros Manga corta Edimburgo'},
-    {sku:'CAL-POT-001-05', marca:'Potros', cat:'Calzado', costo:8950, precio:19990, markup:2.23, talla:'S - verde 512', stockC:1, stockT:1, nombre:'Camisa Potros Manga corta Edimburgo'},
-    {sku:'CAL-POT-001-06', marca:'Potros', cat:'Calzado', costo:8950, precio:19990, markup:2.23, talla:'M - verde 512', stockC:2, stockT:2, nombre:'Camisa Potros Manga corta Edimburgo'},
-    {sku:'CAL-POT-001-07', marca:'Potros', cat:'Calzado', costo:8950, precio:19990, markup:2.23, talla:'S -  Celeste 571', stockC:1, stockT:1, nombre:'Camisa Potros Manga corta Edimburgo'},
-    {sku:'CAL-POT-001-08', marca:'Potros', cat:'Calzado', costo:8950, precio:19990, markup:2.23, talla:'L - verde 512', stockC:1, stockT:1, nombre:'Camisa Potros Manga corta Edimburgo'},
-    {sku:'CAL-POT-001-09', marca:'Potros', cat:'Calzado', costo:8950, precio:19990, markup:2.23, talla:'2XL - verde 512', stockC:0, stockT:0, nombre:'Camisa Potros Manga corta Edimburgo'},
-    {sku:'CAL-POT-001-10', marca:'Potros', cat:'Calzado', costo:8950, precio:19990, markup:2.23, talla:'L -  Celeste 571', stockC:0, stockT:0, nombre:'Camisa Potros Manga corta Edimburgo'},
-    {sku:'CAL-VAN-001-01', marca:'Van Heusen', cat:'Calzado', costo:12990, precio:24990, markup:1.92, talla:'M 34-35', stockC:1, stockT:1, nombre:'Camisa Van Heusen'},
-    {sku:'CAL-OTR-005-01', marca:'Otro', cat:'Calzado', costo:3000, precio:6990, markup:2.33, talla:'10', stockC:1, stockT:1, nombre:'Camisa blanca colegio'},
-    {sku:'CAL-OTR-005-02', marca:'Otro', cat:'Calzado', costo:3000, precio:6990, markup:2.33, talla:'37', stockC:1, stockT:1, nombre:'Camisa blanca colegio'},
-    {sku:'CAL-OTR-006-01', marca:'Otro', cat:'Calzado', costo:9350, precio:22490, markup:2.41, talla:'2XL - ROJA 554', stockC:1, stockT:1, nombre:'Camisa mcGregor cuadrille'},
-    {sku:'CAL-OTR-006-02', marca:'Otro', cat:'Calzado', costo:9350, precio:22490, markup:2.41, talla:'XL', stockC:1, stockT:1, nombre:'Camisa mcGregor cuadrille'},
-    {sku:'CAL-OTR-006-03', marca:'Otro', cat:'Calzado', costo:9350, precio:22490, markup:2.41, talla:'M', stockC:1, stockT:1, nombre:'Camisa mcGregor cuadrille'},
-    {sku:'CAL-OTR-006-04', marca:'Otro', cat:'Calzado', costo:9350, precio:22490, markup:2.41, talla:'L', stockC:1, stockT:1, nombre:'Camisa mcGregor cuadrille'},
-    {sku:'CAL-OTR-006-05', marca:'Otro', cat:'Calzado', costo:9350, precio:22490, markup:2.41, talla:'L', stockC:1, stockT:1, nombre:'Camisa mcGregor cuadrille'},
-    {sku:'CAL-OTR-006-06', marca:'Otro', cat:'Calzado', costo:9350, precio:22490, markup:2.41, talla:'XL', stockC:1, stockT:1, nombre:'Camisa mcGregor cuadrille'},
-    {sku:'CAL-OTR-006-07', marca:'Otro', cat:'Calzado', costo:9350, precio:22490, markup:2.41, talla:'XL', stockC:1, stockT:1, nombre:'Camisa mcGregor cuadrille'},
-    {sku:'CAL-OTR-006-08', marca:'Otro', cat:'Calzado', costo:9350, precio:22490, markup:2.41, talla:'L', stockC:1, stockT:1, nombre:'Camisa mcGregor cuadrille'},
-    {sku:'CAL-OTR-006-09', marca:'Otro', cat:'Calzado', costo:9350, precio:22490, markup:2.41, talla:'M- AZUL 579', stockC:1, stockT:1, nombre:'Camisa mcGregor cuadrille'},
-    {sku:'CAL-OTR-006-10', marca:'Otro', cat:'Calzado', costo:9350, precio:22490, markup:2.41, talla:'S - KAKI 592', stockC:0, stockT:0, nombre:'Camisa mcGregor cuadrille'},
-    {sku:'CAL-OTR-006-11', marca:'Otro', cat:'Calzado', costo:9350, precio:22490, markup:2.41, talla:'M-OLIVA', stockC:1, stockT:1, nombre:'Camisa mcGregor cuadrille'},
-    {sku:'CAL-OTR-006-12', marca:'Otro', cat:'Calzado', costo:9350, precio:22490, markup:2.41, talla:'2XL - KAKI 592', stockC:0, stockT:0, nombre:'Camisa mcGregor cuadrille'},
-    {sku:'CAL-OTR-006-13', marca:'Otro', cat:'Calzado', costo:9350, precio:22490, markup:2.41, talla:'2XL - AZUL 579', stockC:1, stockT:1, nombre:'Camisa mcGregor cuadrille'},
-    {sku:'CAL-OTR-007-01', marca:'Otro', cat:'Calzado', costo:9235, precio:49990, markup:5.41, talla:'U', stockC:8, stockT:8, nombre:'Carpa 4 Personas marca Kimber'},
-    {sku:'CAL-KIM-001-01', marca:'Kimber', cat:'Calzado', costo:42008, precio:109990, markup:2.62, talla:'U', stockC:0, stockT:0, nombre:'Carpa 8 Personas marca Kimber'},
-    {sku:'CAL-SOV-001-01', marca:'Soviet', cat:'Calzado', costo:11000, precio:59990, markup:5.45, talla:'L', stockC:2, stockT:2, nombre:'Chaqueta Chiporro Soviet'},
-    {sku:'CAL-SOV-001-02', marca:'Soviet', cat:'Calzado', costo:11000, precio:59990, markup:5.45, talla:'XL', stockC:0, stockT:0, nombre:'Chaqueta Chiporro Soviet'},
-    {sku:'CAL-OTR-008-01', marca:'Otro', cat:'Calzado', costo:3000, precio:6990, markup:2.33, talla:'U', stockC:1, stockT:1, nombre:'Cinturon mujer'},
-    {sku:'CAL-PUE-001-01', marca:'Pueller', cat:'Calzado', costo:5000, precio:9990, markup:2.0, talla:'caja roja campsor', stockC:1, stockT:1, nombre:'Cocinilla Pueller'},
-    {sku:'CAL-PUE-001-02', marca:'Pueller', cat:'Calzado', costo:5000, precio:9990, markup:2.0, talla:'Mini cocinilla caja roja campsor muy pequeña', stockC:1, stockT:1, nombre:'Cocinilla Pueller'},
-    {sku:'CAL-PUE-001-03', marca:'Pueller', cat:'Calzado', costo:5000, precio:9990, markup:2.0, talla:'Caja naranja cuadrada', stockC:2, stockT:2, nombre:'Cocinilla Pueller'},
-    {sku:'CAL-AVE-001-01', marca:'Avenli', cat:'Calzado', costo:15000, precio:24990, markup:1.67, talla:'1 plaza camping', stockC:1, stockT:1, nombre:'Colchon Inflable 1 plaza'},
-    {sku:'CAL-KIM-002-01', marca:'Kimber', cat:'Calzado', costo:3000, precio:6990, markup:2.33, talla:'U', stockC:1, stockT:1, nombre:'Colchoneta camping'},
-    {sku:'CAL-D3S-004-01', marca:'D3SI', cat:'Calzado', costo:37000, precio:87990, markup:2.38, talla:'39', stockC:16, stockT:16, nombre:'D3SI Outdoor Queulat Vantablack Hiking'},
-    {sku:'CAL-D3S-004-02', marca:'D3SI', cat:'Calzado', costo:37000, precio:87990, markup:2.38, talla:'40', stockC:9, stockT:9, nombre:'D3SI Outdoor Queulat Vantablack Hiking'},
-    {sku:'CAL-D3S-004-03', marca:'D3SI', cat:'Calzado', costo:37000, precio:87990, markup:2.38, talla:'41', stockC:0, stockT:0, nombre:'D3SI Outdoor Queulat Vantablack Hiking'},
-    {sku:'CAL-D3S-004-04', marca:'D3SI', cat:'Calzado', costo:37000, precio:87990, markup:2.38, talla:'42', stockC:0, stockT:0, nombre:'D3SI Outdoor Queulat Vantablack Hiking'},
-    {sku:'CAL-D3S-004-05', marca:'D3SI', cat:'Calzado', costo:37000, precio:87990, markup:2.38, talla:'43', stockC:0, stockT:0, nombre:'D3SI Outdoor Queulat Vantablack Hiking'},
-    {sku:'CAL-D3S-004-06', marca:'D3SI', cat:'Calzado', costo:37000, precio:87990, markup:2.38, talla:'44', stockC:0, stockT:0, nombre:'D3SI Outdoor Queulat Vantablack Hiking'},
-    {sku:'CAL-D3S-004-07', marca:'D3SI', cat:'Calzado', costo:37000, precio:87990, markup:2.38, talla:'45', stockC:0, stockT:0, nombre:'D3SI Outdoor Queulat Vantablack Hiking'},
-    {sku:'CAL-D3S-005-01', marca:'D3SI', cat:'Calzado', costo:37000, precio:88900, markup:2.4, talla:'39', stockC:27, stockT:27, nombre:'D3SI ® Fitz Roy Greenland Impermable.'},
-    {sku:'CAL-D3S-005-02', marca:'D3SI', cat:'Calzado', costo:37000, precio:88900, markup:2.4, talla:'40', stockC:23, stockT:23, nombre:'D3SI ® Fitz Roy Greenland Impermable.'},
-    {sku:'CAL-D3S-005-03', marca:'D3SI', cat:'Calzado', costo:37000, precio:88900, markup:2.4, talla:'41', stockC:11, stockT:11, nombre:'D3SI ® Fitz Roy Greenland Impermable.'},
-    {sku:'CAL-D3S-005-04', marca:'D3SI', cat:'Calzado', costo:37000, precio:88900, markup:2.4, talla:'42', stockC:3, stockT:3, nombre:'D3SI ® Fitz Roy Greenland Impermable.'},
-    {sku:'CAL-D3S-005-05', marca:'D3SI', cat:'Calzado', costo:37000, precio:88900, markup:2.4, talla:'43', stockC:20, stockT:20, nombre:'D3SI ® Fitz Roy Greenland Impermable.'},
-    {sku:'CAL-D3S-005-06', marca:'D3SI', cat:'Calzado', costo:37000, precio:88900, markup:2.4, talla:'44', stockC:16, stockT:16, nombre:'D3SI ® Fitz Roy Greenland Impermable.'},
-    {sku:'CAL-D3S-005-07', marca:'D3SI', cat:'Calzado', costo:37000, precio:88900, markup:2.4, talla:'45', stockC:2, stockT:2, nombre:'D3SI ® Fitz Roy Greenland Impermable.'},
-    {sku:'CAL-D3S-006-01', marca:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, talla:'36', stockC:28, stockT:28, nombre:'D3SI ® Provincia Brown'},
-    {sku:'CAL-D3S-006-02', marca:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, talla:'37', stockC:32, stockT:32, nombre:'D3SI ® Provincia Brown'},
-    {sku:'CAL-D3S-006-03', marca:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, talla:'38', stockC:34, stockT:34, nombre:'D3SI ® Provincia Brown'},
-    {sku:'CAL-D3S-006-04', marca:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, talla:'39', stockC:28, stockT:28, nombre:'D3SI ® Provincia Brown'},
-    {sku:'CAL-D3S-006-05', marca:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, talla:'40', stockC:32, stockT:32, nombre:'D3SI ® Provincia Brown'},
-    {sku:'CAL-D3S-006-06', marca:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, talla:'41', stockC:12, stockT:12, nombre:'D3SI ® Provincia Brown'},
-    {sku:'CAL-D3S-006-07', marca:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, talla:'42', stockC:7, stockT:7, nombre:'D3SI ® Provincia Brown'},
-    {sku:'CAL-D3S-006-08', marca:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, talla:'43', stockC:23, stockT:23, nombre:'D3SI ® Provincia Brown'},
-    {sku:'CAL-D3S-006-09', marca:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, talla:'44', stockC:16, stockT:16, nombre:'D3SI ® Provincia Brown'},
-    {sku:'CAL-D3S-006-10', marca:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, talla:'45', stockC:8, stockT:8, nombre:'D3SI ® Provincia Brown'},
-    {sku:'CAL-D3S-007-01', marca:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, talla:'36', stockC:16, stockT:16, nombre:'D3SI® La Fusta Outdoor Senderismo Trekking'},
-    {sku:'CAL-D3S-007-02', marca:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, talla:'37', stockC:1, stockT:1, nombre:'D3SI® La Fusta Outdoor Senderismo Trekking'},
-    {sku:'CAL-D3S-007-03', marca:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, talla:'38', stockC:1, stockT:1, nombre:'D3SI® La Fusta Outdoor Senderismo Trekking'},
-    {sku:'CAL-D3S-007-04', marca:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, talla:'39', stockC:1, stockT:1, nombre:'D3SI® La Fusta Outdoor Senderismo Trekking'},
-    {sku:'CAL-D3S-007-05', marca:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, talla:'40', stockC:25, stockT:25, nombre:'D3SI® La Fusta Outdoor Senderismo Trekking'},
-    {sku:'CAL-D3S-007-06', marca:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, talla:'41', stockC:42, stockT:42, nombre:'D3SI® La Fusta Outdoor Senderismo Trekking'},
-    {sku:'CAL-D3S-007-07', marca:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, talla:'42', stockC:23, stockT:23, nombre:'D3SI® La Fusta Outdoor Senderismo Trekking'},
-    {sku:'CAL-D3S-007-08', marca:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, talla:'43', stockC:22, stockT:22, nombre:'D3SI® La Fusta Outdoor Senderismo Trekking'},
-    {sku:'CAL-D3S-007-09', marca:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, talla:'44', stockC:17, stockT:17, nombre:'D3SI® La Fusta Outdoor Senderismo Trekking'},
-    {sku:'CAL-D3S-007-10', marca:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, talla:'45', stockC:9, stockT:9, nombre:'D3SI® La Fusta Outdoor Senderismo Trekking'},
-    {sku:'CAL-D3S-008-01', marca:'D3SI', cat:'Calzado', costo:37000, precio:89900, markup:2.43, talla:'36', stockC:91, stockT:91, nombre:'D3SI® Laniakea'},
-    {sku:'CAL-D3S-008-02', marca:'D3SI', cat:'Calzado', costo:37000, precio:89900, markup:2.43, talla:'37', stockC:69, stockT:69, nombre:'D3SI® Laniakea'},
-    {sku:'CAL-D3S-008-03', marca:'D3SI', cat:'Calzado', costo:37000, precio:89900, markup:2.43, talla:'38', stockC:36, stockT:36, nombre:'D3SI® Laniakea'},
-    {sku:'CAL-D3S-008-04', marca:'D3SI', cat:'Calzado', costo:37000, precio:89900, markup:2.43, talla:'39', stockC:86, stockT:86, nombre:'D3SI® Laniakea'},
-    {sku:'CAL-D3S-008-05', marca:'D3SI', cat:'Calzado', costo:37000, precio:89900, markup:2.43, talla:'40', stockC:104, stockT:104, nombre:'D3SI® Laniakea'},
-    {sku:'CAL-D3S-009-01', marca:'D3SI', cat:'Calzado', costo:37000, precio:87900, markup:2.38, talla:'39', stockC:39, stockT:39, nombre:'D3SI® Outdoor Escultor Vibram'},
-    {sku:'CAL-D3S-009-02', marca:'D3SI', cat:'Calzado', costo:37000, precio:87900, markup:2.38, talla:'40', stockC:172, stockT:172, nombre:'D3SI® Outdoor Escultor Vibram'},
-    {sku:'CAL-D3S-009-03', marca:'D3SI', cat:'Calzado', costo:37000, precio:87900, markup:2.38, talla:'41', stockC:100, stockT:100, nombre:'D3SI® Outdoor Escultor Vibram'},
-    {sku:'CAL-D3S-009-04', marca:'D3SI', cat:'Calzado', costo:37000, precio:87900, markup:2.38, talla:'42', stockC:73, stockT:73, nombre:'D3SI® Outdoor Escultor Vibram'},
-    {sku:'CAL-D3S-009-05', marca:'D3SI', cat:'Calzado', costo:37000, precio:87900, markup:2.38, talla:'43', stockC:34, stockT:34, nombre:'D3SI® Outdoor Escultor Vibram'},
-    {sku:'CAL-D3S-009-06', marca:'D3SI', cat:'Calzado', costo:37000, precio:87900, markup:2.38, talla:'44', stockC:0, stockT:0, nombre:'D3SI® Outdoor Escultor Vibram'},
-    {sku:'CAL-D3S-010-01', marca:'D3SI', cat:'Calzado', costo:37000, precio:79990, markup:2.16, talla:'36', stockC:26, stockT:26, nombre:'D3SI® Outdoor Fitz Roy Fucsia Waterproof Trekking'},
-    {sku:'CAL-D3S-010-02', marca:'D3SI', cat:'Calzado', costo:37000, precio:79990, markup:2.16, talla:'37', stockC:16, stockT:16, nombre:'D3SI® Outdoor Fitz Roy Fucsia Waterproof Trekking'},
-    {sku:'CAL-D3S-010-03', marca:'D3SI', cat:'Calzado', costo:37000, precio:79990, markup:2.16, talla:'38', stockC:12, stockT:12, nombre:'D3SI® Outdoor Fitz Roy Fucsia Waterproof Trekking'},
-    {sku:'CAL-D3S-010-04', marca:'D3SI', cat:'Calzado', costo:37000, precio:79990, markup:2.16, talla:'39', stockC:34, stockT:34, nombre:'D3SI® Outdoor Fitz Roy Fucsia Waterproof Trekking'},
-    {sku:'CAL-D3S-010-05', marca:'D3SI', cat:'Calzado', costo:37000, precio:79990, markup:2.16, talla:'40', stockC:22, stockT:22, nombre:'D3SI® Outdoor Fitz Roy Fucsia Waterproof Trekking'},
-    {sku:'CAL-D3S-011-01', marca:'D3SI', cat:'Calzado', costo:37000, precio:83300, markup:2.25, talla:'39', stockC:4, stockT:4, nombre:'D3SI® Outdoor Icalma Impermeable'},
-    {sku:'CAL-D3S-011-02', marca:'D3SI', cat:'Calzado', costo:37000, precio:83300, markup:2.25, talla:'40', stockC:1, stockT:1, nombre:'D3SI® Outdoor Icalma Impermeable'},
-    {sku:'CAL-D3S-011-03', marca:'D3SI', cat:'Calzado', costo:37000, precio:83300, markup:2.25, talla:'41', stockC:1, stockT:1, nombre:'D3SI® Outdoor Icalma Impermeable'},
-    {sku:'CAL-D3S-011-04', marca:'D3SI', cat:'Calzado', costo:37000, precio:83300, markup:2.25, talla:'42', stockC:0, stockT:0, nombre:'D3SI® Outdoor Icalma Impermeable'},
-    {sku:'CAL-D3S-011-05', marca:'D3SI', cat:'Calzado', costo:37000, precio:83300, markup:2.25, talla:'43', stockC:1, stockT:1, nombre:'D3SI® Outdoor Icalma Impermeable'},
-    {sku:'CAL-D3S-011-06', marca:'D3SI', cat:'Calzado', costo:37000, precio:83300, markup:2.25, talla:'44', stockC:1, stockT:1, nombre:'D3SI® Outdoor Icalma Impermeable'},
-    {sku:'CAL-D3S-012-01', marca:'D3SI', cat:'Calzado', costo:37000, precio:84990, markup:2.3, talla:'36', stockC:30, stockT:30, nombre:'D3SI® Outdoor Provincia Marine Impermeable'},
-    {sku:'CAL-D3S-012-02', marca:'D3SI', cat:'Calzado', costo:37000, precio:84990, markup:2.3, talla:'37', stockC:37, stockT:37, nombre:'D3SI® Outdoor Provincia Marine Impermeable'},
-    {sku:'CAL-D3S-012-03', marca:'D3SI', cat:'Calzado', costo:37000, precio:84990, markup:2.3, talla:'38', stockC:33, stockT:33, nombre:'D3SI® Outdoor Provincia Marine Impermeable'},
-    {sku:'CAL-D3S-012-04', marca:'D3SI', cat:'Calzado', costo:37000, precio:84990, markup:2.3, talla:'39', stockC:20, stockT:20, nombre:'D3SI® Outdoor Provincia Marine Impermeable'},
-    {sku:'CAL-D3S-012-05', marca:'D3SI', cat:'Calzado', costo:37000, precio:84990, markup:2.3, talla:'40', stockC:27, stockT:27, nombre:'D3SI® Outdoor Provincia Marine Impermeable'},
-    {sku:'CAL-D3S-012-06', marca:'D3SI', cat:'Calzado', costo:37000, precio:84990, markup:2.3, talla:'41', stockC:17, stockT:17, nombre:'D3SI® Outdoor Provincia Marine Impermeable'},
-    {sku:'CAL-D3S-012-07', marca:'D3SI', cat:'Calzado', costo:37000, precio:84990, markup:2.3, talla:'42', stockC:3, stockT:3, nombre:'D3SI® Outdoor Provincia Marine Impermeable'},
-    {sku:'CAL-D3S-012-08', marca:'D3SI', cat:'Calzado', costo:37000, precio:84990, markup:2.3, talla:'43', stockC:15, stockT:15, nombre:'D3SI® Outdoor Provincia Marine Impermeable'},
-    {sku:'CAL-D3S-012-09', marca:'D3SI', cat:'Calzado', costo:37000, precio:84990, markup:2.3, talla:'44', stockC:8, stockT:8, nombre:'D3SI® Outdoor Provincia Marine Impermeable'},
-    {sku:'CAL-D3S-012-10', marca:'D3SI', cat:'Calzado', costo:37000, precio:84990, markup:2.3, talla:'45', stockC:5, stockT:5, nombre:'D3SI® Outdoor Provincia Marine Impermeable'},
-    {sku:'CAL-D3S-013-01', marca:'D3SI', cat:'Calzado', costo:37000, precio:85990, markup:2.32, talla:'36', stockC:0, stockT:0, nombre:'D3SI® Outdoor Queulat Fucsia Waterproof'},
-    {sku:'CAL-D3S-013-02', marca:'D3SI', cat:'Calzado', costo:37000, precio:85990, markup:2.32, talla:'37', stockC:1, stockT:1, nombre:'D3SI® Outdoor Queulat Fucsia Waterproof'},
-    {sku:'CAL-D3S-013-03', marca:'D3SI', cat:'Calzado', costo:37000, precio:85990, markup:2.32, talla:'38', stockC:0, stockT:0, nombre:'D3SI® Outdoor Queulat Fucsia Waterproof'},
-    {sku:'CAL-D3S-013-04', marca:'D3SI', cat:'Calzado', costo:37000, precio:85990, markup:2.32, talla:'39', stockC:13, stockT:13, nombre:'D3SI® Outdoor Queulat Fucsia Waterproof'},
-    {sku:'CAL-D3S-013-05', marca:'D3SI', cat:'Calzado', costo:37000, precio:85990, markup:2.32, talla:'40', stockC:7, stockT:7, nombre:'D3SI® Outdoor Queulat Fucsia Waterproof'},
-    {sku:'CAL-D3S-014-01', marca:'D3SI', cat:'Calzado', costo:37000, precio:83400, markup:2.25, talla:'39', stockC:23, stockT:23, nombre:'D3SI® Zapatilla Fitz Roy Vantablack'},
-    {sku:'CAL-D3S-014-02', marca:'D3SI', cat:'Calzado', costo:37000, precio:83400, markup:2.25, talla:'40', stockC:16, stockT:16, nombre:'D3SI® Zapatilla Fitz Roy Vantablack'},
-    {sku:'CAL-D3S-014-03', marca:'D3SI', cat:'Calzado', costo:37000, precio:83400, markup:2.25, talla:'41', stockC:0, stockT:0, nombre:'D3SI® Zapatilla Fitz Roy Vantablack'},
-    {sku:'CAL-D3S-014-04', marca:'D3SI', cat:'Calzado', costo:37000, precio:83400, markup:2.25, talla:'42', stockC:0, stockT:0, nombre:'D3SI® Zapatilla Fitz Roy Vantablack'},
-    {sku:'CAL-D3S-014-05', marca:'D3SI', cat:'Calzado', costo:37000, precio:83400, markup:2.25, talla:'43', stockC:16, stockT:16, nombre:'D3SI® Zapatilla Fitz Roy Vantablack'},
-    {sku:'CAL-D3S-014-06', marca:'D3SI', cat:'Calzado', costo:37000, precio:83400, markup:2.25, talla:'44', stockC:3, stockT:3, nombre:'D3SI® Zapatilla Fitz Roy Vantablack'},
-    {sku:'CAL-D3S-014-07', marca:'D3SI', cat:'Calzado', costo:37000, precio:83400, markup:2.25, talla:'45', stockC:2, stockT:2, nombre:'D3SI® Zapatilla Fitz Roy Vantablack'},
-    {sku:'CAL-OTR-009-01', marca:'Otro', cat:'Calzado', costo:2500, precio:4990, markup:2.0, talla:'16 - gris', stockC:1, stockT:1, nombre:'Falda colegio niña'},
-    {sku:'CAL-OTR-009-02', marca:'Otro', cat:'Calzado', costo:2500, precio:4990, markup:2.0, talla:'12 - gris', stockC:1, stockT:1, nombre:'Falda colegio niña'},
-    {sku:'CAL-OTR-009-03', marca:'Otro', cat:'Calzado', costo:2500, precio:4990, markup:2.0, talla:'S - escocesa', stockC:1, stockT:1, nombre:'Falda colegio niña'},
-    {sku:'ACC-KAN-001-01', marca:'KANNU', cat:'Accesorios', costo:9500, precio:18990, markup:2.0, talla:'XL', stockC:1, stockT:1, nombre:'GUANTES'},
-    {sku:'ACC-KAN-001-02', marca:'KANNU', cat:'Accesorios', costo:9500, precio:18990, markup:2.0, talla:'L', stockC:1, stockT:1, nombre:'GUANTES'},
-    {sku:'ACC-KAN-001-03', marca:'KANNU', cat:'Accesorios', costo:9500, precio:18990, markup:2.0, talla:'M', stockC:1, stockT:1, nombre:'GUANTES'},
-    {sku:'ACC-KAN-001-04', marca:'KANNU', cat:'Accesorios', costo:9500, precio:18990, markup:2.0, talla:'M', stockC:1, stockT:1, nombre:'GUANTES'},
-    {sku:'ACC-KAN-001-05', marca:'KANNU', cat:'Accesorios', costo:9500, precio:18990, markup:2.0, talla:'S', stockC:1, stockT:1, nombre:'GUANTES'},
-    {sku:'ACC-KAN-001-06', marca:'KANNU', cat:'Accesorios', costo:9500, precio:18990, markup:2.0, talla:'S', stockC:0, stockT:0, nombre:'GUANTES'},
-    {sku:'ACC-KAN-001-07', marca:'KANNU', cat:'Accesorios', costo:9500, precio:18990, markup:2.0, talla:'XL', stockC:0, stockT:0, nombre:'GUANTES'},
-    {sku:'CAL-OTR-010-01', marca:'Otro', cat:'Calzado', costo:1000, precio:2500, markup:2.5, talla:'400ML', stockC:12, stockT:12, nombre:'Gas Cartucho Camping'},
-    {sku:'ACC-OTR-003-01', marca:'Otro', cat:'Accesorios', costo:6000, precio:19990, markup:3.33, talla:'Morado', stockC:2, stockT:2, nombre:'Gorro Invierno'},
-    {sku:'ACC-OTR-003-02', marca:'Otro', cat:'Accesorios', costo:6000, precio:19990, markup:3.33, talla:'DC - negro bandido', stockC:0, stockT:0, nombre:'Gorro Invierno'},
-    {sku:'ACC-OTR-003-03', marca:'Otro', cat:'Accesorios', costo:6000, precio:19990, markup:3.33, talla:'Andesgear Multicolor', stockC:3, stockT:3, nombre:'Gorro Invierno'},
-    {sku:'ACC-OTR-003-04', marca:'Otro', cat:'Accesorios', costo:6000, precio:19990, markup:3.33, talla:'DC - Verde', stockC:2, stockT:2, nombre:'Gorro Invierno'},
-    {sku:'ACC-OTR-003-05', marca:'Otro', cat:'Accesorios', costo:6000, precio:19990, markup:3.33, talla:'DC - negro', stockC:0, stockT:0, nombre:'Gorro Invierno'},
-    {sku:'ACC-OTR-004-01', marca:'Otro', cat:'Accesorios', costo:8300, precio:16990, markup:2.05, talla:'S-M Gris oscuro', stockC:1, stockT:1, nombre:'Gorro Pescador Sun Hat Kannu'},
-    {sku:'ACC-OTR-004-02', marca:'Otro', cat:'Accesorios', costo:8300, precio:16990, markup:2.05, talla:'L-XL Beige medio', stockC:1, stockT:1, nombre:'Gorro Pescador Sun Hat Kannu'},
-    {sku:'ACC-OTR-004-03', marca:'Otro', cat:'Accesorios', costo:8300, precio:16990, markup:2.05, talla:'L-XL Gris oscuro', stockC:0, stockT:0, nombre:'Gorro Pescador Sun Hat Kannu'},
-    {sku:'ACC-OTR-004-04', marca:'Otro', cat:'Accesorios', costo:8300, precio:16990, markup:2.05, talla:'S-M Beige medio', stockC:3, stockT:3, nombre:'Gorro Pescador Sun Hat Kannu'},
-    {sku:'CAL-LEV-001-01', marca:'Levis', cat:'Calzado', costo:15124, precio:59990, markup:3.97, talla:'32x32', stockC:1, stockT:1, nombre:'Jean 514 Straight Levis'},
-    {sku:'CAL-LEV-002-01', marca:'Levis', cat:'Calzado', costo:10916, precio:69990, markup:6.41, talla:'30x32', stockC:0, stockT:0, nombre:'Jeans 505 Regular Levis'},
-    {sku:'CAL-LEV-003-01', marca:'Levis', cat:'Calzado', costo:15880, precio:62990, markup:3.97, talla:'32x32', stockC:1, stockT:1, nombre:'Jeans 514 Blue Wor Levis'},
-    {sku:'CAL-LEV-004-01', marca:'Levis', cat:'Calzado', costo:10916, precio:62990, markup:5.77, talla:'31x30', stockC:1, stockT:1, nombre:'Jeans 514 Straight Levis'},
-    {sku:'CAL-LEV-005-01', marca:'Levis', cat:'Calzado', costo:21173, precio:62990, markup:2.98, talla:'30x32', stockC:0, stockT:0, nombre:'Jeans 514 Straight Stonewash Levis'},
-    {sku:'CAL-POT-002-01', marca:'Potros', cat:'Calzado', costo:12000, precio:29990, markup:2.5, talla:'52 color 009', stockC:2, stockT:2, nombre:'Jeans Basico Regular Fit Monaco'},
-    {sku:'CAL-POT-002-02', marca:'Potros', cat:'Calzado', costo:12000, precio:29990, markup:2.5, talla:'50 color 004', stockC:1, stockT:1, nombre:'Jeans Basico Regular Fit Monaco'},
-    {sku:'CAL-POT-002-03', marca:'Potros', cat:'Calzado', costo:12000, precio:29990, markup:2.5, talla:'50 color 009', stockC:2, stockT:2, nombre:'Jeans Basico Regular Fit Monaco'},
-    {sku:'CAL-POT-002-04', marca:'Potros', cat:'Calzado', costo:12000, precio:29990, markup:2.5, talla:'52 color 004', stockC:2, stockT:2, nombre:'Jeans Basico Regular Fit Monaco'},
-    {sku:'CAL-POT-002-05', marca:'Potros', cat:'Calzado', costo:12000, precio:29990, markup:2.5, talla:'52 color 084', stockC:1, stockT:1, nombre:'Jeans Basico Regular Fit Monaco'},
-    {sku:'CAL-LEV-006-01', marca:'Levis', cat:'Calzado', costo:16384, precio:64990, markup:3.97, talla:'32x32', stockC:1, stockT:1, nombre:'Jeans Bootcut Levis'},
-    {sku:'CAL-LEV-006-02', marca:'Levis', cat:'Calzado', costo:16384, precio:64990, markup:3.97, talla:'34x32', stockC:0, stockT:0, nombre:'Jeans Bootcut Levis'},
-    {sku:'CAL-LEV-007-01', marca:'Levis', cat:'Calzado', costo:16803, precio:49990, markup:2.98, talla:'32x32', stockC:2, stockT:2, nombre:'Jeans Comin Round Levis'},
-    {sku:'CAL-LEV-007-02', marca:'Levis', cat:'Calzado', costo:16803, precio:49990, markup:2.98, talla:'31x32', stockC:1, stockT:1, nombre:'Jeans Comin Round Levis'},
-    {sku:'CAL-LEV-007-03', marca:'Levis', cat:'Calzado', costo:16803, precio:49990, markup:2.98, talla:'33x32', stockC:2, stockT:2, nombre:'Jeans Comin Round Levis'},
-    {sku:'CAL-ELL-001-01', marca:'Ellus', cat:'Calzado', costo:9500, precio:39990, markup:4.21, talla:'40', stockC:2, stockT:2, nombre:'Jeans Ellus Janice Mujer'},
-    {sku:'CAL-ELL-001-02', marca:'Ellus', cat:'Calzado', costo:9500, precio:39990, markup:4.21, talla:'42', stockC:2, stockT:2, nombre:'Jeans Ellus Janice Mujer'},
-    {sku:'CAL-ELL-001-03', marca:'Ellus', cat:'Calzado', costo:9500, precio:39990, markup:4.21, talla:'44', stockC:2, stockT:2, nombre:'Jeans Ellus Janice Mujer'},
-    {sku:'CAL-ELL-001-04', marca:'Ellus', cat:'Calzado', costo:9500, precio:39990, markup:4.21, talla:'46', stockC:2, stockT:2, nombre:'Jeans Ellus Janice Mujer'},
-    {sku:'CAL-ELL-002-01', marca:'Ellus', cat:'Calzado', costo:7642, precio:44990, markup:5.89, talla:'46 mujer', stockC:0, stockT:0, nombre:'Jeans Ellus Mujer'},
-    {sku:'CAL-ELL-002-02', marca:'Ellus', cat:'Calzado', costo:7642, precio:44990, markup:5.89, talla:'40 mujer', stockC:1, stockT:1, nombre:'Jeans Ellus Mujer'},
-    {sku:'CAL-ELL-002-03', marca:'Ellus', cat:'Calzado', costo:7642, precio:44990, markup:5.89, talla:'44 mujer', stockC:4, stockT:4, nombre:'Jeans Ellus Mujer'},
-    {sku:'CAL-ELL-002-04', marca:'Ellus', cat:'Calzado', costo:7642, precio:44990, markup:5.89, talla:'36 mujer', stockC:4, stockT:4, nombre:'Jeans Ellus Mujer'},
-    {sku:'CAL-ELL-002-05', marca:'Ellus', cat:'Calzado', costo:7642, precio:44990, markup:5.89, talla:'38 mujer', stockC:5, stockT:5, nombre:'Jeans Ellus Mujer'},
-    {sku:'CAL-LEV-008-01', marca:'Levis', cat:'Calzado', costo:19000, precio:64990, markup:3.42, talla:'511 - 33x32', stockC:1, stockT:1, nombre:'Jeans Levis'},
-    {sku:'CAL-LEV-008-02', marca:'Levis', cat:'Calzado', costo:19000, precio:64990, markup:3.42, talla:'505 - 33x30', stockC:1, stockT:1, nombre:'Jeans Levis'},
-    {sku:'CAL-LEV-008-03', marca:'Levis', cat:'Calzado', costo:19000, precio:64990, markup:3.42, talla:'505 - 33x32', stockC:1, stockT:1, nombre:'Jeans Levis'},
-    {sku:'CAL-LEV-008-04', marca:'Levis', cat:'Calzado', costo:19000, precio:64990, markup:3.42, talla:'502 - 33x32 hombre', stockC:3, stockT:3, nombre:'Jeans Levis'},
-    {sku:'CAL-LEV-008-05', marca:'Levis', cat:'Calzado', costo:19000, precio:64990, markup:3.42, talla:'511 - 33x32', stockC:0, stockT:0, nombre:'Jeans Levis'},
-    {sku:'CAL-LEV-008-06', marca:'Levis', cat:'Calzado', costo:19000, precio:64990, markup:3.42, talla:'514 - 32x32', stockC:1, stockT:1, nombre:'Jeans Levis'},
-    {sku:'CAL-IL-001-01', marca:'iL Gioco', cat:'Calzado', costo:10000, precio:29990, markup:3.0, talla:'40', stockC:2, stockT:2, nombre:'Jeans Mujer iL Gioco Mom'},
-    {sku:'CAL-IL-001-02', marca:'iL Gioco', cat:'Calzado', costo:10000, precio:29990, markup:3.0, talla:'42', stockC:2, stockT:2, nombre:'Jeans Mujer iL Gioco Mom'},
-    {sku:'CAL-IL-001-03', marca:'iL Gioco', cat:'Calzado', costo:10000, precio:29990, markup:3.0, talla:'44', stockC:2, stockT:2, nombre:'Jeans Mujer iL Gioco Mom'},
-    {sku:'CAL-IL-001-04', marca:'iL Gioco', cat:'Calzado', costo:10000, precio:29990, markup:3.0, talla:'46', stockC:1, stockT:1, nombre:'Jeans Mujer iL Gioco Mom'},
-    {sku:'CAL-POT-003-01', marca:'Potros', cat:'Calzado', costo:12470, precio:29990, markup:2.4, talla:'46', stockC:1, stockT:1, nombre:'Jeans Potros Slim Fit'},
-    {sku:'CAL-POT-003-02', marca:'Potros', cat:'Calzado', costo:12470, precio:29990, markup:2.4, talla:'48', stockC:0, stockT:0, nombre:'Jeans Potros Slim Fit'},
-    {sku:'CAL-POT-003-03', marca:'Potros', cat:'Calzado', costo:12470, precio:29990, markup:2.4, talla:'50', stockC:2, stockT:2, nombre:'Jeans Potros Slim Fit'},
-    {sku:'CAL-LEV-009-01', marca:'Levis', cat:'Calzado', costo:10916, precio:64990, markup:5.95, talla:'32x32', stockC:1, stockT:1, nombre:'Jeans Slim Dolf Levis'},
-    {sku:'CAL-LEV-009-02', marca:'Levis', cat:'Calzado', costo:10916, precio:64990, markup:5.95, talla:'30x32', stockC:1, stockT:1, nombre:'Jeans Slim Dolf Levis'},
-    {sku:'CAL-LEV-010-01', marca:'Levis', cat:'Calzado', costo:15880, precio:62990, markup:3.97, talla:'32x32', stockC:1, stockT:1, nombre:'Jeans Slim Z Indigo Levis'},
-    {sku:'CAL-SOV-002-01', marca:'Soviet', cat:'Calzado', costo:7000, precio:34990, markup:5.0, talla:'40', stockC:2, stockT:2, nombre:'Jeans Soviet Carpenter'},
-    {sku:'CAL-SOV-003-01', marca:'Soviet', cat:'Calzado', costo:7000, precio:39990, markup:5.71, talla:'38', stockC:7, stockT:7, nombre:'Jeans Soviet Negro Boyfriend de Mujer'},
-    {sku:'CAL-SOV-003-02', marca:'Soviet', cat:'Calzado', costo:7000, precio:39990, markup:5.71, talla:'40', stockC:3, stockT:3, nombre:'Jeans Soviet Negro Boyfriend de Mujer'},
-    {sku:'ACC-OTR-005-01', marca:'Otro', cat:'Accesorios', costo:12600, precio:24990, markup:1.98, talla:'Legionario Flex', stockC:0, stockT:0, nombre:'Jockey Gnomo'},
-    {sku:'ACC-OTR-005-02', marca:'Otro', cat:'Accesorios', costo:12600, precio:24990, markup:1.98, talla:'Runner Multicolor Verde', stockC:0, stockT:0, nombre:'Jockey Gnomo'},
-    {sku:'ACC-OTR-005-03', marca:'Otro', cat:'Accesorios', costo:12600, precio:24990, markup:1.98, talla:'Runner negro', stockC:0, stockT:0, nombre:'Jockey Gnomo'},
-    {sku:'ACC-OTR-005-04', marca:'Otro', cat:'Accesorios', costo:12600, precio:24990, markup:1.98, talla:'Trad Twill GWC2 Azul', stockC:0, stockT:0, nombre:'Jockey Gnomo'},
-    {sku:'ACC-OTR-005-05', marca:'Otro', cat:'Accesorios', costo:12600, precio:24990, markup:1.98, talla:'Trad Twill GWC2 Gris', stockC:0, stockT:0, nombre:'Jockey Gnomo'},
-    {sku:'ACC-OTR-005-06', marca:'Otro', cat:'Accesorios', costo:12600, precio:24990, markup:1.98, talla:'Trad Twill GWC2 Verde', stockC:1, stockT:1, nombre:'Jockey Gnomo'},
-    {sku:'ACC-OTR-006-01', marca:'Otro', cat:'Accesorios', costo:5830, precio:16990, markup:2.91, talla:'Taupe', stockC:0, stockT:0, nombre:'Jockey Kannu Malla'},
-    {sku:'ACC-OTR-006-02', marca:'Otro', cat:'Accesorios', costo:5830, precio:16990, markup:2.91, talla:'Gris Claro', stockC:0, stockT:0, nombre:'Jockey Kannu Malla'},
-    {sku:'ACC-OTR-006-03', marca:'Otro', cat:'Accesorios', costo:5830, precio:16990, markup:2.91, talla:'Terracota', stockC:0, stockT:0, nombre:'Jockey Kannu Malla'},
-    {sku:'ACC-OTR-006-04', marca:'Otro', cat:'Accesorios', costo:5830, precio:16990, markup:2.91, talla:'Celeste', stockC:0, stockT:0, nombre:'Jockey Kannu Malla'},
-    {sku:'ACC-OTR-007-01', marca:'Otro', cat:'Accesorios', costo:5000, precio:16990, markup:3.4, talla:'NEGRO', stockC:3, stockT:3, nombre:'Jockey Kannu Patch'},
-    {sku:'ACC-OTR-007-02', marca:'Otro', cat:'Accesorios', costo:5000, precio:16990, markup:3.4, talla:'Cafe', stockC:0, stockT:0, nombre:'Jockey Kannu Patch'},
-    {sku:'ACC-OTR-007-03', marca:'Otro', cat:'Accesorios', costo:5000, precio:16990, markup:3.4, talla:'Gris claro', stockC:2, stockT:2, nombre:'Jockey Kannu Patch'},
-    {sku:'ACC-OTR-007-04', marca:'Otro', cat:'Accesorios', costo:5000, precio:16990, markup:3.4, talla:'Olivo Taupe', stockC:0, stockT:0, nombre:'Jockey Kannu Patch'},
-    {sku:'ACC-OTR-007-05', marca:'Otro', cat:'Accesorios', costo:5000, precio:16990, markup:3.4, talla:'Celeste piedra', stockC:1, stockT:1, nombre:'Jockey Kannu Patch'},
-    {sku:'ACC-ONE-001-01', marca:'Oneill', cat:'Accesorios', costo:7990, precio:14990, markup:1.88, talla:'Cafe', stockC:2, stockT:2, nombre:'Jockey Oneill'},
-    {sku:'ACC-ONE-001-02', marca:'Oneill', cat:'Accesorios', costo:7990, precio:14990, markup:1.88, talla:'Gris oscuro', stockC:2, stockT:2, nombre:'Jockey Oneill'},
-    {sku:'ACC-ONE-001-03', marca:'Oneill', cat:'Accesorios', costo:7990, precio:14990, markup:1.88, talla:'Negro', stockC:1, stockT:1, nombre:'Jockey Oneill'},
-    {sku:'ACC-ONE-001-04', marca:'Oneill', cat:'Accesorios', costo:7990, precio:14990, markup:1.88, talla:'Verde', stockC:1, stockT:1, nombre:'Jockey Oneill'},
-    {sku:'ACC-ONE-001-05', marca:'Oneill', cat:'Accesorios', costo:7990, precio:14990, markup:1.88, talla:'Negro', stockC:1, stockT:1, nombre:'Jockey Oneill'},
-    {sku:'CAL-GNO-002-01', marca:'Gnomo', cat:'Calzado', costo:8566, precio:18400, markup:2.15, talla:'Matera', stockC:4, stockT:4, nombre:'Matera termica 236'},
-    {sku:'CAL-NEW-001-01', marca:'New Balance', cat:'Calzado', costo:10084, precio:29990, markup:2.97, talla:'Negra', stockC:3, stockT:3, nombre:'Mochila New Balance'},
-    {sku:'CAL-PUM-002-01', marca:'Puma', cat:'Calzado', costo:8333, precio:26990, markup:3.24, talla:'Azul', stockC:2, stockT:2, nombre:'Mochila Puma'},
-    {sku:'CAL-OTR-011-01', marca:'Otro', cat:'Calzado', costo:6710, precio:13490, markup:2.01, talla:'negro', stockC:15, stockT:15, nombre:'Mug tazon Kannu'},
-    {sku:'VBJ-OTR-003-01', marca:'Otro', cat:'Vestuario Bajo', costo:17200, precio:44990, markup:2.62, talla:'XS - S', stockC:1, stockT:1, nombre:'PANTALON IMPERMEABLE COYHAIQUE'},
-    {sku:'VBJ-OTR-003-02', marca:'Otro', cat:'Vestuario Bajo', costo:17200, precio:44990, markup:2.62, talla:'M - L', stockC:0, stockT:0, nombre:'PANTALON IMPERMEABLE COYHAIQUE'},
-    {sku:'VBJ-OTR-003-03', marca:'Otro', cat:'Vestuario Bajo', costo:17200, precio:44990, markup:2.62, talla:'XL - 2XL', stockC:1, stockT:1, nombre:'PANTALON IMPERMEABLE COYHAIQUE'},
-    {sku:'VAL-KAN-001-01', marca:'KANNU', cat:'Vestuario Alto', costo:12200, precio:28990, markup:2.38, talla:'S', stockC:0, stockT:0, nombre:'POLAR CHACABUCO AZUL'},
-    {sku:'VAL-KAN-001-02', marca:'KANNU', cat:'Vestuario Alto', costo:12200, precio:28990, markup:2.38, talla:'M', stockC:0, stockT:0, nombre:'POLAR CHACABUCO AZUL'},
-    {sku:'VAL-KAN-001-03', marca:'KANNU', cat:'Vestuario Alto', costo:12200, precio:28990, markup:2.38, talla:'L', stockC:0, stockT:0, nombre:'POLAR CHACABUCO AZUL'},
-    {sku:'VAL-OTR-001-01', marca:'Otro', cat:'Vestuario Alto', costo:10200, precio:29990, markup:2.94, talla:'L', stockC:0, stockT:0, nombre:'POLAR FULL ZIPPER NEGRO'},
-    {sku:'VAL-OTR-001-02', marca:'Otro', cat:'Vestuario Alto', costo:10200, precio:29990, markup:2.94, talla:'M', stockC:1, stockT:1, nombre:'POLAR FULL ZIPPER NEGRO'},
-    {sku:'VAL-OTR-001-03', marca:'Otro', cat:'Vestuario Alto', costo:10200, precio:29990, markup:2.94, talla:'S', stockC:1, stockT:1, nombre:'POLAR FULL ZIPPER NEGRO'},
-    {sku:'VAL-KAN-002-01', marca:'KANNU', cat:'Vestuario Alto', costo:9500, precio:28990, markup:3.05, talla:'XL', stockC:1, stockT:1, nombre:'POLAR HALF ZIPPER HOMBRE NEGRO'},
-    {sku:'VAL-KAN-002-02', marca:'KANNU', cat:'Vestuario Alto', costo:9500, precio:28990, markup:3.05, talla:'M', stockC:1, stockT:1, nombre:'POLAR HALF ZIPPER HOMBRE NEGRO'},
-    {sku:'VAL-KAN-002-03', marca:'KANNU', cat:'Vestuario Alto', costo:9500, precio:28990, markup:3.05, talla:'S', stockC:1, stockT:1, nombre:'POLAR HALF ZIPPER HOMBRE NEGRO'},
-    {sku:'VAL-KAN-002-04', marca:'KANNU', cat:'Vestuario Alto', costo:9500, precio:28990, markup:3.05, talla:'L', stockC:0, stockT:0, nombre:'POLAR HALF ZIPPER HOMBRE NEGRO'},
-    {sku:'VAL-KAN-003-01', marca:'KANNU', cat:'Vestuario Alto', costo:9500, precio:28990, markup:3.05, talla:'2XL', stockC:1, stockT:1, nombre:'POLAR HOMBRE HALF AZUL MARINO'},
-    {sku:'VAL-KAN-003-02', marca:'KANNU', cat:'Vestuario Alto', costo:9500, precio:28990, markup:3.05, talla:'M', stockC:1, stockT:1, nombre:'POLAR HOMBRE HALF AZUL MARINO'},
-    {sku:'VAL-KAN-003-03', marca:'KANNU', cat:'Vestuario Alto', costo:9500, precio:28990, markup:3.05, talla:'S', stockC:1, stockT:1, nombre:'POLAR HOMBRE HALF AZUL MARINO'},
-    {sku:'VAL-KAN-003-04', marca:'KANNU', cat:'Vestuario Alto', costo:9500, precio:28990, markup:3.05, talla:'L', stockC:0, stockT:0, nombre:'POLAR HOMBRE HALF AZUL MARINO'},
-    {sku:'VAL-KAN-003-05', marca:'KANNU', cat:'Vestuario Alto', costo:9500, precio:28990, markup:3.05, talla:'XL', stockC:0, stockT:0, nombre:'POLAR HOMBRE HALF AZUL MARINO'},
-    {sku:'VAL-KAN-004-01', marca:'KANNU', cat:'Vestuario Alto', costo:7200, precio:19990, markup:2.78, talla:'XL', stockC:1, stockT:1, nombre:'POLAR MUJER CORAL 099'},
-    {sku:'VAL-KAN-004-02', marca:'KANNU', cat:'Vestuario Alto', costo:7200, precio:19990, markup:2.78, talla:'XS', stockC:1, stockT:1, nombre:'POLAR MUJER CORAL 099'},
-    {sku:'VAL-KAN-004-03', marca:'KANNU', cat:'Vestuario Alto', costo:7200, precio:19990, markup:2.78, talla:'S', stockC:0, stockT:0, nombre:'POLAR MUJER CORAL 099'},
-    {sku:'VAL-KAN-005-01', marca:'KANNU', cat:'Vestuario Alto', costo:16000, precio:38990, markup:2.44, talla:'XL', stockC:0, stockT:0, nombre:'POLAR NAVARINO CAFE OSCURO'},
-    {sku:'VAL-KAN-005-02', marca:'KANNU', cat:'Vestuario Alto', costo:16000, precio:38990, markup:2.44, talla:'M', stockC:0, stockT:0, nombre:'POLAR NAVARINO CAFE OSCURO'},
-    {sku:'VAL-KAN-005-03', marca:'KANNU', cat:'Vestuario Alto', costo:16000, precio:38990, markup:2.44, talla:'L', stockC:0, stockT:0, nombre:'POLAR NAVARINO CAFE OSCURO'},
-    {sku:'VAL-KAN-006-01', marca:'KANNU  VERDE PETROLEO', cat:'Vestuario Alto', costo:11500, precio:28990, markup:2.52, talla:'S', stockC:1, stockT:1, nombre:'POLAR TORRES DEL PAINE MUJER'},
-    {sku:'VAL-KAN-006-02', marca:'KANNU  VERDE PETROLEO', cat:'Vestuario Alto', costo:11500, precio:28990, markup:2.52, talla:'L', stockC:1, stockT:1, nombre:'POLAR TORRES DEL PAINE MUJER'},
-    {sku:'VAL-KAN-006-03', marca:'KANNU  VERDE PETROLEO', cat:'Vestuario Alto', costo:11500, precio:28990, markup:2.52, talla:'M', stockC:1, stockT:1, nombre:'POLAR TORRES DEL PAINE MUJER'},
-    {sku:'VAL-OTR-002-01', marca:'Otro', cat:'Vestuario Alto', costo:7500, precio:14990, markup:2.0, talla:'L', stockC:1, stockT:1, nombre:'POLERA LIFESTYLE HOMBRE'},
-    {sku:'VAL-OTR-002-02', marca:'Otro', cat:'Vestuario Alto', costo:7500, precio:14990, markup:2.0, talla:'S', stockC:0, stockT:0, nombre:'POLERA LIFESTYLE HOMBRE'},
-    {sku:'VAL-OTR-002-03', marca:'Otro', cat:'Vestuario Alto', costo:7500, precio:14990, markup:2.0, talla:'M', stockC:0, stockT:0, nombre:'POLERA LIFESTYLE HOMBRE'},
-    {sku:'VAL-OTR-003-01', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'S - VERDE 019', stockC:0, stockT:0, nombre:'POLERA PALMA'},
-    {sku:'VAL-OTR-003-02', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'XL - AZUL 080', stockC:0, stockT:0, nombre:'POLERA PALMA'},
-    {sku:'VAL-OTR-003-03', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'L - AZUL 080', stockC:0, stockT:0, nombre:'POLERA PALMA'},
-    {sku:'VAL-OTR-003-04', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'2XL - AZUL 080', stockC:1, stockT:1, nombre:'POLERA PALMA'},
-    {sku:'VAL-OTR-003-05', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'M - AZUL 080', stockC:1, stockT:1, nombre:'POLERA PALMA'},
-    {sku:'VAL-OTR-003-06', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'2XL - VERDE 019', stockC:1, stockT:1, nombre:'POLERA PALMA'},
-    {sku:'VAL-OTR-003-07', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'S - AZUL 080', stockC:0, stockT:0, nombre:'POLERA PALMA'},
-    {sku:'VAL-OTR-003-08', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'M - VERDE 019', stockC:0, stockT:0, nombre:'POLERA PALMA'},
-    {sku:'VAL-OTR-003-09', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'L - VERDE 019', stockC:0, stockT:0, nombre:'POLERA PALMA'},
-    {sku:'VAL-OTR-003-10', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'L - PALO ROSA', stockC:0, stockT:0, nombre:'POLERA PALMA'},
-    {sku:'VAL-OTR-003-11', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'M - VERDE 019', stockC:0, stockT:0, nombre:'POLERA PALMA'},
-    {sku:'VAL-OTR-003-12', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'S - VERDE 019', stockC:0, stockT:0, nombre:'POLERA PALMA'},
-    {sku:'VAL-OTR-003-13', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'XL - VERDE 019', stockC:0, stockT:0, nombre:'POLERA PALMA'},
-    {sku:'VAL-OTR-003-14', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'XL - VERDE 019', stockC:0, stockT:0, nombre:'POLERA PALMA'},
-    {sku:'VAL-OTR-003-15', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'2XL - VERDE 019', stockC:0, stockT:0, nombre:'POLERA PALMA'},
-    {sku:'VAL-OTR-004-01', marca:'Otro', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, talla:'M - NEGRO 009', stockC:0, stockT:0, nombre:'POLERA TORRECILLAS HOMBRE KANNU'},
-    {sku:'VAL-OTR-004-02', marca:'Otro', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, talla:'XL - ROJO 054', stockC:2, stockT:2, nombre:'POLERA TORRECILLAS HOMBRE KANNU'},
-    {sku:'VAL-OTR-004-03', marca:'Otro', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, talla:'M - AZUL 074', stockC:1, stockT:1, nombre:'POLERA TORRECILLAS HOMBRE KANNU'},
-    {sku:'VAL-OTR-004-04', marca:'Otro', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, talla:'XL - NEGRO 009', stockC:0, stockT:0, nombre:'POLERA TORRECILLAS HOMBRE KANNU'},
-    {sku:'VAL-OTR-004-05', marca:'Otro', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, talla:'S - ROJO 054', stockC:1, stockT:1, nombre:'POLERA TORRECILLAS HOMBRE KANNU'},
-    {sku:'VAL-OTR-004-06', marca:'Otro', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, talla:'2XL -ROJO 054', stockC:2, stockT:2, nombre:'POLERA TORRECILLAS HOMBRE KANNU'},
-    {sku:'VAL-OTR-004-07', marca:'Otro', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, talla:'XL - AZUL 074', stockC:1, stockT:1, nombre:'POLERA TORRECILLAS HOMBRE KANNU'},
-    {sku:'VAL-OTR-004-08', marca:'Otro', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, talla:'M - ROJO 054', stockC:1, stockT:1, nombre:'POLERA TORRECILLAS HOMBRE KANNU'},
-    {sku:'VAL-OTR-004-09', marca:'Otro', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, talla:'L - ROJO 054', stockC:1, stockT:1, nombre:'POLERA TORRECILLAS HOMBRE KANNU'},
-    {sku:'VAL-OTR-004-10', marca:'Otro', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, talla:'L - AZUL 074', stockC:0, stockT:0, nombre:'POLERA TORRECILLAS HOMBRE KANNU'},
-    {sku:'VAL-KAN-007-01', marca:'KANNU', cat:'Vestuario Alto', costo:9500, precio:20990, markup:2.21, talla:'S', stockC:2, stockT:2, nombre:'PRIMERA CAPA CAMISETA HOMBRE NEGRO'},
-    {sku:'VAL-KAN-007-02', marca:'KANNU', cat:'Vestuario Alto', costo:9500, precio:20990, markup:2.21, talla:'XL', stockC:2, stockT:2, nombre:'PRIMERA CAPA CAMISETA HOMBRE NEGRO'},
-    {sku:'CAL-KAN-004-01', marca:'KANNU', cat:'Calzado', costo:9500, precio:20990, markup:2.21, talla:'M', stockC:2, stockT:2, nombre:'PRIMERA CAPA PNTALON HOMBRE'},
-    {sku:'CAL-KAN-004-02', marca:'KANNU', cat:'Calzado', costo:9500, precio:20990, markup:2.21, talla:'S', stockC:2, stockT:2, nombre:'PRIMERA CAPA PNTALON HOMBRE'},
-    {sku:'CAL-KAN-004-03', marca:'KANNU', cat:'Calzado', costo:9500, precio:20990, markup:2.21, talla:'L', stockC:2, stockT:2, nombre:'PRIMERA CAPA PNTALON HOMBRE'},
-    {sku:'VAL-KAN-008-01', marca:'KANNU', cat:'Vestuario Alto', costo:9500, precio:20990, markup:2.21, talla:'L  AZUL MARINO', stockC:1, stockT:1, nombre:'PRIMERA CAPA TOP CAMISETA'},
-    {sku:'VAL-KAN-008-02', marca:'KANNU', cat:'Vestuario Alto', costo:9500, precio:20990, markup:2.21, talla:'M  AZUL MARINO', stockC:1, stockT:1, nombre:'PRIMERA CAPA TOP CAMISETA'},
-    {sku:'VAL-KAN-008-03', marca:'KANNU', cat:'Vestuario Alto', costo:9500, precio:20990, markup:2.21, talla:'S   AZUL MARINO', stockC:0, stockT:0, nombre:'PRIMERA CAPA TOP CAMISETA'},
-    {sku:'VAL-KAN-008-04', marca:'KANNU', cat:'Vestuario Alto', costo:9500, precio:20990, markup:2.21, talla:'XL  AZUL MARINO', stockC:1, stockT:1, nombre:'PRIMERA CAPA TOP CAMISETA'},
-    {sku:'VAL-KAN-009-01', marca:'KANNU', cat:'Vestuario Alto', costo:9500, precio:19990, markup:2.1, talla:'L', stockC:0, stockT:0, nombre:'PRIMERAS CAPAS CAMISETAS'},
-    {sku:'VAL-KAN-009-02', marca:'KANNU', cat:'Vestuario Alto', costo:9500, precio:19990, markup:2.1, talla:'M', stockC:1, stockT:1, nombre:'PRIMERAS CAPAS CAMISETAS'},
-    {sku:'VAL-KAN-009-03', marca:'KANNU', cat:'Vestuario Alto', costo:9500, precio:19990, markup:2.1, talla:'XS', stockC:1, stockT:1, nombre:'PRIMERAS CAPAS CAMISETAS'},
-    {sku:'VAL-KAN-009-04', marca:'KANNU', cat:'Vestuario Alto', costo:9500, precio:19990, markup:2.1, talla:'S', stockC:0, stockT:0, nombre:'PRIMERAS CAPAS CAMISETAS'},
-    {sku:'VBJ-POT-001-01', marca:'Potros', cat:'Vestuario Bajo', costo:10500, precio:29990, markup:2.86, talla:'42', stockC:1, stockT:1, nombre:'Pantalon Cargo Potros'},
-    {sku:'VBJ-POT-001-02', marca:'Potros', cat:'Vestuario Bajo', costo:10500, precio:29990, markup:2.86, talla:'44', stockC:1, stockT:1, nombre:'Pantalon Cargo Potros'},
-    {sku:'VBJ-POT-001-03', marca:'Potros', cat:'Vestuario Bajo', costo:10500, precio:29990, markup:2.86, talla:'46', stockC:1, stockT:1, nombre:'Pantalon Cargo Potros'},
-    {sku:'VBJ-POT-001-04', marca:'Potros', cat:'Vestuario Bajo', costo:10500, precio:29990, markup:2.86, talla:'48', stockC:1, stockT:1, nombre:'Pantalon Cargo Potros'},
-    {sku:'VBJ-POT-001-05', marca:'Potros', cat:'Vestuario Bajo', costo:10500, precio:29990, markup:2.86, talla:'50', stockC:1, stockT:1, nombre:'Pantalon Cargo Potros'},
-    {sku:'VBJ-OTR-004-01', marca:'Otro', cat:'Vestuario Bajo', costo:14367, precio:56990, markup:3.97, talla:'33x32', stockC:0, stockT:0, nombre:'Pantalon Chino Levis Verde'},
-    {sku:'VBJ-MOR-003-01', marca:'Mormaii', cat:'Vestuario Bajo', costo:7642, precio:26990, markup:3.53, talla:'M', stockC:2, stockT:2, nombre:'Pantalon Cotele Mormaii'},
-    {sku:'VBJ-MOR-003-02', marca:'Mormaii', cat:'Vestuario Bajo', costo:7642, precio:26990, markup:3.53, talla:'L', stockC:2, stockT:2, nombre:'Pantalon Cotele Mormaii'},
-    {sku:'VBJ-MOR-003-03', marca:'Mormaii', cat:'Vestuario Bajo', costo:7642, precio:26990, markup:3.53, talla:'S', stockC:2, stockT:2, nombre:'Pantalon Cotele Mormaii'},
-    {sku:'VBJ-ELL-001-01', marca:'Ellus', cat:'Vestuario Bajo', costo:7642, precio:44990, markup:5.89, talla:'50', stockC:3, stockT:3, nombre:'Pantalon Cotelé Ellus Hombre'},
-    {sku:'VBJ-ELL-001-02', marca:'Ellus', cat:'Vestuario Bajo', costo:7642, precio:44990, markup:5.89, talla:'52', stockC:2, stockT:2, nombre:'Pantalon Cotelé Ellus Hombre'},
-    {sku:'VBJ-KAN-001-01', marca:'Kannu', cat:'Vestuario Bajo', costo:17750, precio:38990, markup:2.2, talla:'XL - gris oscuro', stockC:0, stockT:0, nombre:'Pantalon Desmontable Kannu'},
-    {sku:'VBJ-KAN-001-02', marca:'Kannu', cat:'Vestuario Bajo', costo:17750, precio:38990, markup:2.2, talla:'M - mostaza', stockC:0, stockT:0, nombre:'Pantalon Desmontable Kannu'},
-    {sku:'VBJ-KAN-001-03', marca:'Kannu', cat:'Vestuario Bajo', costo:17750, precio:38990, markup:2.2, talla:'2XL - gris oscuro', stockC:0, stockT:0, nombre:'Pantalon Desmontable Kannu'},
-    {sku:'VBJ-KAN-001-04', marca:'Kannu', cat:'Vestuario Bajo', costo:17750, precio:38990, markup:2.2, talla:'L - mostaza', stockC:1, stockT:1, nombre:'Pantalon Desmontable Kannu'},
-    {sku:'VBJ-KAN-001-05', marca:'Kannu', cat:'Vestuario Bajo', costo:17750, precio:38990, markup:2.2, talla:'2XL - mostaza', stockC:1, stockT:1, nombre:'Pantalon Desmontable Kannu'},
-    {sku:'VBJ-KAN-001-06', marca:'Kannu', cat:'Vestuario Bajo', costo:17750, precio:38990, markup:2.2, talla:'M', stockC:1, stockT:1, nombre:'Pantalon Desmontable Kannu'},
-    {sku:'VBJ-KAN-001-07', marca:'Kannu', cat:'Vestuario Bajo', costo:17750, precio:38990, markup:2.2, talla:'XL - mostaza', stockC:2, stockT:2, nombre:'Pantalon Desmontable Kannu'},
-    {sku:'VBJ-KAN-001-08', marca:'Kannu', cat:'Vestuario Bajo', costo:17750, precio:38990, markup:2.2, talla:'S - mostaza', stockC:1, stockT:1, nombre:'Pantalon Desmontable Kannu'},
-    {sku:'VBJ-KAN-001-09', marca:'Kannu', cat:'Vestuario Bajo', costo:17750, precio:38990, markup:2.2, talla:'S', stockC:1, stockT:1, nombre:'Pantalon Desmontable Kannu'},
-    {sku:'VBJ-KAN-001-10', marca:'Kannu', cat:'Vestuario Bajo', costo:17750, precio:38990, markup:2.2, talla:'L', stockC:0, stockT:0, nombre:'Pantalon Desmontable Kannu'},
-    {sku:'VBJ-ELL-002-01', marca:'Ellus', cat:'Vestuario Bajo', costo:9500, precio:39990, markup:4.21, talla:'42', stockC:0, stockT:0, nombre:'Pantalon Ellus Cotele Hombre'},
-    {sku:'VBJ-ELL-002-02', marca:'Ellus', cat:'Vestuario Bajo', costo:9500, precio:39990, markup:4.21, talla:'48', stockC:0, stockT:0, nombre:'Pantalon Ellus Cotele Hombre'},
-    {sku:'VBJ-ELL-002-03', marca:'Ellus', cat:'Vestuario Bajo', costo:9500, precio:39990, markup:4.21, talla:'50', stockC:1, stockT:1, nombre:'Pantalon Ellus Cotele Hombre'},
-    {sku:'VBJ-GAP-001-01', marca:'GAP', cat:'Vestuario Bajo', costo:6000, precio:29990, markup:5.0, talla:'27', stockC:1, stockT:1, nombre:'Pantalon Jean GAP Mujer'},
-    {sku:'VBJ-KOS-001-01', marca:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, talla:'Azul Marino - 44', stockC:1, stockT:1, nombre:'Pantalon Kostumo Gabardina'},
-    {sku:'VBJ-KOS-001-02', marca:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, talla:'Negro - 48', stockC:2, stockT:2, nombre:'Pantalon Kostumo Gabardina'},
-    {sku:'VBJ-KOS-001-03', marca:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, talla:'Azul Marino - 50', stockC:1, stockT:1, nombre:'Pantalon Kostumo Gabardina'},
-    {sku:'VBJ-KOS-001-04', marca:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, talla:'Azul Marino - 40', stockC:1, stockT:1, nombre:'Pantalon Kostumo Gabardina'},
-    {sku:'VBJ-KOS-001-05', marca:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, talla:'Azul Marino - 42', stockC:2, stockT:2, nombre:'Pantalon Kostumo Gabardina'},
-    {sku:'VBJ-KOS-001-06', marca:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, talla:'Negro - 46', stockC:2, stockT:2, nombre:'Pantalon Kostumo Gabardina'},
-    {sku:'VBJ-KOS-001-07', marca:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, talla:'Negro - 54', stockC:1, stockT:1, nombre:'Pantalon Kostumo Gabardina'},
-    {sku:'VBJ-KOS-001-08', marca:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, talla:'Gris Oscuro - 44', stockC:2, stockT:2, nombre:'Pantalon Kostumo Gabardina'},
-    {sku:'VBJ-KOS-001-09', marca:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, talla:'Negro - 52', stockC:1, stockT:1, nombre:'Pantalon Kostumo Gabardina'},
-    {sku:'VBJ-KOS-001-10', marca:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, talla:'Beige - 50', stockC:1, stockT:1, nombre:'Pantalon Kostumo Gabardina'},
-    {sku:'VBJ-KOS-001-11', marca:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, talla:'Beige - 48', stockC:1, stockT:1, nombre:'Pantalon Kostumo Gabardina'},
-    {sku:'VBJ-KOS-001-12', marca:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, talla:'Beige - 40', stockC:1, stockT:1, nombre:'Pantalon Kostumo Gabardina'},
-    {sku:'VBJ-KOS-001-13', marca:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, talla:'Negro - 50', stockC:1, stockT:1, nombre:'Pantalon Kostumo Gabardina'},
-    {sku:'VBJ-KOS-001-14', marca:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, talla:'Beige - 42', stockC:1, stockT:1, nombre:'Pantalon Kostumo Gabardina'},
-    {sku:'VBJ-KOS-001-15', marca:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, talla:'Azul Marino - 48', stockC:2, stockT:2, nombre:'Pantalon Kostumo Gabardina'},
-    {sku:'VBJ-KOS-001-16', marca:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, talla:'Gris Oscuro - 50', stockC:0, stockT:0, nombre:'Pantalon Kostumo Gabardina'},
-    {sku:'VBJ-KOS-001-17', marca:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, talla:'Beige - 44', stockC:1, stockT:1, nombre:'Pantalon Kostumo Gabardina'},
-    {sku:'VBJ-KOS-001-18', marca:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, talla:'Beige - 46', stockC:1, stockT:1, nombre:'Pantalon Kostumo Gabardina'},
-    {sku:'VBJ-KOS-001-19', marca:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, talla:'Negro - 44', stockC:2, stockT:2, nombre:'Pantalon Kostumo Gabardina'},
-    {sku:'VBJ-KOS-001-20', marca:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, talla:'Gris Oscuro - 48', stockC:0, stockT:0, nombre:'Pantalon Kostumo Gabardina'},
-    {sku:'VBJ-KOS-001-21', marca:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, talla:'Azul Marino - 46', stockC:1, stockT:1, nombre:'Pantalon Kostumo Gabardina'},
-    {sku:'VBJ-MC-001-01', marca:'Mc Gregor', cat:'Vestuario Bajo', costo:12772, precio:22990, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'Pantalon Mc gregor traje de baño 076'},
-    {sku:'VBJ-MC-002-01', marca:'Mc Gregor', cat:'Vestuario Bajo', costo:12772, precio:22990, markup:1.8, talla:'M', stockC:1, stockT:1, nombre:'Pantalon Mc gregor traje de baño 098'},
-    {sku:'VBJ-MC-002-02', marca:'Mc Gregor', cat:'Vestuario Bajo', costo:12772, precio:22990, markup:1.8, talla:'S', stockC:4, stockT:4, nombre:'Pantalon Mc gregor traje de baño 098'},
-    {sku:'VBJ-OTR-005-01', marca:'Otro', cat:'Vestuario Bajo', costo:6000, precio:19990, markup:3.33, talla:'L', stockC:1, stockT:1, nombre:'Pantalon Outdoor Pueller Gris & Negro'},
-    {sku:'VBJ-OTR-005-02', marca:'Otro', cat:'Vestuario Bajo', costo:6000, precio:19990, markup:3.33, talla:'XL', stockC:2, stockT:2, nombre:'Pantalon Outdoor Pueller Gris & Negro'},
-    {sku:'VBJ-OTR-005-03', marca:'Otro', cat:'Vestuario Bajo', costo:6000, precio:19990, markup:3.33, talla:'S', stockC:5, stockT:5, nombre:'Pantalon Outdoor Pueller Gris & Negro'},
-    {sku:'VBJ-OTR-005-04', marca:'Otro', cat:'Vestuario Bajo', costo:6000, precio:19990, markup:3.33, talla:'M', stockC:4, stockT:4, nombre:'Pantalon Outdoor Pueller Gris & Negro'},
-    {sku:'VBJ-OTR-006-01', marca:'Otro', cat:'Vestuario Bajo', costo:6000, precio:12990, markup:2.17, talla:'38', stockC:1, stockT:1, nombre:'Pantalon colegio niño'},
-    {sku:'VBJ-OTR-006-02', marca:'Otro', cat:'Vestuario Bajo', costo:6000, precio:12990, markup:2.17, talla:'40', stockC:1, stockT:1, nombre:'Pantalon colegio niño'},
-    {sku:'VBJ-OTR-006-03', marca:'Otro', cat:'Vestuario Bajo', costo:6000, precio:12990, markup:2.17, talla:'8 - plomo', stockC:1, stockT:1, nombre:'Pantalon colegio niño'},
-    {sku:'VBJ-OTR-006-04', marca:'Otro', cat:'Vestuario Bajo', costo:6000, precio:12990, markup:2.17, talla:'8 - color negro', stockC:1, stockT:1, nombre:'Pantalon colegio niño'},
-    {sku:'VBJ-OTR-006-05', marca:'Otro', cat:'Vestuario Bajo', costo:6000, precio:12990, markup:2.17, talla:'38 - negro', stockC:1, stockT:1, nombre:'Pantalon colegio niño'},
-    {sku:'VBJ-KAN-002-01', marca:'Kannu', cat:'Vestuario Bajo', costo:23883, precio:42989, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'Pantalon kannu desmontable 004'},
-    {sku:'VBJ-KAN-002-02', marca:'Kannu', cat:'Vestuario Bajo', costo:23883, precio:42989, markup:1.8, talla:'M', stockC:0, stockT:0, nombre:'Pantalon kannu desmontable 004'},
-    {sku:'VBJ-KAN-003-01', marca:'Kannu', cat:'Vestuario Bajo', costo:23883, precio:42989, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'Pantalon kannu desmontable 031'},
-    {sku:'VBJ-KAN-004-01', marca:'Kannu', cat:'Vestuario Bajo', costo:19722, precio:35500, markup:1.8, talla:'S', stockC:0, stockT:0, nombre:'Pantalon kannu leggins 003'},
-    {sku:'VBJ-KAN-005-01', marca:'Kannu', cat:'Vestuario Bajo', costo:23883, precio:42989, markup:1.8, talla:'M', stockC:1, stockT:1, nombre:'Pantalon kannu multibolsillo 031'},
-    {sku:'VAL-OTR-005-01', marca:'Otro', cat:'Vestuario Alto', costo:10000, precio:25000, markup:2.5, talla:'XL', stockC:0, stockT:0, nombre:'Parka Europa Negra Impermeable'},
-    {sku:'VAL-OTR-006-01', marca:'Otro', cat:'Vestuario Alto', costo:7000, precio:14900, markup:2.13, talla:'S', stockC:0, stockT:0, nombre:'Parka casaca niño'},
-    {sku:'VAL-OTR-006-02', marca:'Otro', cat:'Vestuario Alto', costo:7000, precio:14900, markup:2.13, talla:'10', stockC:0, stockT:0, nombre:'Parka casaca niño'},
-    {sku:'VAL-OTR-006-03', marca:'Otro', cat:'Vestuario Alto', costo:7000, precio:14900, markup:2.13, talla:'12', stockC:1, stockT:1, nombre:'Parka casaca niño'},
-    {sku:'VAL-OTR-006-04', marca:'Otro', cat:'Vestuario Alto', costo:7000, precio:14900, markup:2.13, talla:'12', stockC:0, stockT:0, nombre:'Parka casaca niño'},
-    {sku:'CAL-OTR-012-01', marca:'Otro', cat:'Calzado', costo:4193, precio:13990, markup:3.34, talla:'lisa', stockC:1, stockT:1, nombre:'Pelota balon futbol'},
-    {sku:'CAL-OTR-012-02', marca:'Otro', cat:'Calzado', costo:4193, precio:13990, markup:3.34, talla:'paises', stockC:2, stockT:2, nombre:'Pelota balon futbol'},
-    {sku:'CAL-WIL-001-01', marca:'Wilson', cat:'Calzado', costo:22000, precio:44990, markup:2.04, talla:'Gold Edition EDICIÒN ORO', stockC:1, stockT:1, nombre:'Pelota de Basquetbol Wilson'},
-    {sku:'CAL-WIL-001-02', marca:'Wilson', cat:'Calzado', costo:22000, precio:44990, markup:2.04, talla:'NBA Tribute Gris Negro', stockC:0, stockT:0, nombre:'Pelota de Basquetbol Wilson'},
-    {sku:'CAL-WIL-001-03', marca:'Wilson', cat:'Calzado', costo:22000, precio:44990, markup:2.04, talla:'NBA Tribute Roja', stockC:1, stockT:1, nombre:'Pelota de Basquetbol Wilson'},
-    {sku:'CAL-WIL-001-04', marca:'Wilson', cat:'Calzado', costo:22000, precio:44990, markup:2.04, talla:'NBA Forge 7', stockC:2, stockT:2, nombre:'Pelota de Basquetbol Wilson'},
-    {sku:'CAL-WIL-001-05', marca:'Wilson', cat:'Calzado', costo:22000, precio:44990, markup:2.04, talla:'NBA Tribute Azul', stockC:1, stockT:1, nombre:'Pelota de Basquetbol Wilson'},
-    {sku:'CAL-OTR-013-01', marca:'Otro', cat:'Calzado', costo:3000, precio:4990, markup:1.66, talla:'U', stockC:5, stockT:5, nombre:'Pelota de Padel'},
-    {sku:'CAL-OTR-014-01', marca:'Otro', cat:'Calzado', costo:3000, precio:9990, markup:3.33, talla:'Body and Soul', stockC:1, stockT:1, nombre:'Pelota de fultbol'},
-    {sku:'CAL-PUM-003-01', marca:'Puma', cat:'Calzado', costo:5000, precio:17990, markup:3.6, talla:'6', stockC:3, stockT:3, nombre:'Pelota futbol PUMA'},
-    {sku:'ACC-MUJ-001-01', marca:'Mujer', cat:'Accesorios', costo:3300, precio:14990, markup:4.54, talla:'100 ML', stockC:6, stockT:6, nombre:'Perfume Mujer Soviet'},
-    {sku:'VAL-KAN-010-01', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'XL', stockC:0, stockT:0, nombre:'Polar Kannu Running 041'},
-    {sku:'VAL-KAN-010-02', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'L', stockC:0, stockT:0, nombre:'Polar Kannu Running 041'},
-    {sku:'VAL-KAN-010-03', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'Polar Kannu Running 041'},
-    {sku:'VAL-KAN-011-01', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'M', stockC:1, stockT:1, nombre:'Polar Kannu Running 042'},
-    {sku:'VAL-KAN-011-02', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'L', stockC:0, stockT:0, nombre:'Polar Kannu Running 042'},
-    {sku:'VAL-KAN-012-01', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'Polar Kannu Running 081'},
-    {sku:'VAL-KAN-012-02', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'M', stockC:0, stockT:0, nombre:'Polar Kannu Running 081'},
-    {sku:'VAL-KAN-013-01', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'XL', stockC:1, stockT:1, nombre:'Polar Kannu Running 106'},
-    {sku:'VAL-KAN-013-02', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'L', stockC:0, stockT:0, nombre:'Polar Kannu Running 106'},
-    {sku:'VAL-KAN-013-03', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'M', stockC:0, stockT:0, nombre:'Polar Kannu Running 106'},
-    {sku:'VAL-KAN-014-01', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'L', stockC:0, stockT:0, nombre:'Polar kannu running 081'},
-    {sku:'VAL-OTR-007-01', marca:'Otro', cat:'Vestuario Alto', costo:8000, precio:16490, markup:2.06, talla:'12', stockC:0, stockT:0, nombre:'Polar niño colegio azul'},
-    {sku:'VAL-OTR-007-02', marca:'Otro', cat:'Vestuario Alto', costo:8000, precio:16490, markup:2.06, talla:'S', stockC:1, stockT:1, nombre:'Polar niño colegio azul'},
-    {sku:'VAL-OTR-008-01', marca:'Otro', cat:'Vestuario Alto', costo:4500, precio:16990, markup:3.78, talla:'Talla S', stockC:1, stockT:1, nombre:'Polera Ferouch'},
-    {sku:'VAL-GNO-001-01', marca:'Gnomo', cat:'Vestuario Alto', costo:11087, precio:21990, markup:1.98, talla:'M - Gris', stockC:1, stockT:1, nombre:'Polera Gnomo Algodon'},
-    {sku:'VAL-GNO-001-02', marca:'Gnomo', cat:'Vestuario Alto', costo:11087, precio:21990, markup:1.98, talla:'L -gris', stockC:0, stockT:0, nombre:'Polera Gnomo Algodon'},
-    {sku:'VAL-GNO-001-03', marca:'Gnomo', cat:'Vestuario Alto', costo:11087, precio:21990, markup:1.98, talla:'2XL - blanca', stockC:1, stockT:1, nombre:'Polera Gnomo Algodon'},
-    {sku:'VAL-GNO-001-04', marca:'Gnomo', cat:'Vestuario Alto', costo:11087, precio:21990, markup:1.98, talla:'XL- gris', stockC:0, stockT:0, nombre:'Polera Gnomo Algodon'},
-    {sku:'VAL-GNO-001-05', marca:'Gnomo', cat:'Vestuario Alto', costo:11087, precio:21990, markup:1.98, talla:'S - blanca', stockC:1, stockT:1, nombre:'Polera Gnomo Algodon'},
-    {sku:'VAL-GNO-001-06', marca:'Gnomo', cat:'Vestuario Alto', costo:11087, precio:21990, markup:1.98, talla:'M - blanca', stockC:1, stockT:1, nombre:'Polera Gnomo Algodon'},
-    {sku:'VAL-GNO-001-07', marca:'Gnomo', cat:'Vestuario Alto', costo:11087, precio:21990, markup:1.98, talla:'L - blanca', stockC:0, stockT:0, nombre:'Polera Gnomo Algodon'},
-    {sku:'VAL-GNO-001-08', marca:'Gnomo', cat:'Vestuario Alto', costo:11087, precio:21990, markup:1.98, talla:'XL - blanca', stockC:1, stockT:1, nombre:'Polera Gnomo Algodon'},
-    {sku:'VAL-GNO-001-09', marca:'Gnomo', cat:'Vestuario Alto', costo:11087, precio:21990, markup:1.98, talla:'S - Gris', stockC:0, stockT:0, nombre:'Polera Gnomo Algodon'},
-    {sku:'VAL-GNO-001-10', marca:'Gnomo', cat:'Vestuario Alto', costo:11087, precio:21990, markup:1.98, talla:'2XL - gris', stockC:0, stockT:0, nombre:'Polera Gnomo Algodon'},
-    {sku:'VAL-OTR-009-01', marca:'Otro', cat:'Vestuario Alto', costo:5800, precio:20990, markup:3.62, talla:'S', stockC:1, stockT:1, nombre:'Polera Levis 520 blanca'},
-    {sku:'VAL-OTR-009-02', marca:'Otro', cat:'Vestuario Alto', costo:5800, precio:20990, markup:3.62, talla:'M', stockC:1, stockT:1, nombre:'Polera Levis 520 blanca'},
-    {sku:'VAL-OTR-009-03', marca:'Otro', cat:'Vestuario Alto', costo:5800, precio:20990, markup:3.62, talla:'XL', stockC:0, stockT:0, nombre:'Polera Levis 520 blanca'},
-    {sku:'VAL-OTR-009-04', marca:'Otro', cat:'Vestuario Alto', costo:5800, precio:20990, markup:3.62, talla:'L', stockC:0, stockT:0, nombre:'Polera Levis 520 blanca'},
-    {sku:'VAL-LEV-001-01', marca:'Levis', cat:'Vestuario Alto', costo:5800, precio:22990, markup:3.96, talla:'S', stockC:1, stockT:1, nombre:'Polera Levis Standard Fit 73'},
-    {sku:'VAL-KAN-015-01', marca:'Kannu', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, talla:'L - VERDE 010', stockC:0, stockT:0, nombre:'Polera Mujer Torrecillas Kannu Deportiva'},
-    {sku:'VAL-KAN-015-02', marca:'Kannu', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, talla:'L - GRIS 002', stockC:1, stockT:1, nombre:'Polera Mujer Torrecillas Kannu Deportiva'},
-    {sku:'VAL-KAN-015-03', marca:'Kannu', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, talla:'XS - VERDE 010', stockC:0, stockT:0, nombre:'Polera Mujer Torrecillas Kannu Deportiva'},
-    {sku:'VAL-KAN-015-04', marca:'Kannu', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, talla:'XL - VERDE 010', stockC:2, stockT:2, nombre:'Polera Mujer Torrecillas Kannu Deportiva'},
-    {sku:'VAL-KAN-015-05', marca:'Kannu', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, talla:'XL - GRIS 002', stockC:2, stockT:2, nombre:'Polera Mujer Torrecillas Kannu Deportiva'},
-    {sku:'VAL-KAN-015-06', marca:'Kannu', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, talla:'2XL - VERDE 010', stockC:1, stockT:1, nombre:'Polera Mujer Torrecillas Kannu Deportiva'},
-    {sku:'VAL-KAN-015-07', marca:'Kannu', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, talla:'2XL - GRIS 002', stockC:2, stockT:2, nombre:'Polera Mujer Torrecillas Kannu Deportiva'},
-    {sku:'VAL-KAN-015-08', marca:'Kannu', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, talla:'M - VERDE 010', stockC:0, stockT:0, nombre:'Polera Mujer Torrecillas Kannu Deportiva'},
-    {sku:'VAL-KAN-015-09', marca:'Kannu', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, talla:'S - VERDE 010', stockC:0, stockT:0, nombre:'Polera Mujer Torrecillas Kannu Deportiva'},
-    {sku:'VAL-ONE-001-01', marca:'Oneill', cat:'Vestuario Alto', costo:5000, precio:14990, markup:3.0, talla:'L', stockC:2, stockT:2, nombre:'Polera Oneill'},
-    {sku:'VAL-ONE-001-02', marca:'Oneill', cat:'Vestuario Alto', costo:5000, precio:14990, markup:3.0, talla:'XL', stockC:0, stockT:0, nombre:'Polera Oneill'},
-    {sku:'VAL-ONE-001-03', marca:'Oneill', cat:'Vestuario Alto', costo:5000, precio:14990, markup:3.0, talla:'S', stockC:0, stockT:0, nombre:'Polera Oneill'},
-    {sku:'VAL-OTR-010-01', marca:'Otro', cat:'Vestuario Alto', costo:5500, precio:18990, markup:3.45, talla:'Verde Olivo - L', stockC:2, stockT:2, nombre:'Polera Polo Pique'},
-    {sku:'VAL-OTR-010-02', marca:'Otro', cat:'Vestuario Alto', costo:5500, precio:18990, markup:3.45, talla:'Verde - XL', stockC:2, stockT:2, nombre:'Polera Polo Pique'},
-    {sku:'VAL-OTR-010-03', marca:'Otro', cat:'Vestuario Alto', costo:5500, precio:18990, markup:3.45, talla:'Burdeo - XL', stockC:3, stockT:3, nombre:'Polera Polo Pique'},
-    {sku:'VAL-OTR-010-04', marca:'Otro', cat:'Vestuario Alto', costo:5500, precio:18990, markup:3.45, talla:'Verde Olivo - XL', stockC:1, stockT:1, nombre:'Polera Polo Pique'},
-    {sku:'VAL-POT-001-01', marca:'Potros', cat:'Vestuario Alto', costo:5830, precio:11990, markup:2.06, talla:'XL BLANCA', stockC:0, stockT:0, nombre:'Polera Potros blanca 001'},
-    {sku:'VAL-POT-001-02', marca:'Potros', cat:'Vestuario Alto', costo:5830, precio:11990, markup:2.06, talla:'S - BLANCA', stockC:0, stockT:0, nombre:'Polera Potros blanca 001'},
-    {sku:'VAL-POT-001-03', marca:'Potros', cat:'Vestuario Alto', costo:5830, precio:11990, markup:2.06, talla:'M - NEGRA', stockC:2, stockT:2, nombre:'Polera Potros blanca 001'},
-    {sku:'VAL-POT-001-04', marca:'Potros', cat:'Vestuario Alto', costo:5830, precio:11990, markup:2.06, talla:'2XL NEGRA', stockC:0, stockT:0, nombre:'Polera Potros blanca 001'},
-    {sku:'VAL-POT-001-05', marca:'Potros', cat:'Vestuario Alto', costo:5830, precio:11990, markup:2.06, talla:'S- NEGRA', stockC:0, stockT:0, nombre:'Polera Potros blanca 001'},
-    {sku:'VAL-POT-001-06', marca:'Potros', cat:'Vestuario Alto', costo:5830, precio:11990, markup:2.06, talla:'L - BLANCA', stockC:0, stockT:0, nombre:'Polera Potros blanca 001'},
-    {sku:'VAL-POT-001-07', marca:'Potros', cat:'Vestuario Alto', costo:5830, precio:11990, markup:2.06, talla:'XL NEGRA', stockC:0, stockT:0, nombre:'Polera Potros blanca 001'},
-    {sku:'VAL-POT-001-08', marca:'Potros', cat:'Vestuario Alto', costo:5830, precio:11990, markup:2.06, talla:'L - NEGRA 009', stockC:0, stockT:0, nombre:'Polera Potros blanca 001'},
-    {sku:'VAL-POT-001-09', marca:'Potros', cat:'Vestuario Alto', costo:5830, precio:11990, markup:2.06, talla:'M - BLANCA', stockC:0, stockT:0, nombre:'Polera Potros blanca 001'},
-    {sku:'VAL-PUM-001-01', marca:'Puma', cat:'Vestuario Alto', costo:7500, precio:18400, markup:2.45, talla:'Blanca XL', stockC:1, stockT:1, nombre:'Polera Puma'},
-    {sku:'VAL-PUM-001-02', marca:'Puma', cat:'Vestuario Alto', costo:7500, precio:18400, markup:2.45, talla:'Blanca L', stockC:1, stockT:1, nombre:'Polera Puma'},
-    {sku:'VAL-PUM-001-03', marca:'Puma', cat:'Vestuario Alto', costo:7500, precio:18400, markup:2.45, talla:'M - NEGRA LOGO GRANDE', stockC:0, stockT:0, nombre:'Polera Puma'},
-    {sku:'VAL-PUM-001-04', marca:'Puma', cat:'Vestuario Alto', costo:7500, precio:18400, markup:2.45, talla:'L - LOGO CHICO', stockC:0, stockT:0, nombre:'Polera Puma'},
-    {sku:'VAL-PUM-001-05', marca:'Puma', cat:'Vestuario Alto', costo:7500, precio:18400, markup:2.45, talla:'L - NEGRA LOGO GRANDE', stockC:0, stockT:0, nombre:'Polera Puma'},
-    {sku:'VAL-PUM-001-06', marca:'Puma', cat:'Vestuario Alto', costo:7500, precio:18400, markup:2.45, talla:'Blanca M', stockC:1, stockT:1, nombre:'Polera Puma'},
-    {sku:'VAL-OTR-011-01', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'XL - VERDE 016', stockC:0, stockT:0, nombre:'Polera San Lorenzo - Potros'},
-    {sku:'VAL-OTR-011-02', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'L - DAMASCO 046', stockC:1, stockT:1, nombre:'Polera San Lorenzo - Potros'},
-    {sku:'VAL-OTR-011-03', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'S - VERDE 016', stockC:0, stockT:0, nombre:'Polera San Lorenzo - Potros'},
-    {sku:'VAL-OTR-011-04', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'L - GRIS 004', stockC:0, stockT:0, nombre:'Polera San Lorenzo - Potros'},
-    {sku:'VAL-OTR-011-05', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'2XL - GRIS 004', stockC:0, stockT:0, nombre:'Polera San Lorenzo - Potros'},
-    {sku:'VAL-OTR-011-06', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'2XL - VERDE 016', stockC:0, stockT:0, nombre:'Polera San Lorenzo - Potros'},
-    {sku:'VAL-OTR-011-07', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'M - VERDE 016', stockC:1, stockT:1, nombre:'Polera San Lorenzo - Potros'},
-    {sku:'VAL-OTR-011-08', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'2XL - ROSADO', stockC:0, stockT:0, nombre:'Polera San Lorenzo - Potros'},
-    {sku:'VAL-OTR-011-09', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'XL - ROSADO', stockC:0, stockT:0, nombre:'Polera San Lorenzo - Potros'},
-    {sku:'VAL-OTR-011-10', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'M - DAMASCO 046', stockC:0, stockT:0, nombre:'Polera San Lorenzo - Potros'},
-    {sku:'VAL-OTR-011-11', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'L - ROSADO', stockC:0, stockT:0, nombre:'Polera San Lorenzo - Potros'},
-    {sku:'VAL-OTR-011-12', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'XL - DAMASCO 046', stockC:1, stockT:1, nombre:'Polera San Lorenzo - Potros'},
-    {sku:'VAL-OTR-011-13', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'M - ROSADO', stockC:0, stockT:0, nombre:'Polera San Lorenzo - Potros'},
-    {sku:'VAL-OTR-011-14', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'L - VERDE 016', stockC:1, stockT:1, nombre:'Polera San Lorenzo - Potros'},
-    {sku:'VAL-OTR-011-15', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'S- ROSADO', stockC:0, stockT:0, nombre:'Polera San Lorenzo - Potros'},
-    {sku:'VAL-OTR-011-16', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'S - GRIS 004', stockC:1, stockT:1, nombre:'Polera San Lorenzo - Potros'},
-    {sku:'VAL-OTR-011-17', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'XL - GRIS 004', stockC:0, stockT:0, nombre:'Polera San Lorenzo - Potros'},
-    {sku:'VAL-OTR-011-18', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'M - GRIS 004', stockC:1, stockT:1, nombre:'Polera San Lorenzo - Potros'},
-    {sku:'VAL-OTR-011-19', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'S - DAMASCO 046', stockC:0, stockT:0, nombre:'Polera San Lorenzo - Potros'},
-    {sku:'VAL-OTR-011-20', marca:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, talla:'2XL - DAMASCO 046', stockC:0, stockT:0, nombre:'Polera San Lorenzo - Potros'},
-    {sku:'VAL-OTR-012-01', marca:'Otro', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, talla:'L - NEGRA', stockC:1, stockT:1, nombre:'Polera Torrecillas Kannu Hombre'},
-    {sku:'VAL-KOT-001-01', marca:'Kotting', cat:'Vestuario Alto', costo:5000, precio:9990, markup:2.0, talla:'12', stockC:1, stockT:1, nombre:'Polera gris colegio'},
-    {sku:'VAL-KOT-002-01', marca:'Kotting', cat:'Vestuario Alto', costo:3000, precio:6990, markup:2.33, talla:'12', stockC:0, stockT:0, nombre:'Polera niño Kotting'},
-    {sku:'VAL-OTR-013-01', marca:'Otro', cat:'Vestuario Alto', costo:11190, precio:17990, markup:1.61, talla:'L - NEGRA 009', stockC:0, stockT:0, nombre:'Polera polo pique Potros'},
-    {sku:'VAL-OTR-013-02', marca:'Otro', cat:'Vestuario Alto', costo:11190, precio:17990, markup:1.61, talla:'L - FUCSIA 053', stockC:1, stockT:1, nombre:'Polera polo pique Potros'},
-    {sku:'VAL-OTR-013-03', marca:'Otro', cat:'Vestuario Alto', costo:11190, precio:17990, markup:1.61, talla:'M - NEGRA', stockC:0, stockT:0, nombre:'Polera polo pique Potros'},
-    {sku:'VAL-OTR-013-04', marca:'Otro', cat:'Vestuario Alto', costo:11190, precio:17990, markup:1.61, talla:'S - BLANCA', stockC:1, stockT:1, nombre:'Polera polo pique Potros'},
-    {sku:'VAL-OTR-013-05', marca:'Otro', cat:'Vestuario Alto', costo:11190, precio:17990, markup:1.61, talla:'M - BLANCA', stockC:1, stockT:1, nombre:'Polera polo pique Potros'},
-    {sku:'VAL-OTR-013-06', marca:'Otro', cat:'Vestuario Alto', costo:11190, precio:17990, markup:1.61, talla:'L - NEGRA 009', stockC:0, stockT:0, nombre:'Polera polo pique Potros'},
-    {sku:'VAL-OTR-013-07', marca:'Otro', cat:'Vestuario Alto', costo:11190, precio:17990, markup:1.61, talla:'M - FUCSIA', stockC:0, stockT:0, nombre:'Polera polo pique Potros'},
-    {sku:'VAL-OTR-013-08', marca:'Otro', cat:'Vestuario Alto', costo:11190, precio:17990, markup:1.61, talla:'S - FUCSIA', stockC:0, stockT:0, nombre:'Polera polo pique Potros'},
-    {sku:'VAL-OTR-013-09', marca:'Otro', cat:'Vestuario Alto', costo:11190, precio:17990, markup:1.61, talla:'S - NEGRA', stockC:0, stockT:0, nombre:'Polera polo pique Potros'},
-    {sku:'VAL-POT-002-01', marca:'Potros', cat:'Vestuario Alto', costo:4150, precio:14990, markup:3.61, talla:'S', stockC:0, stockT:0, nombre:'Polera verde 087 Cuello Redondo Potros'},
-    {sku:'VAL-POT-002-02', marca:'Potros', cat:'Vestuario Alto', costo:4150, precio:14990, markup:3.61, talla:'2XL', stockC:1, stockT:1, nombre:'Polera verde 087 Cuello Redondo Potros'},
-    {sku:'VAL-POT-002-03', marca:'Potros', cat:'Vestuario Alto', costo:4150, precio:14990, markup:3.61, talla:'XL', stockC:2, stockT:2, nombre:'Polera verde 087 Cuello Redondo Potros'},
-    {sku:'VAL-ELL-001-01', marca:'Ellus', cat:'Vestuario Alto', costo:2513, precio:14990, markup:5.96, talla:'Lavada Fucsia', stockC:2, stockT:2, nombre:'Poleras Ellus'},
-    {sku:'VAL-ELL-001-02', marca:'Ellus', cat:'Vestuario Alto', costo:2513, precio:14990, markup:5.96, talla:'Lavada Celeste', stockC:3, stockT:3, nombre:'Poleras Ellus'},
-    {sku:'CAL-ELL-003-01', marca:'Ellus', cat:'Calzado', costo:12000, precio:25990, markup:2.17, talla:'Gris Deluxe - M', stockC:2, stockT:2, nombre:'Poleron Ellus Hombre'},
-    {sku:'CAL-ELL-003-02', marca:'Ellus', cat:'Calzado', costo:12000, precio:25990, markup:2.17, talla:'Aguila - M', stockC:0, stockT:0, nombre:'Poleron Ellus Hombre'},
-    {sku:'CAL-OTR-015-01', marca:'Otro', cat:'Calzado', costo:14000, precio:26990, markup:1.93, talla:'Pantalon Mujer - L', stockC:0, stockT:0, nombre:'Primera Capa Andesgear'},
-    {sku:'CAL-OTR-015-02', marca:'Otro', cat:'Calzado', costo:14000, precio:26990, markup:1.93, talla:'camiseta mujer - M', stockC:0, stockT:0, nombre:'Primera Capa Andesgear'},
-    {sku:'CAL-OTR-015-03', marca:'Otro', cat:'Calzado', costo:14000, precio:26990, markup:1.93, talla:'camiseta hombre - XL', stockC:0, stockT:0, nombre:'Primera Capa Andesgear'},
-    {sku:'CAL-OTR-015-04', marca:'Otro', cat:'Calzado', costo:14000, precio:26990, markup:1.93, talla:'camiseta hombre - 2XL', stockC:1, stockT:1, nombre:'Primera Capa Andesgear'},
-    {sku:'CAL-OTR-015-05', marca:'Otro', cat:'Calzado', costo:14000, precio:26990, markup:1.93, talla:'camiseta hombre - L', stockC:1, stockT:1, nombre:'Primera Capa Andesgear'},
-    {sku:'CAL-OTR-015-06', marca:'Otro', cat:'Calzado', costo:14000, precio:26990, markup:1.93, talla:'camiseta mujer - L', stockC:1, stockT:1, nombre:'Primera Capa Andesgear'},
-    {sku:'CAL-OTR-015-07', marca:'Otro', cat:'Calzado', costo:14000, precio:26990, markup:1.93, talla:'Pantalon Mujer S', stockC:1, stockT:1, nombre:'Primera Capa Andesgear'},
-    {sku:'CAL-OTR-015-08', marca:'Otro', cat:'Calzado', costo:14000, precio:26990, markup:1.93, talla:'camiseta hombre - M', stockC:1, stockT:1, nombre:'Primera Capa Andesgear'},
-    {sku:'CAL-KIM-003-01', marca:'Kimber', cat:'Calzado', costo:1672, precio:9990, markup:5.97, talla:'U', stockC:5, stockT:5, nombre:'Saco Dormir Azul Basic'},
-    {sku:'CAL-KIM-003-02', marca:'Kimber', cat:'Calzado', costo:1672, precio:9990, markup:5.97, talla:'U', stockC:5, stockT:5, nombre:'Saco Dormir Azul Basic'},
-    {sku:'ACC-KIM-001-01', marca:'Kimber', cat:'Accesorios', costo:6714, precio:28990, markup:4.32, talla:'U', stockC:2, stockT:2, nombre:'Saco Gorro Turquesa'},
-    {sku:'ACC-KIM-001-02', marca:'Kimber', cat:'Accesorios', costo:6714, precio:28990, markup:4.32, talla:'U', stockC:7, stockT:7, nombre:'Saco Gorro Turquesa'},
-    {sku:'CAL-OTR-016-01', marca:'Otro', cat:'Calzado', costo:5200, precio:16990, markup:3.27, talla:'Rustik Gris', stockC:2, stockT:2, nombre:'Sandalia Hawaiana'},
-    {sku:'CAL-OTR-016-02', marca:'Otro', cat:'Calzado', costo:5200, precio:16990, markup:3.27, talla:'Cafe', stockC:1, stockT:1, nombre:'Sandalia Hawaiana'},
-    {sku:'CAL-OTR-016-03', marca:'Otro', cat:'Calzado', costo:5200, precio:16990, markup:3.27, talla:'verde', stockC:1, stockT:1, nombre:'Sandalia Hawaiana'},
-    {sku:'CAL-OTR-016-04', marca:'Otro', cat:'Calzado', costo:5200, precio:16990, markup:3.27, talla:'negra', stockC:1, stockT:1, nombre:'Sandalia Hawaiana'},
-    {sku:'CAL-OTR-016-05', marca:'Otro', cat:'Calzado', costo:5200, precio:16990, markup:3.27, talla:'Mole negra', stockC:3, stockT:3, nombre:'Sandalia Hawaiana'},
-    {sku:'CAL-KOS-002-01', marca:'Kostumo', cat:'Calzado', costo:6000, precio:29990, markup:5.0, talla:'L', stockC:4, stockT:4, nombre:'Short Bermuda de Vestir'},
-    {sku:'CAL-KOS-002-02', marca:'Kostumo', cat:'Calzado', costo:6000, precio:29990, markup:5.0, talla:'XL', stockC:2, stockT:2, nombre:'Short Bermuda de Vestir'},
-    {sku:'CAL-KOS-002-03', marca:'Kostumo', cat:'Calzado', costo:6000, precio:29990, markup:5.0, talla:'M', stockC:1, stockT:1, nombre:'Short Bermuda de Vestir'},
-    {sku:'CAL-OTR-017-01', marca:'Otro', cat:'Calzado', costo:6000, precio:23990, markup:4.0, talla:'Stoked Verde Duna - S', stockC:2, stockT:2, nombre:'Short traje de baño hombre'},
-    {sku:'CAL-OTR-017-02', marca:'Otro', cat:'Calzado', costo:6000, precio:23990, markup:4.0, talla:'Kivul Naranjo - S', stockC:2, stockT:2, nombre:'Short traje de baño hombre'},
-    {sku:'CAL-COL-001-01', marca:'Coleman', cat:'Calzado', costo:4000, precio:13000, markup:3.25, talla:'Celeste', stockC:8, stockT:8, nombre:'Silla Playa'},
-    {sku:'CAL-COL-001-02', marca:'Coleman', cat:'Calzado', costo:4000, precio:13000, markup:3.25, talla:'Verde', stockC:10, stockT:10, nombre:'Silla Playa'},
-    {sku:'CAL-OTR-018-01', marca:'Otro', cat:'Calzado', costo:7000, precio:32990, markup:4.71, talla:'Rojo Talla L', stockC:1, stockT:1, nombre:'Sweater Ferouch'},
-    {sku:'CAL-OTR-018-02', marca:'Otro', cat:'Calzado', costo:7000, precio:32990, markup:4.71, talla:'Rojo Talla M', stockC:1, stockT:1, nombre:'Sweater Ferouch'},
-    {sku:'CAL-OTR-018-03', marca:'Otro', cat:'Calzado', costo:7000, precio:32990, markup:4.71, talla:'Azul Talla L', stockC:1, stockT:1, nombre:'Sweater Ferouch'},
-    {sku:'CAL-OTR-018-04', marca:'Otro', cat:'Calzado', costo:7000, precio:32990, markup:4.71, talla:'Kansas Talla M', stockC:1, stockT:1, nombre:'Sweater Ferouch'},
-    {sku:'CAL-OTR-018-05', marca:'Otro', cat:'Calzado', costo:7000, precio:32990, markup:4.71, talla:'Gris Talla L', stockC:0, stockT:0, nombre:'Sweater Ferouch'},
-    {sku:'CAL-GNO-003-01', marca:'Gnomo', cat:'Calzado', costo:8566, precio:16990, markup:1.98, talla:'Azul', stockC:1, stockT:1, nombre:'Taza Térmica Gnomo'},
-    {sku:'CAL-KIM-004-01', marca:'Kimber', cat:'Calzado', costo:7555, precio:32990, markup:4.37, talla:'U', stockC:2, stockT:2, nombre:'Toldo 3x3'},
-    {sku:'CAL-OTR-019-01', marca:'Otro', cat:'Calzado', costo:10000, precio:22990, markup:2.3, talla:'36', stockC:1, stockT:1, nombre:'Zapatilla Nike Bruin Lite'},
-    {sku:'CAL-NIK-001-01', marca:'Nike', cat:'Calzado', costo:10000, precio:19990, markup:2.0, talla:'28', stockC:1, stockT:1, nombre:'Zapatilla Nike Pico 5'},
-    {sku:'CAL-OTR-020-01', marca:'Otro', cat:'Calzado', costo:12000, precio:32990, markup:2.75, talla:'35', stockC:2, stockT:2, nombre:'Zapato Colegio Albano'},
-    {sku:'CAL-OTR-020-02', marca:'Otro', cat:'Calzado', costo:12000, precio:32990, markup:2.75, talla:'36', stockC:0, stockT:0, nombre:'Zapato Colegio Albano'},
-    {sku:'CAL-OTR-020-03', marca:'Otro', cat:'Calzado', costo:12000, precio:32990, markup:2.75, talla:'37', stockC:6, stockT:6, nombre:'Zapato Colegio Albano'},
-    {sku:'CAL-OTR-020-04', marca:'Otro', cat:'Calzado', costo:12000, precio:32990, markup:2.75, talla:'38', stockC:24, stockT:24, nombre:'Zapato Colegio Albano'},
-    {sku:'CAL-OTR-020-05', marca:'Otro', cat:'Calzado', costo:12000, precio:32990, markup:2.75, talla:'39', stockC:3, stockT:3, nombre:'Zapato Colegio Albano'},
-    {sku:'CAL-OTR-020-06', marca:'Otro', cat:'Calzado', costo:12000, precio:32990, markup:2.75, talla:'40', stockC:12, stockT:12, nombre:'Zapato Colegio Albano'},
-    {sku:'CAL-OTR-021-01', marca:'Otro', cat:'Calzado', costo:10000, precio:34990, markup:3.5, talla:'35', stockC:2, stockT:2, nombre:'Zapato Colegio Hush Puppies'},
-    {sku:'CAL-OTR-021-02', marca:'Otro', cat:'Calzado', costo:10000, precio:34990, markup:3.5, talla:'36', stockC:1, stockT:1, nombre:'Zapato Colegio Hush Puppies'},
-    {sku:'ACC-OTR-008-01', marca:'Otro', cat:'Accesorios', costo:9000, precio:19990, markup:2.22, talla:'U', stockC:2, stockT:2, nombre:'audifonos apple airpods pro'},
-    {sku:'ACC-KAN-002-01', marca:'kannu', cat:'Accesorios', costo:8300, precio:23990, markup:2.89, talla:'verde', stockC:4, stockT:4, nombre:'banano 4 litros'},
-    {sku:'ACC-KAN-002-02', marca:'kannu', cat:'Accesorios', costo:8300, precio:23990, markup:2.89, talla:'negro', stockC:3, stockT:3, nombre:'banano 4 litros'},
-    {sku:'ACC-LIP-001-01', marca:'Lippi', cat:'Accesorios', costo:12772, precio:22990, markup:1.8, talla:'U', stockC:0, stockT:0, nombre:'banano lippi frontera gris claro'},
-    {sku:'ACC-LIP-002-01', marca:'Lippi', cat:'Accesorios', costo:12772, precio:22990, markup:1.8, talla:'U', stockC:0, stockT:0, nombre:'banano lippi frontera jade tur'},
-    {sku:'ACC-LIP-003-01', marca:'Lippi', cat:'Accesorios', costo:13328, precio:23990, markup:1.8, talla:'U', stockC:0, stockT:0, nombre:'banano lippi waisbag mostaza'},
-    {sku:'CAL-KAN-005-01', marca:'Kannu', cat:'Calzado', costo:13328, precio:23990, markup:1.8, talla:'U', stockC:0, stockT:0, nombre:'baston kannu trekking'},
-    {sku:'ACC-MAU-001-01', marca:'Maui and sons', cat:'Accesorios', costo:8328, precio:14990, markup:1.8, talla:'U', stockC:6, stockT:6, nombre:'billetera maui mauikids verde'},
-    {sku:'CAL-KAN-006-01', marca:'Kannu', cat:'Calzado', costo:14994, precio:26989, markup:1.8, talla:'L', stockC:1, stockT:1, nombre:'blusa kannu continuativa'},
-    {sku:'CAL-KAN-006-02', marca:'Kannu', cat:'Calzado', costo:14994, precio:26989, markup:1.8, talla:'M', stockC:2, stockT:2, nombre:'blusa kannu continuativa'},
-    {sku:'CAL-OTR-022-01', marca:'Otro', cat:'Calzado', costo:3353, precio:4990, markup:1.49, talla:'1 litro', stockC:1, stockT:1, nombre:'botellas de agua'},
-    {sku:'CAL-OTR-022-02', marca:'Otro', cat:'Calzado', costo:3353, precio:4990, markup:1.49, talla:'900 ml', stockC:2, stockT:2, nombre:'botellas de agua'},
-    {sku:'VAL-OTR-014-01', marca:'Otro', cat:'Vestuario Alto', costo:11106, precio:19990, markup:1.8, talla:'M', stockC:1, stockT:1, nombre:'boxer dockers 3 pack blanco'},
-    {sku:'CAL-BIL-001-01', marca:'Billabong', cat:'Calzado', costo:5000, precio:9990, markup:2.0, talla:'gris', stockC:0, stockT:0, nombre:'bufanda billabong'},
-    {sku:'CAL-BIL-002-01', marca:'Billabong', cat:'Calzado', costo:5550, precio:9990, markup:1.8, talla:'U', stockC:5, stockT:5, nombre:'bufanda billabong lifestyle marino'},
-    {sku:'CAL-BIL-003-01', marca:'Billabong', cat:'Calzado', costo:5550, precio:9990, markup:1.8, talla:'U', stockC:1, stockT:1, nombre:'bufanda billabong negro'},
-    {sku:'CAL-BIL-004-01', marca:'Billabong', cat:'Calzado', costo:5550, precio:9990, markup:1.8, talla:'U', stockC:1, stockT:1, nombre:'bufanda billabong verde gris'},
-    {sku:'CAL-ONE-001-01', marca:'Oneill', cat:'Calzado', costo:5550, precio:9990, markup:1.8, talla:'U', stockC:3, stockT:3, nombre:'bufanda billabong verde olivo'},
-    {sku:'VAL-KAN-016-01', marca:'Kannu', cat:'Vestuario Alto', costo:21106, precio:37990, markup:1.8, talla:'L', stockC:0, stockT:0, nombre:'c. viento kannu mujer burdeo 056'},
-    {sku:'VAL-KAN-017-01', marca:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, talla:'M', stockC:0, stockT:0, nombre:'c. viento kannu mujer turquesa 085'},
-    {sku:'VAL-KAN-018-01', marca:'Kannu', cat:'Vestuario Alto', costo:23883, precio:42989, markup:1.8, talla:'M', stockC:0, stockT:0, nombre:'c.viento kannu active 042'},
-    {sku:'VAL-KAN-018-02', marca:'Kannu', cat:'Vestuario Alto', costo:23883, precio:42989, markup:1.8, talla:'L', stockC:1, stockT:1, nombre:'c.viento kannu active 042'},
-    {sku:'VAL-KAN-018-03', marca:'Kannu', cat:'Vestuario Alto', costo:23883, precio:42989, markup:1.8, talla:'S', stockC:0, stockT:0, nombre:'c.viento kannu active 042'},
-    {sku:'VAL-KAN-019-01', marca:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, talla:'M', stockC:1, stockT:1, nombre:'c.viento kannu banano 024'},
-    {sku:'VAL-KAN-020-01', marca:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, talla:'XL', stockC:0, stockT:0, nombre:'c.viento kannu mujer burdeo 056'},
-    {sku:'VAL-KAN-020-02', marca:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, talla:'M', stockC:0, stockT:0, nombre:'c.viento kannu mujer burdeo 056'},
-    {sku:'VAL-KAN-021-01', marca:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, talla:'XS', stockC:1, stockT:1, nombre:'c.viento kannu mujer fuc 053'},
-    {sku:'VAL-KAN-021-02', marca:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, talla:'S', stockC:0, stockT:0, nombre:'c.viento kannu mujer fuc 053'},
-    {sku:'VAL-KAN-022-01', marca:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, talla:'XS', stockC:1, stockT:1, nombre:'c.viento kannu mujer tur 083'},
-    {sku:'VBJ-OTR-007-01', marca:'Otro', cat:'Vestuario Bajo', costo:5550, precio:9990, markup:1.8, talla:'42 45', stockC:0, stockT:0, nombre:'calcetin kannu antibacterial'},
-    {sku:'VBJ-OTR-007-02', marca:'Otro', cat:'Vestuario Bajo', costo:5550, precio:9990, markup:1.8, talla:'38 41', stockC:2, stockT:2, nombre:'calcetin kannu antibacterial'},
-    {sku:'CAL-361-001-01', marca:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, talla:'44', stockC:0, stockT:0, nombre:'calzado 361 ebony black'},
-    {sku:'CAL-361-002-01', marca:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, talla:'37', stockC:1, stockT:1, nombre:'calzado 361 hazard black'},
-    {sku:'CAL-361-002-02', marca:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, talla:'38', stockC:2, stockT:2, nombre:'calzado 361 hazard black'},
-    {sku:'CAL-361-002-03', marca:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, talla:'39', stockC:2, stockT:2, nombre:'calzado 361 hazard black'},
-    {sku:'CAL-361-003-01', marca:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, talla:'40', stockC:2, stockT:2, nombre:'calzado 361 jolt black'},
-    {sku:'CAL-361-003-02', marca:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, talla:'40.5', stockC:1, stockT:1, nombre:'calzado 361 jolt black'},
-    {sku:'CAL-361-003-03', marca:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, talla:'41.5', stockC:1, stockT:1, nombre:'calzado 361 jolt black'},
-    {sku:'CAL-361-003-04', marca:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, talla:'42', stockC:2, stockT:2, nombre:'calzado 361 jolt black'},
-    {sku:'CAL-361-003-05', marca:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, talla:'42.5', stockC:2, stockT:2, nombre:'calzado 361 jolt black'},
-    {sku:'CAL-361-003-06', marca:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, talla:'44', stockC:2, stockT:2, nombre:'calzado 361 jolt black'},
-    {sku:'CAL-361-003-07', marca:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, talla:'44.5', stockC:1, stockT:1, nombre:'calzado 361 jolt black'},
-    {sku:'CAL-361-004-01', marca:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, talla:'44', stockC:2, stockT:2, nombre:'calzado 361 oyster ebony'},
-    {sku:'CAL-361-005-01', marca:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, talla:'41.5', stockC:0, stockT:0, nombre:'calzado 361 peacoat phlox'},
-    {sku:'CAL-361-006-01', marca:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, talla:'43.5', stockC:2, stockT:2, nombre:'calzado 361 sleet ebony'},
-    {sku:'CAL-361-006-02', marca:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, talla:'44', stockC:1, stockT:1, nombre:'calzado 361 sleet ebony'},
-    {sku:'CAL-361-006-03', marca:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, talla:'44.5', stockC:0, stockT:0, nombre:'calzado 361 sleet ebony'},
-    {sku:'CAL-361-007-01', marca:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, talla:'42.5', stockC:1, stockT:1, nombre:'calzado 361 spark black'},
-    {sku:'CAL-361-007-02', marca:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, talla:'43.5', stockC:1, stockT:1, nombre:'calzado 361 spark black'},
-    {sku:'CAL-361-007-03', marca:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, talla:'44', stockC:2, stockT:2, nombre:'calzado 361 spark black'},
-    {sku:'CAL-361-008-01', marca:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, talla:'42', stockC:2, stockT:2, nombre:'calzado 361 stratomic'},
-    {sku:'CAL-361-008-02', marca:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, talla:'42.5', stockC:1, stockT:1, nombre:'calzado 361 stratomic'},
-    {sku:'CAL-361-008-03', marca:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, talla:'43.5', stockC:2, stockT:2, nombre:'calzado 361 stratomic'},
-    {sku:'CAL-361-008-04', marca:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, talla:'44', stockC:1, stockT:1, nombre:'calzado 361 stratomic'},
-    {sku:'CAL-OTR-023-01', marca:'Otro', cat:'Calzado', costo:41105, precio:73989, markup:1.8, talla:'41.5', stockC:2, stockT:2, nombre:'calzado 361 true blue black'},
-    {sku:'CAL-OTR-023-02', marca:'Otro', cat:'Calzado', costo:41105, precio:73989, markup:1.8, talla:'42.5', stockC:2, stockT:2, nombre:'calzado 361 true blue black'},
-    {sku:'CAL-OTR-023-03', marca:'Otro', cat:'Calzado', costo:41105, precio:73989, markup:1.8, talla:'44', stockC:0, stockT:0, nombre:'calzado 361 true blue black'},
-    {sku:'CAL-AZA-001-01', marca:'Azaleia', cat:'Calzado', costo:27772, precio:49990, markup:1.8, talla:'35', stockC:1, stockT:1, nombre:'calzado azaleia balen'},
-    {sku:'CAL-AZA-001-02', marca:'Azaleia', cat:'Calzado', costo:27772, precio:49990, markup:1.8, talla:'36', stockC:1, stockT:1, nombre:'calzado azaleia balen'},
-    {sku:'CAL-AZA-001-03', marca:'Azaleia', cat:'Calzado', costo:27772, precio:49990, markup:1.8, talla:'37', stockC:1, stockT:1, nombre:'calzado azaleia balen'},
-    {sku:'CAL-AZA-002-01', marca:'AZALEIA', cat:'Calzado', costo:26661, precio:47990, markup:1.8, talla:'36', stockC:1, stockT:1, nombre:'calzado azaleia galvan black'},
-    {sku:'CAL-AZA-003-01', marca:'Azaleia', cat:'Calzado', costo:26661, precio:47990, markup:1.8, talla:'36', stockC:3, stockT:3, nombre:'calzado azaleia galvan brown'},
-    {sku:'CAL-AZA-003-02', marca:'Azaleia', cat:'Calzado', costo:26661, precio:47990, markup:1.8, talla:'37', stockC:1, stockT:1, nombre:'calzado azaleia galvan brown'},
-    {sku:'CAL-AZA-004-01', marca:'Azaleia', cat:'Calzado', costo:7000, precio:14990, markup:2.14, talla:'36', stockC:1, stockT:1, nombre:'calzado azaleia knit rose'},
-    {sku:'CAL-CAT-002-01', marca:'Caterpillar', cat:'Calzado', costo:36661, precio:65990, markup:1.8, talla:'42.5', stockC:0, stockT:0, nombre:'calzado caterpillar bering canvas'},
-    {sku:'CAL-CAT-003-01', marca:'Caterpillar', cat:'Calzado', costo:30550, precio:54990, markup:1.8, talla:'38', stockC:4, stockT:4, nombre:'calzado caterpillar crossword'},
-    {sku:'CAL-CAT-003-02', marca:'Caterpillar', cat:'Calzado', costo:30550, precio:54990, markup:1.8, talla:'38.5', stockC:1, stockT:1, nombre:'calzado caterpillar crossword'},
-    {sku:'CAL-CAT-003-03', marca:'Caterpillar', cat:'Calzado', costo:30550, precio:54990, markup:1.8, talla:'40', stockC:1, stockT:1, nombre:'calzado caterpillar crossword'},
-    {sku:'CAL-CAT-004-01', marca:'Caterpillar', cat:'Calzado', costo:30550, precio:54990, markup:1.8, talla:'36.5', stockC:1, stockT:1, nombre:'calzado caterpillar guees work'},
-    {sku:'CAL-CAT-004-02', marca:'Caterpillar', cat:'Calzado', costo:30550, precio:54990, markup:1.8, talla:'37.5', stockC:1, stockT:1, nombre:'calzado caterpillar guees work'},
-    {sku:'CAL-OTR-024-01', marca:'Otro', cat:'Calzado', costo:30550, precio:54990, markup:1.8, talla:'36', stockC:0, stockT:0, nombre:'calzado caterpillar lovesick'},
-    {sku:'CAL-CAT-005-01', marca:'Caterpillar', cat:'Calzado', costo:37772, precio:67990, markup:1.8, talla:'41', stockC:0, stockT:0, nombre:'calzado caterpillar megs'},
-    {sku:'CAL-CAT-006-01', marca:'Caterpillar', cat:'Calzado', costo:37772, precio:67990, markup:1.8, talla:'43', stockC:1, stockT:1, nombre:'calzado caterpillar pause'},
-    {sku:'CAL-CAT-007-01', marca:'Caterpillar', cat:'Calzado', costo:36105, precio:64989, markup:1.8, talla:'38', stockC:0, stockT:0, nombre:'calzado caterpillar rosebloom'},
-    {sku:'CAL-OTR-025-01', marca:'Otro', cat:'Calzado', costo:32772, precio:78990, markup:2.41, talla:'36', stockC:2, stockT:2, nombre:'calzado caterpillar rugged crux'},
-    {sku:'CAL-OTR-025-02', marca:'Otro', cat:'Calzado', costo:32772, precio:78990, markup:2.41, talla:'38.5', stockC:2, stockT:2, nombre:'calzado caterpillar rugged crux'},
-    {sku:'CAL-OTR-025-03', marca:'Otro', cat:'Calzado', costo:32772, precio:78990, markup:2.41, talla:'39', stockC:2, stockT:2, nombre:'calzado caterpillar rugged crux'},
-    {sku:'CAL-OTR-025-04', marca:'Otro', cat:'Calzado', costo:32772, precio:78990, markup:2.41, talla:'39.5', stockC:2, stockT:2, nombre:'calzado caterpillar rugged crux'},
-    {sku:'CAL-OTR-025-05', marca:'Otro', cat:'Calzado', costo:32772, precio:78990, markup:2.41, talla:'40', stockC:1, stockT:1, nombre:'calzado caterpillar rugged crux'},
-    {sku:'CAL-CAT-008-01', marca:'Caterpillar', cat:'Calzado', costo:38883, precio:69989, markup:1.8, talla:'40', stockC:1, stockT:1, nombre:'calzado caterpillar scout slip'},
-    {sku:'CAL-CAT-008-02', marca:'Caterpillar', cat:'Calzado', costo:38883, precio:69989, markup:1.8, talla:'43', stockC:0, stockT:0, nombre:'calzado caterpillar scout slip'},
-    {sku:'CAL-CAT-008-03', marca:'Caterpillar', cat:'Calzado', costo:38883, precio:69989, markup:1.8, talla:'43.5', stockC:0, stockT:0, nombre:'calzado caterpillar scout slip'},
-    {sku:'CAL-CAT-009-01', marca:'Caterpillar', cat:'Calzado', costo:40550, precio:72990, markup:1.8, talla:'43', stockC:0, stockT:0, nombre:'calzado caterpillar ventura hiker lo'},
-    {sku:'CAL-CAT-009-02', marca:'Caterpillar', cat:'Calzado', costo:40550, precio:72990, markup:1.8, talla:'43', stockC:0, stockT:0, nombre:'calzado caterpillar ventura hiker lo'},
-    {sku:'CAL-CAT-009-03', marca:'Caterpillar', cat:'Calzado', costo:40550, precio:72990, markup:1.8, talla:'43.5', stockC:0, stockT:0, nombre:'calzado caterpillar ventura hiker lo'},
-    {sku:'CAL-CAT-010-01', marca:'Caterpillar', cat:'Calzado', costo:37772, precio:67990, markup:1.8, talla:'37.5', stockC:1, stockT:1, nombre:'calzado caterpillar zoom'},
-    {sku:'CAL-CAT-010-02', marca:'Caterpillar', cat:'Calzado', costo:37772, precio:67990, markup:1.8, talla:'38', stockC:1, stockT:1, nombre:'calzado caterpillar zoom'},
-    {sku:'CAL-CAT-010-03', marca:'Caterpillar', cat:'Calzado', costo:37772, precio:67990, markup:1.8, talla:'39.5', stockC:1, stockT:1, nombre:'calzado caterpillar zoom'},
-    {sku:'CAL-CAT-010-04', marca:'Caterpillar', cat:'Calzado', costo:37772, precio:67990, markup:1.8, talla:'40', stockC:1, stockT:1, nombre:'calzado caterpillar zoom'},
-    {sku:'CAL-CMP-001-01', marca:'CMP', cat:'Calzado', costo:49722, precio:89500, markup:1.8, talla:'37', stockC:1, stockT:1, nombre:'calzado cmp alcor mid'},
-    {sku:'CAL-CMP-001-02', marca:'CMP', cat:'Calzado', costo:49722, precio:89500, markup:1.8, talla:'39', stockC:0, stockT:0, nombre:'calzado cmp alcor mid'},
-    {sku:'CAL-CMP-002-01', marca:'CMP', cat:'Calzado', costo:44994, precio:80989, markup:1.8, talla:'40', stockC:1, stockT:1, nombre:'calzado cmp antracite torba'},
-    {sku:'CAL-CMP-002-02', marca:'CMP', cat:'Calzado', costo:44994, precio:80989, markup:1.8, talla:'41', stockC:1, stockT:1, nombre:'calzado cmp antracite torba'},
-    {sku:'CAL-CMP-002-03', marca:'CMP', cat:'Calzado', costo:44994, precio:80989, markup:1.8, talla:'42', stockC:0, stockT:0, nombre:'calzado cmp antracite torba'},
-    {sku:'CAL-CMP-003-01', marca:'CMP', cat:'Calzado', costo:44333, precio:79799, markup:1.8, talla:'41', stockC:1, stockT:1, nombre:'calzado cmp asphalt rose'},
-    {sku:'CAL-CMP-004-01', marca:'CMP', cat:'Calzado', costo:44333, precio:79799, markup:1.8, talla:'40', stockC:0, stockT:0, nombre:'calzado cmp asphalt syrah'},
-    {sku:'CAL-CMP-005-01', marca:'CMP', cat:'Calzado', costo:27772, precio:49990, markup:1.8, talla:'41', stockC:1, stockT:1, nombre:'calzado cmp bota nero'},
-    {sku:'CAL-CMP-006-01', marca:'CMP', cat:'Calzado', costo:44333, precio:79799, markup:1.8, talla:'40', stockC:2, stockT:2, nombre:'calzado cmp castoro'},
-    {sku:'CAL-CMP-006-02', marca:'CMP', cat:'Calzado', costo:44333, precio:79799, markup:1.8, talla:'41', stockC:0, stockT:0, nombre:'calzado cmp castoro'},
-    {sku:'CAL-CMP-007-01', marca:'CMP', cat:'Calzado', costo:44333, precio:79799, markup:1.8, talla:'40', stockC:0, stockT:0, nombre:'calzado cmp cosmo plutone'},
-    {sku:'CAL-CMP-007-02', marca:'CMP', cat:'Calzado', costo:44333, precio:79799, markup:1.8, talla:'41', stockC:1, stockT:1, nombre:'calzado cmp cosmo plutone'},
-    {sku:'CAL-OTR-026-01', marca:'Otro', cat:'Calzado', costo:44994, precio:80989, markup:1.8, talla:'42', stockC:0, stockT:0, nombre:'calzado cmp graffite antracite'},
-    {sku:'CAL-OTR-026-02', marca:'Otro', cat:'Calzado', costo:44994, precio:80989, markup:1.8, talla:'44', stockC:0, stockT:0, nombre:'calzado cmp graffite antracite'},
-    {sku:'CAL-CMP-008-01', marca:'CMP', cat:'Calzado', costo:44333, precio:79799, markup:1.8, talla:'36', stockC:1, stockT:1, nombre:'calzado cmp grey fuxia'},
-    {sku:'CAL-CMP-008-02', marca:'CMP', cat:'Calzado', costo:44333, precio:79799, markup:1.8, talla:'40', stockC:3, stockT:3, nombre:'calzado cmp grey fuxia'},
-    {sku:'CAL-CMP-009-01', marca:'CMP', cat:'Calzado', costo:47772, precio:85990, markup:1.8, talla:'37', stockC:0, stockT:0, nombre:'calzado cmp heka blue berry'},
-    {sku:'CAL-CMP-009-02', marca:'CMP', cat:'Calzado', costo:47772, precio:85990, markup:1.8, talla:'38', stockC:4, stockT:4, nombre:'calzado cmp heka blue berry'},
-    {sku:'CAL-CMP-009-03', marca:'CMP', cat:'Calzado', costo:47772, precio:85990, markup:1.8, talla:'39', stockC:3, stockT:3, nombre:'calzado cmp heka blue berry'},
-    {sku:'CAL-CMP-009-04', marca:'CMP', cat:'Calzado', costo:47772, precio:85990, markup:1.8, talla:'40', stockC:2, stockT:2, nombre:'calzado cmp heka blue berry'},
-    {sku:'CAL-CMP-010-01', marca:'CMP', cat:'Calzado', costo:48883, precio:87989, markup:1.8, talla:'38', stockC:3, stockT:3, nombre:'calzado cmp mid antracite'},
-    {sku:'CAL-OTR-027-01', marca:'Otro', cat:'Calzado', costo:44333, precio:79799, markup:1.8, talla:'39', stockC:1, stockT:1, nombre:'calzado cmp nero verde fluo'},
-    {sku:'CAL-OTR-027-02', marca:'Otro', cat:'Calzado', costo:44333, precio:79799, markup:1.8, talla:'40', stockC:2, stockT:2, nombre:'calzado cmp nero verde fluo'},
-    {sku:'CAL-OTR-027-03', marca:'Otro', cat:'Calzado', costo:44333, precio:79799, markup:1.8, talla:'41', stockC:1, stockT:1, nombre:'calzado cmp nero verde fluo'},
-    {sku:'CAL-OTR-027-04', marca:'Otro', cat:'Calzado', costo:44333, precio:79799, markup:1.8, talla:'42', stockC:0, stockT:0, nombre:'calzado cmp nero verde fluo'},
-    {sku:'CAL-OTR-027-05', marca:'Otro', cat:'Calzado', costo:44333, precio:79799, markup:1.8, talla:'43', stockC:2, stockT:2, nombre:'calzado cmp nero verde fluo'},
-    {sku:'CAL-OTR-027-06', marca:'Otro', cat:'Calzado', costo:44333, precio:79799, markup:1.8, talla:'44', stockC:2, stockT:2, nombre:'calzado cmp nero verde fluo'},
-    {sku:'CAL-CMP-011-01', marca:'CMP', cat:'Calzado', costo:44333, precio:79799, markup:1.8, talla:'39', stockC:0, stockT:0, nombre:'calzado cmp rigel wood arena'},
-    {sku:'CAL-CMP-012-01', marca:'CMP', cat:'Calzado', costo:27772, precio:49990, markup:1.8, talla:'36', stockC:2, stockT:2, nombre:'calzado cmp sheratan gesso'},
-    {sku:'CAL-CMP-012-02', marca:'CMP', cat:'Calzado', costo:27772, precio:49990, markup:1.8, talla:'37', stockC:2, stockT:2, nombre:'calzado cmp sheratan gesso'},
-    {sku:'CAL-CMP-012-03', marca:'CMP', cat:'Calzado', costo:27772, precio:49990, markup:1.8, talla:'39', stockC:3, stockT:3, nombre:'calzado cmp sheratan gesso'},
-    {sku:'CAL-CMP-012-04', marca:'CMP', cat:'Calzado', costo:27772, precio:49990, markup:1.8, talla:'40', stockC:1, stockT:1, nombre:'calzado cmp sheratan gesso'},
-    {sku:'CAL-CMP-013-01', marca:'CMP', cat:'Calzado', costo:11105, precio:19989, markup:1.8, talla:'36', stockC:1, stockT:1, nombre:'calzado cmp slippers carminio'},
-    {sku:'CAL-CMP-013-02', marca:'CMP', cat:'Calzado', costo:11105, precio:19989, markup:1.8, talla:'38', stockC:2, stockT:2, nombre:'calzado cmp slippers carminio'},
-    {sku:'CAL-CMP-014-01', marca:'CMP', cat:'Calzado', costo:11105, precio:19989, markup:1.8, talla:'36', stockC:3, stockT:3, nombre:'calzado cmp slippers ice mel'},
-    {sku:'CAL-CMP-014-02', marca:'CMP', cat:'Calzado', costo:11105, precio:19989, markup:1.8, talla:'38', stockC:1, stockT:1, nombre:'calzado cmp slippers ice mel'},
-    {sku:'CAL-CMP-015-01', marca:'CMP', cat:'Calzado', costo:11105, precio:19989, markup:1.8, talla:'36', stockC:2, stockT:2, nombre:'calzado cmp slippers nero'},
-    {sku:'CAL-CMP-015-02', marca:'CMP', cat:'Calzado', costo:11105, precio:19989, markup:1.8, talla:'38', stockC:3, stockT:3, nombre:'calzado cmp slippers nero'},
-    {sku:'CAL-OTR-028-01', marca:'Otro', cat:'Calzado', costo:48883, precio:87989, markup:1.8, talla:'43', stockC:0, stockT:0, nombre:'calzado cmp titanio'},
-    {sku:'CAL-OTR-028-02', marca:'Otro', cat:'Calzado', costo:48883, precio:87989, markup:1.8, talla:'44', stockC:1, stockT:1, nombre:'calzado cmp titanio'},
-    {sku:'CAL-OTR-028-03', marca:'Otro', cat:'Calzado', costo:48883, precio:87989, markup:1.8, talla:'45', stockC:0, stockT:0, nombre:'calzado cmp titanio'},
-    {sku:'CAL-SOR-001-01', marca:'Sorel', cat:'Calzado', costo:10000, precio:19990, markup:2.0, talla:'36.5', stockC:0, stockT:0, nombre:'calzado invierno Sorel'},
-    {sku:'CAL-LIP-001-01', marca:'Lippi', cat:'Calzado', costo:54994, precio:98989, markup:1.8, talla:'36', stockC:1, stockT:1, nombre:'calzado lippi all terra mid'},
-    {sku:'CAL-LIP-001-02', marca:'Lippi', cat:'Calzado', costo:54994, precio:98989, markup:1.8, talla:'39', stockC:0, stockT:0, nombre:'calzado lippi all terra mid'},
-    {sku:'CAL-LIP-001-03', marca:'Lippi', cat:'Calzado', costo:54994, precio:98989, markup:1.8, talla:'40', stockC:1, stockT:1, nombre:'calzado lippi all terra mid'},
-    {sku:'CAL-LIP-002-01', marca:'Lippi', cat:'Calzado', costo:51661, precio:92990, markup:1.8, talla:'44', stockC:0, stockT:0, nombre:'calzado lippi blue petroleum'},
-    {sku:'CAL-LIP-003-01', marca:'Lippi', cat:'Calzado', costo:51661, precio:92990, markup:1.8, talla:'37', stockC:1, stockT:1, nombre:'calzado lippi iron stone bdry'},
-    {sku:'CAL-LIP-004-01', marca:'Lippi', cat:'Calzado', costo:27772, precio:49990, markup:1.8, talla:'35', stockC:1, stockT:1, nombre:'calzado lippi panal flowshell'},
-    {sku:'CAL-LIP-005-01', marca:'Lippi', cat:'Calzado', costo:52772, precio:94990, markup:1.8, talla:'35', stockC:1, stockT:1, nombre:'calzado lippi puelo cs hi'},
-    {sku:'CAL-LIP-005-02', marca:'Lippi', cat:'Calzado', costo:52772, precio:94990, markup:1.8, talla:'36', stockC:1, stockT:1, nombre:'calzado lippi puelo cs hi'},
-    {sku:'CAL-LIP-005-03', marca:'Lippi', cat:'Calzado', costo:52772, precio:94990, markup:1.8, talla:'38', stockC:0, stockT:0, nombre:'calzado lippi puelo cs hi'},
-    {sku:'CAL-LIP-005-04', marca:'Lippi', cat:'Calzado', costo:52772, precio:94990, markup:1.8, talla:'39', stockC:0, stockT:0, nombre:'calzado lippi puelo cs hi'},
-    {sku:'CAL-LIP-005-05', marca:'Lippi', cat:'Calzado', costo:52772, precio:94990, markup:1.8, talla:'40', stockC:1, stockT:1, nombre:'calzado lippi puelo cs hi'},
-    {sku:'CAL-LIP-006-01', marca:'Lippi', cat:'Calzado', costo:53883, precio:96989, markup:1.8, talla:'36', stockC:1, stockT:1, nombre:'calzado lippi tellus mid'},
-    {sku:'CAL-LIP-006-02', marca:'Lippi', cat:'Calzado', costo:53883, precio:96989, markup:1.8, talla:'38', stockC:0, stockT:0, nombre:'calzado lippi tellus mid'},
-    {sku:'CAL-LIP-006-03', marca:'Lippi', cat:'Calzado', costo:53883, precio:96989, markup:1.8, talla:'39', stockC:1, stockT:1, nombre:'calzado lippi tellus mid'},
-    {sku:'CAL-LIP-006-04', marca:'Lippi', cat:'Calzado', costo:53883, precio:96989, markup:1.8, talla:'40', stockC:1, stockT:1, nombre:'calzado lippi tellus mid'},
-    {sku:'CAL-CMP-016-01', marca:'CMP', cat:'Calzado', costo:53883, precio:96989, markup:1.8, talla:'35', stockC:0, stockT:0, nombre:'calzado lippi tellus uva'},
-    {sku:'CAL-LIP-007-01', marca:'Lippi', cat:'Calzado', costo:51661, precio:92990, markup:1.8, talla:'35', stockC:0, stockT:0, nombre:'calzado lippi vulcano iron'},
-    {sku:'CAL-LIP-007-02', marca:'Lippi', cat:'Calzado', costo:51661, precio:92990, markup:1.8, talla:'36', stockC:1, stockT:1, nombre:'calzado lippi vulcano iron'},
-    {sku:'CAL-MER-001-01', marca:'Merrell', cat:'Calzado', costo:61105, precio:109989, markup:1.8, talla:'37', stockC:1, stockT:1, nombre:'calzado merrell alverstone'},
-    {sku:'CAL-MER-001-02', marca:'Merrell', cat:'Calzado', costo:61105, precio:109989, markup:1.8, talla:'40', stockC:1, stockT:1, nombre:'calzado merrell alverstone'},
-    {sku:'CAL-MER-002-01', marca:'Merrell', cat:'Calzado', costo:53444, precio:96199, markup:1.8, talla:'45', stockC:2, stockT:2, nombre:'calzado merrell moab 2 vent'},
-    {sku:'CAL-MER-003-01', marca:'Merrell', cat:'Calzado', costo:51222, precio:92200, markup:1.8, talla:'41.5', stockC:1, stockT:1, nombre:'calzado merrell moab 3 moss'},
-    {sku:'CAL-MER-004-01', marca:'Merrell', cat:'Calzado', costo:51888, precio:93398, markup:1.8, talla:'40', stockC:0, stockT:0, nombre:'calzado merrell speed solo'},
-    {sku:'CAL-MER-004-02', marca:'Merrell', cat:'Calzado', costo:51888, precio:93398, markup:1.8, talla:'43.5', stockC:0, stockT:0, nombre:'calzado merrell speed solo'},
-    {sku:'CAL-MER-005-01', marca:'Merrell', cat:'Calzado', costo:43833, precio:78899, markup:1.8, talla:'40', stockC:1, stockT:1, nombre:'calzado merrell wildwood'},
-    {sku:'CAL-UND-001-01', marca:'Under Armour', cat:'Calzado', costo:36105, precio:64989, markup:1.8, talla:'38.5', stockC:0, stockT:0, nombre:'calzado under armour w charged'},
-    {sku:'CAL-UND-001-02', marca:'Under Armour', cat:'Calzado', costo:36105, precio:64989, markup:1.8, talla:'39', stockC:1, stockT:1, nombre:'calzado under armour w charged'},
-    {sku:'CAL-UND-002-01', marca:'Under Armour', cat:'Calzado', costo:36105, precio:64989, markup:1.8, talla:'38', stockC:2, stockT:2, nombre:'calzado under armour w surge2'},
-    {sku:'CAL-UND-002-02', marca:'Under Armour', cat:'Calzado', costo:36105, precio:64989, markup:1.8, talla:'38.5', stockC:1, stockT:1, nombre:'calzado under armour w surge2'},
-    {sku:'CAL-VAN-002-01', marca:'Vans', cat:'Calzado', costo:11105, precio:19989, markup:1.8, talla:'29', stockC:3, stockT:3, nombre:'calzado vans canvas black'},
-    {sku:'CAL-VAN-002-02', marca:'Vans', cat:'Calzado', costo:11105, precio:19989, markup:1.8, talla:'30', stockC:2, stockT:2, nombre:'calzado vans canvas black'},
-    {sku:'CAL-VAN-002-03', marca:'Vans', cat:'Calzado', costo:11105, precio:19989, markup:1.8, talla:'32', stockC:1, stockT:1, nombre:'calzado vans canvas black'},
-    {sku:'CAL-MC-001-01', marca:'Mc Gregor', cat:'Calzado', costo:11388, precio:20498, markup:1.8, talla:'L', stockC:1, stockT:1, nombre:'camisa Mcgregor blanca'},
-    {sku:'CAL-MC-001-02', marca:'Mc Gregor', cat:'Calzado', costo:11388, precio:20498, markup:1.8, talla:'M', stockC:1, stockT:1, nombre:'camisa Mcgregor blanca'},
-    {sku:'CAL-MC-002-01', marca:'Mc Gregor', cat:'Calzado', costo:12500, precio:22500, markup:1.8, talla:'L', stockC:1, stockT:1, nombre:'camisa Mcgregor cuadros rojo'},
-    {sku:'CAL-MC-003-01', marca:'Mc Gregor', cat:'Calzado', costo:12216, precio:21989, markup:1.8, talla:'2XL', stockC:0, stockT:0, nombre:'camisa Mcgregor franela verde'},
-    {sku:'CAL-MC-003-02', marca:'Mc Gregor', cat:'Calzado', costo:12216, precio:21989, markup:1.8, talla:'L', stockC:1, stockT:1, nombre:'camisa Mcgregor franela verde'},
-    {sku:'CAL-MC-003-03', marca:'Mc Gregor', cat:'Calzado', costo:12216, precio:21989, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'camisa Mcgregor franela verde'},
-    {sku:'CAL-MC-004-01', marca:'Mc Gregor', cat:'Calzado', costo:11388, precio:20498, markup:1.8, talla:'M', stockC:1, stockT:1, nombre:'camisa Mcgregor trevira cuadros'},
-    {sku:'CAL-MC-004-02', marca:'Mc Gregor', cat:'Calzado', costo:11388, precio:20498, markup:1.8, talla:'S', stockC:0, stockT:0, nombre:'camisa Mcgregor trevira cuadros'},
-    {sku:'CAL-MC-004-03', marca:'Mc Gregor', cat:'Calzado', costo:11388, precio:20498, markup:1.8, talla:'2XL', stockC:4, stockT:4, nombre:'camisa Mcgregor trevira cuadros'},
-    {sku:'CAL-POT-004-01', marca:'Potros', cat:'Calzado', costo:11105, precio:19989, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'camisa Potros Button 003'},
-    {sku:'CAL-POT-005-01', marca:'Potros', cat:'Calzado', costo:11105, precio:19989, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'camisa Potros Button 004'},
-    {sku:'CAL-POT-006-01', marca:'Potros', cat:'Calzado', costo:11105, precio:19989, markup:1.8, talla:'S', stockC:3, stockT:3, nombre:'camisa Potros Button 005'},
-    {sku:'CAL-POT-007-01', marca:'Potros', cat:'Calzado', costo:11105, precio:19989, markup:1.8, talla:'M', stockC:0, stockT:0, nombre:'camisa Potros fantasia 001'},
-    {sku:'CAL-POT-008-01', marca:'Potros', cat:'Calzado', costo:11105, precio:19989, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'camisa Potros fantasia 002'},
-    {sku:'CAL-POT-009-01', marca:'Potros', cat:'Calzado', costo:11105, precio:19989, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'camisa Potros fantasia 005'},
-    {sku:'CAL-MC-005-01', marca:'Mc Gregor', cat:'Calzado', costo:11105, precio:19989, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'camisa Potros fantasia 007'},
-    {sku:'CAL-POT-010-01', marca:'Potros', cat:'Calzado', costo:11105, precio:19989, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'camisa Potros fantasia C30'},
-    {sku:'CAL-MC-006-01', marca:'Mc Gregor', cat:'Calzado', costo:11105, precio:19989, markup:1.8, talla:'S', stockC:3, stockT:3, nombre:'camisa Potros fantasia design'},
-    {sku:'CAL-POT-011-01', marca:'Potros', cat:'Calzado', costo:11105, precio:19989, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'camisa Potros fantasia slim 001'},
-    {sku:'CAL-POT-012-01', marca:'Potros', cat:'Calzado', costo:11105, precio:19989, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'camisa Potros oxford 002'},
-    {sku:'CAL-MC-007-01', marca:'Mc Gregor', cat:'Calzado', costo:12772, precio:22990, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'camisa Potros villela franela'},
-    {sku:'CAL-MC-007-02', marca:'Mc Gregor', cat:'Calzado', costo:12772, precio:22990, markup:1.8, talla:'L', stockC:0, stockT:0, nombre:'camisa Potros villela franela'},
-    {sku:'CAL-OTR-029-01', marca:'Otro', cat:'Calzado', costo:11105, precio:19989, markup:1.8, talla:'M', stockC:1, stockT:1, nombre:'camisa Ripcurl man ray'},
-    {sku:'CAL-MC--001-01', marca:'mc-gregor', cat:'Calzado', costo:10000, precio:22990, markup:2.3, talla:'L', stockC:1, stockT:1, nombre:'camisa cuadrille'},
-    {sku:'CAL-MC--001-02', marca:'mc-gregor', cat:'Calzado', costo:10000, precio:22990, markup:2.3, talla:'XL', stockC:1, stockT:1, nombre:'camisa cuadrille'},
-    {sku:'CAL-OTR-030-01', marca:'Otro', cat:'Calzado', costo:10000, precio:19990, markup:2.0, talla:'L- CREMA', stockC:1, stockT:1, nombre:'camisa escocesa potros'},
-    {sku:'CAL-OTR-030-02', marca:'Otro', cat:'Calzado', costo:10000, precio:19990, markup:2.0, talla:'M-VERDE ALCALA', stockC:1, stockT:1, nombre:'camisa escocesa potros'},
-    {sku:'CAL-OTR-030-03', marca:'Otro', cat:'Calzado', costo:10000, precio:19990, markup:2.0, talla:'L-VERDE ALCALA', stockC:0, stockT:0, nombre:'camisa escocesa potros'},
-    {sku:'CAL-OTR-030-04', marca:'Otro', cat:'Calzado', costo:10000, precio:19990, markup:2.0, talla:'XL -VERDE ALCALA', stockC:1, stockT:1, nombre:'camisa escocesa potros'},
-    {sku:'CAL-OTR-030-05', marca:'Otro', cat:'Calzado', costo:10000, precio:19990, markup:2.0, talla:'M-CREMA', stockC:1, stockT:1, nombre:'camisa escocesa potros'},
-    {sku:'CAL-OTR-031-01', marca:'Otro', cat:'Calzado', costo:10230, precio:19990, markup:1.95, talla:'2XL - verde musgo 017', stockC:1, stockT:1, nombre:'camisa estampada santiago'},
-    {sku:'CAL-OTR-031-02', marca:'Otro', cat:'Calzado', costo:10230, precio:19990, markup:1.95, talla:'L - azul 077', stockC:0, stockT:0, nombre:'camisa estampada santiago'},
-    {sku:'CAL-OTR-031-03', marca:'Otro', cat:'Calzado', costo:10230, precio:19990, markup:1.95, talla:'2XL - azul 077', stockC:1, stockT:1, nombre:'camisa estampada santiago'},
-    {sku:'CAL-OTR-031-04', marca:'Otro', cat:'Calzado', costo:10230, precio:19990, markup:1.95, talla:'L - verde musgo 017', stockC:0, stockT:0, nombre:'camisa estampada santiago'},
-    {sku:'CAL-OTR-031-05', marca:'Otro', cat:'Calzado', costo:10230, precio:19990, markup:1.95, talla:'M - azul 077', stockC:0, stockT:0, nombre:'camisa estampada santiago'},
-    {sku:'CAL-OTR-031-06', marca:'Otro', cat:'Calzado', costo:10230, precio:19990, markup:1.95, talla:'M - verde musgo 017', stockC:0, stockT:0, nombre:'camisa estampada santiago'},
-    {sku:'CAL-OTR-031-07', marca:'Otro', cat:'Calzado', costo:10230, precio:19990, markup:1.95, talla:'XL - verde musgo 017', stockC:0, stockT:0, nombre:'camisa estampada santiago'},
-    {sku:'CAL-OTR-031-08', marca:'Otro', cat:'Calzado', costo:10230, precio:19990, markup:1.95, talla:'XL - azul 077', stockC:0, stockT:0, nombre:'camisa estampada santiago'},
-    {sku:'CAL-OTR-032-01', marca:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, talla:'L -  CELESTE 071', stockC:1, stockT:1, nombre:'camisa potros oxford colon'},
-    {sku:'CAL-OTR-032-02', marca:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, talla:'S - ROSADO 050', stockC:1, stockT:1, nombre:'camisa potros oxford colon'},
-    {sku:'CAL-OTR-032-03', marca:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, talla:'S - BLANCA 001', stockC:1, stockT:1, nombre:'camisa potros oxford colon'},
-    {sku:'CAL-OTR-032-04', marca:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, talla:'M - ROSADO 050', stockC:1, stockT:1, nombre:'camisa potros oxford colon'},
-    {sku:'CAL-OTR-032-05', marca:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, talla:'S -  CELESTE 071', stockC:1, stockT:1, nombre:'camisa potros oxford colon'},
-    {sku:'CAL-OTR-032-06', marca:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, talla:'2XL - BLANCA 001', stockC:2, stockT:2, nombre:'camisa potros oxford colon'},
-    {sku:'CAL-OTR-032-07', marca:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, talla:'XL - ROSADO 050', stockC:0, stockT:0, nombre:'camisa potros oxford colon'},
-    {sku:'CAL-OTR-032-08', marca:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, talla:'2XL - ROSADO 050', stockC:1, stockT:1, nombre:'camisa potros oxford colon'},
-    {sku:'CAL-OTR-032-09', marca:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, talla:'2XL -  CELESTE 071', stockC:1, stockT:1, nombre:'camisa potros oxford colon'},
-    {sku:'CAL-OTR-032-10', marca:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, talla:'M -  CELESTE 071', stockC:0, stockT:0, nombre:'camisa potros oxford colon'},
-    {sku:'CAL-OTR-032-11', marca:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, talla:'XL -  CELESTE 071', stockC:0, stockT:0, nombre:'camisa potros oxford colon'},
-    {sku:'CAL-OTR-032-12', marca:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, talla:'3XL - BLANCA 001', stockC:1, stockT:1, nombre:'camisa potros oxford colon'},
-    {sku:'CAL-OTR-032-13', marca:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, talla:'L - ROSADO 050', stockC:0, stockT:0, nombre:'camisa potros oxford colon'},
-    {sku:'CAL-OTR-032-14', marca:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, talla:'L - BLANCA 001', stockC:0, stockT:0, nombre:'camisa potros oxford colon'},
-    {sku:'CAL-OTR-032-15', marca:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, talla:'M - BLANCA 001', stockC:1, stockT:1, nombre:'camisa potros oxford colon'},
-    {sku:'CAL-OTR-032-16', marca:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, talla:'XL - BLANCA 001', stockC:1, stockT:1, nombre:'camisa potros oxford colon'},
-    {sku:'VAL-KAN-023-01', marca:'Kannu', cat:'Vestuario Alto', costo:11106, precio:19990, markup:1.8, talla:'S', stockC:0, stockT:0, nombre:'camiseta kannu primera capa hombre'},
-    {sku:'VAL-KAN-024-01', marca:'Kannu', cat:'Vestuario Alto', costo:11106, precio:19990, markup:1.8, talla:'M', stockC:1, stockT:1, nombre:'camiseta kannu primera capa mujer'},
-    {sku:'VAL-KAN-024-02', marca:'Kannu', cat:'Vestuario Alto', costo:11106, precio:19990, markup:1.8, talla:'XL', stockC:4, stockT:4, nombre:'camiseta kannu primera capa mujer'},
-    {sku:'VAL-KAN-024-03', marca:'Kannu', cat:'Vestuario Alto', costo:11106, precio:19990, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'camiseta kannu primera capa mujer'},
-    {sku:'VAL-KAN-024-04', marca:'Kannu', cat:'Vestuario Alto', costo:11106, precio:19990, markup:1.8, talla:'XS', stockC:0, stockT:0, nombre:'camiseta kannu primera capa mujer'},
-    {sku:'VAL-COL-001-01', marca:'Columbia', cat:'Vestuario Alto', costo:57111, precio:102800, markup:1.8, talla:'L', stockC:1, stockT:1, nombre:'casaca columbia sofshel gris'},
-    {sku:'VAL-COL-002-01', marca:'Columbia', cat:'Vestuario Alto', costo:57111, precio:102800, markup:1.8, talla:'L G', stockC:0, stockT:0, nombre:'casaca columbia sofshel negra'},
-    {sku:'VAL-ONE-002-01', marca:'Oneill', cat:'Vestuario Alto', costo:36661, precio:65990, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'casaca oneill cotele cafe h'},
-    {sku:'VAL-ONE-003-01', marca:'Oneill', cat:'Vestuario Alto', costo:36661, precio:65990, markup:1.8, talla:'XL', stockC:0, stockT:0, nombre:'casaca oneill cotele cafe m'},
-    {sku:'VAL-ONE-004-01', marca:'Oneill', cat:'Vestuario Alto', costo:36661, precio:65990, markup:1.8, talla:'M', stockC:1, stockT:1, nombre:'casaca oneill cotele olivo'},
-    {sku:'VAL-ONE-004-02', marca:'Oneill', cat:'Vestuario Alto', costo:36661, precio:65990, markup:1.8, talla:'S', stockC:2, stockT:2, nombre:'casaca oneill cotele olivo'},
-    {sku:'VAL-OTR-015-01', marca:'Otro', cat:'Vestuario Alto', costo:28327, precio:69990, markup:2.47, talla:'XL', stockC:3, stockT:3, nombre:'casaca oneill poliester azul'},
-    {sku:'VAL-OTR-015-02', marca:'Otro', cat:'Vestuario Alto', costo:28327, precio:69990, markup:2.47, talla:'M', stockC:2, stockT:2, nombre:'casaca oneill poliester azul'},
-    {sku:'VAL-OTR-015-03', marca:'Otro', cat:'Vestuario Alto', costo:28327, precio:69990, markup:2.47, talla:'L', stockC:3, stockT:3, nombre:'casaca oneill poliester azul'},
-    {sku:'VAL-OTR-016-01', marca:'Otro', cat:'Vestuario Alto', costo:28327, precio:69990, markup:2.47, talla:'M', stockC:1, stockT:1, nombre:'casaca oneill poliester negro'},
-    {sku:'VAL-OTR-016-02', marca:'Otro', cat:'Vestuario Alto', costo:28327, precio:69990, markup:2.47, talla:'XL', stockC:3, stockT:3, nombre:'casaca oneill poliester negro'},
-    {sku:'VAL-OTR-016-03', marca:'Otro', cat:'Vestuario Alto', costo:28327, precio:69990, markup:2.47, talla:'L', stockC:3, stockT:3, nombre:'casaca oneill poliester negro'},
-    {sku:'CAL-ROL-001-01', marca:'Roly', cat:'Calzado', costo:7772, precio:13990, markup:1.8, talla:'M', stockC:1, stockT:1, nombre:'corta viento roly azul'},
-    {sku:'CAL-OTR-033-01', marca:'Otro', cat:'Calzado', costo:5000, precio:9990, markup:2.0, talla:'celeste cuadrito', stockC:1, stockT:1, nombre:'delantal cotona blanca, rojo y/o celeste'},
-    {sku:'CAL-OTR-033-02', marca:'Otro', cat:'Calzado', costo:5000, precio:9990, markup:2.0, talla:'blanca', stockC:3, stockT:3, nombre:'delantal cotona blanca, rojo y/o celeste'},
-    {sku:'CAL-OTR-033-03', marca:'Otro', cat:'Calzado', costo:5000, precio:9990, markup:2.0, talla:'roja', stockC:1, stockT:1, nombre:'delantal cotona blanca, rojo y/o celeste'},
-    {sku:'CAL-OTR-034-01', marca:'Otro', cat:'Calzado', costo:2772, precio:4990, markup:1.8, talla:'U', stockC:2, stockT:2, nombre:'estuche 7veinte negro'},
-    {sku:'ACC-CAT-001-01', marca:'Caterpillar', cat:'Accesorios', costo:10000, precio:22990, markup:2.3, talla:'Verde', stockC:0, stockT:0, nombre:'gorro Caterpillar Invierno'},
-    {sku:'ACC-CAT-001-02', marca:'Caterpillar', cat:'Accesorios', costo:10000, precio:22990, markup:2.3, talla:'Gris', stockC:0, stockT:0, nombre:'gorro Caterpillar Invierno'},
-    {sku:'ACC-ONE-002-01', marca:'Oneill', cat:'Accesorios', costo:6661, precio:11990, markup:1.8, talla:'U', stockC:0, stockT:0, nombre:'gorro oneill beanies gris'},
-    {sku:'ACC-ONE-003-01', marca:'Oneill', cat:'Accesorios', costo:6661, precio:11990, markup:1.8, talla:'U', stockC:2, stockT:2, nombre:'gorro oneill beanies negro'},
-    {sku:'ACC-OTR-009-01', marca:'Otro', cat:'Accesorios', costo:13883, precio:24990, markup:1.8, talla:'L-XL', stockC:1, stockT:1, nombre:'gorros lippi wool beanie negro'},
-    {sku:'ACC-OTR-009-02', marca:'Otro', cat:'Accesorios', costo:13883, precio:24990, markup:1.8, talla:'S-M', stockC:1, stockT:1, nombre:'gorros lippi wool beanie negro'},
-    {sku:'ACC-LIP-004-01', marca:'Lippi', cat:'Accesorios', costo:13883, precio:24990, markup:1.8, talla:'XL', stockC:0, stockT:0, nombre:'guantes lippi b- connect termico'},
-    {sku:'CAL-POT-013-01', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'40', stockC:2, stockT:2, nombre:'jeans potros clasico azul denim'},
-    {sku:'CAL-POT-014-01', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'52', stockC:1, stockT:1, nombre:'jeans potros regulart fit 004'},
-    {sku:'CAL-POT-014-02', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'54', stockC:1, stockT:1, nombre:'jeans potros regulart fit 004'},
-    {sku:'CAL-POT-015-01', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'44', stockC:0, stockT:0, nombre:'jeans potros regulart fit 089'},
-    {sku:'CAL-POT-015-02', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'48', stockC:0, stockT:0, nombre:'jeans potros regulart fit 089'},
-    {sku:'CAL-POT-015-03', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'48', stockC:1, stockT:1, nombre:'jeans potros regulart fit 089'},
-    {sku:'CAL-POT-015-04', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'50', stockC:0, stockT:0, nombre:'jeans potros regulart fit 089'},
-    {sku:'CAL-POT-015-05', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'52', stockC:1, stockT:1, nombre:'jeans potros regulart fit 089'},
-    {sku:'CAL-POT-015-06', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'54', stockC:1, stockT:1, nombre:'jeans potros regulart fit 089'},
-    {sku:'CAL-POT-016-01', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'54', stockC:0, stockT:0, nombre:'jeans potros regulart fit 09'},
-    {sku:'CAL-POT-017-01', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'52', stockC:0, stockT:0, nombre:'jeans potros regulart fit denim'},
-    {sku:'CAL-POT-017-02', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'54', stockC:1, stockT:1, nombre:'jeans potros regulart fit denim'},
-    {sku:'CAL-POT-017-03', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'56', stockC:0, stockT:0, nombre:'jeans potros regulart fit denim'},
-    {sku:'CAL-POT-018-01', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'42', stockC:0, stockT:0, nombre:'jeans potros spandex slim 089'},
-    {sku:'CAL-POT-018-02', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'48', stockC:1, stockT:1, nombre:'jeans potros spandex slim 089'},
-    {sku:'CAL-POT-018-03', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'50', stockC:0, stockT:0, nombre:'jeans potros spandex slim 089'},
-    {sku:'CAL-POT-018-04', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'52', stockC:1, stockT:1, nombre:'jeans potros spandex slim 089'},
-    {sku:'CAL-POT-018-05', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'54', stockC:1, stockT:1, nombre:'jeans potros spandex slim 089'},
-    {sku:'CAL-POT-019-01', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'42', stockC:1, stockT:1, nombre:'jeans potros spandex slim fit'},
-    {sku:'CAL-POT-019-02', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'44', stockC:0, stockT:0, nombre:'jeans potros spandex slim fit'},
-    {sku:'CAL-POT-019-03', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'52', stockC:0, stockT:0, nombre:'jeans potros spandex slim fit'},
-    {sku:'CAL-POT-019-04', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'54', stockC:0, stockT:0, nombre:'jeans potros spandex slim fit'},
-    {sku:'CAL-POT-020-01', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'42', stockC:1, stockT:1, nombre:'jeans potros ultra slim'},
-    {sku:'CAL-POT-020-02', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'44', stockC:0, stockT:0, nombre:'jeans potros ultra slim'},
-    {sku:'CAL-POT-020-03', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'46', stockC:0, stockT:0, nombre:'jeans potros ultra slim'},
-    {sku:'CAL-POT-020-04', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'48', stockC:1, stockT:1, nombre:'jeans potros ultra slim'},
-    {sku:'CAL-POT-020-05', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'50', stockC:1, stockT:1, nombre:'jeans potros ultra slim'},
-    {sku:'CAL-POT-020-06', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'52', stockC:1, stockT:1, nombre:'jeans potros ultra slim'},
-    {sku:'CAL-POT-020-07', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'54', stockC:1, stockT:1, nombre:'jeans potros ultra slim'},
-    {sku:'CAL-POT-021-01', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'42', stockC:1, stockT:1, nombre:'jeans potros ultra slim 09'},
-    {sku:'CAL-POT-021-02', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'48', stockC:0, stockT:0, nombre:'jeans potros ultra slim 09'},
-    {sku:'CAL-POT-022-01', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'48', stockC:2, stockT:2, nombre:'jeans potros ultra slim claro'},
-    {sku:'CAL-POT-022-02', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'50', stockC:2, stockT:2, nombre:'jeans potros ultra slim claro'},
-    {sku:'CAL-POT-022-03', marca:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, talla:'54', stockC:1, stockT:1, nombre:'jeans potros ultra slim claro'},
-    {sku:'ACC-KAN-003-01', marca:'Kannu', cat:'Accesorios', costo:9994, precio:17990, markup:1.8, talla:'U', stockC:0, stockT:0, nombre:'jockey kannu cotele ladrillo'},
-    {sku:'ACC-MER-001-01', marca:'Mercedes Benz', cat:'Accesorios', costo:8328, precio:14990, markup:1.8, talla:'M', stockC:1, stockT:1, nombre:'jockey mercedes rojo'},
-    {sku:'ACC-ONE-004-01', marca:'Oneill', cat:'Accesorios', costo:8328, precio:14990, markup:1.8, talla:'U', stockC:8, stockT:8, nombre:'jockey oneill blanco'},
-    {sku:'CAL-OTR-035-01', marca:'Otro', cat:'Calzado', costo:44444, precio:79999, markup:1.8, talla:'unica', stockC:1, stockT:1, nombre:'manta artesanal cuervo'},
-    {sku:'CAL-7V-001-01', marca:'7 Veinte', cat:'Calzado', costo:8327, precio:14989, markup:1.8, talla:'u', stockC:1, stockT:1, nombre:'mochila 7 veinte cassette'},
-    {sku:'CAL-OTR-036-01', marca:'Otro', cat:'Calzado', costo:19438, precio:34988, markup:1.8, talla:'u', stockC:1, stockT:1, nombre:'mochila WB rennell green'},
-    {sku:'CAL-HUS-002-01', marca:'Hush Puppies', cat:'Calzado', costo:8327, precio:14989, markup:1.8, talla:'u', stockC:1, stockT:1, nombre:'mochila hush puppies C18 HP live'},
-    {sku:'CAL-HUS-003-01', marca:'Hush Puppies', cat:'Calzado', costo:8327, precio:14989, markup:1.8, talla:'u', stockC:1, stockT:1, nombre:'mochila hush puppies backpack'},
-    {sku:'CAL-OTR-037-01', marca:'Otro', cat:'Calzado', costo:22216, precio:39989, markup:1.8, talla:'U', stockC:2, stockT:2, nombre:'mochila jansport russet red'},
-    {sku:'CAL-FJA-001-01', marca:'Fjall Raven', cat:'Calzado', costo:38883, precio:69989, markup:1.8, talla:'u', stockC:1, stockT:1, nombre:'mochila kanken deep blue'},
-    {sku:'CAL-OTR-038-01', marca:'Otro', cat:'Calzado', costo:9990, precio:37990, markup:3.8, talla:'u', stockC:0, stockT:0, nombre:'mochila polo ralph laurent'},
-    {sku:'VBJ-OTR-008-01', marca:'Otro', cat:'Vestuario Bajo', costo:5000, precio:9990, markup:2.0, talla:'XS', stockC:1, stockT:1, nombre:'pantalon buzo colegio'},
-    {sku:'VBJ-OTR-008-02', marca:'Otro', cat:'Vestuario Bajo', costo:5000, precio:9990, markup:2.0, talla:'12 - unisex', stockC:1, stockT:1, nombre:'pantalon buzo colegio'},
-    {sku:'VBJ-OTR-009-01', marca:'Otro', cat:'Vestuario Bajo', costo:22216, precio:39989, markup:1.8, talla:'L', stockC:0, stockT:0, nombre:'pantalon kannu hikking force 079'},
-    {sku:'VBJ-OTR-009-02', marca:'Otro', cat:'Vestuario Bajo', costo:22216, precio:39989, markup:1.8, talla:'S', stockC:0, stockT:0, nombre:'pantalon kannu hikking force 079'},
-    {sku:'VBJ-OTR-009-03', marca:'Otro', cat:'Vestuario Bajo', costo:22216, precio:39989, markup:1.8, talla:'XL', stockC:0, stockT:0, nombre:'pantalon kannu hikking force 079'},
-    {sku:'VBJ-OTR-009-04', marca:'Otro', cat:'Vestuario Bajo', costo:22216, precio:39989, markup:1.8, talla:'M', stockC:1, stockT:1, nombre:'pantalon kannu hikking force 079'},
-    {sku:'VBJ-KAN-006-01', marca:'Kannu', cat:'Vestuario Bajo', costo:11106, precio:19990, markup:1.8, talla:'M', stockC:0, stockT:0, nombre:'pantalon kannu primera capa hombre'},
-    {sku:'VBJ-KAN-006-02', marca:'Kannu', cat:'Vestuario Bajo', costo:11106, precio:19990, markup:1.8, talla:'S', stockC:0, stockT:0, nombre:'pantalon kannu primera capa hombre'},
-    {sku:'VBJ-KAN-006-03', marca:'Kannu', cat:'Vestuario Bajo', costo:11106, precio:19990, markup:1.8, talla:'XL', stockC:2, stockT:2, nombre:'pantalon kannu primera capa hombre'},
-    {sku:'VBJ-KAN-007-01', marca:'Kannu', cat:'Vestuario Bajo', costo:11106, precio:19990, markup:1.8, talla:'XS', stockC:3, stockT:3, nombre:'pantalon kannu primera capa mujer'},
-    {sku:'VBJ-KAN-007-02', marca:'Kannu', cat:'Vestuario Bajo', costo:11106, precio:19990, markup:1.8, talla:'XL', stockC:3, stockT:3, nombre:'pantalon kannu primera capa mujer'},
-    {sku:'VBJ-KAN-007-03', marca:'Kannu', cat:'Vestuario Bajo', costo:11106, precio:19990, markup:1.8, talla:'2XL', stockC:6, stockT:6, nombre:'pantalon kannu primera capa mujer'},
-    {sku:'VBJ-KAN-008-01', marca:'kannu', cat:'Vestuario Bajo', costo:17490, precio:41990, markup:2.4, talla:'XL - sauco', stockC:1, stockT:1, nombre:'pantalon trekking mujer'},
-    {sku:'VBJ-KAN-008-02', marca:'kannu', cat:'Vestuario Bajo', costo:17490, precio:41990, markup:2.4, talla:'M - BEIGE', stockC:1, stockT:1, nombre:'pantalon trekking mujer'},
-    {sku:'VBJ-KAN-008-03', marca:'kannu', cat:'Vestuario Bajo', costo:17490, precio:41990, markup:2.4, talla:'S - BEIGE', stockC:1, stockT:1, nombre:'pantalon trekking mujer'},
-    {sku:'VBJ-KAN-008-04', marca:'kannu', cat:'Vestuario Bajo', costo:17490, precio:41990, markup:2.4, talla:'L - SAUCO', stockC:0, stockT:0, nombre:'pantalon trekking mujer'},
-    {sku:'VBJ-KAN-008-05', marca:'kannu', cat:'Vestuario Bajo', costo:17490, precio:41990, markup:2.4, talla:'M - SAUCO', stockC:0, stockT:0, nombre:'pantalon trekking mujer'},
-    {sku:'VBJ-KAN-008-06', marca:'kannu', cat:'Vestuario Bajo', costo:17490, precio:41990, markup:2.4, talla:'L - BEIGE', stockC:1, stockT:1, nombre:'pantalon trekking mujer'},
-    {sku:'VBJ-KAN-008-07', marca:'kannu', cat:'Vestuario Bajo', costo:17490, precio:41990, markup:2.4, talla:'XL BEIGE', stockC:0, stockT:0, nombre:'pantalon trekking mujer'},
-    {sku:'VBJ-KAN-008-08', marca:'kannu', cat:'Vestuario Bajo', costo:17490, precio:41990, markup:2.4, talla:'S - SAUCO', stockC:0, stockT:0, nombre:'pantalon trekking mujer'},
-    {sku:'VBJ-KAN-008-09', marca:'kannu', cat:'Vestuario Bajo', costo:17490, precio:41990, markup:2.4, talla:'2XL - BEIGE', stockC:0, stockT:0, nombre:'pantalon trekking mujer'},
-    {sku:'VAL-KAN-025-01', marca:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, talla:'M', stockC:0, stockT:0, nombre:'parka kannu acolchada 081'},
-    {sku:'VAL-KAN-025-02', marca:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, talla:'XL', stockC:1, stockT:1, nombre:'parka kannu acolchada 081'},
-    {sku:'VAL-KAN-025-03', marca:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, talla:'L', stockC:1, stockT:1, nombre:'parka kannu acolchada 081'},
-    {sku:'VAL-KAN-025-04', marca:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, talla:'3XL', stockC:1, stockT:1, nombre:'parka kannu acolchada 081'},
-    {sku:'VAL-KAN-025-05', marca:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'parka kannu acolchada 081'},
-    {sku:'VAL-KAN-025-06', marca:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, talla:'2XL', stockC:1, stockT:1, nombre:'parka kannu acolchada 081'},
-    {sku:'VAL-KAN-025-07', marca:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, talla:'XS', stockC:1, stockT:1, nombre:'parka kannu acolchada 081'},
-    {sku:'VAL-KAN-026-01', marca:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, talla:'L', stockC:0, stockT:0, nombre:'parka kannu calipso 081 hom'},
-    {sku:'VAL-KAN-026-02', marca:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, talla:'M', stockC:1, stockT:1, nombre:'parka kannu calipso 081 hom'},
-    {sku:'VAL-KAN-026-03', marca:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, talla:'XL', stockC:0, stockT:0, nombre:'parka kannu calipso 081 hom'},
-    {sku:'VAL-KAN-026-04', marca:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, talla:'2XL', stockC:0, stockT:0, nombre:'parka kannu calipso 081 hom'},
-    {sku:'VAL-KAN-027-01', marca:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'parka kannu double face 009'},
-    {sku:'VAL-KAN-028-01', marca:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, talla:'L', stockC:1, stockT:1, nombre:'parka kannu double face 079'},
-    {sku:'VAL-KAN-029-01', marca:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, talla:'M', stockC:0, stockT:0, nombre:'parka kannu double face 081'},
-    {sku:'VAL-KAN-029-02', marca:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'parka kannu double face 081'},
-    {sku:'VAL-KAN-030-01', marca:'Kannu', cat:'Vestuario Alto', costo:54994, precio:98989, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'parka kannu impermeable verd.'},
-    {sku:'VAL-KAN-031-01', marca:'Kannu', cat:'Vestuario Alto', costo:38883, precio:69989, markup:1.8, talla:'4XL', stockC:5, stockT:5, nombre:'parka kannu outdoor azul R'},
-    {sku:'VAL-KAN-032-01', marca:'Kannu', cat:'Vestuario Alto', costo:54994, precio:98989, markup:1.8, talla:'L', stockC:0, stockT:0, nombre:'parka kannu print mujer lila'},
-    {sku:'VAL-KAN-033-01', marca:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, talla:'M', stockC:0, stockT:0, nombre:'parka kannu termosellada'},
-    {sku:'VAL-KAN-034-01', marca:'Kannu', cat:'Vestuario Alto', costo:35550, precio:63990, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'parka kannu ventisquero'},
-    {sku:'VAL-ONE-005-01', marca:'Oneill', cat:'Vestuario Alto', costo:47666, precio:85799, markup:1.8, talla:'L', stockC:2, stockT:2, nombre:'parka oneill negro chiporro'},
-    {sku:'ACC-OTR-010-01', marca:'Otro', cat:'Accesorios', costo:5550, precio:9990, markup:1.8, talla:'U', stockC:0, stockT:0, nombre:'perfume euroluxe 663 hombre'},
-    {sku:'ACC-OTR-011-01', marca:'Otro', cat:'Accesorios', costo:11944, precio:21500, markup:1.8, talla:'U', stockC:0, stockT:0, nombre:'perfume halloween kiss sexy'},
-    {sku:'ACC-OTR-012-01', marca:'Otro', cat:'Accesorios', costo:5550, precio:9990, markup:1.8, talla:'U', stockC:1, stockT:1, nombre:'perfume magnate 30 hombre'},
-    {sku:'VAL-CMP-001-01', marca:'CMP', cat:'Vestuario Alto', costo:21388, precio:38498, markup:1.8, talla:'S', stockC:0, stockT:0, nombre:'polar CMP jacket mujer'},
-    {sku:'VAL-KAN-035-01', marca:'Kannu', cat:'Vestuario Alto', costo:24994, precio:44989, markup:1.8, talla:'XL', stockC:0, stockT:0, nombre:'polar kannu bicolor 053 fucs'},
-    {sku:'VAL-KAN-036-01', marca:'Kannu', cat:'Vestuario Alto', costo:24994, precio:44989, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'polar kannu bicolor 077 az'},
-    {sku:'VAL-KAN-037-01', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'S', stockC:0, stockT:0, nombre:'polar kannu cuadrito 098 V C'},
-    {sku:'VAL-KAN-037-02', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'2XL', stockC:0, stockT:0, nombre:'polar kannu cuadrito 098 V C'},
-    {sku:'VAL-KAN-037-03', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'M', stockC:0, stockT:0, nombre:'polar kannu cuadrito 098 V C'},
-    {sku:'VAL-KAN-038-01', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'L', stockC:0, stockT:0, nombre:'polar kannu cuadrito calipso'},
-    {sku:'VAL-KAN-038-02', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'XL', stockC:1, stockT:1, nombre:'polar kannu cuadrito calipso'},
-    {sku:'VAL-KAN-038-03', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'2XL', stockC:1, stockT:1, nombre:'polar kannu cuadrito calipso'},
-    {sku:'VAL-KAN-039-01', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'M', stockC:0, stockT:0, nombre:'polar kannu cuadritos calipso'},
-    {sku:'VAL-KAN-039-02', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'S', stockC:0, stockT:0, nombre:'polar kannu cuadritos calipso'},
-    {sku:'VAL-KAN-040-01', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'S', stockC:0, stockT:0, nombre:'polar kannu cuadritos coral'},
-    {sku:'VAL-KAN-040-02', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'2XL', stockC:1, stockT:1, nombre:'polar kannu cuadritos coral'},
-    {sku:'VAL-KAN-040-03', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'XL', stockC:1, stockT:1, nombre:'polar kannu cuadritos coral'},
-    {sku:'VAL-KAN-040-04', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'L', stockC:1, stockT:1, nombre:'polar kannu cuadritos coral'},
-    {sku:'VAL-KAN-040-05', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'M', stockC:0, stockT:0, nombre:'polar kannu cuadritos coral'},
-    {sku:'VAL-KAN-041-01', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'M', stockC:0, stockT:0, nombre:'polar kannu cuadritos verde'},
-    {sku:'VAL-KAN-041-02', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'2XL', stockC:1, stockT:1, nombre:'polar kannu cuadritos verde'},
-    {sku:'VAL-KAN-041-03', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'S', stockC:0, stockT:0, nombre:'polar kannu cuadritos verde'},
-    {sku:'VAL-KAN-042-01', marca:'Kannu', cat:'Vestuario Alto', costo:25277, precio:45499, markup:1.8, talla:'M', stockC:1, stockT:1, nombre:'polar kannu deportivo 081'},
-    {sku:'VAL-KAN-042-02', marca:'Kannu', cat:'Vestuario Alto', costo:25277, precio:45499, markup:1.8, talla:'L', stockC:3, stockT:3, nombre:'polar kannu deportivo 081'},
-    {sku:'VAL-KAN-043-01', marca:'Kannu', cat:'Vestuario Alto', costo:22216, precio:39989, markup:1.8, talla:'M', stockC:3, stockT:3, nombre:'polar kannu detalles mujer'},
-    {sku:'VAL-KAN-043-02', marca:'Kannu', cat:'Vestuario Alto', costo:22216, precio:39989, markup:1.8, talla:'L', stockC:3, stockT:3, nombre:'polar kannu detalles mujer'},
-    {sku:'VAL-OTR-017-01', marca:'Otro', cat:'Vestuario Alto', costo:10827, precio:19489, markup:1.8, talla:'4XL', stockC:2, stockT:2, nombre:'polar kannu half zip azul'},
-    {sku:'VAL-KAN-044-01', marca:'Kannu', cat:'Vestuario Alto', costo:10827, precio:19489, markup:1.8, talla:'4XL', stockC:1, stockT:1, nombre:'polar kannu half zip naranjo'},
-    {sku:'VAL-KAN-045-01', marca:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, talla:'3XL', stockC:1, stockT:1, nombre:'polar kannu nature melange'},
-    {sku:'VAL-KAN-046-01', marca:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, talla:'XS', stockC:1, stockT:1, nombre:'polar kannu nature terracota'},
-    {sku:'VAL-KAN-047-01', marca:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, talla:'3XL', stockC:1, stockT:1, nombre:'polar kannu peludo 053 fucs'},
-    {sku:'VAL-KAN-048-01', marca:'Kannu', cat:'Vestuario Alto', costo:24994, precio:44989, markup:1.8, talla:'3XL', stockC:1, stockT:1, nombre:'polar kannu peludo 083 turq'},
-    {sku:'VAL-KAN-049-01', marca:'Kannu', cat:'Vestuario Alto', costo:16661, precio:29990, markup:1.8, talla:'XL', stockC:0, stockT:0, nombre:'polar kannu running 009'},
-    {sku:'VAL-KAN-049-02', marca:'Kannu', cat:'Vestuario Alto', costo:16661, precio:29990, markup:1.8, talla:'L', stockC:0, stockT:0, nombre:'polar kannu running 009'},
-    {sku:'VAL-KAN-050-01', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'XL', stockC:1, stockT:1, nombre:'polar kannu running 081'},
-    {sku:'VAL-KAN-051-01', marca:'Kannu', cat:'Vestuario Alto', costo:15550, precio:27990, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'polar kannu running terra.040'},
-    {sku:'VAL-KAN-051-02', marca:'Kannu', cat:'Vestuario Alto', costo:15550, precio:27990, markup:1.8, talla:'3XL', stockC:1, stockT:1, nombre:'polar kannu running terra.040'},
-    {sku:'VAL-KAN-051-03', marca:'Kannu', cat:'Vestuario Alto', costo:15550, precio:27990, markup:1.8, talla:'XL', stockC:2, stockT:2, nombre:'polar kannu running terra.040'},
-    {sku:'VAL-KAN-052-01', marca:'Kannu', cat:'Vestuario Alto', costo:20550, precio:36990, markup:1.8, talla:'2XL', stockC:1, stockT:1, nombre:'polar kannu square 011 V C'},
-    {sku:'VAL-KAN-053-01', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'M', stockC:0, stockT:0, nombre:'polar kannu square 056'},
-    {sku:'VAL-KAN-053-02', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'L', stockC:0, stockT:0, nombre:'polar kannu square 056'},
-    {sku:'VAL-KAN-053-03', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'XL', stockC:0, stockT:0, nombre:'polar kannu square 056'},
-    {sku:'VAL-KAN-054-01', marca:'Kannu', cat:'Vestuario Alto', costo:20550, precio:36990, markup:1.8, talla:'3XL', stockC:0, stockT:0, nombre:'polar kannu square 081 C'},
-    {sku:'VAL-KAN-055-01', marca:'Kannu', cat:'Vestuario Alto', costo:20550, precio:36990, markup:1.8, talla:'M', stockC:1, stockT:1, nombre:'polar kannu square 089 denin'},
-    {sku:'VAL-KAN-055-02', marca:'Kannu', cat:'Vestuario Alto', costo:20550, precio:36990, markup:1.8, talla:'2XL', stockC:0, stockT:0, nombre:'polar kannu square 089 denin'},
-    {sku:'VAL-KAN-056-01', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'XL', stockC:0, stockT:0, nombre:'polar kannu square renovation'},
-    {sku:'VAL-KAN-056-02', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'S', stockC:0, stockT:0, nombre:'polar kannu square renovation'},
-    {sku:'VAL-KAN-056-03', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'L', stockC:1, stockT:1, nombre:'polar kannu square renovation'},
-    {sku:'VAL-KAN-057-01', marca:'Kannu', cat:'Vestuario Alto', costo:24994, precio:44989, markup:1.8, talla:'M', stockC:1, stockT:1, nombre:'polar kannu teddy 077 azul'},
-    {sku:'VAL-KAN-058-01', marca:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, talla:'M', stockC:2, stockT:2, nombre:'polar kannu thermo 077 azul'},
-    {sku:'VAL-KAN-058-02', marca:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, talla:'XL', stockC:1, stockT:1, nombre:'polar kannu thermo 077 azul'},
-    {sku:'VAL-KAN-058-03', marca:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, talla:'2XL', stockC:1, stockT:1, nombre:'polar kannu thermo 077 azul'},
-    {sku:'VAL-KAN-058-04', marca:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'polar kannu thermo 077 azul'},
-    {sku:'VAL-KAN-058-05', marca:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, talla:'L', stockC:1, stockT:1, nombre:'polar kannu thermo 077 azul'},
-    {sku:'VAL-KAN-059-01', marca:'Kannu', cat:'Vestuario Alto', costo:17777, precio:31999, markup:1.8, talla:'S', stockC:0, stockT:0, nombre:'polar kannu thermo native'},
-    {sku:'VAL-KAN-060-01', marca:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, talla:'2XL', stockC:2, stockT:2, nombre:'polar kannu thermo pro native'},
-    {sku:'VAL-KAN-060-02', marca:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'polar kannu thermo pro native'},
-    {sku:'VAL-KAN-060-03', marca:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, talla:'M', stockC:2, stockT:2, nombre:'polar kannu thermo pro native'},
-    {sku:'VAL-KAN-060-04', marca:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, talla:'L', stockC:3, stockT:3, nombre:'polar kannu thermo pro native'},
-    {sku:'VAL-KAN-060-05', marca:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, talla:'XL', stockC:2, stockT:2, nombre:'polar kannu thermo pro native'},
-    {sku:'VAL-KAN-061-01', marca:'Kannu', cat:'Vestuario Alto', costo:18327, precio:32989, markup:1.8, talla:'L', stockC:0, stockT:0, nombre:'polar kannu torres del paine'},
-    {sku:'VAL-KAN-061-02', marca:'Kannu', cat:'Vestuario Alto', costo:18327, precio:32989, markup:1.8, talla:'2XL', stockC:0, stockT:0, nombre:'polar kannu torres del paine'},
-    {sku:'VAL-KAN-062-01', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'XL', stockC:1, stockT:1, nombre:'polar kannu vintage 042'},
-    {sku:'VAL-KAN-062-02', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'M', stockC:0, stockT:0, nombre:'polar kannu vintage 042'},
-    {sku:'VAL-KAN-062-03', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'2XL', stockC:1, stockT:1, nombre:'polar kannu vintage 042'},
-    {sku:'VAL-OTR-018-01', marca:'Otro', cat:'Vestuario Alto', costo:13883, precio:24989, markup:1.8, talla:'4XL', stockC:0, stockT:0, nombre:'polar kannu zipper 004'},
-    {sku:'VAL-KAN-063-01', marca:'Kannu', cat:'Vestuario Alto', costo:13883, precio:24989, markup:1.8, talla:'4XL', stockC:2, stockT:2, nombre:'polar kannu zipper 017'},
-    {sku:'VAL-KAN-064-01', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'S', stockC:0, stockT:0, nombre:'polar kannu zipper bitone'},
-    {sku:'VAL-KAN-064-02', marca:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, talla:'XL', stockC:1, stockT:1, nombre:'polar kannu zipper bitone'},
-    {sku:'VAL-OTR-019-01', marca:'Otro', cat:'Vestuario Alto', costo:14438, precio:25988, markup:1.8, talla:'M', stockC:1, stockT:1, nombre:'polar oneill cang.militar ver.'},
-    {sku:'VAL-OTR-019-02', marca:'Otro', cat:'Vestuario Alto', costo:14438, precio:25988, markup:1.8, talla:'XL', stockC:1, stockT:1, nombre:'polar oneill cang.militar ver.'},
-    {sku:'VAL-OTR-019-03', marca:'Otro', cat:'Vestuario Alto', costo:14438, precio:25988, markup:1.8, talla:'L', stockC:2, stockT:2, nombre:'polar oneill cang.militar ver.'},
-    {sku:'VAL-ONE-006-01', marca:'Oneill', cat:'Vestuario Alto', costo:14438, precio:25988, markup:1.8, talla:'L', stockC:1, stockT:1, nombre:'polar oneill canguro c.rojo'},
-    {sku:'VAL-ONE-006-02', marca:'Oneill', cat:'Vestuario Alto', costo:14438, precio:25988, markup:1.8, talla:'M', stockC:3, stockT:3, nombre:'polar oneill canguro c.rojo'},
-    {sku:'VAL-ONE-006-03', marca:'Oneill', cat:'Vestuario Alto', costo:14438, precio:25988, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'polar oneill canguro c.rojo'},
-    {sku:'VAL-ONE-007-01', marca:'Oneill', cat:'Vestuario Alto', costo:14438, precio:25988, markup:1.8, talla:'M', stockC:1, stockT:1, nombre:'polar oneill canguro gris neg'},
-    {sku:'VAL-ONE-007-02', marca:'Oneill', cat:'Vestuario Alto', costo:14438, precio:25988, markup:1.8, talla:'L', stockC:2, stockT:2, nombre:'polar oneill canguro gris neg'},
-    {sku:'VAL-OTR-020-01', marca:'Otro', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, talla:'L', stockC:0, stockT:0, nombre:'polar oneill fibra rosado'},
-    {sku:'VAL-OTR-020-02', marca:'Otro', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, talla:'S', stockC:1, stockT:1, nombre:'polar oneill fibra rosado'},
-    {sku:'VAL-OTR-020-03', marca:'Otro', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, talla:'M', stockC:1, stockT:1, nombre:'polar oneill fibra rosado'},
-    {sku:'VAL-OTR-021-01', marca:'Otro', cat:'Vestuario Alto', costo:14439, precio:40990, markup:2.84, talla:'S', stockC:7, stockT:7, nombre:'polar oneill peludo negro cierre comp'},
-    {sku:'VAL-OTR-021-02', marca:'Otro', cat:'Vestuario Alto', costo:14439, precio:40990, markup:2.84, talla:'M', stockC:0, stockT:0, nombre:'polar oneill peludo negro cierre comp'},
-    {sku:'VAL-OTR-022-01', marca:'Otro', cat:'Vestuario Alto', costo:14439, precio:40990, markup:2.84, talla:'S', stockC:9, stockT:9, nombre:'polar oneill peludo verde cierre comp'},
-    {sku:'VAL-OTR-023-01', marca:'Otro', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, talla:'XL', stockC:2, stockT:2, nombre:'polera Lippi negro dry'},
-    {sku:'VAL-LIP-001-01', marca:'Lippi', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, talla:'L', stockC:0, stockT:0, nombre:'polera Lippi rosa claro'},
-    {sku:'VAL-D3S-001-01', marca:'D3SI', cat:'Vestuario Alto', costo:11105, precio:19989, markup:1.8, talla:'4XL', stockC:1, stockT:1, nombre:'polera d3si deportiva blanca'},
-    {sku:'VAL-D3S-001-02', marca:'D3SI', cat:'Vestuario Alto', costo:11105, precio:19989, markup:1.8, talla:'M', stockC:4, stockT:4, nombre:'polera d3si deportiva blanca'},
-    {sku:'VAL-D3S-001-03', marca:'D3SI', cat:'Vestuario Alto', costo:11105, precio:19989, markup:1.8, talla:'XXL', stockC:1, stockT:1, nombre:'polera d3si deportiva blanca'},
-    {sku:'VAL-D3S-001-04', marca:'D3SI', cat:'Vestuario Alto', costo:11105, precio:19989, markup:1.8, talla:'XL', stockC:1, stockT:1, nombre:'polera d3si deportiva blanca'},
-    {sku:'VAL-D3S-002-01', marca:'D3SI', cat:'Vestuario Alto', costo:6661, precio:11990, markup:1.8, talla:'M', stockC:27, stockT:27, nombre:'polera hombre blanca h'},
-    {sku:'VAL-D3S-003-01', marca:'D3SI', cat:'Vestuario Alto', costo:6661, precio:11990, markup:1.8, talla:'L', stockC:32, stockT:32, nombre:'polera hombre burdeo'},
-    {sku:'VAL-D3S-003-02', marca:'D3SI', cat:'Vestuario Alto', costo:6661, precio:11990, markup:1.8, talla:'M', stockC:91, stockT:91, nombre:'polera hombre burdeo'},
-    {sku:'VAL-KAN-065-01', marca:'Kannu', cat:'Vestuario Alto', costo:8327, precio:14989, markup:1.8, talla:'L', stockC:0, stockT:0, nombre:'polera kannu back details 002'},
-    {sku:'VAL-KAN-065-02', marca:'Kannu', cat:'Vestuario Alto', costo:8327, precio:14989, markup:1.8, talla:'XL', stockC:1, stockT:1, nombre:'polera kannu back details 002'},
-    {sku:'VAL-KAN-065-03', marca:'Kannu', cat:'Vestuario Alto', costo:8327, precio:14989, markup:1.8, talla:'M', stockC:1, stockT:1, nombre:'polera kannu back details 002'},
-    {sku:'VAL-OTR-024-01', marca:'Otro', cat:'Vestuario Alto', costo:8327, precio:14989, markup:1.8, talla:'L', stockC:1, stockT:1, nombre:'polera kannu back details 021'},
-    {sku:'VAL-OTR-024-02', marca:'Otro', cat:'Vestuario Alto', costo:8327, precio:14989, markup:1.8, talla:'XL', stockC:2, stockT:2, nombre:'polera kannu back details 021'},
-    {sku:'VAL-OTR-024-03', marca:'Otro', cat:'Vestuario Alto', costo:8327, precio:14989, markup:1.8, talla:'M', stockC:0, stockT:0, nombre:'polera kannu back details 021'},
-    {sku:'VAL-KAN-066-01', marca:'Kannu', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, talla:'L', stockC:1, stockT:1, nombre:'polera kannu coñaripe 005'},
-    {sku:'VAL-KAN-066-02', marca:'Kannu', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, talla:'M', stockC:0, stockT:0, nombre:'polera kannu coñaripe 005'},
-    {sku:'VAL-KAN-066-03', marca:'Kannu', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, talla:'XL', stockC:0, stockT:0, nombre:'polera kannu coñaripe 005'},
-    {sku:'VAL-KAN-067-01', marca:'Kannu', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, talla:'L', stockC:1, stockT:1, nombre:'polera kannu deportiva coñaripe'},
-    {sku:'VAL-KAN-067-02', marca:'Kannu', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, talla:'XL', stockC:0, stockT:0, nombre:'polera kannu deportiva coñaripe'},
-    {sku:'VAL-KAN-068-01', marca:'Kannu', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, talla:'XL', stockC:1, stockT:1, nombre:'polera kannu estampada 003'},
-    {sku:'VAL-KAN-068-02', marca:'Kannu', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, talla:'L', stockC:1, stockT:1, nombre:'polera kannu estampada 003'},
-    {sku:'VAL-OTR-025-01', marca:'Otro', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, talla:'M', stockC:1, stockT:1, nombre:'polera kannu estampada 041'},
-    {sku:'VAL-OTR-025-02', marca:'Otro', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, talla:'4XL', stockC:1, stockT:1, nombre:'polera kannu estampada 041'},
-    {sku:'VAL-OTR-025-03', marca:'Otro', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, talla:'L', stockC:0, stockT:0, nombre:'polera kannu estampada 041'},
-    {sku:'VAL-OTR-025-04', marca:'Otro', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, talla:'XL', stockC:0, stockT:0, nombre:'polera kannu estampada 041'},
-    {sku:'VAL-KAN-069-01', marca:'Kannu', cat:'Vestuario Alto', costo:7216, precio:12989, markup:1.8, talla:'M', stockC:1, stockT:1, nombre:'polera kannu jersey 062 lavan.'},
-    {sku:'VAL-OTR-026-01', marca:'Otro', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, talla:'M', stockC:1, stockT:1, nombre:'polera kannu lifestile 007'},
-    {sku:'VAL-OTR-026-02', marca:'Otro', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, talla:'L', stockC:0, stockT:0, nombre:'polera kannu lifestile 007'},
-    {sku:'VAL-KAN-070-01', marca:'Kannu', cat:'Vestuario Alto', costo:10833, precio:19499, markup:1.8, talla:'3XL', stockC:0, stockT:0, nombre:'polera kannu lifestyle botones'},
-    {sku:'VAL-KAN-071-01', marca:'Kannu', cat:'Vestuario Alto', costo:8327, precio:14989, markup:1.8, talla:'XL', stockC:0, stockT:0, nombre:'polera kannu tecnica 003 gris'},
-    {sku:'VAL-KAN-071-02', marca:'Kannu', cat:'Vestuario Alto', costo:8327, precio:14989, markup:1.8, talla:'M', stockC:1, stockT:1, nombre:'polera kannu tecnica 003 gris'},
-    {sku:'VAL-KAN-071-03', marca:'Kannu', cat:'Vestuario Alto', costo:8327, precio:14989, markup:1.8, talla:'L', stockC:0, stockT:0, nombre:'polera kannu tecnica 003 gris'},
-    {sku:'VAL-KAN-072-01', marca:'Kannu', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, talla:'XL', stockC:1, stockT:1, nombre:'polera kannu tecnica 005 piz'},
-    {sku:'VAL-KAN-073-01', marca:'Kannu', cat:'Vestuario Alto', costo:10550, precio:18990, markup:1.8, talla:'M', stockC:0, stockT:0, nombre:'polera kannu tecnica 2 079'},
-    {sku:'VAL-KAN-074-01', marca:'Kannu', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, talla:'L', stockC:1, stockT:1, nombre:'polera kannu tecnica 2 azul'},
-    {sku:'VAL-KEN-001-01', marca:'Keneth Stevens', cat:'Vestuario Alto', costo:3000, precio:14990, markup:5.0, talla:'L', stockC:0, stockT:0, nombre:'polera keneth stevens piqué'},
-    {sku:'VAL-KEN-001-02', marca:'Keneth Stevens', cat:'Vestuario Alto', costo:3000, precio:14990, markup:5.0, talla:'XXL', stockC:0, stockT:0, nombre:'polera keneth stevens piqué'},
-    {sku:'VAL-KEN-001-03', marca:'Keneth Stevens', cat:'Vestuario Alto', costo:3000, precio:14990, markup:5.0, talla:'S', stockC:4, stockT:4, nombre:'polera keneth stevens piqué'},
-    {sku:'VAL-KEN-001-04', marca:'Keneth Stevens', cat:'Vestuario Alto', costo:3000, precio:14990, markup:5.0, talla:'XL', stockC:0, stockT:0, nombre:'polera keneth stevens piqué'},
-    {sku:'VAL-OTR-027-01', marca:'Otro', cat:'Vestuario Alto', costo:5550, precio:9990, markup:1.8, talla:'S', stockC:3, stockT:3, nombre:'polera mtx dept.amarillo fluo.'},
-    {sku:'VAL-OTR-027-02', marca:'Otro', cat:'Vestuario Alto', costo:5550, precio:9990, markup:1.8, talla:'XXL', stockC:1, stockT:1, nombre:'polera mtx dept.amarillo fluo.'},
-    {sku:'VAL-OTR-028-01', marca:'Otro', cat:'Vestuario Alto', costo:5550, precio:9990, markup:1.8, talla:'S', stockC:0, stockT:0, nombre:'polera mtx dept.naranjo.fluo'},
-    {sku:'VAL-D3S-004-01', marca:'D3SI', cat:'Vestuario Alto', costo:6661, precio:11990, markup:1.8, talla:'L', stockC:39, stockT:39, nombre:'polera mujer blanca'},
-    {sku:'VAL-D3S-004-02', marca:'D3SI', cat:'Vestuario Alto', costo:6661, precio:11990, markup:1.8, talla:'S', stockC:20, stockT:20, nombre:'polera mujer blanca'},
-    {sku:'VAL-D3S-005-01', marca:'D3SI', cat:'Vestuario Alto', costo:6661, precio:11990, markup:1.8, talla:'M', stockC:14, stockT:14, nombre:'polera mujer negro'},
-    {sku:'VAL-OTR-029-01', marca:'Otro', cat:'Vestuario Alto', costo:3000, precio:12990, markup:4.33, talla:'L', stockC:1, stockT:1, nombre:'polera pique'},
-    {sku:'VAL-OTR-029-02', marca:'Otro', cat:'Vestuario Alto', costo:3000, precio:12990, markup:4.33, talla:'S', stockC:1, stockT:1, nombre:'polera pique'},
-    {sku:'CAL-LIP-008-01', marca:'Lippi', cat:'Calzado', costo:5550, precio:9990, markup:1.8, talla:'U', stockC:2, stockT:2, nombre:'tazon lippi rojo'},
-    {sku:'CAL-LIP-009-01', marca:'lippi', cat:'Calzado', costo:57772, precio:103990, markup:1.8, talla:'37', stockC:1, stockT:1, nombre:'zapatilla'},
-    {sku:'CAL-OTR-039-01', marca:'Otro', cat:'Calzado', costo:24994, precio:44990, markup:1.8, talla:'38', stockC:1, stockT:1, nombre:'zapatilla body and soul beige'},
-    {sku:'CAL-BOD-001-01', marca:'Body and soul', cat:'Calzado', costo:24994, precio:44990, markup:1.8, talla:'37', stockC:1, stockT:1, nombre:'zapatilla body and soul gris'},
-    {sku:'CAL-BOD-001-02', marca:'Body and soul', cat:'Calzado', costo:24994, precio:44990, markup:1.8, talla:'38', stockC:1, stockT:1, nombre:'zapatilla body and soul gris'},
-    {sku:'CAL-BOD-001-03', marca:'Body and soul', cat:'Calzado', costo:24994, precio:44990, markup:1.8, talla:'39', stockC:0, stockT:0, nombre:'zapatilla body and soul gris'},
-    {sku:'CAL-BOD-002-01', marca:'Body and soul', cat:'Calzado', costo:24994, precio:44990, markup:1.8, talla:'39', stockC:1, stockT:1, nombre:'zapatilla body and soul negro'}
+    {sku:'CAL-D3S-001-00', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.70, size:'34', stockC:6, stockT:6, name:'Avocco Trail Vento Andes'},
+    {sku:'CAL-D3S-001-01', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'35', stockC:3, stockT:3, name:'Avocco Trail Vento Andes'},
+    {sku:'CAL-D3S-001-02', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'36', stockC:0, stockT:0, name:'Avocco Trail Vento Andes'},
+    {sku:'CAL-D3S-001-03', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'37', stockC:0, stockT:0, name:'Avocco Trail Vento Andes'},
+    {sku:'CAL-D3S-001-04', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'38', stockC:2, stockT:2, name:'Avocco Trail Vento Andes'},
+    {sku:'CAL-D3S-001-05', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'39', stockC:8, stockT:8, name:'Avocco Trail Vento Andes'},
+    {sku:'CAL-D3S-001-06', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'40', stockC:29, stockT:29, name:'Avocco Trail Vento Andes'},
+    {sku:'CAL-D3S-001-07', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'41', stockC:27, stockT:27, name:'Avocco Trail Vento Andes'},
+    {sku:'CAL-D3S-001-08', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'42', stockC:22, stockT:22, name:'Avocco Trail Vento Andes'},
+    {sku:'CAL-D3S-001-09', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'43', stockC:29, stockT:29, name:'Avocco Trail Vento Andes'},
+    {sku:'CAL-D3S-001-10', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'44', stockC:18, stockT:18, name:'Avocco Trail Vento Andes'},
+    {sku:'CAL-D3S-001-11', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'45', stockC:12, stockT:12, name:'Avocco Trail Vento Andes'},
+    {sku:'CAL-D3S-002-01', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'39', stockC:17, stockT:17, name:'Avocco® Trail Vento Jaguar Carbon™'},
+    {sku:'CAL-D3S-002-02', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'40', stockC:27, stockT:27, name:'Avocco® Trail Vento Jaguar Carbon™'},
+    {sku:'CAL-D3S-002-03', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'41', stockC:20, stockT:20, name:'Avocco® Trail Vento Jaguar Carbon™'},
+    {sku:'CAL-D3S-002-04', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'42', stockC:13, stockT:13, name:'Avocco® Trail Vento Jaguar Carbon™'},
+    {sku:'CAL-D3S-002-05', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'43', stockC:23, stockT:23, name:'Avocco® Trail Vento Jaguar Carbon™'},
+    {sku:'CAL-D3S-002-06', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'44', stockC:14, stockT:14, name:'Avocco® Trail Vento Jaguar Carbon™'},
+    {sku:'CAL-D3S-002-07', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'45', stockC:6, stockT:6, name:'Avocco® Trail Vento Jaguar Carbon™'},
+    {sku:'CAL-D3S-003-01', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'35', stockC:1, stockT:1, name:'Avocco® Trail Vento Patriot Carbon™'},
+    {sku:'CAL-D3S-003-02', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'36', stockC:1, stockT:1, name:'Avocco® Trail Vento Patriot Carbon™'},
+    {sku:'CAL-D3S-003-03', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'37', stockC:0, stockT:0, name:'Avocco® Trail Vento Patriot Carbon™'},
+    {sku:'CAL-D3S-003-04', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'38', stockC:0, stockT:0, name:'Avocco® Trail Vento Patriot Carbon™'},
+    {sku:'CAL-D3S-003-05', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'39', stockC:13, stockT:13, name:'Avocco® Trail Vento Patriot Carbon™'},
+    {sku:'CAL-D3S-003-06', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'40', stockC:24, stockT:24, name:'Avocco® Trail Vento Patriot Carbon™'},
+    {sku:'CAL-D3S-003-07', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'41', stockC:30, stockT:30, name:'Avocco® Trail Vento Patriot Carbon™'},
+    {sku:'CAL-D3S-003-08', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'42', stockC:16, stockT:16, name:'Avocco® Trail Vento Patriot Carbon™'},
+    {sku:'CAL-D3S-003-09', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'43', stockC:21, stockT:21, name:'Avocco® Trail Vento Patriot Carbon™'},
+    {sku:'CAL-D3S-003-10', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'44', stockC:18, stockT:18, name:'Avocco® Trail Vento Patriot Carbon™'},
+    {sku:'CAL-D3S-003-11', brand:'D3SI', cat:'Calzado', costo:37000, precio:99900, markup:2.7, size:'45', stockC:13, stockT:13, name:'Avocco® Trail Vento Patriot Carbon™'},
+    {sku:'CAL-KAN-001-01', brand:'KANNU', cat:'Calzado', costo:3000, precio:6990, markup:2.33, size:'NEGRO', stockC:1, stockT:1, name:'BANDANA'},
+    {sku:'CAL-KAN-001-02', brand:'KANNU', cat:'Calzado', costo:3000, precio:6990, markup:2.33, size:'NARANJO MEDIO', stockC:2, stockT:2, name:'BANDANA'},
+    {sku:'CAL-KAN-001-03', brand:'KANNU', cat:'Calzado', costo:3000, precio:6990, markup:2.33, size:'CELESTE', stockC:2, stockT:2, name:'BANDANA'},
+    {sku:'CAL-KAN-001-04', brand:'KANNU', cat:'Calzado', costo:3000, precio:6990, markup:2.33, size:'BEIGE MEDIO', stockC:2, stockT:2, name:'BANDANA'},
+    {sku:'CAL-KAN-001-05', brand:'KANNU', cat:'Calzado', costo:3000, precio:6990, markup:2.33, size:'MORADO', stockC:2, stockT:2, name:'BANDANA'},
+    {sku:'ACC-GNO-001-01', brand:'Gnomo', cat:'Accesorios', costo:12600, precio:26990, markup:2.14, size:'Multicolor', stockC:0, stockT:0, name:'Banano Albar 3L'},
+    {sku:'ACC-GNO-001-02', brand:'Gnomo', cat:'Accesorios', costo:12600, precio:26990, markup:2.14, size:'Multicolor blue', stockC:1, stockT:1, name:'Banano Albar 3L'},
+    {sku:'ACC-DOI-001-01', brand:'Doite', cat:'Accesorios', costo:4618, precio:11990, markup:2.6, size:'stadium', stockC:2, stockT:2, name:'Banano Doite'},
+    {sku:'ACC-DOI-001-02', brand:'Doite', cat:'Accesorios', costo:4618, precio:11990, markup:2.6, size:'Argus', stockC:4, stockT:4, name:'Banano Doite'},
+    {sku:'ACC-GNO-002-01', brand:'Gnomo', cat:'Accesorios', costo:10079, precio:21990, markup:2.18, size:'multicolor', stockC:1, stockT:1, name:'Banano Kazbu'},
+    {sku:'ACC-GNO-002-02', brand:'Gnomo', cat:'Accesorios', costo:10079, precio:21990, markup:2.18, size:'azul', stockC:0, stockT:0, name:'Banano Kazbu'},
+    {sku:'ACC-MOR-001-01', brand:'Mormaii', cat:'Accesorios', costo:11000, precio:24990, markup:2.27, size:'Frontal', stockC:2, stockT:2, name:'Banano Moramii'},
+    {sku:'ACC-MOR-001-02', brand:'Mormaii', cat:'Accesorios', costo:11000, precio:24990, markup:2.27, size:'Cruzado', stockC:2, stockT:2, name:'Banano Moramii'},
+    {sku:'ACC-OTR-001-01', brand:'Otro', cat:'Accesorios', costo:5900, precio:16990, markup:2.88, size:'Rojo', stockC:5, stockT:5, name:'Banano Trail Kannu 1.5 LT'},
+    {sku:'ACC-OTR-001-02', brand:'Otro', cat:'Accesorios', costo:5900, precio:16990, markup:2.88, size:'Negro', stockC:0, stockT:0, name:'Banano Trail Kannu 1.5 LT'},
+    {sku:'CAL-KAN-002-01', brand:'Kannu', cat:'Calzado', costo:2710, precio:6990, markup:2.58, size:'Azul', stockC:0, stockT:0, name:'Bandana Coolmax Kannu'},
+    {sku:'CAL-KAN-002-02', brand:'Kannu', cat:'Calzado', costo:2710, precio:6990, markup:2.58, size:'Cafe medio', stockC:0, stockT:0, name:'Bandana Coolmax Kannu'},
+    {sku:'CAL-KAN-002-03', brand:'Kannu', cat:'Calzado', costo:2710, precio:6990, markup:2.58, size:'Turquesa', stockC:0, stockT:0, name:'Bandana Coolmax Kannu'},
+    {sku:'CAL-KAN-002-04', brand:'Kannu', cat:'Calzado', costo:2710, precio:6990, markup:2.58, size:'Rosado', stockC:0, stockT:0, name:'Bandana Coolmax Kannu'},
+    {sku:'CAL-KAN-002-05', brand:'Kannu', cat:'Calzado', costo:2710, precio:6990, markup:2.58, size:'Azul marino', stockC:0, stockT:0, name:'Bandana Coolmax Kannu'},
+    {sku:'ACC-OTR-002-01', brand:'Otro', cat:'Accesorios', costo:10079, precio:22990, markup:2.28, size:'Billetera Inoch', stockC:3, stockT:3, name:'Billetera Gnomo'},
+    {sku:'ACC-OTR-002-02', brand:'Otro', cat:'Accesorios', costo:10079, precio:22990, markup:2.28, size:'Tarjetero Cilibir', stockC:1, stockT:1, name:'Billetera Gnomo'},
+    {sku:'ACC-OTR-002-03', brand:'Otro', cat:'Accesorios', costo:10079, precio:22990, markup:2.28, size:'Billetera Cuero Gnomo Cafe & Negra', stockC:31, stockT:31, name:'Billetera Gnomo'},
+    {sku:'CAL-PUM-001-01', brand:'Puma', cat:'Calzado', costo:19438, precio:34988, markup:1.8, size:'U', stockC:2, stockT:2, name:'Bolso Puma Deportivo'},
+    {sku:'CAL-OTR-002-01', brand:'Otro', cat:'Calzado', costo:4800, precio:9990, markup:2.08, size:'Verde Agua', stockC:12, stockT:12, name:'Botella 1 litro Tritan'},
+    {sku:'CAL-OTR-002-02', brand:'Otro', cat:'Calzado', costo:4800, precio:9990, markup:2.08, size:'Negra', stockC:9, stockT:9, name:'Botella 1 litro Tritan'},
+    {sku:'CAL-OTR-003-01', brand:'Otro', cat:'Calzado', costo:7990, precio:15990, markup:2.0, size:'U Negra', stockC:8, stockT:8, name:'Botella 750ml Kannu'},
+    {sku:'CAL-OTR-003-02', brand:'Otro', cat:'Calzado', costo:7990, precio:15990, markup:2.0, size:'U Blanca', stockC:10, stockT:10, name:'Botella 750ml Kannu'},
+    {sku:'CAL-GNO-001-01', brand:'Gnomo', cat:'Calzado', costo:12600, precio:24990, markup:1.98, size:'Azul', stockC:0, stockT:0, name:'Botella Termica 651 Gnomo'},
+    {sku:'CAL-GNO-001-02', brand:'Gnomo', cat:'Calzado', costo:12600, precio:24990, markup:1.98, size:'Celeste', stockC:0, stockT:0, name:'Botella Termica 651 Gnomo'},
+    {sku:'CAL-KAN-003-01', brand:'KANNU', cat:'Calzado', costo:14100, precio:28990, markup:2.06, size:'M', stockC:1, stockT:1, name:'CAMISA FITZ ROY KHAKI OSCURO'},
+    {sku:'CAL-KAN-003-02', brand:'KANNU', cat:'Calzado', costo:14100, precio:28990, markup:2.06, size:'L', stockC:0, stockT:0, name:'CAMISA FITZ ROY KHAKI OSCURO'},
+    {sku:'CAL-KAN-003-03', brand:'KANNU', cat:'Calzado', costo:14100, precio:28990, markup:2.06, size:'XL', stockC:0, stockT:0, name:'CAMISA FITZ ROY KHAKI OSCURO'},
+    {sku:'CAL-OTR-004-01', brand:'Otro', cat:'Calzado', costo:4200, precio:9990, markup:2.38, size:'sur m1', stockC:1, stockT:1, name:'Calcentin Invisible Mormaii'},
+    {sku:'CAL-OTR-004-02', brand:'Otro', cat:'Calzado', costo:4200, precio:9990, markup:2.38, size:'sur 2', stockC:1, stockT:1, name:'Calcentin Invisible Mormaii'},
+    {sku:'CAL-OTR-004-03', brand:'Otro', cat:'Calzado', costo:4200, precio:9990, markup:2.38, size:'Sur 1', stockC:1, stockT:1, name:'Calcentin Invisible Mormaii'},
+    {sku:'CAL-CAT-001-01', brand:'Caterpillar', cat:'Calzado', costo:7500, precio:19990, markup:2.67, size:'TRIPACK BLANCO', stockC:0, stockT:0, name:'Calcentines Caterpillar'},
+    {sku:'CAL-CAT-001-02', brand:'Caterpillar', cat:'Calzado', costo:7500, precio:19990, markup:2.67, size:'ML- NEGRO 1 PAR', stockC:1, stockT:1, name:'Calcentines Caterpillar'},
+    {sku:'CAL-CAT-001-03', brand:'Caterpillar', cat:'Calzado', costo:7500, precio:19990, markup:2.67, size:'M-L GRIS 1 PAR', stockC:2, stockT:2, name:'Calcentines Caterpillar'},
+    {sku:'CAL-CAT-001-04', brand:'Caterpillar', cat:'Calzado', costo:7500, precio:19990, markup:2.67, size:'TRIPACK GRIS OSCURO', stockC:1, stockT:1, name:'Calcentines Caterpillar'},
+    {sku:'VBJ-OTR-001-01', brand:'Otro', cat:'Vestuario Bajo', costo:5453, precio:18990, markup:3.48, size:'3 Pack Ellus Largo Diseño', stockC:4, stockT:4, name:'Calcetin 3Pack'},
+    {sku:'VBJ-OTR-001-02', brand:'Otro', cat:'Vestuario Bajo', costo:5453, precio:18990, markup:3.48, size:'3 Pack Calcetin Lineas Ellus', stockC:5, stockT:5, name:'Calcetin 3Pack'},
+    {sku:'VBJ-OTR-001-03', brand:'Otro', cat:'Vestuario Bajo', costo:5453, precio:18990, markup:3.48, size:'Tricolor', stockC:5, stockT:5, name:'Calcetin 3Pack'},
+    {sku:'VBJ-OTR-002-01', brand:'Otro', cat:'Vestuario Bajo', costo:5541, precio:16990, markup:3.07, size:'Largo L/XL', stockC:1, stockT:1, name:'Calcetin 3Pack Gnomo'},
+    {sku:'VBJ-OTR-002-02', brand:'Otro', cat:'Vestuario Bajo', costo:5541, precio:16990, markup:3.07, size:'Largo S/M', stockC:0, stockT:0, name:'Calcetin 3Pack Gnomo'},
+    {sku:'VBJ-OTR-002-03', brand:'Otro', cat:'Vestuario Bajo', costo:5541, precio:16990, markup:3.07, size:'Corto S/M', stockC:0, stockT:0, name:'Calcetin 3Pack Gnomo'},
+    {sku:'VBJ-OTR-002-04', brand:'Otro', cat:'Vestuario Bajo', costo:5541, precio:16990, markup:3.07, size:'CortoL/XL', stockC:0, stockT:0, name:'Calcetin 3Pack Gnomo'},
+    {sku:'VBJ-MOR-001-01', brand:'Mormaii', cat:'Vestuario Bajo', costo:4500, precio:16990, markup:3.78, size:'40-45', stockC:3, stockT:3, name:'Calcetin tricolor Mormaii'},
+    {sku:'VBJ-MOR-002-01', brand:'Mormaii', cat:'Vestuario Bajo', costo:5000, precio:15990, markup:3.2, size:'blanco', stockC:3, stockT:3, name:'Calcetines tripack'},
+    {sku:'VBJ-MOR-002-02', brand:'Mormaii', cat:'Vestuario Bajo', costo:5000, precio:15990, markup:3.2, size:'negro', stockC:4, stockT:4, name:'Calcetines tripack'},
+    {sku:'CAL-HUS-001-01', brand:'Hush Puppies', cat:'Calzado', costo:10000, precio:19990, markup:2.0, size:'39', stockC:0, stockT:0, name:'Calzado Vicuña Hush Puppies'},
+    {sku:'CAL-HUS-001-02', brand:'Hush Puppies', cat:'Calzado', costo:10000, precio:19990, markup:2.0, size:'40', stockC:1, stockT:1, name:'Calzado Vicuña Hush Puppies'},
+    {sku:'CAL-NOR-001-01', brand:'Norseg', cat:'Calzado', costo:19990, precio:37990, markup:1.9, size:'39', stockC:1, stockT:1, name:'Calzado seguridad Norseg'},
+    {sku:'CAL-KIV-001-01', brand:'Kivul', cat:'Calzado', costo:7000, precio:34990, markup:5.0, size:'Celeste -  M', stockC:1, stockT:1, name:'Camisa Kivul Manga Corta'},
+    {sku:'CAL-KIV-001-02', brand:'Kivul', cat:'Calzado', costo:7000, precio:34990, markup:5.0, size:'Verde - S', stockC:1, stockT:1, name:'Camisa Kivul Manga Corta'},
+    {sku:'CAL-KIV-001-03', brand:'Kivul', cat:'Calzado', costo:7000, precio:34990, markup:5.0, size:'Verde - L', stockC:2, stockT:2, name:'Camisa Kivul Manga Corta'},
+    {sku:'CAL-KIV-001-04', brand:'Kivul', cat:'Calzado', costo:7000, precio:34990, markup:5.0, size:'Verde - M', stockC:3, stockT:3, name:'Camisa Kivul Manga Corta'},
+    {sku:'CAL-KIV-001-05', brand:'Kivul', cat:'Calzado', costo:7000, precio:34990, markup:5.0, size:'Celeste - XL', stockC:2, stockT:2, name:'Camisa Kivul Manga Corta'},
+    {sku:'CAL-KIV-001-06', brand:'Kivul', cat:'Calzado', costo:7000, precio:34990, markup:5.0, size:'Celeste - L', stockC:1, stockT:1, name:'Camisa Kivul Manga Corta'},
+    {sku:'CAL-KOS-001-01', brand:'Kostumo', cat:'Calzado', costo:7000, precio:29990, markup:4.28, size:'Verde Olivo - S', stockC:0, stockT:0, name:'Camisa Kostumo Manga Corta'},
+    {sku:'CAL-KOS-001-02', brand:'Kostumo', cat:'Calzado', costo:7000, precio:29990, markup:4.28, size:'Rosado - S', stockC:2, stockT:2, name:'Camisa Kostumo Manga Corta'},
+    {sku:'CAL-KOS-001-03', brand:'Kostumo', cat:'Calzado', costo:7000, precio:29990, markup:4.28, size:'Rosado - M', stockC:3, stockT:3, name:'Camisa Kostumo Manga Corta'},
+    {sku:'CAL-ZAR-001-01', brand:'Zara', cat:'Calzado', costo:11500, precio:37990, markup:3.3, size:'Camiza Azul Corta', stockC:1, stockT:1, name:'Camisa Manga Corta Zara'},
+    {sku:'CAL-POT-001-01', brand:'Potros', cat:'Calzado', costo:8950, precio:19990, markup:2.23, size:'XL  -  Celeste 571', stockC:2, stockT:2, name:'Camisa Potros Manga corta Edimburgo'},
+    {sku:'CAL-POT-001-02', brand:'Potros', cat:'Calzado', costo:8950, precio:19990, markup:2.23, size:'XL  - verde 512', stockC:2, stockT:2, name:'Camisa Potros Manga corta Edimburgo'},
+    {sku:'CAL-POT-001-03', brand:'Potros', cat:'Calzado', costo:8950, precio:19990, markup:2.23, size:'2XL  -  Celeste 571', stockC:0, stockT:0, name:'Camisa Potros Manga corta Edimburgo'},
+    {sku:'CAL-POT-001-04', brand:'Potros', cat:'Calzado', costo:8950, precio:19990, markup:2.23, size:'m  -  Celeste 571', stockC:1, stockT:1, name:'Camisa Potros Manga corta Edimburgo'},
+    {sku:'CAL-POT-001-05', brand:'Potros', cat:'Calzado', costo:8950, precio:19990, markup:2.23, size:'S - verde 512', stockC:1, stockT:1, name:'Camisa Potros Manga corta Edimburgo'},
+    {sku:'CAL-POT-001-06', brand:'Potros', cat:'Calzado', costo:8950, precio:19990, markup:2.23, size:'M - verde 512', stockC:2, stockT:2, name:'Camisa Potros Manga corta Edimburgo'},
+    {sku:'CAL-POT-001-07', brand:'Potros', cat:'Calzado', costo:8950, precio:19990, markup:2.23, size:'S -  Celeste 571', stockC:1, stockT:1, name:'Camisa Potros Manga corta Edimburgo'},
+    {sku:'CAL-POT-001-08', brand:'Potros', cat:'Calzado', costo:8950, precio:19990, markup:2.23, size:'L - verde 512', stockC:1, stockT:1, name:'Camisa Potros Manga corta Edimburgo'},
+    {sku:'CAL-POT-001-09', brand:'Potros', cat:'Calzado', costo:8950, precio:19990, markup:2.23, size:'2XL - verde 512', stockC:0, stockT:0, name:'Camisa Potros Manga corta Edimburgo'},
+    {sku:'CAL-POT-001-10', brand:'Potros', cat:'Calzado', costo:8950, precio:19990, markup:2.23, size:'L -  Celeste 571', stockC:0, stockT:0, name:'Camisa Potros Manga corta Edimburgo'},
+    {sku:'CAL-VAN-001-01', brand:'Van Heusen', cat:'Calzado', costo:12990, precio:24990, markup:1.92, size:'M 34-35', stockC:1, stockT:1, name:'Camisa Van Heusen'},
+    {sku:'CAL-OTR-005-01', brand:'Otro', cat:'Calzado', costo:3000, precio:6990, markup:2.33, size:'10', stockC:1, stockT:1, name:'Camisa blanca colegio'},
+    {sku:'CAL-OTR-005-02', brand:'Otro', cat:'Calzado', costo:3000, precio:6990, markup:2.33, size:'37', stockC:1, stockT:1, name:'Camisa blanca colegio'},
+    {sku:'CAL-OTR-006-01', brand:'Otro', cat:'Calzado', costo:9350, precio:22490, markup:2.41, size:'2XL - ROJA 554', stockC:1, stockT:1, name:'Camisa mcGregor cuadrille'},
+    {sku:'CAL-OTR-006-02', brand:'Otro', cat:'Calzado', costo:9350, precio:22490, markup:2.41, size:'XL', stockC:1, stockT:1, name:'Camisa mcGregor cuadrille'},
+    {sku:'CAL-OTR-006-03', brand:'Otro', cat:'Calzado', costo:9350, precio:22490, markup:2.41, size:'M', stockC:1, stockT:1, name:'Camisa mcGregor cuadrille'},
+    {sku:'CAL-OTR-006-04', brand:'Otro', cat:'Calzado', costo:9350, precio:22490, markup:2.41, size:'L', stockC:1, stockT:1, name:'Camisa mcGregor cuadrille'},
+    {sku:'CAL-OTR-006-05', brand:'Otro', cat:'Calzado', costo:9350, precio:22490, markup:2.41, size:'L', stockC:1, stockT:1, name:'Camisa mcGregor cuadrille'},
+    {sku:'CAL-OTR-006-06', brand:'Otro', cat:'Calzado', costo:9350, precio:22490, markup:2.41, size:'XL', stockC:1, stockT:1, name:'Camisa mcGregor cuadrille'},
+    {sku:'CAL-OTR-006-07', brand:'Otro', cat:'Calzado', costo:9350, precio:22490, markup:2.41, size:'XL', stockC:1, stockT:1, name:'Camisa mcGregor cuadrille'},
+    {sku:'CAL-OTR-006-08', brand:'Otro', cat:'Calzado', costo:9350, precio:22490, markup:2.41, size:'L', stockC:1, stockT:1, name:'Camisa mcGregor cuadrille'},
+    {sku:'CAL-OTR-006-09', brand:'Otro', cat:'Calzado', costo:9350, precio:22490, markup:2.41, size:'M- AZUL 579', stockC:1, stockT:1, name:'Camisa mcGregor cuadrille'},
+    {sku:'CAL-OTR-006-10', brand:'Otro', cat:'Calzado', costo:9350, precio:22490, markup:2.41, size:'S - KAKI 592', stockC:0, stockT:0, name:'Camisa mcGregor cuadrille'},
+    {sku:'CAL-OTR-006-11', brand:'Otro', cat:'Calzado', costo:9350, precio:22490, markup:2.41, size:'M-OLIVA', stockC:1, stockT:1, name:'Camisa mcGregor cuadrille'},
+    {sku:'CAL-OTR-006-12', brand:'Otro', cat:'Calzado', costo:9350, precio:22490, markup:2.41, size:'2XL - KAKI 592', stockC:0, stockT:0, name:'Camisa mcGregor cuadrille'},
+    {sku:'CAL-OTR-006-13', brand:'Otro', cat:'Calzado', costo:9350, precio:22490, markup:2.41, size:'2XL - AZUL 579', stockC:1, stockT:1, name:'Camisa mcGregor cuadrille'},
+    {sku:'CAL-OTR-007-01', brand:'Otro', cat:'Calzado', costo:9235, precio:49990, markup:5.41, size:'U', stockC:8, stockT:8, name:'Carpa 4 Personas marca Kimber'},
+    {sku:'CAL-KIM-001-01', brand:'Kimber', cat:'Calzado', costo:42008, precio:109990, markup:2.62, size:'U', stockC:0, stockT:0, name:'Carpa 8 Personas marca Kimber'},
+    {sku:'CAL-SOV-001-01', brand:'Soviet', cat:'Calzado', costo:11000, precio:59990, markup:5.45, size:'L', stockC:2, stockT:2, name:'Chaqueta Chiporro Soviet'},
+    {sku:'CAL-SOV-001-02', brand:'Soviet', cat:'Calzado', costo:11000, precio:59990, markup:5.45, size:'XL', stockC:0, stockT:0, name:'Chaqueta Chiporro Soviet'},
+    {sku:'CAL-OTR-008-01', brand:'Otro', cat:'Calzado', costo:3000, precio:6990, markup:2.33, size:'U', stockC:1, stockT:1, name:'Cinturon mujer'},
+    {sku:'CAL-PUE-001-01', brand:'Pueller', cat:'Calzado', costo:5000, precio:9990, markup:2.0, size:'caja roja campsor', stockC:1, stockT:1, name:'Cocinilla Pueller'},
+    {sku:'CAL-PUE-001-02', brand:'Pueller', cat:'Calzado', costo:5000, precio:9990, markup:2.0, size:'Mini cocinilla caja roja campsor muy pequeña', stockC:1, stockT:1, name:'Cocinilla Pueller'},
+    {sku:'CAL-PUE-001-03', brand:'Pueller', cat:'Calzado', costo:5000, precio:9990, markup:2.0, size:'Caja naranja cuadrada', stockC:2, stockT:2, name:'Cocinilla Pueller'},
+    {sku:'CAL-AVE-001-01', brand:'Avenli', cat:'Calzado', costo:15000, precio:24990, markup:1.67, size:'1 plaza camping', stockC:1, stockT:1, name:'Colchon Inflable 1 plaza'},
+    {sku:'CAL-KIM-002-01', brand:'Kimber', cat:'Calzado', costo:3000, precio:6990, markup:2.33, size:'U', stockC:1, stockT:1, name:'Colchoneta camping'},
+    {sku:'CAL-D3S-004-01', brand:'D3SI', cat:'Calzado', costo:37000, precio:87990, markup:2.38, size:'39', stockC:16, stockT:16, name:'D3SI Outdoor Queulat Vantablack Hiking'},
+    {sku:'CAL-D3S-004-02', brand:'D3SI', cat:'Calzado', costo:37000, precio:87990, markup:2.38, size:'40', stockC:9, stockT:9, name:'D3SI Outdoor Queulat Vantablack Hiking'},
+    {sku:'CAL-D3S-004-03', brand:'D3SI', cat:'Calzado', costo:37000, precio:87990, markup:2.38, size:'41', stockC:0, stockT:0, name:'D3SI Outdoor Queulat Vantablack Hiking'},
+    {sku:'CAL-D3S-004-04', brand:'D3SI', cat:'Calzado', costo:37000, precio:87990, markup:2.38, size:'42', stockC:0, stockT:0, name:'D3SI Outdoor Queulat Vantablack Hiking'},
+    {sku:'CAL-D3S-004-05', brand:'D3SI', cat:'Calzado', costo:37000, precio:87990, markup:2.38, size:'43', stockC:0, stockT:0, name:'D3SI Outdoor Queulat Vantablack Hiking'},
+    {sku:'CAL-D3S-004-06', brand:'D3SI', cat:'Calzado', costo:37000, precio:87990, markup:2.38, size:'44', stockC:0, stockT:0, name:'D3SI Outdoor Queulat Vantablack Hiking'},
+    {sku:'CAL-D3S-004-07', brand:'D3SI', cat:'Calzado', costo:37000, precio:87990, markup:2.38, size:'45', stockC:0, stockT:0, name:'D3SI Outdoor Queulat Vantablack Hiking'},
+    {sku:'CAL-D3S-005-01', brand:'D3SI', cat:'Calzado', costo:37000, precio:88900, markup:2.4, size:'39', stockC:27, stockT:27, name:'D3SI ® Fitz Roy Greenland Impermable.'},
+    {sku:'CAL-D3S-005-02', brand:'D3SI', cat:'Calzado', costo:37000, precio:88900, markup:2.4, size:'40', stockC:23, stockT:23, name:'D3SI ® Fitz Roy Greenland Impermable.'},
+    {sku:'CAL-D3S-005-03', brand:'D3SI', cat:'Calzado', costo:37000, precio:88900, markup:2.4, size:'41', stockC:11, stockT:11, name:'D3SI ® Fitz Roy Greenland Impermable.'},
+    {sku:'CAL-D3S-005-04', brand:'D3SI', cat:'Calzado', costo:37000, precio:88900, markup:2.4, size:'42', stockC:3, stockT:3, name:'D3SI ® Fitz Roy Greenland Impermable.'},
+    {sku:'CAL-D3S-005-05', brand:'D3SI', cat:'Calzado', costo:37000, precio:88900, markup:2.4, size:'43', stockC:20, stockT:20, name:'D3SI ® Fitz Roy Greenland Impermable.'},
+    {sku:'CAL-D3S-005-06', brand:'D3SI', cat:'Calzado', costo:37000, precio:88900, markup:2.4, size:'44', stockC:16, stockT:16, name:'D3SI ® Fitz Roy Greenland Impermable.'},
+    {sku:'CAL-D3S-005-07', brand:'D3SI', cat:'Calzado', costo:37000, precio:88900, markup:2.4, size:'45', stockC:2, stockT:2, name:'D3SI ® Fitz Roy Greenland Impermable.'},
+    {sku:'CAL-D3S-006-01', brand:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, size:'36', stockC:28, stockT:28, name:'D3SI ® Provincia Brown'},
+    {sku:'CAL-D3S-006-02', brand:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, size:'37', stockC:32, stockT:32, name:'D3SI ® Provincia Brown'},
+    {sku:'CAL-D3S-006-03', brand:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, size:'38', stockC:34, stockT:34, name:'D3SI ® Provincia Brown'},
+    {sku:'CAL-D3S-006-04', brand:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, size:'39', stockC:28, stockT:28, name:'D3SI ® Provincia Brown'},
+    {sku:'CAL-D3S-006-05', brand:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, size:'40', stockC:32, stockT:32, name:'D3SI ® Provincia Brown'},
+    {sku:'CAL-D3S-006-06', brand:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, size:'41', stockC:12, stockT:12, name:'D3SI ® Provincia Brown'},
+    {sku:'CAL-D3S-006-07', brand:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, size:'42', stockC:7, stockT:7, name:'D3SI ® Provincia Brown'},
+    {sku:'CAL-D3S-006-08', brand:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, size:'43', stockC:23, stockT:23, name:'D3SI ® Provincia Brown'},
+    {sku:'CAL-D3S-006-09', brand:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, size:'44', stockC:16, stockT:16, name:'D3SI ® Provincia Brown'},
+    {sku:'CAL-D3S-006-10', brand:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, size:'45', stockC:8, stockT:8, name:'D3SI ® Provincia Brown'},
+    {sku:'CAL-D3S-007-01', brand:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, size:'36', stockC:16, stockT:16, name:'D3SI® La Fusta Outdoor Senderismo Trekking'},
+    {sku:'CAL-D3S-007-02', brand:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, size:'37', stockC:1, stockT:1, name:'D3SI® La Fusta Outdoor Senderismo Trekking'},
+    {sku:'CAL-D3S-007-03', brand:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, size:'38', stockC:1, stockT:1, name:'D3SI® La Fusta Outdoor Senderismo Trekking'},
+    {sku:'CAL-D3S-007-04', brand:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, size:'39', stockC:1, stockT:1, name:'D3SI® La Fusta Outdoor Senderismo Trekking'},
+    {sku:'CAL-D3S-007-05', brand:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, size:'40', stockC:25, stockT:25, name:'D3SI® La Fusta Outdoor Senderismo Trekking'},
+    {sku:'CAL-D3S-007-06', brand:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, size:'41', stockC:42, stockT:42, name:'D3SI® La Fusta Outdoor Senderismo Trekking'},
+    {sku:'CAL-D3S-007-07', brand:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, size:'42', stockC:23, stockT:23, name:'D3SI® La Fusta Outdoor Senderismo Trekking'},
+    {sku:'CAL-D3S-007-08', brand:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, size:'43', stockC:22, stockT:22, name:'D3SI® La Fusta Outdoor Senderismo Trekking'},
+    {sku:'CAL-D3S-007-09', brand:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, size:'44', stockC:17, stockT:17, name:'D3SI® La Fusta Outdoor Senderismo Trekking'},
+    {sku:'CAL-D3S-007-10', brand:'D3SI', cat:'Calzado', costo:37000, precio:86990, markup:2.35, size:'45', stockC:9, stockT:9, name:'D3SI® La Fusta Outdoor Senderismo Trekking'},
+    {sku:'CAL-D3S-008-01', brand:'D3SI', cat:'Calzado', costo:37000, precio:89900, markup:2.43, size:'36', stockC:91, stockT:91, name:'D3SI® Laniakea'},
+    {sku:'CAL-D3S-008-02', brand:'D3SI', cat:'Calzado', costo:37000, precio:89900, markup:2.43, size:'37', stockC:69, stockT:69, name:'D3SI® Laniakea'},
+    {sku:'CAL-D3S-008-03', brand:'D3SI', cat:'Calzado', costo:37000, precio:89900, markup:2.43, size:'38', stockC:36, stockT:36, name:'D3SI® Laniakea'},
+    {sku:'CAL-D3S-008-04', brand:'D3SI', cat:'Calzado', costo:37000, precio:89900, markup:2.43, size:'39', stockC:86, stockT:86, name:'D3SI® Laniakea'},
+    {sku:'CAL-D3S-008-05', brand:'D3SI', cat:'Calzado', costo:37000, precio:89900, markup:2.43, size:'40', stockC:104, stockT:104, name:'D3SI® Laniakea'},
+    {sku:'CAL-D3S-009-01', brand:'D3SI', cat:'Calzado', costo:37000, precio:87900, markup:2.38, size:'39', stockC:39, stockT:39, name:'D3SI® Outdoor Escultor Vibram'},
+    {sku:'CAL-D3S-009-02', brand:'D3SI', cat:'Calzado', costo:37000, precio:87900, markup:2.38, size:'40', stockC:172, stockT:172, name:'D3SI® Outdoor Escultor Vibram'},
+    {sku:'CAL-D3S-009-03', brand:'D3SI', cat:'Calzado', costo:37000, precio:87900, markup:2.38, size:'41', stockC:100, stockT:100, name:'D3SI® Outdoor Escultor Vibram'},
+    {sku:'CAL-D3S-009-04', brand:'D3SI', cat:'Calzado', costo:37000, precio:87900, markup:2.38, size:'42', stockC:73, stockT:73, name:'D3SI® Outdoor Escultor Vibram'},
+    {sku:'CAL-D3S-009-05', brand:'D3SI', cat:'Calzado', costo:37000, precio:87900, markup:2.38, size:'43', stockC:34, stockT:34, name:'D3SI® Outdoor Escultor Vibram'},
+    {sku:'CAL-D3S-009-06', brand:'D3SI', cat:'Calzado', costo:37000, precio:87900, markup:2.38, size:'44', stockC:0, stockT:0, name:'D3SI® Outdoor Escultor Vibram'},
+    {sku:'CAL-D3S-010-01', brand:'D3SI', cat:'Calzado', costo:37000, precio:79990, markup:2.16, size:'36', stockC:26, stockT:26, name:'D3SI® Outdoor Fitz Roy Fucsia Waterproof Trekking'},
+    {sku:'CAL-D3S-010-02', brand:'D3SI', cat:'Calzado', costo:37000, precio:79990, markup:2.16, size:'37', stockC:16, stockT:16, name:'D3SI® Outdoor Fitz Roy Fucsia Waterproof Trekking'},
+    {sku:'CAL-D3S-010-03', brand:'D3SI', cat:'Calzado', costo:37000, precio:79990, markup:2.16, size:'38', stockC:12, stockT:12, name:'D3SI® Outdoor Fitz Roy Fucsia Waterproof Trekking'},
+    {sku:'CAL-D3S-010-04', brand:'D3SI', cat:'Calzado', costo:37000, precio:79990, markup:2.16, size:'39', stockC:34, stockT:34, name:'D3SI® Outdoor Fitz Roy Fucsia Waterproof Trekking'},
+    {sku:'CAL-D3S-010-05', brand:'D3SI', cat:'Calzado', costo:37000, precio:79990, markup:2.16, size:'40', stockC:22, stockT:22, name:'D3SI® Outdoor Fitz Roy Fucsia Waterproof Trekking'},
+    {sku:'CAL-D3S-011-01', brand:'D3SI', cat:'Calzado', costo:37000, precio:83300, markup:2.25, size:'39', stockC:4, stockT:4, name:'D3SI® Outdoor Icalma Impermeable'},
+    {sku:'CAL-D3S-011-02', brand:'D3SI', cat:'Calzado', costo:37000, precio:83300, markup:2.25, size:'40', stockC:1, stockT:1, name:'D3SI® Outdoor Icalma Impermeable'},
+    {sku:'CAL-D3S-011-03', brand:'D3SI', cat:'Calzado', costo:37000, precio:83300, markup:2.25, size:'41', stockC:1, stockT:1, name:'D3SI® Outdoor Icalma Impermeable'},
+    {sku:'CAL-D3S-011-04', brand:'D3SI', cat:'Calzado', costo:37000, precio:83300, markup:2.25, size:'42', stockC:0, stockT:0, name:'D3SI® Outdoor Icalma Impermeable'},
+    {sku:'CAL-D3S-011-05', brand:'D3SI', cat:'Calzado', costo:37000, precio:83300, markup:2.25, size:'43', stockC:1, stockT:1, name:'D3SI® Outdoor Icalma Impermeable'},
+    {sku:'CAL-D3S-011-06', brand:'D3SI', cat:'Calzado', costo:37000, precio:83300, markup:2.25, size:'44', stockC:1, stockT:1, name:'D3SI® Outdoor Icalma Impermeable'},
+    {sku:'CAL-D3S-012-01', brand:'D3SI', cat:'Calzado', costo:37000, precio:84990, markup:2.3, size:'36', stockC:30, stockT:30, name:'D3SI® Outdoor Provincia Marine Impermeable'},
+    {sku:'CAL-D3S-012-02', brand:'D3SI', cat:'Calzado', costo:37000, precio:84990, markup:2.3, size:'37', stockC:37, stockT:37, name:'D3SI® Outdoor Provincia Marine Impermeable'},
+    {sku:'CAL-D3S-012-03', brand:'D3SI', cat:'Calzado', costo:37000, precio:84990, markup:2.3, size:'38', stockC:33, stockT:33, name:'D3SI® Outdoor Provincia Marine Impermeable'},
+    {sku:'CAL-D3S-012-04', brand:'D3SI', cat:'Calzado', costo:37000, precio:84990, markup:2.3, size:'39', stockC:20, stockT:20, name:'D3SI® Outdoor Provincia Marine Impermeable'},
+    {sku:'CAL-D3S-012-05', brand:'D3SI', cat:'Calzado', costo:37000, precio:84990, markup:2.3, size:'40', stockC:27, stockT:27, name:'D3SI® Outdoor Provincia Marine Impermeable'},
+    {sku:'CAL-D3S-012-06', brand:'D3SI', cat:'Calzado', costo:37000, precio:84990, markup:2.3, size:'41', stockC:17, stockT:17, name:'D3SI® Outdoor Provincia Marine Impermeable'},
+    {sku:'CAL-D3S-012-07', brand:'D3SI', cat:'Calzado', costo:37000, precio:84990, markup:2.3, size:'42', stockC:3, stockT:3, name:'D3SI® Outdoor Provincia Marine Impermeable'},
+    {sku:'CAL-D3S-012-08', brand:'D3SI', cat:'Calzado', costo:37000, precio:84990, markup:2.3, size:'43', stockC:15, stockT:15, name:'D3SI® Outdoor Provincia Marine Impermeable'},
+    {sku:'CAL-D3S-012-09', brand:'D3SI', cat:'Calzado', costo:37000, precio:84990, markup:2.3, size:'44', stockC:8, stockT:8, name:'D3SI® Outdoor Provincia Marine Impermeable'},
+    {sku:'CAL-D3S-012-10', brand:'D3SI', cat:'Calzado', costo:37000, precio:84990, markup:2.3, size:'45', stockC:5, stockT:5, name:'D3SI® Outdoor Provincia Marine Impermeable'},
+    {sku:'CAL-D3S-013-01', brand:'D3SI', cat:'Calzado', costo:37000, precio:85990, markup:2.32, size:'36', stockC:0, stockT:0, name:'D3SI® Outdoor Queulat Fucsia Waterproof'},
+    {sku:'CAL-D3S-013-02', brand:'D3SI', cat:'Calzado', costo:37000, precio:85990, markup:2.32, size:'37', stockC:1, stockT:1, name:'D3SI® Outdoor Queulat Fucsia Waterproof'},
+    {sku:'CAL-D3S-013-03', brand:'D3SI', cat:'Calzado', costo:37000, precio:85990, markup:2.32, size:'38', stockC:0, stockT:0, name:'D3SI® Outdoor Queulat Fucsia Waterproof'},
+    {sku:'CAL-D3S-013-04', brand:'D3SI', cat:'Calzado', costo:37000, precio:85990, markup:2.32, size:'39', stockC:13, stockT:13, name:'D3SI® Outdoor Queulat Fucsia Waterproof'},
+    {sku:'CAL-D3S-013-05', brand:'D3SI', cat:'Calzado', costo:37000, precio:85990, markup:2.32, size:'40', stockC:7, stockT:7, name:'D3SI® Outdoor Queulat Fucsia Waterproof'},
+    {sku:'CAL-D3S-014-01', brand:'D3SI', cat:'Calzado', costo:37000, precio:83400, markup:2.25, size:'39', stockC:23, stockT:23, name:'D3SI® Zapatilla Fitz Roy Vantablack'},
+    {sku:'CAL-D3S-014-02', brand:'D3SI', cat:'Calzado', costo:37000, precio:83400, markup:2.25, size:'40', stockC:16, stockT:16, name:'D3SI® Zapatilla Fitz Roy Vantablack'},
+    {sku:'CAL-D3S-014-03', brand:'D3SI', cat:'Calzado', costo:37000, precio:83400, markup:2.25, size:'41', stockC:0, stockT:0, name:'D3SI® Zapatilla Fitz Roy Vantablack'},
+    {sku:'CAL-D3S-014-04', brand:'D3SI', cat:'Calzado', costo:37000, precio:83400, markup:2.25, size:'42', stockC:0, stockT:0, name:'D3SI® Zapatilla Fitz Roy Vantablack'},
+    {sku:'CAL-D3S-014-05', brand:'D3SI', cat:'Calzado', costo:37000, precio:83400, markup:2.25, size:'43', stockC:16, stockT:16, name:'D3SI® Zapatilla Fitz Roy Vantablack'},
+    {sku:'CAL-D3S-014-06', brand:'D3SI', cat:'Calzado', costo:37000, precio:83400, markup:2.25, size:'44', stockC:3, stockT:3, name:'D3SI® Zapatilla Fitz Roy Vantablack'},
+    {sku:'CAL-D3S-014-07', brand:'D3SI', cat:'Calzado', costo:37000, precio:83400, markup:2.25, size:'45', stockC:2, stockT:2, name:'D3SI® Zapatilla Fitz Roy Vantablack'},
+    {sku:'CAL-OTR-009-01', brand:'Otro', cat:'Calzado', costo:2500, precio:4990, markup:2.0, size:'16 - gris', stockC:1, stockT:1, name:'Falda colegio niña'},
+    {sku:'CAL-OTR-009-02', brand:'Otro', cat:'Calzado', costo:2500, precio:4990, markup:2.0, size:'12 - gris', stockC:1, stockT:1, name:'Falda colegio niña'},
+    {sku:'CAL-OTR-009-03', brand:'Otro', cat:'Calzado', costo:2500, precio:4990, markup:2.0, size:'S - escocesa', stockC:1, stockT:1, name:'Falda colegio niña'},
+    {sku:'ACC-KAN-001-01', brand:'KANNU', cat:'Accesorios', costo:9500, precio:18990, markup:2.0, size:'XL', stockC:1, stockT:1, name:'GUANTES'},
+    {sku:'ACC-KAN-001-02', brand:'KANNU', cat:'Accesorios', costo:9500, precio:18990, markup:2.0, size:'L', stockC:1, stockT:1, name:'GUANTES'},
+    {sku:'ACC-KAN-001-03', brand:'KANNU', cat:'Accesorios', costo:9500, precio:18990, markup:2.0, size:'M', stockC:1, stockT:1, name:'GUANTES'},
+    {sku:'ACC-KAN-001-04', brand:'KANNU', cat:'Accesorios', costo:9500, precio:18990, markup:2.0, size:'M', stockC:1, stockT:1, name:'GUANTES'},
+    {sku:'ACC-KAN-001-05', brand:'KANNU', cat:'Accesorios', costo:9500, precio:18990, markup:2.0, size:'S', stockC:1, stockT:1, name:'GUANTES'},
+    {sku:'ACC-KAN-001-06', brand:'KANNU', cat:'Accesorios', costo:9500, precio:18990, markup:2.0, size:'S', stockC:0, stockT:0, name:'GUANTES'},
+    {sku:'ACC-KAN-001-07', brand:'KANNU', cat:'Accesorios', costo:9500, precio:18990, markup:2.0, size:'XL', stockC:0, stockT:0, name:'GUANTES'},
+    {sku:'CAL-OTR-010-01', brand:'Otro', cat:'Calzado', costo:1000, precio:2500, markup:2.5, size:'400ML', stockC:12, stockT:12, name:'Gas Cartucho Camping'},
+    {sku:'ACC-OTR-003-01', brand:'Otro', cat:'Accesorios', costo:6000, precio:19990, markup:3.33, size:'Morado', stockC:2, stockT:2, name:'Gorro Invierno'},
+    {sku:'ACC-OTR-003-02', brand:'Otro', cat:'Accesorios', costo:6000, precio:19990, markup:3.33, size:'DC - negro bandido', stockC:0, stockT:0, name:'Gorro Invierno'},
+    {sku:'ACC-OTR-003-03', brand:'Otro', cat:'Accesorios', costo:6000, precio:19990, markup:3.33, size:'Andesgear Multicolor', stockC:3, stockT:3, name:'Gorro Invierno'},
+    {sku:'ACC-OTR-003-04', brand:'Otro', cat:'Accesorios', costo:6000, precio:19990, markup:3.33, size:'DC - Verde', stockC:2, stockT:2, name:'Gorro Invierno'},
+    {sku:'ACC-OTR-003-05', brand:'Otro', cat:'Accesorios', costo:6000, precio:19990, markup:3.33, size:'DC - negro', stockC:0, stockT:0, name:'Gorro Invierno'},
+    {sku:'ACC-OTR-004-01', brand:'Otro', cat:'Accesorios', costo:8300, precio:16990, markup:2.05, size:'S-M Gris oscuro', stockC:1, stockT:1, name:'Gorro Pescador Sun Hat Kannu'},
+    {sku:'ACC-OTR-004-02', brand:'Otro', cat:'Accesorios', costo:8300, precio:16990, markup:2.05, size:'L-XL Beige medio', stockC:1, stockT:1, name:'Gorro Pescador Sun Hat Kannu'},
+    {sku:'ACC-OTR-004-03', brand:'Otro', cat:'Accesorios', costo:8300, precio:16990, markup:2.05, size:'L-XL Gris oscuro', stockC:0, stockT:0, name:'Gorro Pescador Sun Hat Kannu'},
+    {sku:'ACC-OTR-004-04', brand:'Otro', cat:'Accesorios', costo:8300, precio:16990, markup:2.05, size:'S-M Beige medio', stockC:3, stockT:3, name:'Gorro Pescador Sun Hat Kannu'},
+    {sku:'CAL-LEV-001-01', brand:'Levis', cat:'Calzado', costo:15124, precio:59990, markup:3.97, size:'32x32', stockC:1, stockT:1, name:'Jean 514 Straight Levis'},
+    {sku:'CAL-LEV-002-01', brand:'Levis', cat:'Calzado', costo:10916, precio:69990, markup:6.41, size:'30x32', stockC:0, stockT:0, name:'Jeans 505 Regular Levis'},
+    {sku:'CAL-LEV-003-01', brand:'Levis', cat:'Calzado', costo:15880, precio:62990, markup:3.97, size:'32x32', stockC:1, stockT:1, name:'Jeans 514 Blue Wor Levis'},
+    {sku:'CAL-LEV-004-01', brand:'Levis', cat:'Calzado', costo:10916, precio:62990, markup:5.77, size:'31x30', stockC:1, stockT:1, name:'Jeans 514 Straight Levis'},
+    {sku:'CAL-LEV-005-01', brand:'Levis', cat:'Calzado', costo:21173, precio:62990, markup:2.98, size:'30x32', stockC:0, stockT:0, name:'Jeans 514 Straight Stonewash Levis'},
+    {sku:'CAL-POT-002-01', brand:'Potros', cat:'Calzado', costo:12000, precio:29990, markup:2.5, size:'52 color 009', stockC:2, stockT:2, name:'Jeans Basico Regular Fit Monaco'},
+    {sku:'CAL-POT-002-02', brand:'Potros', cat:'Calzado', costo:12000, precio:29990, markup:2.5, size:'50 color 004', stockC:1, stockT:1, name:'Jeans Basico Regular Fit Monaco'},
+    {sku:'CAL-POT-002-03', brand:'Potros', cat:'Calzado', costo:12000, precio:29990, markup:2.5, size:'50 color 009', stockC:2, stockT:2, name:'Jeans Basico Regular Fit Monaco'},
+    {sku:'CAL-POT-002-04', brand:'Potros', cat:'Calzado', costo:12000, precio:29990, markup:2.5, size:'52 color 004', stockC:2, stockT:2, name:'Jeans Basico Regular Fit Monaco'},
+    {sku:'CAL-POT-002-05', brand:'Potros', cat:'Calzado', costo:12000, precio:29990, markup:2.5, size:'52 color 084', stockC:1, stockT:1, name:'Jeans Basico Regular Fit Monaco'},
+    {sku:'CAL-LEV-006-01', brand:'Levis', cat:'Calzado', costo:16384, precio:64990, markup:3.97, size:'32x32', stockC:1, stockT:1, name:'Jeans Bootcut Levis'},
+    {sku:'CAL-LEV-006-02', brand:'Levis', cat:'Calzado', costo:16384, precio:64990, markup:3.97, size:'34x32', stockC:0, stockT:0, name:'Jeans Bootcut Levis'},
+    {sku:'CAL-LEV-007-01', brand:'Levis', cat:'Calzado', costo:16803, precio:49990, markup:2.98, size:'32x32', stockC:2, stockT:2, name:'Jeans Comin Round Levis'},
+    {sku:'CAL-LEV-007-02', brand:'Levis', cat:'Calzado', costo:16803, precio:49990, markup:2.98, size:'31x32', stockC:1, stockT:1, name:'Jeans Comin Round Levis'},
+    {sku:'CAL-LEV-007-03', brand:'Levis', cat:'Calzado', costo:16803, precio:49990, markup:2.98, size:'33x32', stockC:2, stockT:2, name:'Jeans Comin Round Levis'},
+    {sku:'CAL-ELL-001-01', brand:'Ellus', cat:'Calzado', costo:9500, precio:39990, markup:4.21, size:'40', stockC:2, stockT:2, name:'Jeans Ellus Janice Mujer'},
+    {sku:'CAL-ELL-001-02', brand:'Ellus', cat:'Calzado', costo:9500, precio:39990, markup:4.21, size:'42', stockC:2, stockT:2, name:'Jeans Ellus Janice Mujer'},
+    {sku:'CAL-ELL-001-03', brand:'Ellus', cat:'Calzado', costo:9500, precio:39990, markup:4.21, size:'44', stockC:2, stockT:2, name:'Jeans Ellus Janice Mujer'},
+    {sku:'CAL-ELL-001-04', brand:'Ellus', cat:'Calzado', costo:9500, precio:39990, markup:4.21, size:'46', stockC:2, stockT:2, name:'Jeans Ellus Janice Mujer'},
+    {sku:'CAL-ELL-002-01', brand:'Ellus', cat:'Calzado', costo:7642, precio:44990, markup:5.89, size:'46 mujer', stockC:0, stockT:0, name:'Jeans Ellus Mujer'},
+    {sku:'CAL-ELL-002-02', brand:'Ellus', cat:'Calzado', costo:7642, precio:44990, markup:5.89, size:'40 mujer', stockC:1, stockT:1, name:'Jeans Ellus Mujer'},
+    {sku:'CAL-ELL-002-03', brand:'Ellus', cat:'Calzado', costo:7642, precio:44990, markup:5.89, size:'44 mujer', stockC:4, stockT:4, name:'Jeans Ellus Mujer'},
+    {sku:'CAL-ELL-002-04', brand:'Ellus', cat:'Calzado', costo:7642, precio:44990, markup:5.89, size:'36 mujer', stockC:4, stockT:4, name:'Jeans Ellus Mujer'},
+    {sku:'CAL-ELL-002-05', brand:'Ellus', cat:'Calzado', costo:7642, precio:44990, markup:5.89, size:'38 mujer', stockC:5, stockT:5, name:'Jeans Ellus Mujer'},
+    {sku:'CAL-LEV-008-01', brand:'Levis', cat:'Calzado', costo:19000, precio:64990, markup:3.42, size:'511 - 33x32', stockC:1, stockT:1, name:'Jeans Levis'},
+    {sku:'CAL-LEV-008-02', brand:'Levis', cat:'Calzado', costo:19000, precio:64990, markup:3.42, size:'505 - 33x30', stockC:1, stockT:1, name:'Jeans Levis'},
+    {sku:'CAL-LEV-008-03', brand:'Levis', cat:'Calzado', costo:19000, precio:64990, markup:3.42, size:'505 - 33x32', stockC:1, stockT:1, name:'Jeans Levis'},
+    {sku:'CAL-LEV-008-04', brand:'Levis', cat:'Calzado', costo:19000, precio:64990, markup:3.42, size:'502 - 33x32 hombre', stockC:3, stockT:3, name:'Jeans Levis'},
+    {sku:'CAL-LEV-008-05', brand:'Levis', cat:'Calzado', costo:19000, precio:64990, markup:3.42, size:'511 - 33x32', stockC:0, stockT:0, name:'Jeans Levis'},
+    {sku:'CAL-LEV-008-06', brand:'Levis', cat:'Calzado', costo:19000, precio:64990, markup:3.42, size:'514 - 32x32', stockC:1, stockT:1, name:'Jeans Levis'},
+    {sku:'CAL-IL-001-01', brand:'iL Gioco', cat:'Calzado', costo:10000, precio:29990, markup:3.0, size:'40', stockC:2, stockT:2, name:'Jeans Mujer iL Gioco Mom'},
+    {sku:'CAL-IL-001-02', brand:'iL Gioco', cat:'Calzado', costo:10000, precio:29990, markup:3.0, size:'42', stockC:2, stockT:2, name:'Jeans Mujer iL Gioco Mom'},
+    {sku:'CAL-IL-001-03', brand:'iL Gioco', cat:'Calzado', costo:10000, precio:29990, markup:3.0, size:'44', stockC:2, stockT:2, name:'Jeans Mujer iL Gioco Mom'},
+    {sku:'CAL-IL-001-04', brand:'iL Gioco', cat:'Calzado', costo:10000, precio:29990, markup:3.0, size:'46', stockC:1, stockT:1, name:'Jeans Mujer iL Gioco Mom'},
+    {sku:'CAL-POT-003-01', brand:'Potros', cat:'Calzado', costo:12470, precio:29990, markup:2.4, size:'46', stockC:1, stockT:1, name:'Jeans Potros Slim Fit'},
+    {sku:'CAL-POT-003-02', brand:'Potros', cat:'Calzado', costo:12470, precio:29990, markup:2.4, size:'48', stockC:0, stockT:0, name:'Jeans Potros Slim Fit'},
+    {sku:'CAL-POT-003-03', brand:'Potros', cat:'Calzado', costo:12470, precio:29990, markup:2.4, size:'50', stockC:2, stockT:2, name:'Jeans Potros Slim Fit'},
+    {sku:'CAL-LEV-009-01', brand:'Levis', cat:'Calzado', costo:10916, precio:64990, markup:5.95, size:'32x32', stockC:1, stockT:1, name:'Jeans Slim Dolf Levis'},
+    {sku:'CAL-LEV-009-02', brand:'Levis', cat:'Calzado', costo:10916, precio:64990, markup:5.95, size:'30x32', stockC:1, stockT:1, name:'Jeans Slim Dolf Levis'},
+    {sku:'CAL-LEV-010-01', brand:'Levis', cat:'Calzado', costo:15880, precio:62990, markup:3.97, size:'32x32', stockC:1, stockT:1, name:'Jeans Slim Z Indigo Levis'},
+    {sku:'CAL-SOV-002-01', brand:'Soviet', cat:'Calzado', costo:7000, precio:34990, markup:5.0, size:'40', stockC:2, stockT:2, name:'Jeans Soviet Carpenter'},
+    {sku:'CAL-SOV-003-01', brand:'Soviet', cat:'Calzado', costo:7000, precio:39990, markup:5.71, size:'38', stockC:7, stockT:7, name:'Jeans Soviet Negro Boyfriend de Mujer'},
+    {sku:'CAL-SOV-003-02', brand:'Soviet', cat:'Calzado', costo:7000, precio:39990, markup:5.71, size:'40', stockC:3, stockT:3, name:'Jeans Soviet Negro Boyfriend de Mujer'},
+    {sku:'ACC-OTR-005-01', brand:'Otro', cat:'Accesorios', costo:12600, precio:24990, markup:1.98, size:'Legionario Flex', stockC:0, stockT:0, name:'Jockey Gnomo'},
+    {sku:'ACC-OTR-005-02', brand:'Otro', cat:'Accesorios', costo:12600, precio:24990, markup:1.98, size:'Runner Multicolor Verde', stockC:0, stockT:0, name:'Jockey Gnomo'},
+    {sku:'ACC-OTR-005-03', brand:'Otro', cat:'Accesorios', costo:12600, precio:24990, markup:1.98, size:'Runner negro', stockC:0, stockT:0, name:'Jockey Gnomo'},
+    {sku:'ACC-OTR-005-04', brand:'Otro', cat:'Accesorios', costo:12600, precio:24990, markup:1.98, size:'Trad Twill GWC2 Azul', stockC:0, stockT:0, name:'Jockey Gnomo'},
+    {sku:'ACC-OTR-005-05', brand:'Otro', cat:'Accesorios', costo:12600, precio:24990, markup:1.98, size:'Trad Twill GWC2 Gris', stockC:0, stockT:0, name:'Jockey Gnomo'},
+    {sku:'ACC-OTR-005-06', brand:'Otro', cat:'Accesorios', costo:12600, precio:24990, markup:1.98, size:'Trad Twill GWC2 Verde', stockC:1, stockT:1, name:'Jockey Gnomo'},
+    {sku:'ACC-OTR-006-01', brand:'Otro', cat:'Accesorios', costo:5830, precio:16990, markup:2.91, size:'Taupe', stockC:0, stockT:0, name:'Jockey Kannu Malla'},
+    {sku:'ACC-OTR-006-02', brand:'Otro', cat:'Accesorios', costo:5830, precio:16990, markup:2.91, size:'Gris Claro', stockC:0, stockT:0, name:'Jockey Kannu Malla'},
+    {sku:'ACC-OTR-006-03', brand:'Otro', cat:'Accesorios', costo:5830, precio:16990, markup:2.91, size:'Terracota', stockC:0, stockT:0, name:'Jockey Kannu Malla'},
+    {sku:'ACC-OTR-006-04', brand:'Otro', cat:'Accesorios', costo:5830, precio:16990, markup:2.91, size:'Celeste', stockC:0, stockT:0, name:'Jockey Kannu Malla'},
+    {sku:'ACC-OTR-007-01', brand:'Otro', cat:'Accesorios', costo:5000, precio:16990, markup:3.4, size:'NEGRO', stockC:3, stockT:3, name:'Jockey Kannu Patch'},
+    {sku:'ACC-OTR-007-02', brand:'Otro', cat:'Accesorios', costo:5000, precio:16990, markup:3.4, size:'Cafe', stockC:0, stockT:0, name:'Jockey Kannu Patch'},
+    {sku:'ACC-OTR-007-03', brand:'Otro', cat:'Accesorios', costo:5000, precio:16990, markup:3.4, size:'Gris claro', stockC:2, stockT:2, name:'Jockey Kannu Patch'},
+    {sku:'ACC-OTR-007-04', brand:'Otro', cat:'Accesorios', costo:5000, precio:16990, markup:3.4, size:'Olivo Taupe', stockC:0, stockT:0, name:'Jockey Kannu Patch'},
+    {sku:'ACC-OTR-007-05', brand:'Otro', cat:'Accesorios', costo:5000, precio:16990, markup:3.4, size:'Celeste piedra', stockC:1, stockT:1, name:'Jockey Kannu Patch'},
+    {sku:'ACC-ONE-001-01', brand:'Oneill', cat:'Accesorios', costo:7990, precio:14990, markup:1.88, size:'Cafe', stockC:2, stockT:2, name:'Jockey Oneill'},
+    {sku:'ACC-ONE-001-02', brand:'Oneill', cat:'Accesorios', costo:7990, precio:14990, markup:1.88, size:'Gris oscuro', stockC:2, stockT:2, name:'Jockey Oneill'},
+    {sku:'ACC-ONE-001-03', brand:'Oneill', cat:'Accesorios', costo:7990, precio:14990, markup:1.88, size:'Negro', stockC:1, stockT:1, name:'Jockey Oneill'},
+    {sku:'ACC-ONE-001-04', brand:'Oneill', cat:'Accesorios', costo:7990, precio:14990, markup:1.88, size:'Verde', stockC:1, stockT:1, name:'Jockey Oneill'},
+    {sku:'ACC-ONE-001-05', brand:'Oneill', cat:'Accesorios', costo:7990, precio:14990, markup:1.88, size:'Negro', stockC:1, stockT:1, name:'Jockey Oneill'},
+    {sku:'CAL-GNO-002-01', brand:'Gnomo', cat:'Calzado', costo:8566, precio:18400, markup:2.15, size:'Matera', stockC:4, stockT:4, name:'Matera termica 236'},
+    {sku:'CAL-NEW-001-01', brand:'New Balance', cat:'Calzado', costo:10084, precio:29990, markup:2.97, size:'Negra', stockC:3, stockT:3, name:'Mochila New Balance'},
+    {sku:'CAL-PUM-002-01', brand:'Puma', cat:'Calzado', costo:8333, precio:26990, markup:3.24, size:'Azul', stockC:2, stockT:2, name:'Mochila Puma'},
+    {sku:'CAL-OTR-011-01', brand:'Otro', cat:'Calzado', costo:6710, precio:13490, markup:2.01, size:'negro', stockC:15, stockT:15, name:'Mug tazon Kannu'},
+    {sku:'VBJ-OTR-003-01', brand:'Otro', cat:'Vestuario Bajo', costo:17200, precio:44990, markup:2.62, size:'XS - S', stockC:1, stockT:1, name:'PANTALON IMPERMEABLE COYHAIQUE'},
+    {sku:'VBJ-OTR-003-02', brand:'Otro', cat:'Vestuario Bajo', costo:17200, precio:44990, markup:2.62, size:'M - L', stockC:0, stockT:0, name:'PANTALON IMPERMEABLE COYHAIQUE'},
+    {sku:'VBJ-OTR-003-03', brand:'Otro', cat:'Vestuario Bajo', costo:17200, precio:44990, markup:2.62, size:'XL - 2XL', stockC:1, stockT:1, name:'PANTALON IMPERMEABLE COYHAIQUE'},
+    {sku:'VAL-KAN-001-01', brand:'KANNU', cat:'Vestuario Alto', costo:12200, precio:28990, markup:2.38, size:'S', stockC:0, stockT:0, name:'POLAR CHACABUCO AZUL'},
+    {sku:'VAL-KAN-001-02', brand:'KANNU', cat:'Vestuario Alto', costo:12200, precio:28990, markup:2.38, size:'M', stockC:0, stockT:0, name:'POLAR CHACABUCO AZUL'},
+    {sku:'VAL-KAN-001-03', brand:'KANNU', cat:'Vestuario Alto', costo:12200, precio:28990, markup:2.38, size:'L', stockC:0, stockT:0, name:'POLAR CHACABUCO AZUL'},
+    {sku:'VAL-OTR-001-01', brand:'Otro', cat:'Vestuario Alto', costo:10200, precio:29990, markup:2.94, size:'L', stockC:0, stockT:0, name:'POLAR FULL ZIPPER NEGRO'},
+    {sku:'VAL-OTR-001-02', brand:'Otro', cat:'Vestuario Alto', costo:10200, precio:29990, markup:2.94, size:'M', stockC:1, stockT:1, name:'POLAR FULL ZIPPER NEGRO'},
+    {sku:'VAL-OTR-001-03', brand:'Otro', cat:'Vestuario Alto', costo:10200, precio:29990, markup:2.94, size:'S', stockC:1, stockT:1, name:'POLAR FULL ZIPPER NEGRO'},
+    {sku:'VAL-KAN-002-01', brand:'KANNU', cat:'Vestuario Alto', costo:9500, precio:28990, markup:3.05, size:'XL', stockC:1, stockT:1, name:'POLAR HALF ZIPPER HOMBRE NEGRO'},
+    {sku:'VAL-KAN-002-02', brand:'KANNU', cat:'Vestuario Alto', costo:9500, precio:28990, markup:3.05, size:'M', stockC:1, stockT:1, name:'POLAR HALF ZIPPER HOMBRE NEGRO'},
+    {sku:'VAL-KAN-002-03', brand:'KANNU', cat:'Vestuario Alto', costo:9500, precio:28990, markup:3.05, size:'S', stockC:1, stockT:1, name:'POLAR HALF ZIPPER HOMBRE NEGRO'},
+    {sku:'VAL-KAN-002-04', brand:'KANNU', cat:'Vestuario Alto', costo:9500, precio:28990, markup:3.05, size:'L', stockC:0, stockT:0, name:'POLAR HALF ZIPPER HOMBRE NEGRO'},
+    {sku:'VAL-KAN-003-01', brand:'KANNU', cat:'Vestuario Alto', costo:9500, precio:28990, markup:3.05, size:'2XL', stockC:1, stockT:1, name:'POLAR HOMBRE HALF AZUL MARINO'},
+    {sku:'VAL-KAN-003-02', brand:'KANNU', cat:'Vestuario Alto', costo:9500, precio:28990, markup:3.05, size:'M', stockC:1, stockT:1, name:'POLAR HOMBRE HALF AZUL MARINO'},
+    {sku:'VAL-KAN-003-03', brand:'KANNU', cat:'Vestuario Alto', costo:9500, precio:28990, markup:3.05, size:'S', stockC:1, stockT:1, name:'POLAR HOMBRE HALF AZUL MARINO'},
+    {sku:'VAL-KAN-003-04', brand:'KANNU', cat:'Vestuario Alto', costo:9500, precio:28990, markup:3.05, size:'L', stockC:0, stockT:0, name:'POLAR HOMBRE HALF AZUL MARINO'},
+    {sku:'VAL-KAN-003-05', brand:'KANNU', cat:'Vestuario Alto', costo:9500, precio:28990, markup:3.05, size:'XL', stockC:0, stockT:0, name:'POLAR HOMBRE HALF AZUL MARINO'},
+    {sku:'VAL-KAN-004-01', brand:'KANNU', cat:'Vestuario Alto', costo:7200, precio:19990, markup:2.78, size:'XL', stockC:1, stockT:1, name:'POLAR MUJER CORAL 099'},
+    {sku:'VAL-KAN-004-02', brand:'KANNU', cat:'Vestuario Alto', costo:7200, precio:19990, markup:2.78, size:'XS', stockC:1, stockT:1, name:'POLAR MUJER CORAL 099'},
+    {sku:'VAL-KAN-004-03', brand:'KANNU', cat:'Vestuario Alto', costo:7200, precio:19990, markup:2.78, size:'S', stockC:0, stockT:0, name:'POLAR MUJER CORAL 099'},
+    {sku:'VAL-KAN-005-01', brand:'KANNU', cat:'Vestuario Alto', costo:16000, precio:38990, markup:2.44, size:'XL', stockC:0, stockT:0, name:'POLAR NAVARINO CAFE OSCURO'},
+    {sku:'VAL-KAN-005-02', brand:'KANNU', cat:'Vestuario Alto', costo:16000, precio:38990, markup:2.44, size:'M', stockC:0, stockT:0, name:'POLAR NAVARINO CAFE OSCURO'},
+    {sku:'VAL-KAN-005-03', brand:'KANNU', cat:'Vestuario Alto', costo:16000, precio:38990, markup:2.44, size:'L', stockC:0, stockT:0, name:'POLAR NAVARINO CAFE OSCURO'},
+    {sku:'VAL-KAN-006-01', brand:'KANNU  VERDE PETROLEO', cat:'Vestuario Alto', costo:11500, precio:28990, markup:2.52, size:'S', stockC:1, stockT:1, name:'POLAR TORRES DEL PAINE MUJER'},
+    {sku:'VAL-KAN-006-02', brand:'KANNU  VERDE PETROLEO', cat:'Vestuario Alto', costo:11500, precio:28990, markup:2.52, size:'L', stockC:1, stockT:1, name:'POLAR TORRES DEL PAINE MUJER'},
+    {sku:'VAL-KAN-006-03', brand:'KANNU  VERDE PETROLEO', cat:'Vestuario Alto', costo:11500, precio:28990, markup:2.52, size:'M', stockC:1, stockT:1, name:'POLAR TORRES DEL PAINE MUJER'},
+    {sku:'VAL-OTR-002-01', brand:'Otro', cat:'Vestuario Alto', costo:7500, precio:14990, markup:2.0, size:'L', stockC:1, stockT:1, name:'POLERA LIFESTYLE HOMBRE'},
+    {sku:'VAL-OTR-002-02', brand:'Otro', cat:'Vestuario Alto', costo:7500, precio:14990, markup:2.0, size:'S', stockC:0, stockT:0, name:'POLERA LIFESTYLE HOMBRE'},
+    {sku:'VAL-OTR-002-03', brand:'Otro', cat:'Vestuario Alto', costo:7500, precio:14990, markup:2.0, size:'M', stockC:0, stockT:0, name:'POLERA LIFESTYLE HOMBRE'},
+    {sku:'VAL-OTR-003-01', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'S - VERDE 019', stockC:0, stockT:0, name:'POLERA PALMA'},
+    {sku:'VAL-OTR-003-02', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'XL - AZUL 080', stockC:0, stockT:0, name:'POLERA PALMA'},
+    {sku:'VAL-OTR-003-03', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'L - AZUL 080', stockC:0, stockT:0, name:'POLERA PALMA'},
+    {sku:'VAL-OTR-003-04', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'2XL - AZUL 080', stockC:1, stockT:1, name:'POLERA PALMA'},
+    {sku:'VAL-OTR-003-05', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'M - AZUL 080', stockC:1, stockT:1, name:'POLERA PALMA'},
+    {sku:'VAL-OTR-003-06', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'2XL - VERDE 019', stockC:1, stockT:1, name:'POLERA PALMA'},
+    {sku:'VAL-OTR-003-07', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'S - AZUL 080', stockC:0, stockT:0, name:'POLERA PALMA'},
+    {sku:'VAL-OTR-003-08', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'M - VERDE 019', stockC:0, stockT:0, name:'POLERA PALMA'},
+    {sku:'VAL-OTR-003-09', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'L - VERDE 019', stockC:0, stockT:0, name:'POLERA PALMA'},
+    {sku:'VAL-OTR-003-10', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'L - PALO ROSA', stockC:0, stockT:0, name:'POLERA PALMA'},
+    {sku:'VAL-OTR-003-11', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'M - VERDE 019', stockC:0, stockT:0, name:'POLERA PALMA'},
+    {sku:'VAL-OTR-003-12', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'S - VERDE 019', stockC:0, stockT:0, name:'POLERA PALMA'},
+    {sku:'VAL-OTR-003-13', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'XL - VERDE 019', stockC:0, stockT:0, name:'POLERA PALMA'},
+    {sku:'VAL-OTR-003-14', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'XL - VERDE 019', stockC:0, stockT:0, name:'POLERA PALMA'},
+    {sku:'VAL-OTR-003-15', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'2XL - VERDE 019', stockC:0, stockT:0, name:'POLERA PALMA'},
+    {sku:'VAL-OTR-004-01', brand:'Otro', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, size:'M - NEGRO 009', stockC:0, stockT:0, name:'POLERA TORRECILLAS HOMBRE KANNU'},
+    {sku:'VAL-OTR-004-02', brand:'Otro', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, size:'XL - ROJO 054', stockC:2, stockT:2, name:'POLERA TORRECILLAS HOMBRE KANNU'},
+    {sku:'VAL-OTR-004-03', brand:'Otro', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, size:'M - AZUL 074', stockC:1, stockT:1, name:'POLERA TORRECILLAS HOMBRE KANNU'},
+    {sku:'VAL-OTR-004-04', brand:'Otro', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, size:'XL - NEGRO 009', stockC:0, stockT:0, name:'POLERA TORRECILLAS HOMBRE KANNU'},
+    {sku:'VAL-OTR-004-05', brand:'Otro', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, size:'S - ROJO 054', stockC:1, stockT:1, name:'POLERA TORRECILLAS HOMBRE KANNU'},
+    {sku:'VAL-OTR-004-06', brand:'Otro', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, size:'2XL -ROJO 054', stockC:2, stockT:2, name:'POLERA TORRECILLAS HOMBRE KANNU'},
+    {sku:'VAL-OTR-004-07', brand:'Otro', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, size:'XL - AZUL 074', stockC:1, stockT:1, name:'POLERA TORRECILLAS HOMBRE KANNU'},
+    {sku:'VAL-OTR-004-08', brand:'Otro', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, size:'M - ROJO 054', stockC:1, stockT:1, name:'POLERA TORRECILLAS HOMBRE KANNU'},
+    {sku:'VAL-OTR-004-09', brand:'Otro', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, size:'L - ROJO 054', stockC:1, stockT:1, name:'POLERA TORRECILLAS HOMBRE KANNU'},
+    {sku:'VAL-OTR-004-10', brand:'Otro', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, size:'L - AZUL 074', stockC:0, stockT:0, name:'POLERA TORRECILLAS HOMBRE KANNU'},
+    {sku:'VAL-KAN-007-01', brand:'KANNU', cat:'Vestuario Alto', costo:9500, precio:20990, markup:2.21, size:'S', stockC:2, stockT:2, name:'PRIMERA CAPA CAMISETA HOMBRE NEGRO'},
+    {sku:'VAL-KAN-007-02', brand:'KANNU', cat:'Vestuario Alto', costo:9500, precio:20990, markup:2.21, size:'XL', stockC:2, stockT:2, name:'PRIMERA CAPA CAMISETA HOMBRE NEGRO'},
+    {sku:'CAL-KAN-004-01', brand:'KANNU', cat:'Calzado', costo:9500, precio:20990, markup:2.21, size:'M', stockC:2, stockT:2, name:'PRIMERA CAPA PNTALON HOMBRE'},
+    {sku:'CAL-KAN-004-02', brand:'KANNU', cat:'Calzado', costo:9500, precio:20990, markup:2.21, size:'S', stockC:2, stockT:2, name:'PRIMERA CAPA PNTALON HOMBRE'},
+    {sku:'CAL-KAN-004-03', brand:'KANNU', cat:'Calzado', costo:9500, precio:20990, markup:2.21, size:'L', stockC:2, stockT:2, name:'PRIMERA CAPA PNTALON HOMBRE'},
+    {sku:'VAL-KAN-008-01', brand:'KANNU', cat:'Vestuario Alto', costo:9500, precio:20990, markup:2.21, size:'L  AZUL MARINO', stockC:1, stockT:1, name:'PRIMERA CAPA TOP CAMISETA'},
+    {sku:'VAL-KAN-008-02', brand:'KANNU', cat:'Vestuario Alto', costo:9500, precio:20990, markup:2.21, size:'M  AZUL MARINO', stockC:1, stockT:1, name:'PRIMERA CAPA TOP CAMISETA'},
+    {sku:'VAL-KAN-008-03', brand:'KANNU', cat:'Vestuario Alto', costo:9500, precio:20990, markup:2.21, size:'S   AZUL MARINO', stockC:0, stockT:0, name:'PRIMERA CAPA TOP CAMISETA'},
+    {sku:'VAL-KAN-008-04', brand:'KANNU', cat:'Vestuario Alto', costo:9500, precio:20990, markup:2.21, size:'XL  AZUL MARINO', stockC:1, stockT:1, name:'PRIMERA CAPA TOP CAMISETA'},
+    {sku:'VAL-KAN-009-01', brand:'KANNU', cat:'Vestuario Alto', costo:9500, precio:19990, markup:2.1, size:'L', stockC:0, stockT:0, name:'PRIMERAS CAPAS CAMISETAS'},
+    {sku:'VAL-KAN-009-02', brand:'KANNU', cat:'Vestuario Alto', costo:9500, precio:19990, markup:2.1, size:'M', stockC:1, stockT:1, name:'PRIMERAS CAPAS CAMISETAS'},
+    {sku:'VAL-KAN-009-03', brand:'KANNU', cat:'Vestuario Alto', costo:9500, precio:19990, markup:2.1, size:'XS', stockC:1, stockT:1, name:'PRIMERAS CAPAS CAMISETAS'},
+    {sku:'VAL-KAN-009-04', brand:'KANNU', cat:'Vestuario Alto', costo:9500, precio:19990, markup:2.1, size:'S', stockC:0, stockT:0, name:'PRIMERAS CAPAS CAMISETAS'},
+    {sku:'VBJ-POT-001-01', brand:'Potros', cat:'Vestuario Bajo', costo:10500, precio:29990, markup:2.86, size:'42', stockC:1, stockT:1, name:'Pantalon Cargo Potros'},
+    {sku:'VBJ-POT-001-02', brand:'Potros', cat:'Vestuario Bajo', costo:10500, precio:29990, markup:2.86, size:'44', stockC:1, stockT:1, name:'Pantalon Cargo Potros'},
+    {sku:'VBJ-POT-001-03', brand:'Potros', cat:'Vestuario Bajo', costo:10500, precio:29990, markup:2.86, size:'46', stockC:1, stockT:1, name:'Pantalon Cargo Potros'},
+    {sku:'VBJ-POT-001-04', brand:'Potros', cat:'Vestuario Bajo', costo:10500, precio:29990, markup:2.86, size:'48', stockC:1, stockT:1, name:'Pantalon Cargo Potros'},
+    {sku:'VBJ-POT-001-05', brand:'Potros', cat:'Vestuario Bajo', costo:10500, precio:29990, markup:2.86, size:'50', stockC:1, stockT:1, name:'Pantalon Cargo Potros'},
+    {sku:'VBJ-OTR-004-01', brand:'Otro', cat:'Vestuario Bajo', costo:14367, precio:56990, markup:3.97, size:'33x32', stockC:0, stockT:0, name:'Pantalon Chino Levis Verde'},
+    {sku:'VBJ-MOR-003-01', brand:'Mormaii', cat:'Vestuario Bajo', costo:7642, precio:26990, markup:3.53, size:'M', stockC:2, stockT:2, name:'Pantalon Cotele Mormaii'},
+    {sku:'VBJ-MOR-003-02', brand:'Mormaii', cat:'Vestuario Bajo', costo:7642, precio:26990, markup:3.53, size:'L', stockC:2, stockT:2, name:'Pantalon Cotele Mormaii'},
+    {sku:'VBJ-MOR-003-03', brand:'Mormaii', cat:'Vestuario Bajo', costo:7642, precio:26990, markup:3.53, size:'S', stockC:2, stockT:2, name:'Pantalon Cotele Mormaii'},
+    {sku:'VBJ-ELL-001-01', brand:'Ellus', cat:'Vestuario Bajo', costo:7642, precio:44990, markup:5.89, size:'50', stockC:3, stockT:3, name:'Pantalon Cotelé Ellus Hombre'},
+    {sku:'VBJ-ELL-001-02', brand:'Ellus', cat:'Vestuario Bajo', costo:7642, precio:44990, markup:5.89, size:'52', stockC:2, stockT:2, name:'Pantalon Cotelé Ellus Hombre'},
+    {sku:'VBJ-KAN-001-01', brand:'Kannu', cat:'Vestuario Bajo', costo:17750, precio:38990, markup:2.2, size:'XL - gris oscuro', stockC:0, stockT:0, name:'Pantalon Desmontable Kannu'},
+    {sku:'VBJ-KAN-001-02', brand:'Kannu', cat:'Vestuario Bajo', costo:17750, precio:38990, markup:2.2, size:'M - mostaza', stockC:0, stockT:0, name:'Pantalon Desmontable Kannu'},
+    {sku:'VBJ-KAN-001-03', brand:'Kannu', cat:'Vestuario Bajo', costo:17750, precio:38990, markup:2.2, size:'2XL - gris oscuro', stockC:0, stockT:0, name:'Pantalon Desmontable Kannu'},
+    {sku:'VBJ-KAN-001-04', brand:'Kannu', cat:'Vestuario Bajo', costo:17750, precio:38990, markup:2.2, size:'L - mostaza', stockC:1, stockT:1, name:'Pantalon Desmontable Kannu'},
+    {sku:'VBJ-KAN-001-05', brand:'Kannu', cat:'Vestuario Bajo', costo:17750, precio:38990, markup:2.2, size:'2XL - mostaza', stockC:1, stockT:1, name:'Pantalon Desmontable Kannu'},
+    {sku:'VBJ-KAN-001-06', brand:'Kannu', cat:'Vestuario Bajo', costo:17750, precio:38990, markup:2.2, size:'M', stockC:1, stockT:1, name:'Pantalon Desmontable Kannu'},
+    {sku:'VBJ-KAN-001-07', brand:'Kannu', cat:'Vestuario Bajo', costo:17750, precio:38990, markup:2.2, size:'XL - mostaza', stockC:2, stockT:2, name:'Pantalon Desmontable Kannu'},
+    {sku:'VBJ-KAN-001-08', brand:'Kannu', cat:'Vestuario Bajo', costo:17750, precio:38990, markup:2.2, size:'S - mostaza', stockC:1, stockT:1, name:'Pantalon Desmontable Kannu'},
+    {sku:'VBJ-KAN-001-09', brand:'Kannu', cat:'Vestuario Bajo', costo:17750, precio:38990, markup:2.2, size:'S', stockC:1, stockT:1, name:'Pantalon Desmontable Kannu'},
+    {sku:'VBJ-KAN-001-10', brand:'Kannu', cat:'Vestuario Bajo', costo:17750, precio:38990, markup:2.2, size:'L', stockC:0, stockT:0, name:'Pantalon Desmontable Kannu'},
+    {sku:'VBJ-ELL-002-01', brand:'Ellus', cat:'Vestuario Bajo', costo:9500, precio:39990, markup:4.21, size:'42', stockC:0, stockT:0, name:'Pantalon Ellus Cotele Hombre'},
+    {sku:'VBJ-ELL-002-02', brand:'Ellus', cat:'Vestuario Bajo', costo:9500, precio:39990, markup:4.21, size:'48', stockC:0, stockT:0, name:'Pantalon Ellus Cotele Hombre'},
+    {sku:'VBJ-ELL-002-03', brand:'Ellus', cat:'Vestuario Bajo', costo:9500, precio:39990, markup:4.21, size:'50', stockC:1, stockT:1, name:'Pantalon Ellus Cotele Hombre'},
+    {sku:'VBJ-GAP-001-01', brand:'GAP', cat:'Vestuario Bajo', costo:6000, precio:29990, markup:5.0, size:'27', stockC:1, stockT:1, name:'Pantalon Jean GAP Mujer'},
+    {sku:'VBJ-KOS-001-01', brand:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, size:'Azul Marino - 44', stockC:1, stockT:1, name:'Pantalon Kostumo Gabardina'},
+    {sku:'VBJ-KOS-001-02', brand:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, size:'Negro - 48', stockC:2, stockT:2, name:'Pantalon Kostumo Gabardina'},
+    {sku:'VBJ-KOS-001-03', brand:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, size:'Azul Marino - 50', stockC:1, stockT:1, name:'Pantalon Kostumo Gabardina'},
+    {sku:'VBJ-KOS-001-04', brand:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, size:'Azul Marino - 40', stockC:1, stockT:1, name:'Pantalon Kostumo Gabardina'},
+    {sku:'VBJ-KOS-001-05', brand:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, size:'Azul Marino - 42', stockC:2, stockT:2, name:'Pantalon Kostumo Gabardina'},
+    {sku:'VBJ-KOS-001-06', brand:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, size:'Negro - 46', stockC:2, stockT:2, name:'Pantalon Kostumo Gabardina'},
+    {sku:'VBJ-KOS-001-07', brand:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, size:'Negro - 54', stockC:1, stockT:1, name:'Pantalon Kostumo Gabardina'},
+    {sku:'VBJ-KOS-001-08', brand:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, size:'Gris Oscuro - 44', stockC:2, stockT:2, name:'Pantalon Kostumo Gabardina'},
+    {sku:'VBJ-KOS-001-09', brand:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, size:'Negro - 52', stockC:1, stockT:1, name:'Pantalon Kostumo Gabardina'},
+    {sku:'VBJ-KOS-001-10', brand:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, size:'Beige - 50', stockC:1, stockT:1, name:'Pantalon Kostumo Gabardina'},
+    {sku:'VBJ-KOS-001-11', brand:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, size:'Beige - 48', stockC:1, stockT:1, name:'Pantalon Kostumo Gabardina'},
+    {sku:'VBJ-KOS-001-12', brand:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, size:'Beige - 40', stockC:1, stockT:1, name:'Pantalon Kostumo Gabardina'},
+    {sku:'VBJ-KOS-001-13', brand:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, size:'Negro - 50', stockC:1, stockT:1, name:'Pantalon Kostumo Gabardina'},
+    {sku:'VBJ-KOS-001-14', brand:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, size:'Beige - 42', stockC:1, stockT:1, name:'Pantalon Kostumo Gabardina'},
+    {sku:'VBJ-KOS-001-15', brand:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, size:'Azul Marino - 48', stockC:2, stockT:2, name:'Pantalon Kostumo Gabardina'},
+    {sku:'VBJ-KOS-001-16', brand:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, size:'Gris Oscuro - 50', stockC:0, stockT:0, name:'Pantalon Kostumo Gabardina'},
+    {sku:'VBJ-KOS-001-17', brand:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, size:'Beige - 44', stockC:1, stockT:1, name:'Pantalon Kostumo Gabardina'},
+    {sku:'VBJ-KOS-001-18', brand:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, size:'Beige - 46', stockC:1, stockT:1, name:'Pantalon Kostumo Gabardina'},
+    {sku:'VBJ-KOS-001-19', brand:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, size:'Negro - 44', stockC:2, stockT:2, name:'Pantalon Kostumo Gabardina'},
+    {sku:'VBJ-KOS-001-20', brand:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, size:'Gris Oscuro - 48', stockC:0, stockT:0, name:'Pantalon Kostumo Gabardina'},
+    {sku:'VBJ-KOS-001-21', brand:'Kostumo', cat:'Vestuario Bajo', costo:10000, precio:34990, markup:3.5, size:'Azul Marino - 46', stockC:1, stockT:1, name:'Pantalon Kostumo Gabardina'},
+    {sku:'VBJ-MC-001-01', brand:'Mc Gregor', cat:'Vestuario Bajo', costo:12772, precio:22990, markup:1.8, size:'S', stockC:1, stockT:1, name:'Pantalon Mc gregor traje de baño 076'},
+    {sku:'VBJ-MC-002-01', brand:'Mc Gregor', cat:'Vestuario Bajo', costo:12772, precio:22990, markup:1.8, size:'M', stockC:1, stockT:1, name:'Pantalon Mc gregor traje de baño 098'},
+    {sku:'VBJ-MC-002-02', brand:'Mc Gregor', cat:'Vestuario Bajo', costo:12772, precio:22990, markup:1.8, size:'S', stockC:4, stockT:4, name:'Pantalon Mc gregor traje de baño 098'},
+    {sku:'VBJ-OTR-005-01', brand:'Otro', cat:'Vestuario Bajo', costo:6000, precio:19990, markup:3.33, size:'L', stockC:1, stockT:1, name:'Pantalon Outdoor Pueller Gris & Negro'},
+    {sku:'VBJ-OTR-005-02', brand:'Otro', cat:'Vestuario Bajo', costo:6000, precio:19990, markup:3.33, size:'XL', stockC:2, stockT:2, name:'Pantalon Outdoor Pueller Gris & Negro'},
+    {sku:'VBJ-OTR-005-03', brand:'Otro', cat:'Vestuario Bajo', costo:6000, precio:19990, markup:3.33, size:'S', stockC:5, stockT:5, name:'Pantalon Outdoor Pueller Gris & Negro'},
+    {sku:'VBJ-OTR-005-04', brand:'Otro', cat:'Vestuario Bajo', costo:6000, precio:19990, markup:3.33, size:'M', stockC:4, stockT:4, name:'Pantalon Outdoor Pueller Gris & Negro'},
+    {sku:'VBJ-OTR-006-01', brand:'Otro', cat:'Vestuario Bajo', costo:6000, precio:12990, markup:2.17, size:'38', stockC:1, stockT:1, name:'Pantalon colegio niño'},
+    {sku:'VBJ-OTR-006-02', brand:'Otro', cat:'Vestuario Bajo', costo:6000, precio:12990, markup:2.17, size:'40', stockC:1, stockT:1, name:'Pantalon colegio niño'},
+    {sku:'VBJ-OTR-006-03', brand:'Otro', cat:'Vestuario Bajo', costo:6000, precio:12990, markup:2.17, size:'8 - plomo', stockC:1, stockT:1, name:'Pantalon colegio niño'},
+    {sku:'VBJ-OTR-006-04', brand:'Otro', cat:'Vestuario Bajo', costo:6000, precio:12990, markup:2.17, size:'8 - color negro', stockC:1, stockT:1, name:'Pantalon colegio niño'},
+    {sku:'VBJ-OTR-006-05', brand:'Otro', cat:'Vestuario Bajo', costo:6000, precio:12990, markup:2.17, size:'38 - negro', stockC:1, stockT:1, name:'Pantalon colegio niño'},
+    {sku:'VBJ-KAN-002-01', brand:'Kannu', cat:'Vestuario Bajo', costo:23883, precio:42989, markup:1.8, size:'S', stockC:1, stockT:1, name:'Pantalon kannu desmontable 004'},
+    {sku:'VBJ-KAN-002-02', brand:'Kannu', cat:'Vestuario Bajo', costo:23883, precio:42989, markup:1.8, size:'M', stockC:0, stockT:0, name:'Pantalon kannu desmontable 004'},
+    {sku:'VBJ-KAN-003-01', brand:'Kannu', cat:'Vestuario Bajo', costo:23883, precio:42989, markup:1.8, size:'S', stockC:1, stockT:1, name:'Pantalon kannu desmontable 031'},
+    {sku:'VBJ-KAN-004-01', brand:'Kannu', cat:'Vestuario Bajo', costo:19722, precio:35500, markup:1.8, size:'S', stockC:0, stockT:0, name:'Pantalon kannu leggins 003'},
+    {sku:'VBJ-KAN-005-01', brand:'Kannu', cat:'Vestuario Bajo', costo:23883, precio:42989, markup:1.8, size:'M', stockC:1, stockT:1, name:'Pantalon kannu multibolsillo 031'},
+    {sku:'VAL-OTR-005-01', brand:'Otro', cat:'Vestuario Alto', costo:10000, precio:25000, markup:2.5, size:'XL', stockC:0, stockT:0, name:'Parka Europa Negra Impermeable'},
+    {sku:'VAL-OTR-006-01', brand:'Otro', cat:'Vestuario Alto', costo:7000, precio:14900, markup:2.13, size:'S', stockC:0, stockT:0, name:'Parka casaca niño'},
+    {sku:'VAL-OTR-006-02', brand:'Otro', cat:'Vestuario Alto', costo:7000, precio:14900, markup:2.13, size:'10', stockC:0, stockT:0, name:'Parka casaca niño'},
+    {sku:'VAL-OTR-006-03', brand:'Otro', cat:'Vestuario Alto', costo:7000, precio:14900, markup:2.13, size:'12', stockC:1, stockT:1, name:'Parka casaca niño'},
+    {sku:'VAL-OTR-006-04', brand:'Otro', cat:'Vestuario Alto', costo:7000, precio:14900, markup:2.13, size:'12', stockC:0, stockT:0, name:'Parka casaca niño'},
+    {sku:'CAL-OTR-012-01', brand:'Otro', cat:'Calzado', costo:4193, precio:13990, markup:3.34, size:'lisa', stockC:1, stockT:1, name:'Pelota balon futbol'},
+    {sku:'CAL-OTR-012-02', brand:'Otro', cat:'Calzado', costo:4193, precio:13990, markup:3.34, size:'paises', stockC:2, stockT:2, name:'Pelota balon futbol'},
+    {sku:'CAL-WIL-001-01', brand:'Wilson', cat:'Calzado', costo:22000, precio:44990, markup:2.04, size:'Gold Edition EDICIÒN ORO', stockC:1, stockT:1, name:'Pelota de Basquetbol Wilson'},
+    {sku:'CAL-WIL-001-02', brand:'Wilson', cat:'Calzado', costo:22000, precio:44990, markup:2.04, size:'NBA Tribute Gris Negro', stockC:0, stockT:0, name:'Pelota de Basquetbol Wilson'},
+    {sku:'CAL-WIL-001-03', brand:'Wilson', cat:'Calzado', costo:22000, precio:44990, markup:2.04, size:'NBA Tribute Roja', stockC:1, stockT:1, name:'Pelota de Basquetbol Wilson'},
+    {sku:'CAL-WIL-001-04', brand:'Wilson', cat:'Calzado', costo:22000, precio:44990, markup:2.04, size:'NBA Forge 7', stockC:2, stockT:2, name:'Pelota de Basquetbol Wilson'},
+    {sku:'CAL-WIL-001-05', brand:'Wilson', cat:'Calzado', costo:22000, precio:44990, markup:2.04, size:'NBA Tribute Azul', stockC:1, stockT:1, name:'Pelota de Basquetbol Wilson'},
+    {sku:'CAL-OTR-013-01', brand:'Otro', cat:'Calzado', costo:3000, precio:4990, markup:1.66, size:'U', stockC:5, stockT:5, name:'Pelota de Padel'},
+    {sku:'CAL-OTR-014-01', brand:'Otro', cat:'Calzado', costo:3000, precio:9990, markup:3.33, size:'Body and Soul', stockC:1, stockT:1, name:'Pelota de fultbol'},
+    {sku:'CAL-PUM-003-01', brand:'Puma', cat:'Calzado', costo:5000, precio:17990, markup:3.6, size:'6', stockC:3, stockT:3, name:'Pelota futbol PUMA'},
+    {sku:'ACC-MUJ-001-01', brand:'Mujer', cat:'Accesorios', costo:3300, precio:14990, markup:4.54, size:'100 ML', stockC:6, stockT:6, name:'Perfume Mujer Soviet'},
+    {sku:'VAL-KAN-010-01', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'XL', stockC:0, stockT:0, name:'Polar Kannu Running 041'},
+    {sku:'VAL-KAN-010-02', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'L', stockC:0, stockT:0, name:'Polar Kannu Running 041'},
+    {sku:'VAL-KAN-010-03', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'S', stockC:1, stockT:1, name:'Polar Kannu Running 041'},
+    {sku:'VAL-KAN-011-01', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'M', stockC:1, stockT:1, name:'Polar Kannu Running 042'},
+    {sku:'VAL-KAN-011-02', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'L', stockC:0, stockT:0, name:'Polar Kannu Running 042'},
+    {sku:'VAL-KAN-012-01', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'S', stockC:1, stockT:1, name:'Polar Kannu Running 081'},
+    {sku:'VAL-KAN-012-02', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'M', stockC:0, stockT:0, name:'Polar Kannu Running 081'},
+    {sku:'VAL-KAN-013-01', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'XL', stockC:1, stockT:1, name:'Polar Kannu Running 106'},
+    {sku:'VAL-KAN-013-02', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'L', stockC:0, stockT:0, name:'Polar Kannu Running 106'},
+    {sku:'VAL-KAN-013-03', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'M', stockC:0, stockT:0, name:'Polar Kannu Running 106'},
+    {sku:'VAL-KAN-014-01', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'L', stockC:0, stockT:0, name:'Polar kannu running 081'},
+    {sku:'VAL-OTR-007-01', brand:'Otro', cat:'Vestuario Alto', costo:8000, precio:16490, markup:2.06, size:'12', stockC:0, stockT:0, name:'Polar niño colegio azul'},
+    {sku:'VAL-OTR-007-02', brand:'Otro', cat:'Vestuario Alto', costo:8000, precio:16490, markup:2.06, size:'S', stockC:1, stockT:1, name:'Polar niño colegio azul'},
+    {sku:'VAL-OTR-008-01', brand:'Otro', cat:'Vestuario Alto', costo:4500, precio:16990, markup:3.78, size:'Talla S', stockC:1, stockT:1, name:'Polera Ferouch'},
+    {sku:'VAL-GNO-001-01', brand:'Gnomo', cat:'Vestuario Alto', costo:11087, precio:21990, markup:1.98, size:'M - Gris', stockC:1, stockT:1, name:'Polera Gnomo Algodon'},
+    {sku:'VAL-GNO-001-02', brand:'Gnomo', cat:'Vestuario Alto', costo:11087, precio:21990, markup:1.98, size:'L -gris', stockC:0, stockT:0, name:'Polera Gnomo Algodon'},
+    {sku:'VAL-GNO-001-03', brand:'Gnomo', cat:'Vestuario Alto', costo:11087, precio:21990, markup:1.98, size:'2XL - blanca', stockC:1, stockT:1, name:'Polera Gnomo Algodon'},
+    {sku:'VAL-GNO-001-04', brand:'Gnomo', cat:'Vestuario Alto', costo:11087, precio:21990, markup:1.98, size:'XL- gris', stockC:0, stockT:0, name:'Polera Gnomo Algodon'},
+    {sku:'VAL-GNO-001-05', brand:'Gnomo', cat:'Vestuario Alto', costo:11087, precio:21990, markup:1.98, size:'S - blanca', stockC:1, stockT:1, name:'Polera Gnomo Algodon'},
+    {sku:'VAL-GNO-001-06', brand:'Gnomo', cat:'Vestuario Alto', costo:11087, precio:21990, markup:1.98, size:'M - blanca', stockC:1, stockT:1, name:'Polera Gnomo Algodon'},
+    {sku:'VAL-GNO-001-07', brand:'Gnomo', cat:'Vestuario Alto', costo:11087, precio:21990, markup:1.98, size:'L - blanca', stockC:0, stockT:0, name:'Polera Gnomo Algodon'},
+    {sku:'VAL-GNO-001-08', brand:'Gnomo', cat:'Vestuario Alto', costo:11087, precio:21990, markup:1.98, size:'XL - blanca', stockC:1, stockT:1, name:'Polera Gnomo Algodon'},
+    {sku:'VAL-GNO-001-09', brand:'Gnomo', cat:'Vestuario Alto', costo:11087, precio:21990, markup:1.98, size:'S - Gris', stockC:0, stockT:0, name:'Polera Gnomo Algodon'},
+    {sku:'VAL-GNO-001-10', brand:'Gnomo', cat:'Vestuario Alto', costo:11087, precio:21990, markup:1.98, size:'2XL - gris', stockC:0, stockT:0, name:'Polera Gnomo Algodon'},
+    {sku:'VAL-OTR-009-01', brand:'Otro', cat:'Vestuario Alto', costo:5800, precio:20990, markup:3.62, size:'S', stockC:1, stockT:1, name:'Polera Levis 520 blanca'},
+    {sku:'VAL-OTR-009-02', brand:'Otro', cat:'Vestuario Alto', costo:5800, precio:20990, markup:3.62, size:'M', stockC:1, stockT:1, name:'Polera Levis 520 blanca'},
+    {sku:'VAL-OTR-009-03', brand:'Otro', cat:'Vestuario Alto', costo:5800, precio:20990, markup:3.62, size:'XL', stockC:0, stockT:0, name:'Polera Levis 520 blanca'},
+    {sku:'VAL-OTR-009-04', brand:'Otro', cat:'Vestuario Alto', costo:5800, precio:20990, markup:3.62, size:'L', stockC:0, stockT:0, name:'Polera Levis 520 blanca'},
+    {sku:'VAL-LEV-001-01', brand:'Levis', cat:'Vestuario Alto', costo:5800, precio:22990, markup:3.96, size:'S', stockC:1, stockT:1, name:'Polera Levis Standard Fit 73'},
+    {sku:'VAL-KAN-015-01', brand:'Kannu', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, size:'L - VERDE 010', stockC:0, stockT:0, name:'Polera Mujer Torrecillas Kannu Deportiva'},
+    {sku:'VAL-KAN-015-02', brand:'Kannu', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, size:'L - GRIS 002', stockC:1, stockT:1, name:'Polera Mujer Torrecillas Kannu Deportiva'},
+    {sku:'VAL-KAN-015-03', brand:'Kannu', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, size:'XS - VERDE 010', stockC:0, stockT:0, name:'Polera Mujer Torrecillas Kannu Deportiva'},
+    {sku:'VAL-KAN-015-04', brand:'Kannu', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, size:'XL - VERDE 010', stockC:2, stockT:2, name:'Polera Mujer Torrecillas Kannu Deportiva'},
+    {sku:'VAL-KAN-015-05', brand:'Kannu', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, size:'XL - GRIS 002', stockC:2, stockT:2, name:'Polera Mujer Torrecillas Kannu Deportiva'},
+    {sku:'VAL-KAN-015-06', brand:'Kannu', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, size:'2XL - VERDE 010', stockC:1, stockT:1, name:'Polera Mujer Torrecillas Kannu Deportiva'},
+    {sku:'VAL-KAN-015-07', brand:'Kannu', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, size:'2XL - GRIS 002', stockC:2, stockT:2, name:'Polera Mujer Torrecillas Kannu Deportiva'},
+    {sku:'VAL-KAN-015-08', brand:'Kannu', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, size:'M - VERDE 010', stockC:0, stockT:0, name:'Polera Mujer Torrecillas Kannu Deportiva'},
+    {sku:'VAL-KAN-015-09', brand:'Kannu', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, size:'S - VERDE 010', stockC:0, stockT:0, name:'Polera Mujer Torrecillas Kannu Deportiva'},
+    {sku:'VAL-ONE-001-01', brand:'Oneill', cat:'Vestuario Alto', costo:5000, precio:14990, markup:3.0, size:'L', stockC:2, stockT:2, name:'Polera Oneill'},
+    {sku:'VAL-ONE-001-02', brand:'Oneill', cat:'Vestuario Alto', costo:5000, precio:14990, markup:3.0, size:'XL', stockC:0, stockT:0, name:'Polera Oneill'},
+    {sku:'VAL-ONE-001-03', brand:'Oneill', cat:'Vestuario Alto', costo:5000, precio:14990, markup:3.0, size:'S', stockC:0, stockT:0, name:'Polera Oneill'},
+    {sku:'VAL-OTR-010-01', brand:'Otro', cat:'Vestuario Alto', costo:5500, precio:18990, markup:3.45, size:'Verde Olivo - L', stockC:2, stockT:2, name:'Polera Polo Pique'},
+    {sku:'VAL-OTR-010-02', brand:'Otro', cat:'Vestuario Alto', costo:5500, precio:18990, markup:3.45, size:'Verde - XL', stockC:2, stockT:2, name:'Polera Polo Pique'},
+    {sku:'VAL-OTR-010-03', brand:'Otro', cat:'Vestuario Alto', costo:5500, precio:18990, markup:3.45, size:'Burdeo - XL', stockC:3, stockT:3, name:'Polera Polo Pique'},
+    {sku:'VAL-OTR-010-04', brand:'Otro', cat:'Vestuario Alto', costo:5500, precio:18990, markup:3.45, size:'Verde Olivo - XL', stockC:1, stockT:1, name:'Polera Polo Pique'},
+    {sku:'VAL-POT-001-01', brand:'Potros', cat:'Vestuario Alto', costo:5830, precio:11990, markup:2.06, size:'XL BLANCA', stockC:0, stockT:0, name:'Polera Potros blanca 001'},
+    {sku:'VAL-POT-001-02', brand:'Potros', cat:'Vestuario Alto', costo:5830, precio:11990, markup:2.06, size:'S - BLANCA', stockC:0, stockT:0, name:'Polera Potros blanca 001'},
+    {sku:'VAL-POT-001-03', brand:'Potros', cat:'Vestuario Alto', costo:5830, precio:11990, markup:2.06, size:'M - NEGRA', stockC:2, stockT:2, name:'Polera Potros blanca 001'},
+    {sku:'VAL-POT-001-04', brand:'Potros', cat:'Vestuario Alto', costo:5830, precio:11990, markup:2.06, size:'2XL NEGRA', stockC:0, stockT:0, name:'Polera Potros blanca 001'},
+    {sku:'VAL-POT-001-05', brand:'Potros', cat:'Vestuario Alto', costo:5830, precio:11990, markup:2.06, size:'S- NEGRA', stockC:0, stockT:0, name:'Polera Potros blanca 001'},
+    {sku:'VAL-POT-001-06', brand:'Potros', cat:'Vestuario Alto', costo:5830, precio:11990, markup:2.06, size:'L - BLANCA', stockC:0, stockT:0, name:'Polera Potros blanca 001'},
+    {sku:'VAL-POT-001-07', brand:'Potros', cat:'Vestuario Alto', costo:5830, precio:11990, markup:2.06, size:'XL NEGRA', stockC:0, stockT:0, name:'Polera Potros blanca 001'},
+    {sku:'VAL-POT-001-08', brand:'Potros', cat:'Vestuario Alto', costo:5830, precio:11990, markup:2.06, size:'L - NEGRA 009', stockC:0, stockT:0, name:'Polera Potros blanca 001'},
+    {sku:'VAL-POT-001-09', brand:'Potros', cat:'Vestuario Alto', costo:5830, precio:11990, markup:2.06, size:'M - BLANCA', stockC:0, stockT:0, name:'Polera Potros blanca 001'},
+    {sku:'VAL-PUM-001-01', brand:'Puma', cat:'Vestuario Alto', costo:7500, precio:18400, markup:2.45, size:'Blanca XL', stockC:1, stockT:1, name:'Polera Puma'},
+    {sku:'VAL-PUM-001-02', brand:'Puma', cat:'Vestuario Alto', costo:7500, precio:18400, markup:2.45, size:'Blanca L', stockC:1, stockT:1, name:'Polera Puma'},
+    {sku:'VAL-PUM-001-03', brand:'Puma', cat:'Vestuario Alto', costo:7500, precio:18400, markup:2.45, size:'M - NEGRA LOGO GRANDE', stockC:0, stockT:0, name:'Polera Puma'},
+    {sku:'VAL-PUM-001-04', brand:'Puma', cat:'Vestuario Alto', costo:7500, precio:18400, markup:2.45, size:'L - LOGO CHICO', stockC:0, stockT:0, name:'Polera Puma'},
+    {sku:'VAL-PUM-001-05', brand:'Puma', cat:'Vestuario Alto', costo:7500, precio:18400, markup:2.45, size:'L - NEGRA LOGO GRANDE', stockC:0, stockT:0, name:'Polera Puma'},
+    {sku:'VAL-PUM-001-06', brand:'Puma', cat:'Vestuario Alto', costo:7500, precio:18400, markup:2.45, size:'Blanca M', stockC:1, stockT:1, name:'Polera Puma'},
+    {sku:'VAL-OTR-011-01', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'XL - VERDE 016', stockC:0, stockT:0, name:'Polera San Lorenzo - Potros'},
+    {sku:'VAL-OTR-011-02', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'L - DAMASCO 046', stockC:1, stockT:1, name:'Polera San Lorenzo - Potros'},
+    {sku:'VAL-OTR-011-03', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'S - VERDE 016', stockC:0, stockT:0, name:'Polera San Lorenzo - Potros'},
+    {sku:'VAL-OTR-011-04', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'L - GRIS 004', stockC:0, stockT:0, name:'Polera San Lorenzo - Potros'},
+    {sku:'VAL-OTR-011-05', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'2XL - GRIS 004', stockC:0, stockT:0, name:'Polera San Lorenzo - Potros'},
+    {sku:'VAL-OTR-011-06', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'2XL - VERDE 016', stockC:0, stockT:0, name:'Polera San Lorenzo - Potros'},
+    {sku:'VAL-OTR-011-07', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'M - VERDE 016', stockC:1, stockT:1, name:'Polera San Lorenzo - Potros'},
+    {sku:'VAL-OTR-011-08', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'2XL - ROSADO', stockC:0, stockT:0, name:'Polera San Lorenzo - Potros'},
+    {sku:'VAL-OTR-011-09', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'XL - ROSADO', stockC:0, stockT:0, name:'Polera San Lorenzo - Potros'},
+    {sku:'VAL-OTR-011-10', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'M - DAMASCO 046', stockC:0, stockT:0, name:'Polera San Lorenzo - Potros'},
+    {sku:'VAL-OTR-011-11', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'L - ROSADO', stockC:0, stockT:0, name:'Polera San Lorenzo - Potros'},
+    {sku:'VAL-OTR-011-12', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'XL - DAMASCO 046', stockC:1, stockT:1, name:'Polera San Lorenzo - Potros'},
+    {sku:'VAL-OTR-011-13', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'M - ROSADO', stockC:0, stockT:0, name:'Polera San Lorenzo - Potros'},
+    {sku:'VAL-OTR-011-14', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'L - VERDE 016', stockC:1, stockT:1, name:'Polera San Lorenzo - Potros'},
+    {sku:'VAL-OTR-011-15', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'S- ROSADO', stockC:0, stockT:0, name:'Polera San Lorenzo - Potros'},
+    {sku:'VAL-OTR-011-16', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'S - GRIS 004', stockC:1, stockT:1, name:'Polera San Lorenzo - Potros'},
+    {sku:'VAL-OTR-011-17', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'XL - GRIS 004', stockC:0, stockT:0, name:'Polera San Lorenzo - Potros'},
+    {sku:'VAL-OTR-011-18', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'M - GRIS 004', stockC:1, stockT:1, name:'Polera San Lorenzo - Potros'},
+    {sku:'VAL-OTR-011-19', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'S - DAMASCO 046', stockC:0, stockT:0, name:'Polera San Lorenzo - Potros'},
+    {sku:'VAL-OTR-011-20', brand:'Otro', cat:'Vestuario Alto', costo:6710, precio:12990, markup:1.94, size:'2XL - DAMASCO 046', stockC:0, stockT:0, name:'Polera San Lorenzo - Potros'},
+    {sku:'VAL-OTR-012-01', brand:'Otro', cat:'Vestuario Alto', costo:11190, precio:24990, markup:2.23, size:'L - NEGRA', stockC:1, stockT:1, name:'Polera Torrecillas Kannu Hombre'},
+    {sku:'VAL-KOT-001-01', brand:'Kotting', cat:'Vestuario Alto', costo:5000, precio:9990, markup:2.0, size:'12', stockC:1, stockT:1, name:'Polera gris colegio'},
+    {sku:'VAL-KOT-002-01', brand:'Kotting', cat:'Vestuario Alto', costo:3000, precio:6990, markup:2.33, size:'12', stockC:0, stockT:0, name:'Polera niño Kotting'},
+    {sku:'VAL-OTR-013-01', brand:'Otro', cat:'Vestuario Alto', costo:11190, precio:17990, markup:1.61, size:'L - NEGRA 009', stockC:0, stockT:0, name:'Polera polo pique Potros'},
+    {sku:'VAL-OTR-013-02', brand:'Otro', cat:'Vestuario Alto', costo:11190, precio:17990, markup:1.61, size:'L - FUCSIA 053', stockC:1, stockT:1, name:'Polera polo pique Potros'},
+    {sku:'VAL-OTR-013-03', brand:'Otro', cat:'Vestuario Alto', costo:11190, precio:17990, markup:1.61, size:'M - NEGRA', stockC:0, stockT:0, name:'Polera polo pique Potros'},
+    {sku:'VAL-OTR-013-04', brand:'Otro', cat:'Vestuario Alto', costo:11190, precio:17990, markup:1.61, size:'S - BLANCA', stockC:1, stockT:1, name:'Polera polo pique Potros'},
+    {sku:'VAL-OTR-013-05', brand:'Otro', cat:'Vestuario Alto', costo:11190, precio:17990, markup:1.61, size:'M - BLANCA', stockC:1, stockT:1, name:'Polera polo pique Potros'},
+    {sku:'VAL-OTR-013-06', brand:'Otro', cat:'Vestuario Alto', costo:11190, precio:17990, markup:1.61, size:'L - NEGRA 009', stockC:0, stockT:0, name:'Polera polo pique Potros'},
+    {sku:'VAL-OTR-013-07', brand:'Otro', cat:'Vestuario Alto', costo:11190, precio:17990, markup:1.61, size:'M - FUCSIA', stockC:0, stockT:0, name:'Polera polo pique Potros'},
+    {sku:'VAL-OTR-013-08', brand:'Otro', cat:'Vestuario Alto', costo:11190, precio:17990, markup:1.61, size:'S - FUCSIA', stockC:0, stockT:0, name:'Polera polo pique Potros'},
+    {sku:'VAL-OTR-013-09', brand:'Otro', cat:'Vestuario Alto', costo:11190, precio:17990, markup:1.61, size:'S - NEGRA', stockC:0, stockT:0, name:'Polera polo pique Potros'},
+    {sku:'VAL-POT-002-01', brand:'Potros', cat:'Vestuario Alto', costo:4150, precio:14990, markup:3.61, size:'S', stockC:0, stockT:0, name:'Polera verde 087 Cuello Redondo Potros'},
+    {sku:'VAL-POT-002-02', brand:'Potros', cat:'Vestuario Alto', costo:4150, precio:14990, markup:3.61, size:'2XL', stockC:1, stockT:1, name:'Polera verde 087 Cuello Redondo Potros'},
+    {sku:'VAL-POT-002-03', brand:'Potros', cat:'Vestuario Alto', costo:4150, precio:14990, markup:3.61, size:'XL', stockC:2, stockT:2, name:'Polera verde 087 Cuello Redondo Potros'},
+    {sku:'VAL-ELL-001-01', brand:'Ellus', cat:'Vestuario Alto', costo:2513, precio:14990, markup:5.96, size:'Lavada Fucsia', stockC:2, stockT:2, name:'Poleras Ellus'},
+    {sku:'VAL-ELL-001-02', brand:'Ellus', cat:'Vestuario Alto', costo:2513, precio:14990, markup:5.96, size:'Lavada Celeste', stockC:3, stockT:3, name:'Poleras Ellus'},
+    {sku:'CAL-ELL-003-01', brand:'Ellus', cat:'Calzado', costo:12000, precio:25990, markup:2.17, size:'Gris Deluxe - M', stockC:2, stockT:2, name:'Poleron Ellus Hombre'},
+    {sku:'CAL-ELL-003-02', brand:'Ellus', cat:'Calzado', costo:12000, precio:25990, markup:2.17, size:'Aguila - M', stockC:0, stockT:0, name:'Poleron Ellus Hombre'},
+    {sku:'CAL-OTR-015-01', brand:'Otro', cat:'Calzado', costo:14000, precio:26990, markup:1.93, size:'Pantalon Mujer - L', stockC:0, stockT:0, name:'Primera Capa Andesgear'},
+    {sku:'CAL-OTR-015-02', brand:'Otro', cat:'Calzado', costo:14000, precio:26990, markup:1.93, size:'camiseta mujer - M', stockC:0, stockT:0, name:'Primera Capa Andesgear'},
+    {sku:'CAL-OTR-015-03', brand:'Otro', cat:'Calzado', costo:14000, precio:26990, markup:1.93, size:'camiseta hombre - XL', stockC:0, stockT:0, name:'Primera Capa Andesgear'},
+    {sku:'CAL-OTR-015-04', brand:'Otro', cat:'Calzado', costo:14000, precio:26990, markup:1.93, size:'camiseta hombre - 2XL', stockC:1, stockT:1, name:'Primera Capa Andesgear'},
+    {sku:'CAL-OTR-015-05', brand:'Otro', cat:'Calzado', costo:14000, precio:26990, markup:1.93, size:'camiseta hombre - L', stockC:1, stockT:1, name:'Primera Capa Andesgear'},
+    {sku:'CAL-OTR-015-06', brand:'Otro', cat:'Calzado', costo:14000, precio:26990, markup:1.93, size:'camiseta mujer - L', stockC:1, stockT:1, name:'Primera Capa Andesgear'},
+    {sku:'CAL-OTR-015-07', brand:'Otro', cat:'Calzado', costo:14000, precio:26990, markup:1.93, size:'Pantalon Mujer S', stockC:1, stockT:1, name:'Primera Capa Andesgear'},
+    {sku:'CAL-OTR-015-08', brand:'Otro', cat:'Calzado', costo:14000, precio:26990, markup:1.93, size:'camiseta hombre - M', stockC:1, stockT:1, name:'Primera Capa Andesgear'},
+    {sku:'CAL-KIM-003-01', brand:'Kimber', cat:'Calzado', costo:1672, precio:9990, markup:5.97, size:'U', stockC:5, stockT:5, name:'Saco Dormir Azul Basic'},
+    {sku:'CAL-KIM-003-02', brand:'Kimber', cat:'Calzado', costo:1672, precio:9990, markup:5.97, size:'U', stockC:5, stockT:5, name:'Saco Dormir Azul Basic'},
+    {sku:'ACC-KIM-001-01', brand:'Kimber', cat:'Accesorios', costo:6714, precio:28990, markup:4.32, size:'U', stockC:2, stockT:2, name:'Saco Gorro Turquesa'},
+    {sku:'ACC-KIM-001-02', brand:'Kimber', cat:'Accesorios', costo:6714, precio:28990, markup:4.32, size:'U', stockC:7, stockT:7, name:'Saco Gorro Turquesa'},
+    {sku:'CAL-OTR-016-01', brand:'Otro', cat:'Calzado', costo:5200, precio:16990, markup:3.27, size:'Rustik Gris', stockC:2, stockT:2, name:'Sandalia Hawaiana'},
+    {sku:'CAL-OTR-016-02', brand:'Otro', cat:'Calzado', costo:5200, precio:16990, markup:3.27, size:'Cafe', stockC:1, stockT:1, name:'Sandalia Hawaiana'},
+    {sku:'CAL-OTR-016-03', brand:'Otro', cat:'Calzado', costo:5200, precio:16990, markup:3.27, size:'verde', stockC:1, stockT:1, name:'Sandalia Hawaiana'},
+    {sku:'CAL-OTR-016-04', brand:'Otro', cat:'Calzado', costo:5200, precio:16990, markup:3.27, size:'negra', stockC:1, stockT:1, name:'Sandalia Hawaiana'},
+    {sku:'CAL-OTR-016-05', brand:'Otro', cat:'Calzado', costo:5200, precio:16990, markup:3.27, size:'Mole negra', stockC:3, stockT:3, name:'Sandalia Hawaiana'},
+    {sku:'CAL-KOS-002-01', brand:'Kostumo', cat:'Calzado', costo:6000, precio:29990, markup:5.0, size:'L', stockC:4, stockT:4, name:'Short Bermuda de Vestir'},
+    {sku:'CAL-KOS-002-02', brand:'Kostumo', cat:'Calzado', costo:6000, precio:29990, markup:5.0, size:'XL', stockC:2, stockT:2, name:'Short Bermuda de Vestir'},
+    {sku:'CAL-KOS-002-03', brand:'Kostumo', cat:'Calzado', costo:6000, precio:29990, markup:5.0, size:'M', stockC:1, stockT:1, name:'Short Bermuda de Vestir'},
+    {sku:'CAL-OTR-017-01', brand:'Otro', cat:'Calzado', costo:6000, precio:23990, markup:4.0, size:'Stoked Verde Duna - S', stockC:2, stockT:2, name:'Short traje de baño hombre'},
+    {sku:'CAL-OTR-017-02', brand:'Otro', cat:'Calzado', costo:6000, precio:23990, markup:4.0, size:'Kivul Naranjo - S', stockC:2, stockT:2, name:'Short traje de baño hombre'},
+    {sku:'CAL-COL-001-01', brand:'Coleman', cat:'Calzado', costo:4000, precio:13000, markup:3.25, size:'Celeste', stockC:8, stockT:8, name:'Silla Playa'},
+    {sku:'CAL-COL-001-02', brand:'Coleman', cat:'Calzado', costo:4000, precio:13000, markup:3.25, size:'Verde', stockC:10, stockT:10, name:'Silla Playa'},
+    {sku:'CAL-OTR-018-01', brand:'Otro', cat:'Calzado', costo:7000, precio:32990, markup:4.71, size:'Rojo Talla L', stockC:1, stockT:1, name:'Sweater Ferouch'},
+    {sku:'CAL-OTR-018-02', brand:'Otro', cat:'Calzado', costo:7000, precio:32990, markup:4.71, size:'Rojo Talla M', stockC:1, stockT:1, name:'Sweater Ferouch'},
+    {sku:'CAL-OTR-018-03', brand:'Otro', cat:'Calzado', costo:7000, precio:32990, markup:4.71, size:'Azul Talla L', stockC:1, stockT:1, name:'Sweater Ferouch'},
+    {sku:'CAL-OTR-018-04', brand:'Otro', cat:'Calzado', costo:7000, precio:32990, markup:4.71, size:'Kansas Talla M', stockC:1, stockT:1, name:'Sweater Ferouch'},
+    {sku:'CAL-OTR-018-05', brand:'Otro', cat:'Calzado', costo:7000, precio:32990, markup:4.71, size:'Gris Talla L', stockC:0, stockT:0, name:'Sweater Ferouch'},
+    {sku:'CAL-GNO-003-01', brand:'Gnomo', cat:'Calzado', costo:8566, precio:16990, markup:1.98, size:'Azul', stockC:1, stockT:1, name:'Taza Térmica Gnomo'},
+    {sku:'CAL-KIM-004-01', brand:'Kimber', cat:'Calzado', costo:7555, precio:32990, markup:4.37, size:'U', stockC:2, stockT:2, name:'Toldo 3x3'},
+    {sku:'CAL-OTR-019-01', brand:'Otro', cat:'Calzado', costo:10000, precio:22990, markup:2.3, size:'36', stockC:1, stockT:1, name:'Zapatilla Nike Bruin Lite'},
+    {sku:'CAL-NIK-001-01', brand:'Nike', cat:'Calzado', costo:10000, precio:19990, markup:2.0, size:'28', stockC:1, stockT:1, name:'Zapatilla Nike Pico 5'},
+    {sku:'CAL-OTR-020-01', brand:'Otro', cat:'Calzado', costo:12000, precio:32990, markup:2.75, size:'35', stockC:2, stockT:2, name:'Zapato Colegio Albano'},
+    {sku:'CAL-OTR-020-02', brand:'Otro', cat:'Calzado', costo:12000, precio:32990, markup:2.75, size:'36', stockC:0, stockT:0, name:'Zapato Colegio Albano'},
+    {sku:'CAL-OTR-020-03', brand:'Otro', cat:'Calzado', costo:12000, precio:32990, markup:2.75, size:'37', stockC:6, stockT:6, name:'Zapato Colegio Albano'},
+    {sku:'CAL-OTR-020-04', brand:'Otro', cat:'Calzado', costo:12000, precio:32990, markup:2.75, size:'38', stockC:24, stockT:24, name:'Zapato Colegio Albano'},
+    {sku:'CAL-OTR-020-05', brand:'Otro', cat:'Calzado', costo:12000, precio:32990, markup:2.75, size:'39', stockC:3, stockT:3, name:'Zapato Colegio Albano'},
+    {sku:'CAL-OTR-020-06', brand:'Otro', cat:'Calzado', costo:12000, precio:32990, markup:2.75, size:'40', stockC:12, stockT:12, name:'Zapato Colegio Albano'},
+    {sku:'CAL-OTR-021-01', brand:'Otro', cat:'Calzado', costo:10000, precio:34990, markup:3.5, size:'35', stockC:2, stockT:2, name:'Zapato Colegio Hush Puppies'},
+    {sku:'CAL-OTR-021-02', brand:'Otro', cat:'Calzado', costo:10000, precio:34990, markup:3.5, size:'36', stockC:1, stockT:1, name:'Zapato Colegio Hush Puppies'},
+    {sku:'ACC-OTR-008-01', brand:'Otro', cat:'Accesorios', costo:9000, precio:19990, markup:2.22, size:'U', stockC:2, stockT:2, name:'audifonos apple airpods pro'},
+    {sku:'ACC-KAN-002-01', brand:'kannu', cat:'Accesorios', costo:8300, precio:23990, markup:2.89, size:'verde', stockC:4, stockT:4, name:'banano 4 litros'},
+    {sku:'ACC-KAN-002-02', brand:'kannu', cat:'Accesorios', costo:8300, precio:23990, markup:2.89, size:'negro', stockC:3, stockT:3, name:'banano 4 litros'},
+    {sku:'ACC-LIP-001-01', brand:'Lippi', cat:'Accesorios', costo:12772, precio:22990, markup:1.8, size:'U', stockC:0, stockT:0, name:'banano lippi frontera gris claro'},
+    {sku:'ACC-LIP-002-01', brand:'Lippi', cat:'Accesorios', costo:12772, precio:22990, markup:1.8, size:'U', stockC:0, stockT:0, name:'banano lippi frontera jade tur'},
+    {sku:'ACC-LIP-003-01', brand:'Lippi', cat:'Accesorios', costo:13328, precio:23990, markup:1.8, size:'U', stockC:0, stockT:0, name:'banano lippi waisbag mostaza'},
+    {sku:'CAL-KAN-005-01', brand:'Kannu', cat:'Calzado', costo:13328, precio:23990, markup:1.8, size:'U', stockC:0, stockT:0, name:'baston kannu trekking'},
+    {sku:'ACC-MAU-001-01', brand:'Maui and sons', cat:'Accesorios', costo:8328, precio:14990, markup:1.8, size:'U', stockC:6, stockT:6, name:'billetera maui mauikids verde'},
+    {sku:'CAL-KAN-006-01', brand:'Kannu', cat:'Calzado', costo:14994, precio:26989, markup:1.8, size:'L', stockC:1, stockT:1, name:'blusa kannu continuativa'},
+    {sku:'CAL-KAN-006-02', brand:'Kannu', cat:'Calzado', costo:14994, precio:26989, markup:1.8, size:'M', stockC:2, stockT:2, name:'blusa kannu continuativa'},
+    {sku:'CAL-OTR-022-01', brand:'Otro', cat:'Calzado', costo:3353, precio:4990, markup:1.49, size:'1 litro', stockC:1, stockT:1, name:'botellas de agua'},
+    {sku:'CAL-OTR-022-02', brand:'Otro', cat:'Calzado', costo:3353, precio:4990, markup:1.49, size:'900 ml', stockC:2, stockT:2, name:'botellas de agua'},
+    {sku:'VAL-OTR-014-01', brand:'Otro', cat:'Vestuario Alto', costo:11106, precio:19990, markup:1.8, size:'M', stockC:1, stockT:1, name:'boxer dockers 3 pack blanco'},
+    {sku:'CAL-BIL-001-01', brand:'Billabong', cat:'Calzado', costo:5000, precio:9990, markup:2.0, size:'gris', stockC:0, stockT:0, name:'bufanda billabong'},
+    {sku:'CAL-BIL-002-01', brand:'Billabong', cat:'Calzado', costo:5550, precio:9990, markup:1.8, size:'U', stockC:5, stockT:5, name:'bufanda billabong lifestyle marino'},
+    {sku:'CAL-BIL-003-01', brand:'Billabong', cat:'Calzado', costo:5550, precio:9990, markup:1.8, size:'U', stockC:1, stockT:1, name:'bufanda billabong negro'},
+    {sku:'CAL-BIL-004-01', brand:'Billabong', cat:'Calzado', costo:5550, precio:9990, markup:1.8, size:'U', stockC:1, stockT:1, name:'bufanda billabong verde gris'},
+    {sku:'CAL-ONE-001-01', brand:'Oneill', cat:'Calzado', costo:5550, precio:9990, markup:1.8, size:'U', stockC:3, stockT:3, name:'bufanda billabong verde olivo'},
+    {sku:'VAL-KAN-016-01', brand:'Kannu', cat:'Vestuario Alto', costo:21106, precio:37990, markup:1.8, size:'L', stockC:0, stockT:0, name:'c. viento kannu mujer burdeo 056'},
+    {sku:'VAL-KAN-017-01', brand:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, size:'M', stockC:0, stockT:0, name:'c. viento kannu mujer turquesa 085'},
+    {sku:'VAL-KAN-018-01', brand:'Kannu', cat:'Vestuario Alto', costo:23883, precio:42989, markup:1.8, size:'M', stockC:0, stockT:0, name:'c.viento kannu active 042'},
+    {sku:'VAL-KAN-018-02', brand:'Kannu', cat:'Vestuario Alto', costo:23883, precio:42989, markup:1.8, size:'L', stockC:1, stockT:1, name:'c.viento kannu active 042'},
+    {sku:'VAL-KAN-018-03', brand:'Kannu', cat:'Vestuario Alto', costo:23883, precio:42989, markup:1.8, size:'S', stockC:0, stockT:0, name:'c.viento kannu active 042'},
+    {sku:'VAL-KAN-019-01', brand:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, size:'M', stockC:1, stockT:1, name:'c.viento kannu banano 024'},
+    {sku:'VAL-KAN-020-01', brand:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, size:'XL', stockC:0, stockT:0, name:'c.viento kannu mujer burdeo 056'},
+    {sku:'VAL-KAN-020-02', brand:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, size:'M', stockC:0, stockT:0, name:'c.viento kannu mujer burdeo 056'},
+    {sku:'VAL-KAN-021-01', brand:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, size:'XS', stockC:1, stockT:1, name:'c.viento kannu mujer fuc 053'},
+    {sku:'VAL-KAN-021-02', brand:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, size:'S', stockC:0, stockT:0, name:'c.viento kannu mujer fuc 053'},
+    {sku:'VAL-KAN-022-01', brand:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, size:'XS', stockC:1, stockT:1, name:'c.viento kannu mujer tur 083'},
+    {sku:'VBJ-OTR-007-01', brand:'Otro', cat:'Vestuario Bajo', costo:5550, precio:9990, markup:1.8, size:'42 45', stockC:0, stockT:0, name:'calcetin kannu antibacterial'},
+    {sku:'VBJ-OTR-007-02', brand:'Otro', cat:'Vestuario Bajo', costo:5550, precio:9990, markup:1.8, size:'38 41', stockC:2, stockT:2, name:'calcetin kannu antibacterial'},
+    {sku:'CAL-361-001-01', brand:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, size:'44', stockC:0, stockT:0, name:'calzado 361 ebony black'},
+    {sku:'CAL-361-002-01', brand:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, size:'37', stockC:1, stockT:1, name:'calzado 361 hazard black'},
+    {sku:'CAL-361-002-02', brand:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, size:'38', stockC:2, stockT:2, name:'calzado 361 hazard black'},
+    {sku:'CAL-361-002-03', brand:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, size:'39', stockC:2, stockT:2, name:'calzado 361 hazard black'},
+    {sku:'CAL-361-003-01', brand:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, size:'40', stockC:2, stockT:2, name:'calzado 361 jolt black'},
+    {sku:'CAL-361-003-02', brand:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, size:'40.5', stockC:1, stockT:1, name:'calzado 361 jolt black'},
+    {sku:'CAL-361-003-03', brand:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, size:'41.5', stockC:1, stockT:1, name:'calzado 361 jolt black'},
+    {sku:'CAL-361-003-04', brand:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, size:'42', stockC:2, stockT:2, name:'calzado 361 jolt black'},
+    {sku:'CAL-361-003-05', brand:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, size:'42.5', stockC:2, stockT:2, name:'calzado 361 jolt black'},
+    {sku:'CAL-361-003-06', brand:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, size:'44', stockC:2, stockT:2, name:'calzado 361 jolt black'},
+    {sku:'CAL-361-003-07', brand:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, size:'44.5', stockC:1, stockT:1, name:'calzado 361 jolt black'},
+    {sku:'CAL-361-004-01', brand:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, size:'44', stockC:2, stockT:2, name:'calzado 361 oyster ebony'},
+    {sku:'CAL-361-005-01', brand:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, size:'41.5', stockC:0, stockT:0, name:'calzado 361 peacoat phlox'},
+    {sku:'CAL-361-006-01', brand:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, size:'43.5', stockC:2, stockT:2, name:'calzado 361 sleet ebony'},
+    {sku:'CAL-361-006-02', brand:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, size:'44', stockC:1, stockT:1, name:'calzado 361 sleet ebony'},
+    {sku:'CAL-361-006-03', brand:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, size:'44.5', stockC:0, stockT:0, name:'calzado 361 sleet ebony'},
+    {sku:'CAL-361-007-01', brand:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, size:'42.5', stockC:1, stockT:1, name:'calzado 361 spark black'},
+    {sku:'CAL-361-007-02', brand:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, size:'43.5', stockC:1, stockT:1, name:'calzado 361 spark black'},
+    {sku:'CAL-361-007-03', brand:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, size:'44', stockC:2, stockT:2, name:'calzado 361 spark black'},
+    {sku:'CAL-361-008-01', brand:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, size:'42', stockC:2, stockT:2, name:'calzado 361 stratomic'},
+    {sku:'CAL-361-008-02', brand:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, size:'42.5', stockC:1, stockT:1, name:'calzado 361 stratomic'},
+    {sku:'CAL-361-008-03', brand:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, size:'43.5', stockC:2, stockT:2, name:'calzado 361 stratomic'},
+    {sku:'CAL-361-008-04', brand:'361', cat:'Calzado', costo:41105, precio:73989, markup:1.8, size:'44', stockC:1, stockT:1, name:'calzado 361 stratomic'},
+    {sku:'CAL-OTR-023-01', brand:'Otro', cat:'Calzado', costo:41105, precio:73989, markup:1.8, size:'41.5', stockC:2, stockT:2, name:'calzado 361 true blue black'},
+    {sku:'CAL-OTR-023-02', brand:'Otro', cat:'Calzado', costo:41105, precio:73989, markup:1.8, size:'42.5', stockC:2, stockT:2, name:'calzado 361 true blue black'},
+    {sku:'CAL-OTR-023-03', brand:'Otro', cat:'Calzado', costo:41105, precio:73989, markup:1.8, size:'44', stockC:0, stockT:0, name:'calzado 361 true blue black'},
+    {sku:'CAL-AZA-001-01', brand:'Azaleia', cat:'Calzado', costo:27772, precio:49990, markup:1.8, size:'35', stockC:1, stockT:1, name:'calzado azaleia balen'},
+    {sku:'CAL-AZA-001-02', brand:'Azaleia', cat:'Calzado', costo:27772, precio:49990, markup:1.8, size:'36', stockC:1, stockT:1, name:'calzado azaleia balen'},
+    {sku:'CAL-AZA-001-03', brand:'Azaleia', cat:'Calzado', costo:27772, precio:49990, markup:1.8, size:'37', stockC:1, stockT:1, name:'calzado azaleia balen'},
+    {sku:'CAL-AZA-002-01', brand:'AZALEIA', cat:'Calzado', costo:26661, precio:47990, markup:1.8, size:'36', stockC:1, stockT:1, name:'calzado azaleia galvan black'},
+    {sku:'CAL-AZA-003-01', brand:'Azaleia', cat:'Calzado', costo:26661, precio:47990, markup:1.8, size:'36', stockC:3, stockT:3, name:'calzado azaleia galvan brown'},
+    {sku:'CAL-AZA-003-02', brand:'Azaleia', cat:'Calzado', costo:26661, precio:47990, markup:1.8, size:'37', stockC:1, stockT:1, name:'calzado azaleia galvan brown'},
+    {sku:'CAL-AZA-004-01', brand:'Azaleia', cat:'Calzado', costo:7000, precio:14990, markup:2.14, size:'36', stockC:1, stockT:1, name:'calzado azaleia knit rose'},
+    {sku:'CAL-CAT-002-01', brand:'Caterpillar', cat:'Calzado', costo:36661, precio:65990, markup:1.8, size:'42.5', stockC:0, stockT:0, name:'calzado caterpillar bering canvas'},
+    {sku:'CAL-CAT-003-01', brand:'Caterpillar', cat:'Calzado', costo:30550, precio:54990, markup:1.8, size:'38', stockC:4, stockT:4, name:'calzado caterpillar crossword'},
+    {sku:'CAL-CAT-003-02', brand:'Caterpillar', cat:'Calzado', costo:30550, precio:54990, markup:1.8, size:'38.5', stockC:1, stockT:1, name:'calzado caterpillar crossword'},
+    {sku:'CAL-CAT-003-03', brand:'Caterpillar', cat:'Calzado', costo:30550, precio:54990, markup:1.8, size:'40', stockC:1, stockT:1, name:'calzado caterpillar crossword'},
+    {sku:'CAL-CAT-004-01', brand:'Caterpillar', cat:'Calzado', costo:30550, precio:54990, markup:1.8, size:'36.5', stockC:1, stockT:1, name:'calzado caterpillar guees work'},
+    {sku:'CAL-CAT-004-02', brand:'Caterpillar', cat:'Calzado', costo:30550, precio:54990, markup:1.8, size:'37.5', stockC:1, stockT:1, name:'calzado caterpillar guees work'},
+    {sku:'CAL-OTR-024-01', brand:'Otro', cat:'Calzado', costo:30550, precio:54990, markup:1.8, size:'36', stockC:0, stockT:0, name:'calzado caterpillar lovesick'},
+    {sku:'CAL-CAT-005-01', brand:'Caterpillar', cat:'Calzado', costo:37772, precio:67990, markup:1.8, size:'41', stockC:0, stockT:0, name:'calzado caterpillar megs'},
+    {sku:'CAL-CAT-006-01', brand:'Caterpillar', cat:'Calzado', costo:37772, precio:67990, markup:1.8, size:'43', stockC:1, stockT:1, name:'calzado caterpillar pause'},
+    {sku:'CAL-CAT-007-01', brand:'Caterpillar', cat:'Calzado', costo:36105, precio:64989, markup:1.8, size:'38', stockC:0, stockT:0, name:'calzado caterpillar rosebloom'},
+    {sku:'CAL-OTR-025-01', brand:'Otro', cat:'Calzado', costo:32772, precio:78990, markup:2.41, size:'36', stockC:2, stockT:2, name:'calzado caterpillar rugged crux'},
+    {sku:'CAL-OTR-025-02', brand:'Otro', cat:'Calzado', costo:32772, precio:78990, markup:2.41, size:'38.5', stockC:2, stockT:2, name:'calzado caterpillar rugged crux'},
+    {sku:'CAL-OTR-025-03', brand:'Otro', cat:'Calzado', costo:32772, precio:78990, markup:2.41, size:'39', stockC:2, stockT:2, name:'calzado caterpillar rugged crux'},
+    {sku:'CAL-OTR-025-04', brand:'Otro', cat:'Calzado', costo:32772, precio:78990, markup:2.41, size:'39.5', stockC:2, stockT:2, name:'calzado caterpillar rugged crux'},
+    {sku:'CAL-OTR-025-05', brand:'Otro', cat:'Calzado', costo:32772, precio:78990, markup:2.41, size:'40', stockC:1, stockT:1, name:'calzado caterpillar rugged crux'},
+    {sku:'CAL-CAT-008-01', brand:'Caterpillar', cat:'Calzado', costo:38883, precio:69989, markup:1.8, size:'40', stockC:1, stockT:1, name:'calzado caterpillar scout slip'},
+    {sku:'CAL-CAT-008-02', brand:'Caterpillar', cat:'Calzado', costo:38883, precio:69989, markup:1.8, size:'43', stockC:0, stockT:0, name:'calzado caterpillar scout slip'},
+    {sku:'CAL-CAT-008-03', brand:'Caterpillar', cat:'Calzado', costo:38883, precio:69989, markup:1.8, size:'43.5', stockC:0, stockT:0, name:'calzado caterpillar scout slip'},
+    {sku:'CAL-CAT-009-01', brand:'Caterpillar', cat:'Calzado', costo:40550, precio:72990, markup:1.8, size:'43', stockC:0, stockT:0, name:'calzado caterpillar ventura hiker lo'},
+    {sku:'CAL-CAT-009-02', brand:'Caterpillar', cat:'Calzado', costo:40550, precio:72990, markup:1.8, size:'43', stockC:0, stockT:0, name:'calzado caterpillar ventura hiker lo'},
+    {sku:'CAL-CAT-009-03', brand:'Caterpillar', cat:'Calzado', costo:40550, precio:72990, markup:1.8, size:'43.5', stockC:0, stockT:0, name:'calzado caterpillar ventura hiker lo'},
+    {sku:'CAL-CAT-010-01', brand:'Caterpillar', cat:'Calzado', costo:37772, precio:67990, markup:1.8, size:'37.5', stockC:1, stockT:1, name:'calzado caterpillar zoom'},
+    {sku:'CAL-CAT-010-02', brand:'Caterpillar', cat:'Calzado', costo:37772, precio:67990, markup:1.8, size:'38', stockC:1, stockT:1, name:'calzado caterpillar zoom'},
+    {sku:'CAL-CAT-010-03', brand:'Caterpillar', cat:'Calzado', costo:37772, precio:67990, markup:1.8, size:'39.5', stockC:1, stockT:1, name:'calzado caterpillar zoom'},
+    {sku:'CAL-CAT-010-04', brand:'Caterpillar', cat:'Calzado', costo:37772, precio:67990, markup:1.8, size:'40', stockC:1, stockT:1, name:'calzado caterpillar zoom'},
+    {sku:'CAL-CMP-001-01', brand:'CMP', cat:'Calzado', costo:49722, precio:89500, markup:1.8, size:'37', stockC:1, stockT:1, name:'calzado cmp alcor mid'},
+    {sku:'CAL-CMP-001-02', brand:'CMP', cat:'Calzado', costo:49722, precio:89500, markup:1.8, size:'39', stockC:0, stockT:0, name:'calzado cmp alcor mid'},
+    {sku:'CAL-CMP-002-01', brand:'CMP', cat:'Calzado', costo:44994, precio:80989, markup:1.8, size:'40', stockC:1, stockT:1, name:'calzado cmp antracite torba'},
+    {sku:'CAL-CMP-002-02', brand:'CMP', cat:'Calzado', costo:44994, precio:80989, markup:1.8, size:'41', stockC:1, stockT:1, name:'calzado cmp antracite torba'},
+    {sku:'CAL-CMP-002-03', brand:'CMP', cat:'Calzado', costo:44994, precio:80989, markup:1.8, size:'42', stockC:0, stockT:0, name:'calzado cmp antracite torba'},
+    {sku:'CAL-CMP-003-01', brand:'CMP', cat:'Calzado', costo:44333, precio:79799, markup:1.8, size:'41', stockC:1, stockT:1, name:'calzado cmp asphalt rose'},
+    {sku:'CAL-CMP-004-01', brand:'CMP', cat:'Calzado', costo:44333, precio:79799, markup:1.8, size:'40', stockC:0, stockT:0, name:'calzado cmp asphalt syrah'},
+    {sku:'CAL-CMP-005-01', brand:'CMP', cat:'Calzado', costo:27772, precio:49990, markup:1.8, size:'41', stockC:1, stockT:1, name:'calzado cmp bota nero'},
+    {sku:'CAL-CMP-006-01', brand:'CMP', cat:'Calzado', costo:44333, precio:79799, markup:1.8, size:'40', stockC:2, stockT:2, name:'calzado cmp castoro'},
+    {sku:'CAL-CMP-006-02', brand:'CMP', cat:'Calzado', costo:44333, precio:79799, markup:1.8, size:'41', stockC:0, stockT:0, name:'calzado cmp castoro'},
+    {sku:'CAL-CMP-007-01', brand:'CMP', cat:'Calzado', costo:44333, precio:79799, markup:1.8, size:'40', stockC:0, stockT:0, name:'calzado cmp cosmo plutone'},
+    {sku:'CAL-CMP-007-02', brand:'CMP', cat:'Calzado', costo:44333, precio:79799, markup:1.8, size:'41', stockC:1, stockT:1, name:'calzado cmp cosmo plutone'},
+    {sku:'CAL-OTR-026-01', brand:'Otro', cat:'Calzado', costo:44994, precio:80989, markup:1.8, size:'42', stockC:0, stockT:0, name:'calzado cmp graffite antracite'},
+    {sku:'CAL-OTR-026-02', brand:'Otro', cat:'Calzado', costo:44994, precio:80989, markup:1.8, size:'44', stockC:0, stockT:0, name:'calzado cmp graffite antracite'},
+    {sku:'CAL-CMP-008-01', brand:'CMP', cat:'Calzado', costo:44333, precio:79799, markup:1.8, size:'36', stockC:1, stockT:1, name:'calzado cmp grey fuxia'},
+    {sku:'CAL-CMP-008-02', brand:'CMP', cat:'Calzado', costo:44333, precio:79799, markup:1.8, size:'40', stockC:3, stockT:3, name:'calzado cmp grey fuxia'},
+    {sku:'CAL-CMP-009-01', brand:'CMP', cat:'Calzado', costo:47772, precio:85990, markup:1.8, size:'37', stockC:0, stockT:0, name:'calzado cmp heka blue berry'},
+    {sku:'CAL-CMP-009-02', brand:'CMP', cat:'Calzado', costo:47772, precio:85990, markup:1.8, size:'38', stockC:4, stockT:4, name:'calzado cmp heka blue berry'},
+    {sku:'CAL-CMP-009-03', brand:'CMP', cat:'Calzado', costo:47772, precio:85990, markup:1.8, size:'39', stockC:3, stockT:3, name:'calzado cmp heka blue berry'},
+    {sku:'CAL-CMP-009-04', brand:'CMP', cat:'Calzado', costo:47772, precio:85990, markup:1.8, size:'40', stockC:2, stockT:2, name:'calzado cmp heka blue berry'},
+    {sku:'CAL-CMP-010-01', brand:'CMP', cat:'Calzado', costo:48883, precio:87989, markup:1.8, size:'38', stockC:3, stockT:3, name:'calzado cmp mid antracite'},
+    {sku:'CAL-OTR-027-01', brand:'Otro', cat:'Calzado', costo:44333, precio:79799, markup:1.8, size:'39', stockC:1, stockT:1, name:'calzado cmp nero verde fluo'},
+    {sku:'CAL-OTR-027-02', brand:'Otro', cat:'Calzado', costo:44333, precio:79799, markup:1.8, size:'40', stockC:2, stockT:2, name:'calzado cmp nero verde fluo'},
+    {sku:'CAL-OTR-027-03', brand:'Otro', cat:'Calzado', costo:44333, precio:79799, markup:1.8, size:'41', stockC:1, stockT:1, name:'calzado cmp nero verde fluo'},
+    {sku:'CAL-OTR-027-04', brand:'Otro', cat:'Calzado', costo:44333, precio:79799, markup:1.8, size:'42', stockC:0, stockT:0, name:'calzado cmp nero verde fluo'},
+    {sku:'CAL-OTR-027-05', brand:'Otro', cat:'Calzado', costo:44333, precio:79799, markup:1.8, size:'43', stockC:2, stockT:2, name:'calzado cmp nero verde fluo'},
+    {sku:'CAL-OTR-027-06', brand:'Otro', cat:'Calzado', costo:44333, precio:79799, markup:1.8, size:'44', stockC:2, stockT:2, name:'calzado cmp nero verde fluo'},
+    {sku:'CAL-CMP-011-01', brand:'CMP', cat:'Calzado', costo:44333, precio:79799, markup:1.8, size:'39', stockC:0, stockT:0, name:'calzado cmp rigel wood arena'},
+    {sku:'CAL-CMP-012-01', brand:'CMP', cat:'Calzado', costo:27772, precio:49990, markup:1.8, size:'36', stockC:2, stockT:2, name:'calzado cmp sheratan gesso'},
+    {sku:'CAL-CMP-012-02', brand:'CMP', cat:'Calzado', costo:27772, precio:49990, markup:1.8, size:'37', stockC:2, stockT:2, name:'calzado cmp sheratan gesso'},
+    {sku:'CAL-CMP-012-03', brand:'CMP', cat:'Calzado', costo:27772, precio:49990, markup:1.8, size:'39', stockC:3, stockT:3, name:'calzado cmp sheratan gesso'},
+    {sku:'CAL-CMP-012-04', brand:'CMP', cat:'Calzado', costo:27772, precio:49990, markup:1.8, size:'40', stockC:1, stockT:1, name:'calzado cmp sheratan gesso'},
+    {sku:'CAL-CMP-013-01', brand:'CMP', cat:'Calzado', costo:11105, precio:19989, markup:1.8, size:'36', stockC:1, stockT:1, name:'calzado cmp slippers carminio'},
+    {sku:'CAL-CMP-013-02', brand:'CMP', cat:'Calzado', costo:11105, precio:19989, markup:1.8, size:'38', stockC:2, stockT:2, name:'calzado cmp slippers carminio'},
+    {sku:'CAL-CMP-014-01', brand:'CMP', cat:'Calzado', costo:11105, precio:19989, markup:1.8, size:'36', stockC:3, stockT:3, name:'calzado cmp slippers ice mel'},
+    {sku:'CAL-CMP-014-02', brand:'CMP', cat:'Calzado', costo:11105, precio:19989, markup:1.8, size:'38', stockC:1, stockT:1, name:'calzado cmp slippers ice mel'},
+    {sku:'CAL-CMP-015-01', brand:'CMP', cat:'Calzado', costo:11105, precio:19989, markup:1.8, size:'36', stockC:2, stockT:2, name:'calzado cmp slippers nero'},
+    {sku:'CAL-CMP-015-02', brand:'CMP', cat:'Calzado', costo:11105, precio:19989, markup:1.8, size:'38', stockC:3, stockT:3, name:'calzado cmp slippers nero'},
+    {sku:'CAL-OTR-028-01', brand:'Otro', cat:'Calzado', costo:48883, precio:87989, markup:1.8, size:'43', stockC:0, stockT:0, name:'calzado cmp titanio'},
+    {sku:'CAL-OTR-028-02', brand:'Otro', cat:'Calzado', costo:48883, precio:87989, markup:1.8, size:'44', stockC:1, stockT:1, name:'calzado cmp titanio'},
+    {sku:'CAL-OTR-028-03', brand:'Otro', cat:'Calzado', costo:48883, precio:87989, markup:1.8, size:'45', stockC:0, stockT:0, name:'calzado cmp titanio'},
+    {sku:'CAL-SOR-001-01', brand:'Sorel', cat:'Calzado', costo:10000, precio:19990, markup:2.0, size:'36.5', stockC:0, stockT:0, name:'calzado invierno Sorel'},
+    {sku:'CAL-LIP-001-01', brand:'Lippi', cat:'Calzado', costo:54994, precio:98989, markup:1.8, size:'36', stockC:1, stockT:1, name:'calzado lippi all terra mid'},
+    {sku:'CAL-LIP-001-02', brand:'Lippi', cat:'Calzado', costo:54994, precio:98989, markup:1.8, size:'39', stockC:0, stockT:0, name:'calzado lippi all terra mid'},
+    {sku:'CAL-LIP-001-03', brand:'Lippi', cat:'Calzado', costo:54994, precio:98989, markup:1.8, size:'40', stockC:1, stockT:1, name:'calzado lippi all terra mid'},
+    {sku:'CAL-LIP-002-01', brand:'Lippi', cat:'Calzado', costo:51661, precio:92990, markup:1.8, size:'44', stockC:0, stockT:0, name:'calzado lippi blue petroleum'},
+    {sku:'CAL-LIP-003-01', brand:'Lippi', cat:'Calzado', costo:51661, precio:92990, markup:1.8, size:'37', stockC:1, stockT:1, name:'calzado lippi iron stone bdry'},
+    {sku:'CAL-LIP-004-01', brand:'Lippi', cat:'Calzado', costo:27772, precio:49990, markup:1.8, size:'35', stockC:1, stockT:1, name:'calzado lippi panal flowshell'},
+    {sku:'CAL-LIP-005-01', brand:'Lippi', cat:'Calzado', costo:52772, precio:94990, markup:1.8, size:'35', stockC:1, stockT:1, name:'calzado lippi puelo cs hi'},
+    {sku:'CAL-LIP-005-02', brand:'Lippi', cat:'Calzado', costo:52772, precio:94990, markup:1.8, size:'36', stockC:1, stockT:1, name:'calzado lippi puelo cs hi'},
+    {sku:'CAL-LIP-005-03', brand:'Lippi', cat:'Calzado', costo:52772, precio:94990, markup:1.8, size:'38', stockC:0, stockT:0, name:'calzado lippi puelo cs hi'},
+    {sku:'CAL-LIP-005-04', brand:'Lippi', cat:'Calzado', costo:52772, precio:94990, markup:1.8, size:'39', stockC:0, stockT:0, name:'calzado lippi puelo cs hi'},
+    {sku:'CAL-LIP-005-05', brand:'Lippi', cat:'Calzado', costo:52772, precio:94990, markup:1.8, size:'40', stockC:1, stockT:1, name:'calzado lippi puelo cs hi'},
+    {sku:'CAL-LIP-006-01', brand:'Lippi', cat:'Calzado', costo:53883, precio:96989, markup:1.8, size:'36', stockC:1, stockT:1, name:'calzado lippi tellus mid'},
+    {sku:'CAL-LIP-006-02', brand:'Lippi', cat:'Calzado', costo:53883, precio:96989, markup:1.8, size:'38', stockC:0, stockT:0, name:'calzado lippi tellus mid'},
+    {sku:'CAL-LIP-006-03', brand:'Lippi', cat:'Calzado', costo:53883, precio:96989, markup:1.8, size:'39', stockC:1, stockT:1, name:'calzado lippi tellus mid'},
+    {sku:'CAL-LIP-006-04', brand:'Lippi', cat:'Calzado', costo:53883, precio:96989, markup:1.8, size:'40', stockC:1, stockT:1, name:'calzado lippi tellus mid'},
+    {sku:'CAL-CMP-016-01', brand:'CMP', cat:'Calzado', costo:53883, precio:96989, markup:1.8, size:'35', stockC:0, stockT:0, name:'calzado lippi tellus uva'},
+    {sku:'CAL-LIP-007-01', brand:'Lippi', cat:'Calzado', costo:51661, precio:92990, markup:1.8, size:'35', stockC:0, stockT:0, name:'calzado lippi vulcano iron'},
+    {sku:'CAL-LIP-007-02', brand:'Lippi', cat:'Calzado', costo:51661, precio:92990, markup:1.8, size:'36', stockC:1, stockT:1, name:'calzado lippi vulcano iron'},
+    {sku:'CAL-MER-001-01', brand:'Merrell', cat:'Calzado', costo:61105, precio:109989, markup:1.8, size:'37', stockC:1, stockT:1, name:'calzado merrell alverstone'},
+    {sku:'CAL-MER-001-02', brand:'Merrell', cat:'Calzado', costo:61105, precio:109989, markup:1.8, size:'40', stockC:1, stockT:1, name:'calzado merrell alverstone'},
+    {sku:'CAL-MER-002-01', brand:'Merrell', cat:'Calzado', costo:53444, precio:96199, markup:1.8, size:'45', stockC:2, stockT:2, name:'calzado merrell moab 2 vent'},
+    {sku:'CAL-MER-003-01', brand:'Merrell', cat:'Calzado', costo:51222, precio:92200, markup:1.8, size:'41.5', stockC:1, stockT:1, name:'calzado merrell moab 3 moss'},
+    {sku:'CAL-MER-004-01', brand:'Merrell', cat:'Calzado', costo:51888, precio:93398, markup:1.8, size:'40', stockC:0, stockT:0, name:'calzado merrell speed solo'},
+    {sku:'CAL-MER-004-02', brand:'Merrell', cat:'Calzado', costo:51888, precio:93398, markup:1.8, size:'43.5', stockC:0, stockT:0, name:'calzado merrell speed solo'},
+    {sku:'CAL-MER-005-01', brand:'Merrell', cat:'Calzado', costo:43833, precio:78899, markup:1.8, size:'40', stockC:1, stockT:1, name:'calzado merrell wildwood'},
+    {sku:'CAL-UND-001-01', brand:'Under Armour', cat:'Calzado', costo:36105, precio:64989, markup:1.8, size:'38.5', stockC:0, stockT:0, name:'calzado under armour w charged'},
+    {sku:'CAL-UND-001-02', brand:'Under Armour', cat:'Calzado', costo:36105, precio:64989, markup:1.8, size:'39', stockC:1, stockT:1, name:'calzado under armour w charged'},
+    {sku:'CAL-UND-002-01', brand:'Under Armour', cat:'Calzado', costo:36105, precio:64989, markup:1.8, size:'38', stockC:2, stockT:2, name:'calzado under armour w surge2'},
+    {sku:'CAL-UND-002-02', brand:'Under Armour', cat:'Calzado', costo:36105, precio:64989, markup:1.8, size:'38.5', stockC:1, stockT:1, name:'calzado under armour w surge2'},
+    {sku:'CAL-VAN-002-01', brand:'Vans', cat:'Calzado', costo:11105, precio:19989, markup:1.8, size:'29', stockC:3, stockT:3, name:'calzado vans canvas black'},
+    {sku:'CAL-VAN-002-02', brand:'Vans', cat:'Calzado', costo:11105, precio:19989, markup:1.8, size:'30', stockC:2, stockT:2, name:'calzado vans canvas black'},
+    {sku:'CAL-VAN-002-03', brand:'Vans', cat:'Calzado', costo:11105, precio:19989, markup:1.8, size:'32', stockC:1, stockT:1, name:'calzado vans canvas black'},
+    {sku:'CAL-MC-001-01', brand:'Mc Gregor', cat:'Calzado', costo:11388, precio:20498, markup:1.8, size:'L', stockC:1, stockT:1, name:'camisa Mcgregor blanca'},
+    {sku:'CAL-MC-001-02', brand:'Mc Gregor', cat:'Calzado', costo:11388, precio:20498, markup:1.8, size:'M', stockC:1, stockT:1, name:'camisa Mcgregor blanca'},
+    {sku:'CAL-MC-002-01', brand:'Mc Gregor', cat:'Calzado', costo:12500, precio:22500, markup:1.8, size:'L', stockC:1, stockT:1, name:'camisa Mcgregor cuadros rojo'},
+    {sku:'CAL-MC-003-01', brand:'Mc Gregor', cat:'Calzado', costo:12216, precio:21989, markup:1.8, size:'2XL', stockC:0, stockT:0, name:'camisa Mcgregor franela verde'},
+    {sku:'CAL-MC-003-02', brand:'Mc Gregor', cat:'Calzado', costo:12216, precio:21989, markup:1.8, size:'L', stockC:1, stockT:1, name:'camisa Mcgregor franela verde'},
+    {sku:'CAL-MC-003-03', brand:'Mc Gregor', cat:'Calzado', costo:12216, precio:21989, markup:1.8, size:'S', stockC:1, stockT:1, name:'camisa Mcgregor franela verde'},
+    {sku:'CAL-MC-004-01', brand:'Mc Gregor', cat:'Calzado', costo:11388, precio:20498, markup:1.8, size:'M', stockC:1, stockT:1, name:'camisa Mcgregor trevira cuadros'},
+    {sku:'CAL-MC-004-02', brand:'Mc Gregor', cat:'Calzado', costo:11388, precio:20498, markup:1.8, size:'S', stockC:0, stockT:0, name:'camisa Mcgregor trevira cuadros'},
+    {sku:'CAL-MC-004-03', brand:'Mc Gregor', cat:'Calzado', costo:11388, precio:20498, markup:1.8, size:'2XL', stockC:4, stockT:4, name:'camisa Mcgregor trevira cuadros'},
+    {sku:'CAL-POT-004-01', brand:'Potros', cat:'Calzado', costo:11105, precio:19989, markup:1.8, size:'S', stockC:1, stockT:1, name:'camisa Potros Button 003'},
+    {sku:'CAL-POT-005-01', brand:'Potros', cat:'Calzado', costo:11105, precio:19989, markup:1.8, size:'S', stockC:1, stockT:1, name:'camisa Potros Button 004'},
+    {sku:'CAL-POT-006-01', brand:'Potros', cat:'Calzado', costo:11105, precio:19989, markup:1.8, size:'S', stockC:3, stockT:3, name:'camisa Potros Button 005'},
+    {sku:'CAL-POT-007-01', brand:'Potros', cat:'Calzado', costo:11105, precio:19989, markup:1.8, size:'M', stockC:0, stockT:0, name:'camisa Potros fantasia 001'},
+    {sku:'CAL-POT-008-01', brand:'Potros', cat:'Calzado', costo:11105, precio:19989, markup:1.8, size:'S', stockC:1, stockT:1, name:'camisa Potros fantasia 002'},
+    {sku:'CAL-POT-009-01', brand:'Potros', cat:'Calzado', costo:11105, precio:19989, markup:1.8, size:'S', stockC:1, stockT:1, name:'camisa Potros fantasia 005'},
+    {sku:'CAL-MC-005-01', brand:'Mc Gregor', cat:'Calzado', costo:11105, precio:19989, markup:1.8, size:'S', stockC:1, stockT:1, name:'camisa Potros fantasia 007'},
+    {sku:'CAL-POT-010-01', brand:'Potros', cat:'Calzado', costo:11105, precio:19989, markup:1.8, size:'S', stockC:1, stockT:1, name:'camisa Potros fantasia C30'},
+    {sku:'CAL-MC-006-01', brand:'Mc Gregor', cat:'Calzado', costo:11105, precio:19989, markup:1.8, size:'S', stockC:3, stockT:3, name:'camisa Potros fantasia design'},
+    {sku:'CAL-POT-011-01', brand:'Potros', cat:'Calzado', costo:11105, precio:19989, markup:1.8, size:'S', stockC:1, stockT:1, name:'camisa Potros fantasia slim 001'},
+    {sku:'CAL-POT-012-01', brand:'Potros', cat:'Calzado', costo:11105, precio:19989, markup:1.8, size:'S', stockC:1, stockT:1, name:'camisa Potros oxford 002'},
+    {sku:'CAL-MC-007-01', brand:'Mc Gregor', cat:'Calzado', costo:12772, precio:22990, markup:1.8, size:'S', stockC:1, stockT:1, name:'camisa Potros villela franela'},
+    {sku:'CAL-MC-007-02', brand:'Mc Gregor', cat:'Calzado', costo:12772, precio:22990, markup:1.8, size:'L', stockC:0, stockT:0, name:'camisa Potros villela franela'},
+    {sku:'CAL-OTR-029-01', brand:'Otro', cat:'Calzado', costo:11105, precio:19989, markup:1.8, size:'M', stockC:1, stockT:1, name:'camisa Ripcurl man ray'},
+    {sku:'CAL-MC--001-01', brand:'mc-gregor', cat:'Calzado', costo:10000, precio:22990, markup:2.3, size:'L', stockC:1, stockT:1, name:'camisa cuadrille'},
+    {sku:'CAL-MC--001-02', brand:'mc-gregor', cat:'Calzado', costo:10000, precio:22990, markup:2.3, size:'XL', stockC:1, stockT:1, name:'camisa cuadrille'},
+    {sku:'CAL-OTR-030-01', brand:'Otro', cat:'Calzado', costo:10000, precio:19990, markup:2.0, size:'L- CREMA', stockC:1, stockT:1, name:'camisa escocesa potros'},
+    {sku:'CAL-OTR-030-02', brand:'Otro', cat:'Calzado', costo:10000, precio:19990, markup:2.0, size:'M-VERDE ALCALA', stockC:1, stockT:1, name:'camisa escocesa potros'},
+    {sku:'CAL-OTR-030-03', brand:'Otro', cat:'Calzado', costo:10000, precio:19990, markup:2.0, size:'L-VERDE ALCALA', stockC:0, stockT:0, name:'camisa escocesa potros'},
+    {sku:'CAL-OTR-030-04', brand:'Otro', cat:'Calzado', costo:10000, precio:19990, markup:2.0, size:'XL -VERDE ALCALA', stockC:1, stockT:1, name:'camisa escocesa potros'},
+    {sku:'CAL-OTR-030-05', brand:'Otro', cat:'Calzado', costo:10000, precio:19990, markup:2.0, size:'M-CREMA', stockC:1, stockT:1, name:'camisa escocesa potros'},
+    {sku:'CAL-OTR-031-01', brand:'Otro', cat:'Calzado', costo:10230, precio:19990, markup:1.95, size:'2XL - verde musgo 017', stockC:1, stockT:1, name:'camisa estampada santiago'},
+    {sku:'CAL-OTR-031-02', brand:'Otro', cat:'Calzado', costo:10230, precio:19990, markup:1.95, size:'L - azul 077', stockC:0, stockT:0, name:'camisa estampada santiago'},
+    {sku:'CAL-OTR-031-03', brand:'Otro', cat:'Calzado', costo:10230, precio:19990, markup:1.95, size:'2XL - azul 077', stockC:1, stockT:1, name:'camisa estampada santiago'},
+    {sku:'CAL-OTR-031-04', brand:'Otro', cat:'Calzado', costo:10230, precio:19990, markup:1.95, size:'L - verde musgo 017', stockC:0, stockT:0, name:'camisa estampada santiago'},
+    {sku:'CAL-OTR-031-05', brand:'Otro', cat:'Calzado', costo:10230, precio:19990, markup:1.95, size:'M - azul 077', stockC:0, stockT:0, name:'camisa estampada santiago'},
+    {sku:'CAL-OTR-031-06', brand:'Otro', cat:'Calzado', costo:10230, precio:19990, markup:1.95, size:'M - verde musgo 017', stockC:0, stockT:0, name:'camisa estampada santiago'},
+    {sku:'CAL-OTR-031-07', brand:'Otro', cat:'Calzado', costo:10230, precio:19990, markup:1.95, size:'XL - verde musgo 017', stockC:0, stockT:0, name:'camisa estampada santiago'},
+    {sku:'CAL-OTR-031-08', brand:'Otro', cat:'Calzado', costo:10230, precio:19990, markup:1.95, size:'XL - azul 077', stockC:0, stockT:0, name:'camisa estampada santiago'},
+    {sku:'CAL-OTR-032-01', brand:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, size:'L -  CELESTE 071', stockC:1, stockT:1, name:'camisa potros oxford colon'},
+    {sku:'CAL-OTR-032-02', brand:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, size:'S - ROSADO 050', stockC:1, stockT:1, name:'camisa potros oxford colon'},
+    {sku:'CAL-OTR-032-03', brand:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, size:'S - BLANCA 001', stockC:1, stockT:1, name:'camisa potros oxford colon'},
+    {sku:'CAL-OTR-032-04', brand:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, size:'M - ROSADO 050', stockC:1, stockT:1, name:'camisa potros oxford colon'},
+    {sku:'CAL-OTR-032-05', brand:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, size:'S -  CELESTE 071', stockC:1, stockT:1, name:'camisa potros oxford colon'},
+    {sku:'CAL-OTR-032-06', brand:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, size:'2XL - BLANCA 001', stockC:2, stockT:2, name:'camisa potros oxford colon'},
+    {sku:'CAL-OTR-032-07', brand:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, size:'XL - ROSADO 050', stockC:0, stockT:0, name:'camisa potros oxford colon'},
+    {sku:'CAL-OTR-032-08', brand:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, size:'2XL - ROSADO 050', stockC:1, stockT:1, name:'camisa potros oxford colon'},
+    {sku:'CAL-OTR-032-09', brand:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, size:'2XL -  CELESTE 071', stockC:1, stockT:1, name:'camisa potros oxford colon'},
+    {sku:'CAL-OTR-032-10', brand:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, size:'M -  CELESTE 071', stockC:0, stockT:0, name:'camisa potros oxford colon'},
+    {sku:'CAL-OTR-032-11', brand:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, size:'XL -  CELESTE 071', stockC:0, stockT:0, name:'camisa potros oxford colon'},
+    {sku:'CAL-OTR-032-12', brand:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, size:'3XL - BLANCA 001', stockC:1, stockT:1, name:'camisa potros oxford colon'},
+    {sku:'CAL-OTR-032-13', brand:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, size:'L - ROSADO 050', stockC:0, stockT:0, name:'camisa potros oxford colon'},
+    {sku:'CAL-OTR-032-14', brand:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, size:'L - BLANCA 001', stockC:0, stockT:0, name:'camisa potros oxford colon'},
+    {sku:'CAL-OTR-032-15', brand:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, size:'M - BLANCA 001', stockC:1, stockT:1, name:'camisa potros oxford colon'},
+    {sku:'CAL-OTR-032-16', brand:'Otro', cat:'Calzado', costo:8950, precio:22500, markup:2.51, size:'XL - BLANCA 001', stockC:1, stockT:1, name:'camisa potros oxford colon'},
+    {sku:'VAL-KAN-023-01', brand:'Kannu', cat:'Vestuario Alto', costo:11106, precio:19990, markup:1.8, size:'S', stockC:0, stockT:0, name:'camiseta kannu primera capa hombre'},
+    {sku:'VAL-KAN-024-01', brand:'Kannu', cat:'Vestuario Alto', costo:11106, precio:19990, markup:1.8, size:'M', stockC:1, stockT:1, name:'camiseta kannu primera capa mujer'},
+    {sku:'VAL-KAN-024-02', brand:'Kannu', cat:'Vestuario Alto', costo:11106, precio:19990, markup:1.8, size:'XL', stockC:4, stockT:4, name:'camiseta kannu primera capa mujer'},
+    {sku:'VAL-KAN-024-03', brand:'Kannu', cat:'Vestuario Alto', costo:11106, precio:19990, markup:1.8, size:'S', stockC:1, stockT:1, name:'camiseta kannu primera capa mujer'},
+    {sku:'VAL-KAN-024-04', brand:'Kannu', cat:'Vestuario Alto', costo:11106, precio:19990, markup:1.8, size:'XS', stockC:0, stockT:0, name:'camiseta kannu primera capa mujer'},
+    {sku:'VAL-COL-001-01', brand:'Columbia', cat:'Vestuario Alto', costo:57111, precio:102800, markup:1.8, size:'L', stockC:1, stockT:1, name:'casaca columbia sofshel gris'},
+    {sku:'VAL-COL-002-01', brand:'Columbia', cat:'Vestuario Alto', costo:57111, precio:102800, markup:1.8, size:'L G', stockC:0, stockT:0, name:'casaca columbia sofshel negra'},
+    {sku:'VAL-ONE-002-01', brand:'Oneill', cat:'Vestuario Alto', costo:36661, precio:65990, markup:1.8, size:'S', stockC:1, stockT:1, name:'casaca oneill cotele cafe h'},
+    {sku:'VAL-ONE-003-01', brand:'Oneill', cat:'Vestuario Alto', costo:36661, precio:65990, markup:1.8, size:'XL', stockC:0, stockT:0, name:'casaca oneill cotele cafe m'},
+    {sku:'VAL-ONE-004-01', brand:'Oneill', cat:'Vestuario Alto', costo:36661, precio:65990, markup:1.8, size:'M', stockC:1, stockT:1, name:'casaca oneill cotele olivo'},
+    {sku:'VAL-ONE-004-02', brand:'Oneill', cat:'Vestuario Alto', costo:36661, precio:65990, markup:1.8, size:'S', stockC:2, stockT:2, name:'casaca oneill cotele olivo'},
+    {sku:'VAL-OTR-015-01', brand:'Otro', cat:'Vestuario Alto', costo:28327, precio:69990, markup:2.47, size:'XL', stockC:3, stockT:3, name:'casaca oneill poliester azul'},
+    {sku:'VAL-OTR-015-02', brand:'Otro', cat:'Vestuario Alto', costo:28327, precio:69990, markup:2.47, size:'M', stockC:2, stockT:2, name:'casaca oneill poliester azul'},
+    {sku:'VAL-OTR-015-03', brand:'Otro', cat:'Vestuario Alto', costo:28327, precio:69990, markup:2.47, size:'L', stockC:3, stockT:3, name:'casaca oneill poliester azul'},
+    {sku:'VAL-OTR-016-01', brand:'Otro', cat:'Vestuario Alto', costo:28327, precio:69990, markup:2.47, size:'M', stockC:1, stockT:1, name:'casaca oneill poliester negro'},
+    {sku:'VAL-OTR-016-02', brand:'Otro', cat:'Vestuario Alto', costo:28327, precio:69990, markup:2.47, size:'XL', stockC:3, stockT:3, name:'casaca oneill poliester negro'},
+    {sku:'VAL-OTR-016-03', brand:'Otro', cat:'Vestuario Alto', costo:28327, precio:69990, markup:2.47, size:'L', stockC:3, stockT:3, name:'casaca oneill poliester negro'},
+    {sku:'CAL-ROL-001-01', brand:'Roly', cat:'Calzado', costo:7772, precio:13990, markup:1.8, size:'M', stockC:1, stockT:1, name:'corta viento roly azul'},
+    {sku:'CAL-OTR-033-01', brand:'Otro', cat:'Calzado', costo:5000, precio:9990, markup:2.0, size:'celeste cuadrito', stockC:1, stockT:1, name:'delantal cotona blanca, rojo y/o celeste'},
+    {sku:'CAL-OTR-033-02', brand:'Otro', cat:'Calzado', costo:5000, precio:9990, markup:2.0, size:'blanca', stockC:3, stockT:3, name:'delantal cotona blanca, rojo y/o celeste'},
+    {sku:'CAL-OTR-033-03', brand:'Otro', cat:'Calzado', costo:5000, precio:9990, markup:2.0, size:'roja', stockC:1, stockT:1, name:'delantal cotona blanca, rojo y/o celeste'},
+    {sku:'CAL-OTR-034-01', brand:'Otro', cat:'Calzado', costo:2772, precio:4990, markup:1.8, size:'U', stockC:2, stockT:2, name:'estuche 7veinte negro'},
+    {sku:'ACC-CAT-001-01', brand:'Caterpillar', cat:'Accesorios', costo:10000, precio:22990, markup:2.3, size:'Verde', stockC:0, stockT:0, name:'gorro Caterpillar Invierno'},
+    {sku:'ACC-CAT-001-02', brand:'Caterpillar', cat:'Accesorios', costo:10000, precio:22990, markup:2.3, size:'Gris', stockC:0, stockT:0, name:'gorro Caterpillar Invierno'},
+    {sku:'ACC-ONE-002-01', brand:'Oneill', cat:'Accesorios', costo:6661, precio:11990, markup:1.8, size:'U', stockC:0, stockT:0, name:'gorro oneill beanies gris'},
+    {sku:'ACC-ONE-003-01', brand:'Oneill', cat:'Accesorios', costo:6661, precio:11990, markup:1.8, size:'U', stockC:2, stockT:2, name:'gorro oneill beanies negro'},
+    {sku:'ACC-OTR-009-01', brand:'Otro', cat:'Accesorios', costo:13883, precio:24990, markup:1.8, size:'L-XL', stockC:1, stockT:1, name:'gorros lippi wool beanie negro'},
+    {sku:'ACC-OTR-009-02', brand:'Otro', cat:'Accesorios', costo:13883, precio:24990, markup:1.8, size:'S-M', stockC:1, stockT:1, name:'gorros lippi wool beanie negro'},
+    {sku:'ACC-LIP-004-01', brand:'Lippi', cat:'Accesorios', costo:13883, precio:24990, markup:1.8, size:'XL', stockC:0, stockT:0, name:'guantes lippi b- connect termico'},
+    {sku:'CAL-POT-013-01', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'40', stockC:2, stockT:2, name:'jeans potros clasico azul denim'},
+    {sku:'CAL-POT-014-01', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'52', stockC:1, stockT:1, name:'jeans potros regulart fit 004'},
+    {sku:'CAL-POT-014-02', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'54', stockC:1, stockT:1, name:'jeans potros regulart fit 004'},
+    {sku:'CAL-POT-015-01', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'44', stockC:0, stockT:0, name:'jeans potros regulart fit 089'},
+    {sku:'CAL-POT-015-02', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'48', stockC:0, stockT:0, name:'jeans potros regulart fit 089'},
+    {sku:'CAL-POT-015-03', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'48', stockC:1, stockT:1, name:'jeans potros regulart fit 089'},
+    {sku:'CAL-POT-015-04', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'50', stockC:0, stockT:0, name:'jeans potros regulart fit 089'},
+    {sku:'CAL-POT-015-05', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'52', stockC:1, stockT:1, name:'jeans potros regulart fit 089'},
+    {sku:'CAL-POT-015-06', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'54', stockC:1, stockT:1, name:'jeans potros regulart fit 089'},
+    {sku:'CAL-POT-016-01', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'54', stockC:0, stockT:0, name:'jeans potros regulart fit 09'},
+    {sku:'CAL-POT-017-01', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'52', stockC:0, stockT:0, name:'jeans potros regulart fit denim'},
+    {sku:'CAL-POT-017-02', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'54', stockC:1, stockT:1, name:'jeans potros regulart fit denim'},
+    {sku:'CAL-POT-017-03', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'56', stockC:0, stockT:0, name:'jeans potros regulart fit denim'},
+    {sku:'CAL-POT-018-01', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'42', stockC:0, stockT:0, name:'jeans potros spandex slim 089'},
+    {sku:'CAL-POT-018-02', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'48', stockC:1, stockT:1, name:'jeans potros spandex slim 089'},
+    {sku:'CAL-POT-018-03', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'50', stockC:0, stockT:0, name:'jeans potros spandex slim 089'},
+    {sku:'CAL-POT-018-04', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'52', stockC:1, stockT:1, name:'jeans potros spandex slim 089'},
+    {sku:'CAL-POT-018-05', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'54', stockC:1, stockT:1, name:'jeans potros spandex slim 089'},
+    {sku:'CAL-POT-019-01', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'42', stockC:1, stockT:1, name:'jeans potros spandex slim fit'},
+    {sku:'CAL-POT-019-02', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'44', stockC:0, stockT:0, name:'jeans potros spandex slim fit'},
+    {sku:'CAL-POT-019-03', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'52', stockC:0, stockT:0, name:'jeans potros spandex slim fit'},
+    {sku:'CAL-POT-019-04', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'54', stockC:0, stockT:0, name:'jeans potros spandex slim fit'},
+    {sku:'CAL-POT-020-01', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'42', stockC:1, stockT:1, name:'jeans potros ultra slim'},
+    {sku:'CAL-POT-020-02', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'44', stockC:0, stockT:0, name:'jeans potros ultra slim'},
+    {sku:'CAL-POT-020-03', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'46', stockC:0, stockT:0, name:'jeans potros ultra slim'},
+    {sku:'CAL-POT-020-04', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'48', stockC:1, stockT:1, name:'jeans potros ultra slim'},
+    {sku:'CAL-POT-020-05', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'50', stockC:1, stockT:1, name:'jeans potros ultra slim'},
+    {sku:'CAL-POT-020-06', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'52', stockC:1, stockT:1, name:'jeans potros ultra slim'},
+    {sku:'CAL-POT-020-07', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'54', stockC:1, stockT:1, name:'jeans potros ultra slim'},
+    {sku:'CAL-POT-021-01', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'42', stockC:1, stockT:1, name:'jeans potros ultra slim 09'},
+    {sku:'CAL-POT-021-02', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'48', stockC:0, stockT:0, name:'jeans potros ultra slim 09'},
+    {sku:'CAL-POT-022-01', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'48', stockC:2, stockT:2, name:'jeans potros ultra slim claro'},
+    {sku:'CAL-POT-022-02', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'50', stockC:2, stockT:2, name:'jeans potros ultra slim claro'},
+    {sku:'CAL-POT-022-03', brand:'Potros', cat:'Calzado', costo:16661, precio:29990, markup:1.8, size:'54', stockC:1, stockT:1, name:'jeans potros ultra slim claro'},
+    {sku:'ACC-KAN-003-01', brand:'Kannu', cat:'Accesorios', costo:9994, precio:17990, markup:1.8, size:'U', stockC:0, stockT:0, name:'jockey kannu cotele ladrillo'},
+    {sku:'ACC-MER-001-01', brand:'Mercedes Benz', cat:'Accesorios', costo:8328, precio:14990, markup:1.8, size:'M', stockC:1, stockT:1, name:'jockey mercedes rojo'},
+    {sku:'ACC-ONE-004-01', brand:'Oneill', cat:'Accesorios', costo:8328, precio:14990, markup:1.8, size:'U', stockC:8, stockT:8, name:'jockey oneill blanco'},
+    {sku:'CAL-OTR-035-01', brand:'Otro', cat:'Calzado', costo:44444, precio:79999, markup:1.8, size:'unica', stockC:1, stockT:1, name:'manta artesanal cuervo'},
+    {sku:'CAL-7V-001-01', brand:'7 Veinte', cat:'Calzado', costo:8327, precio:14989, markup:1.8, size:'u', stockC:1, stockT:1, name:'mochila 7 veinte cassette'},
+    {sku:'CAL-OTR-036-01', brand:'Otro', cat:'Calzado', costo:19438, precio:34988, markup:1.8, size:'u', stockC:1, stockT:1, name:'mochila WB rennell green'},
+    {sku:'CAL-HUS-002-01', brand:'Hush Puppies', cat:'Calzado', costo:8327, precio:14989, markup:1.8, size:'u', stockC:1, stockT:1, name:'mochila hush puppies C18 HP live'},
+    {sku:'CAL-HUS-003-01', brand:'Hush Puppies', cat:'Calzado', costo:8327, precio:14989, markup:1.8, size:'u', stockC:1, stockT:1, name:'mochila hush puppies backpack'},
+    {sku:'CAL-OTR-037-01', brand:'Otro', cat:'Calzado', costo:22216, precio:39989, markup:1.8, size:'U', stockC:2, stockT:2, name:'mochila jansport russet red'},
+    {sku:'CAL-FJA-001-01', brand:'Fjall Raven', cat:'Calzado', costo:38883, precio:69989, markup:1.8, size:'u', stockC:1, stockT:1, name:'mochila kanken deep blue'},
+    {sku:'CAL-OTR-038-01', brand:'Otro', cat:'Calzado', costo:9990, precio:37990, markup:3.8, size:'u', stockC:0, stockT:0, name:'mochila polo ralph laurent'},
+    {sku:'VBJ-OTR-008-01', brand:'Otro', cat:'Vestuario Bajo', costo:5000, precio:9990, markup:2.0, size:'XS', stockC:1, stockT:1, name:'pantalon buzo colegio'},
+    {sku:'VBJ-OTR-008-02', brand:'Otro', cat:'Vestuario Bajo', costo:5000, precio:9990, markup:2.0, size:'12 - unisex', stockC:1, stockT:1, name:'pantalon buzo colegio'},
+    {sku:'VBJ-OTR-009-01', brand:'Otro', cat:'Vestuario Bajo', costo:22216, precio:39989, markup:1.8, size:'L', stockC:0, stockT:0, name:'pantalon kannu hikking force 079'},
+    {sku:'VBJ-OTR-009-02', brand:'Otro', cat:'Vestuario Bajo', costo:22216, precio:39989, markup:1.8, size:'S', stockC:0, stockT:0, name:'pantalon kannu hikking force 079'},
+    {sku:'VBJ-OTR-009-03', brand:'Otro', cat:'Vestuario Bajo', costo:22216, precio:39989, markup:1.8, size:'XL', stockC:0, stockT:0, name:'pantalon kannu hikking force 079'},
+    {sku:'VBJ-OTR-009-04', brand:'Otro', cat:'Vestuario Bajo', costo:22216, precio:39989, markup:1.8, size:'M', stockC:1, stockT:1, name:'pantalon kannu hikking force 079'},
+    {sku:'VBJ-KAN-006-01', brand:'Kannu', cat:'Vestuario Bajo', costo:11106, precio:19990, markup:1.8, size:'M', stockC:0, stockT:0, name:'pantalon kannu primera capa hombre'},
+    {sku:'VBJ-KAN-006-02', brand:'Kannu', cat:'Vestuario Bajo', costo:11106, precio:19990, markup:1.8, size:'S', stockC:0, stockT:0, name:'pantalon kannu primera capa hombre'},
+    {sku:'VBJ-KAN-006-03', brand:'Kannu', cat:'Vestuario Bajo', costo:11106, precio:19990, markup:1.8, size:'XL', stockC:2, stockT:2, name:'pantalon kannu primera capa hombre'},
+    {sku:'VBJ-KAN-007-01', brand:'Kannu', cat:'Vestuario Bajo', costo:11106, precio:19990, markup:1.8, size:'XS', stockC:3, stockT:3, name:'pantalon kannu primera capa mujer'},
+    {sku:'VBJ-KAN-007-02', brand:'Kannu', cat:'Vestuario Bajo', costo:11106, precio:19990, markup:1.8, size:'XL', stockC:3, stockT:3, name:'pantalon kannu primera capa mujer'},
+    {sku:'VBJ-KAN-007-03', brand:'Kannu', cat:'Vestuario Bajo', costo:11106, precio:19990, markup:1.8, size:'2XL', stockC:6, stockT:6, name:'pantalon kannu primera capa mujer'},
+    {sku:'VBJ-KAN-008-01', brand:'kannu', cat:'Vestuario Bajo', costo:17490, precio:41990, markup:2.4, size:'XL - sauco', stockC:1, stockT:1, name:'pantalon trekking mujer'},
+    {sku:'VBJ-KAN-008-02', brand:'kannu', cat:'Vestuario Bajo', costo:17490, precio:41990, markup:2.4, size:'M - BEIGE', stockC:1, stockT:1, name:'pantalon trekking mujer'},
+    {sku:'VBJ-KAN-008-03', brand:'kannu', cat:'Vestuario Bajo', costo:17490, precio:41990, markup:2.4, size:'S - BEIGE', stockC:1, stockT:1, name:'pantalon trekking mujer'},
+    {sku:'VBJ-KAN-008-04', brand:'kannu', cat:'Vestuario Bajo', costo:17490, precio:41990, markup:2.4, size:'L - SAUCO', stockC:0, stockT:0, name:'pantalon trekking mujer'},
+    {sku:'VBJ-KAN-008-05', brand:'kannu', cat:'Vestuario Bajo', costo:17490, precio:41990, markup:2.4, size:'M - SAUCO', stockC:0, stockT:0, name:'pantalon trekking mujer'},
+    {sku:'VBJ-KAN-008-06', brand:'kannu', cat:'Vestuario Bajo', costo:17490, precio:41990, markup:2.4, size:'L - BEIGE', stockC:1, stockT:1, name:'pantalon trekking mujer'},
+    {sku:'VBJ-KAN-008-07', brand:'kannu', cat:'Vestuario Bajo', costo:17490, precio:41990, markup:2.4, size:'XL BEIGE', stockC:0, stockT:0, name:'pantalon trekking mujer'},
+    {sku:'VBJ-KAN-008-08', brand:'kannu', cat:'Vestuario Bajo', costo:17490, precio:41990, markup:2.4, size:'S - SAUCO', stockC:0, stockT:0, name:'pantalon trekking mujer'},
+    {sku:'VBJ-KAN-008-09', brand:'kannu', cat:'Vestuario Bajo', costo:17490, precio:41990, markup:2.4, size:'2XL - BEIGE', stockC:0, stockT:0, name:'pantalon trekking mujer'},
+    {sku:'VAL-KAN-025-01', brand:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, size:'M', stockC:0, stockT:0, name:'parka kannu acolchada 081'},
+    {sku:'VAL-KAN-025-02', brand:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, size:'XL', stockC:1, stockT:1, name:'parka kannu acolchada 081'},
+    {sku:'VAL-KAN-025-03', brand:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, size:'L', stockC:1, stockT:1, name:'parka kannu acolchada 081'},
+    {sku:'VAL-KAN-025-04', brand:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, size:'3XL', stockC:1, stockT:1, name:'parka kannu acolchada 081'},
+    {sku:'VAL-KAN-025-05', brand:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, size:'S', stockC:1, stockT:1, name:'parka kannu acolchada 081'},
+    {sku:'VAL-KAN-025-06', brand:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, size:'2XL', stockC:1, stockT:1, name:'parka kannu acolchada 081'},
+    {sku:'VAL-KAN-025-07', brand:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, size:'XS', stockC:1, stockT:1, name:'parka kannu acolchada 081'},
+    {sku:'VAL-KAN-026-01', brand:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, size:'L', stockC:0, stockT:0, name:'parka kannu calipso 081 hom'},
+    {sku:'VAL-KAN-026-02', brand:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, size:'M', stockC:1, stockT:1, name:'parka kannu calipso 081 hom'},
+    {sku:'VAL-KAN-026-03', brand:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, size:'XL', stockC:0, stockT:0, name:'parka kannu calipso 081 hom'},
+    {sku:'VAL-KAN-026-04', brand:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, size:'2XL', stockC:0, stockT:0, name:'parka kannu calipso 081 hom'},
+    {sku:'VAL-KAN-027-01', brand:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, size:'S', stockC:1, stockT:1, name:'parka kannu double face 009'},
+    {sku:'VAL-KAN-028-01', brand:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, size:'L', stockC:1, stockT:1, name:'parka kannu double face 079'},
+    {sku:'VAL-KAN-029-01', brand:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, size:'M', stockC:0, stockT:0, name:'parka kannu double face 081'},
+    {sku:'VAL-KAN-029-02', brand:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, size:'S', stockC:1, stockT:1, name:'parka kannu double face 081'},
+    {sku:'VAL-KAN-030-01', brand:'Kannu', cat:'Vestuario Alto', costo:54994, precio:98989, markup:1.8, size:'S', stockC:1, stockT:1, name:'parka kannu impermeable verd.'},
+    {sku:'VAL-KAN-031-01', brand:'Kannu', cat:'Vestuario Alto', costo:38883, precio:69989, markup:1.8, size:'4XL', stockC:5, stockT:5, name:'parka kannu outdoor azul R'},
+    {sku:'VAL-KAN-032-01', brand:'Kannu', cat:'Vestuario Alto', costo:54994, precio:98989, markup:1.8, size:'L', stockC:0, stockT:0, name:'parka kannu print mujer lila'},
+    {sku:'VAL-KAN-033-01', brand:'Kannu', cat:'Vestuario Alto', costo:44438, precio:79988, markup:1.8, size:'M', stockC:0, stockT:0, name:'parka kannu termosellada'},
+    {sku:'VAL-KAN-034-01', brand:'Kannu', cat:'Vestuario Alto', costo:35550, precio:63990, markup:1.8, size:'S', stockC:1, stockT:1, name:'parka kannu ventisquero'},
+    {sku:'VAL-ONE-005-01', brand:'Oneill', cat:'Vestuario Alto', costo:47666, precio:85799, markup:1.8, size:'L', stockC:2, stockT:2, name:'parka oneill negro chiporro'},
+    {sku:'ACC-OTR-010-01', brand:'Otro', cat:'Accesorios', costo:5550, precio:9990, markup:1.8, size:'U', stockC:0, stockT:0, name:'perfume euroluxe 663 hombre'},
+    {sku:'ACC-OTR-011-01', brand:'Otro', cat:'Accesorios', costo:11944, precio:21500, markup:1.8, size:'U', stockC:0, stockT:0, name:'perfume halloween kiss sexy'},
+    {sku:'ACC-OTR-012-01', brand:'Otro', cat:'Accesorios', costo:5550, precio:9990, markup:1.8, size:'U', stockC:1, stockT:1, name:'perfume magnate 30 hombre'},
+    {sku:'VAL-CMP-001-01', brand:'CMP', cat:'Vestuario Alto', costo:21388, precio:38498, markup:1.8, size:'S', stockC:0, stockT:0, name:'polar CMP jacket mujer'},
+    {sku:'VAL-KAN-035-01', brand:'Kannu', cat:'Vestuario Alto', costo:24994, precio:44989, markup:1.8, size:'XL', stockC:0, stockT:0, name:'polar kannu bicolor 053 fucs'},
+    {sku:'VAL-KAN-036-01', brand:'Kannu', cat:'Vestuario Alto', costo:24994, precio:44989, markup:1.8, size:'S', stockC:1, stockT:1, name:'polar kannu bicolor 077 az'},
+    {sku:'VAL-KAN-037-01', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'S', stockC:0, stockT:0, name:'polar kannu cuadrito 098 V C'},
+    {sku:'VAL-KAN-037-02', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'2XL', stockC:0, stockT:0, name:'polar kannu cuadrito 098 V C'},
+    {sku:'VAL-KAN-037-03', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'M', stockC:0, stockT:0, name:'polar kannu cuadrito 098 V C'},
+    {sku:'VAL-KAN-038-01', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'L', stockC:0, stockT:0, name:'polar kannu cuadrito calipso'},
+    {sku:'VAL-KAN-038-02', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'XL', stockC:1, stockT:1, name:'polar kannu cuadrito calipso'},
+    {sku:'VAL-KAN-038-03', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'2XL', stockC:1, stockT:1, name:'polar kannu cuadrito calipso'},
+    {sku:'VAL-KAN-039-01', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'M', stockC:0, stockT:0, name:'polar kannu cuadritos calipso'},
+    {sku:'VAL-KAN-039-02', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'S', stockC:0, stockT:0, name:'polar kannu cuadritos calipso'},
+    {sku:'VAL-KAN-040-01', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'S', stockC:0, stockT:0, name:'polar kannu cuadritos coral'},
+    {sku:'VAL-KAN-040-02', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'2XL', stockC:1, stockT:1, name:'polar kannu cuadritos coral'},
+    {sku:'VAL-KAN-040-03', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'XL', stockC:1, stockT:1, name:'polar kannu cuadritos coral'},
+    {sku:'VAL-KAN-040-04', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'L', stockC:1, stockT:1, name:'polar kannu cuadritos coral'},
+    {sku:'VAL-KAN-040-05', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'M', stockC:0, stockT:0, name:'polar kannu cuadritos coral'},
+    {sku:'VAL-KAN-041-01', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'M', stockC:0, stockT:0, name:'polar kannu cuadritos verde'},
+    {sku:'VAL-KAN-041-02', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'2XL', stockC:1, stockT:1, name:'polar kannu cuadritos verde'},
+    {sku:'VAL-KAN-041-03', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'S', stockC:0, stockT:0, name:'polar kannu cuadritos verde'},
+    {sku:'VAL-KAN-042-01', brand:'Kannu', cat:'Vestuario Alto', costo:25277, precio:45499, markup:1.8, size:'M', stockC:1, stockT:1, name:'polar kannu deportivo 081'},
+    {sku:'VAL-KAN-042-02', brand:'Kannu', cat:'Vestuario Alto', costo:25277, precio:45499, markup:1.8, size:'L', stockC:3, stockT:3, name:'polar kannu deportivo 081'},
+    {sku:'VAL-KAN-043-01', brand:'Kannu', cat:'Vestuario Alto', costo:22216, precio:39989, markup:1.8, size:'M', stockC:3, stockT:3, name:'polar kannu detalles mujer'},
+    {sku:'VAL-KAN-043-02', brand:'Kannu', cat:'Vestuario Alto', costo:22216, precio:39989, markup:1.8, size:'L', stockC:3, stockT:3, name:'polar kannu detalles mujer'},
+    {sku:'VAL-OTR-017-01', brand:'Otro', cat:'Vestuario Alto', costo:10827, precio:19489, markup:1.8, size:'4XL', stockC:2, stockT:2, name:'polar kannu half zip azul'},
+    {sku:'VAL-KAN-044-01', brand:'Kannu', cat:'Vestuario Alto', costo:10827, precio:19489, markup:1.8, size:'4XL', stockC:1, stockT:1, name:'polar kannu half zip naranjo'},
+    {sku:'VAL-KAN-045-01', brand:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, size:'3XL', stockC:1, stockT:1, name:'polar kannu nature melange'},
+    {sku:'VAL-KAN-046-01', brand:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, size:'XS', stockC:1, stockT:1, name:'polar kannu nature terracota'},
+    {sku:'VAL-KAN-047-01', brand:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, size:'3XL', stockC:1, stockT:1, name:'polar kannu peludo 053 fucs'},
+    {sku:'VAL-KAN-048-01', brand:'Kannu', cat:'Vestuario Alto', costo:24994, precio:44989, markup:1.8, size:'3XL', stockC:1, stockT:1, name:'polar kannu peludo 083 turq'},
+    {sku:'VAL-KAN-049-01', brand:'Kannu', cat:'Vestuario Alto', costo:16661, precio:29990, markup:1.8, size:'XL', stockC:0, stockT:0, name:'polar kannu running 009'},
+    {sku:'VAL-KAN-049-02', brand:'Kannu', cat:'Vestuario Alto', costo:16661, precio:29990, markup:1.8, size:'L', stockC:0, stockT:0, name:'polar kannu running 009'},
+    {sku:'VAL-KAN-050-01', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'XL', stockC:1, stockT:1, name:'polar kannu running 081'},
+    {sku:'VAL-KAN-051-01', brand:'Kannu', cat:'Vestuario Alto', costo:15550, precio:27990, markup:1.8, size:'S', stockC:1, stockT:1, name:'polar kannu running terra.040'},
+    {sku:'VAL-KAN-051-02', brand:'Kannu', cat:'Vestuario Alto', costo:15550, precio:27990, markup:1.8, size:'3XL', stockC:1, stockT:1, name:'polar kannu running terra.040'},
+    {sku:'VAL-KAN-051-03', brand:'Kannu', cat:'Vestuario Alto', costo:15550, precio:27990, markup:1.8, size:'XL', stockC:2, stockT:2, name:'polar kannu running terra.040'},
+    {sku:'VAL-KAN-052-01', brand:'Kannu', cat:'Vestuario Alto', costo:20550, precio:36990, markup:1.8, size:'2XL', stockC:1, stockT:1, name:'polar kannu square 011 V C'},
+    {sku:'VAL-KAN-053-01', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'M', stockC:0, stockT:0, name:'polar kannu square 056'},
+    {sku:'VAL-KAN-053-02', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'L', stockC:0, stockT:0, name:'polar kannu square 056'},
+    {sku:'VAL-KAN-053-03', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'XL', stockC:0, stockT:0, name:'polar kannu square 056'},
+    {sku:'VAL-KAN-054-01', brand:'Kannu', cat:'Vestuario Alto', costo:20550, precio:36990, markup:1.8, size:'3XL', stockC:0, stockT:0, name:'polar kannu square 081 C'},
+    {sku:'VAL-KAN-055-01', brand:'Kannu', cat:'Vestuario Alto', costo:20550, precio:36990, markup:1.8, size:'M', stockC:1, stockT:1, name:'polar kannu square 089 denin'},
+    {sku:'VAL-KAN-055-02', brand:'Kannu', cat:'Vestuario Alto', costo:20550, precio:36990, markup:1.8, size:'2XL', stockC:0, stockT:0, name:'polar kannu square 089 denin'},
+    {sku:'VAL-KAN-056-01', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'XL', stockC:0, stockT:0, name:'polar kannu square renovation'},
+    {sku:'VAL-KAN-056-02', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'S', stockC:0, stockT:0, name:'polar kannu square renovation'},
+    {sku:'VAL-KAN-056-03', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'L', stockC:1, stockT:1, name:'polar kannu square renovation'},
+    {sku:'VAL-KAN-057-01', brand:'Kannu', cat:'Vestuario Alto', costo:24994, precio:44989, markup:1.8, size:'M', stockC:1, stockT:1, name:'polar kannu teddy 077 azul'},
+    {sku:'VAL-KAN-058-01', brand:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, size:'M', stockC:2, stockT:2, name:'polar kannu thermo 077 azul'},
+    {sku:'VAL-KAN-058-02', brand:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, size:'XL', stockC:1, stockT:1, name:'polar kannu thermo 077 azul'},
+    {sku:'VAL-KAN-058-03', brand:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, size:'2XL', stockC:1, stockT:1, name:'polar kannu thermo 077 azul'},
+    {sku:'VAL-KAN-058-04', brand:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, size:'S', stockC:1, stockT:1, name:'polar kannu thermo 077 azul'},
+    {sku:'VAL-KAN-058-05', brand:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, size:'L', stockC:1, stockT:1, name:'polar kannu thermo 077 azul'},
+    {sku:'VAL-KAN-059-01', brand:'Kannu', cat:'Vestuario Alto', costo:17777, precio:31999, markup:1.8, size:'S', stockC:0, stockT:0, name:'polar kannu thermo native'},
+    {sku:'VAL-KAN-060-01', brand:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, size:'2XL', stockC:2, stockT:2, name:'polar kannu thermo pro native'},
+    {sku:'VAL-KAN-060-02', brand:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, size:'S', stockC:1, stockT:1, name:'polar kannu thermo pro native'},
+    {sku:'VAL-KAN-060-03', brand:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, size:'M', stockC:2, stockT:2, name:'polar kannu thermo pro native'},
+    {sku:'VAL-KAN-060-04', brand:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, size:'L', stockC:3, stockT:3, name:'polar kannu thermo pro native'},
+    {sku:'VAL-KAN-060-05', brand:'Kannu', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, size:'XL', stockC:2, stockT:2, name:'polar kannu thermo pro native'},
+    {sku:'VAL-KAN-061-01', brand:'Kannu', cat:'Vestuario Alto', costo:18327, precio:32989, markup:1.8, size:'L', stockC:0, stockT:0, name:'polar kannu torres del paine'},
+    {sku:'VAL-KAN-061-02', brand:'Kannu', cat:'Vestuario Alto', costo:18327, precio:32989, markup:1.8, size:'2XL', stockC:0, stockT:0, name:'polar kannu torres del paine'},
+    {sku:'VAL-KAN-062-01', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'XL', stockC:1, stockT:1, name:'polar kannu vintage 042'},
+    {sku:'VAL-KAN-062-02', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'M', stockC:0, stockT:0, name:'polar kannu vintage 042'},
+    {sku:'VAL-KAN-062-03', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'2XL', stockC:1, stockT:1, name:'polar kannu vintage 042'},
+    {sku:'VAL-OTR-018-01', brand:'Otro', cat:'Vestuario Alto', costo:13883, precio:24989, markup:1.8, size:'4XL', stockC:0, stockT:0, name:'polar kannu zipper 004'},
+    {sku:'VAL-KAN-063-01', brand:'Kannu', cat:'Vestuario Alto', costo:13883, precio:24989, markup:1.8, size:'4XL', stockC:2, stockT:2, name:'polar kannu zipper 017'},
+    {sku:'VAL-KAN-064-01', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'S', stockC:0, stockT:0, name:'polar kannu zipper bitone'},
+    {sku:'VAL-KAN-064-02', brand:'Kannu', cat:'Vestuario Alto', costo:16105, precio:28989, markup:1.8, size:'XL', stockC:1, stockT:1, name:'polar kannu zipper bitone'},
+    {sku:'VAL-OTR-019-01', brand:'Otro', cat:'Vestuario Alto', costo:14438, precio:25988, markup:1.8, size:'M', stockC:1, stockT:1, name:'polar oneill cang.militar ver.'},
+    {sku:'VAL-OTR-019-02', brand:'Otro', cat:'Vestuario Alto', costo:14438, precio:25988, markup:1.8, size:'XL', stockC:1, stockT:1, name:'polar oneill cang.militar ver.'},
+    {sku:'VAL-OTR-019-03', brand:'Otro', cat:'Vestuario Alto', costo:14438, precio:25988, markup:1.8, size:'L', stockC:2, stockT:2, name:'polar oneill cang.militar ver.'},
+    {sku:'VAL-ONE-006-01', brand:'Oneill', cat:'Vestuario Alto', costo:14438, precio:25988, markup:1.8, size:'L', stockC:1, stockT:1, name:'polar oneill canguro c.rojo'},
+    {sku:'VAL-ONE-006-02', brand:'Oneill', cat:'Vestuario Alto', costo:14438, precio:25988, markup:1.8, size:'M', stockC:3, stockT:3, name:'polar oneill canguro c.rojo'},
+    {sku:'VAL-ONE-006-03', brand:'Oneill', cat:'Vestuario Alto', costo:14438, precio:25988, markup:1.8, size:'S', stockC:1, stockT:1, name:'polar oneill canguro c.rojo'},
+    {sku:'VAL-ONE-007-01', brand:'Oneill', cat:'Vestuario Alto', costo:14438, precio:25988, markup:1.8, size:'M', stockC:1, stockT:1, name:'polar oneill canguro gris neg'},
+    {sku:'VAL-ONE-007-02', brand:'Oneill', cat:'Vestuario Alto', costo:14438, precio:25988, markup:1.8, size:'L', stockC:2, stockT:2, name:'polar oneill canguro gris neg'},
+    {sku:'VAL-OTR-020-01', brand:'Otro', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, size:'L', stockC:0, stockT:0, name:'polar oneill fibra rosado'},
+    {sku:'VAL-OTR-020-02', brand:'Otro', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, size:'S', stockC:1, stockT:1, name:'polar oneill fibra rosado'},
+    {sku:'VAL-OTR-020-03', brand:'Otro', cat:'Vestuario Alto', costo:21105, precio:37989, markup:1.8, size:'M', stockC:1, stockT:1, name:'polar oneill fibra rosado'},
+    {sku:'VAL-OTR-021-01', brand:'Otro', cat:'Vestuario Alto', costo:14439, precio:40990, markup:2.84, size:'S', stockC:7, stockT:7, name:'polar oneill peludo negro cierre comp'},
+    {sku:'VAL-OTR-021-02', brand:'Otro', cat:'Vestuario Alto', costo:14439, precio:40990, markup:2.84, size:'M', stockC:0, stockT:0, name:'polar oneill peludo negro cierre comp'},
+    {sku:'VAL-OTR-022-01', brand:'Otro', cat:'Vestuario Alto', costo:14439, precio:40990, markup:2.84, size:'S', stockC:9, stockT:9, name:'polar oneill peludo verde cierre comp'},
+    {sku:'VAL-OTR-023-01', brand:'Otro', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, size:'XL', stockC:2, stockT:2, name:'polera Lippi negro dry'},
+    {sku:'VAL-LIP-001-01', brand:'Lippi', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, size:'L', stockC:0, stockT:0, name:'polera Lippi rosa claro'},
+    {sku:'VAL-D3S-001-01', brand:'D3SI', cat:'Vestuario Alto', costo:11105, precio:19989, markup:1.8, size:'4XL', stockC:1, stockT:1, name:'polera d3si deportiva blanca'},
+    {sku:'VAL-D3S-001-02', brand:'D3SI', cat:'Vestuario Alto', costo:11105, precio:19989, markup:1.8, size:'M', stockC:4, stockT:4, name:'polera d3si deportiva blanca'},
+    {sku:'VAL-D3S-001-03', brand:'D3SI', cat:'Vestuario Alto', costo:11105, precio:19989, markup:1.8, size:'XXL', stockC:1, stockT:1, name:'polera d3si deportiva blanca'},
+    {sku:'VAL-D3S-001-04', brand:'D3SI', cat:'Vestuario Alto', costo:11105, precio:19989, markup:1.8, size:'XL', stockC:1, stockT:1, name:'polera d3si deportiva blanca'},
+    {sku:'VAL-D3S-002-01', brand:'D3SI', cat:'Vestuario Alto', costo:6661, precio:11990, markup:1.8, size:'M', stockC:27, stockT:27, name:'polera hombre blanca h'},
+    {sku:'VAL-D3S-003-01', brand:'D3SI', cat:'Vestuario Alto', costo:6661, precio:11990, markup:1.8, size:'L', stockC:32, stockT:32, name:'polera hombre burdeo'},
+    {sku:'VAL-D3S-003-02', brand:'D3SI', cat:'Vestuario Alto', costo:6661, precio:11990, markup:1.8, size:'M', stockC:91, stockT:91, name:'polera hombre burdeo'},
+    {sku:'VAL-KAN-065-01', brand:'Kannu', cat:'Vestuario Alto', costo:8327, precio:14989, markup:1.8, size:'L', stockC:0, stockT:0, name:'polera kannu back details 002'},
+    {sku:'VAL-KAN-065-02', brand:'Kannu', cat:'Vestuario Alto', costo:8327, precio:14989, markup:1.8, size:'XL', stockC:1, stockT:1, name:'polera kannu back details 002'},
+    {sku:'VAL-KAN-065-03', brand:'Kannu', cat:'Vestuario Alto', costo:8327, precio:14989, markup:1.8, size:'M', stockC:1, stockT:1, name:'polera kannu back details 002'},
+    {sku:'VAL-OTR-024-01', brand:'Otro', cat:'Vestuario Alto', costo:8327, precio:14989, markup:1.8, size:'L', stockC:1, stockT:1, name:'polera kannu back details 021'},
+    {sku:'VAL-OTR-024-02', brand:'Otro', cat:'Vestuario Alto', costo:8327, precio:14989, markup:1.8, size:'XL', stockC:2, stockT:2, name:'polera kannu back details 021'},
+    {sku:'VAL-OTR-024-03', brand:'Otro', cat:'Vestuario Alto', costo:8327, precio:14989, markup:1.8, size:'M', stockC:0, stockT:0, name:'polera kannu back details 021'},
+    {sku:'VAL-KAN-066-01', brand:'Kannu', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, size:'L', stockC:1, stockT:1, name:'polera kannu coñaripe 005'},
+    {sku:'VAL-KAN-066-02', brand:'Kannu', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, size:'M', stockC:0, stockT:0, name:'polera kannu coñaripe 005'},
+    {sku:'VAL-KAN-066-03', brand:'Kannu', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, size:'XL', stockC:0, stockT:0, name:'polera kannu coñaripe 005'},
+    {sku:'VAL-KAN-067-01', brand:'Kannu', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, size:'L', stockC:1, stockT:1, name:'polera kannu deportiva coñaripe'},
+    {sku:'VAL-KAN-067-02', brand:'Kannu', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, size:'XL', stockC:0, stockT:0, name:'polera kannu deportiva coñaripe'},
+    {sku:'VAL-KAN-068-01', brand:'Kannu', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, size:'XL', stockC:1, stockT:1, name:'polera kannu estampada 003'},
+    {sku:'VAL-KAN-068-02', brand:'Kannu', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, size:'L', stockC:1, stockT:1, name:'polera kannu estampada 003'},
+    {sku:'VAL-OTR-025-01', brand:'Otro', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, size:'M', stockC:1, stockT:1, name:'polera kannu estampada 041'},
+    {sku:'VAL-OTR-025-02', brand:'Otro', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, size:'4XL', stockC:1, stockT:1, name:'polera kannu estampada 041'},
+    {sku:'VAL-OTR-025-03', brand:'Otro', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, size:'L', stockC:0, stockT:0, name:'polera kannu estampada 041'},
+    {sku:'VAL-OTR-025-04', brand:'Otro', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, size:'XL', stockC:0, stockT:0, name:'polera kannu estampada 041'},
+    {sku:'VAL-KAN-069-01', brand:'Kannu', cat:'Vestuario Alto', costo:7216, precio:12989, markup:1.8, size:'M', stockC:1, stockT:1, name:'polera kannu jersey 062 lavan.'},
+    {sku:'VAL-OTR-026-01', brand:'Otro', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, size:'M', stockC:1, stockT:1, name:'polera kannu lifestile 007'},
+    {sku:'VAL-OTR-026-02', brand:'Otro', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, size:'L', stockC:0, stockT:0, name:'polera kannu lifestile 007'},
+    {sku:'VAL-KAN-070-01', brand:'Kannu', cat:'Vestuario Alto', costo:10833, precio:19499, markup:1.8, size:'3XL', stockC:0, stockT:0, name:'polera kannu lifestyle botones'},
+    {sku:'VAL-KAN-071-01', brand:'Kannu', cat:'Vestuario Alto', costo:8327, precio:14989, markup:1.8, size:'XL', stockC:0, stockT:0, name:'polera kannu tecnica 003 gris'},
+    {sku:'VAL-KAN-071-02', brand:'Kannu', cat:'Vestuario Alto', costo:8327, precio:14989, markup:1.8, size:'M', stockC:1, stockT:1, name:'polera kannu tecnica 003 gris'},
+    {sku:'VAL-KAN-071-03', brand:'Kannu', cat:'Vestuario Alto', costo:8327, precio:14989, markup:1.8, size:'L', stockC:0, stockT:0, name:'polera kannu tecnica 003 gris'},
+    {sku:'VAL-KAN-072-01', brand:'Kannu', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, size:'XL', stockC:1, stockT:1, name:'polera kannu tecnica 005 piz'},
+    {sku:'VAL-KAN-073-01', brand:'Kannu', cat:'Vestuario Alto', costo:10550, precio:18990, markup:1.8, size:'M', stockC:0, stockT:0, name:'polera kannu tecnica 2 079'},
+    {sku:'VAL-KAN-074-01', brand:'Kannu', cat:'Vestuario Alto', costo:12772, precio:22990, markup:1.8, size:'L', stockC:1, stockT:1, name:'polera kannu tecnica 2 azul'},
+    {sku:'VAL-KEN-001-01', brand:'Keneth Stevens', cat:'Vestuario Alto', costo:3000, precio:14990, markup:5.0, size:'L', stockC:0, stockT:0, name:'polera keneth stevens piqué'},
+    {sku:'VAL-KEN-001-02', brand:'Keneth Stevens', cat:'Vestuario Alto', costo:3000, precio:14990, markup:5.0, size:'XXL', stockC:0, stockT:0, name:'polera keneth stevens piqué'},
+    {sku:'VAL-KEN-001-03', brand:'Keneth Stevens', cat:'Vestuario Alto', costo:3000, precio:14990, markup:5.0, size:'S', stockC:4, stockT:4, name:'polera keneth stevens piqué'},
+    {sku:'VAL-KEN-001-04', brand:'Keneth Stevens', cat:'Vestuario Alto', costo:3000, precio:14990, markup:5.0, size:'XL', stockC:0, stockT:0, name:'polera keneth stevens piqué'},
+    {sku:'VAL-OTR-027-01', brand:'Otro', cat:'Vestuario Alto', costo:5550, precio:9990, markup:1.8, size:'S', stockC:3, stockT:3, name:'polera mtx dept.amarillo fluo.'},
+    {sku:'VAL-OTR-027-02', brand:'Otro', cat:'Vestuario Alto', costo:5550, precio:9990, markup:1.8, size:'XXL', stockC:1, stockT:1, name:'polera mtx dept.amarillo fluo.'},
+    {sku:'VAL-OTR-028-01', brand:'Otro', cat:'Vestuario Alto', costo:5550, precio:9990, markup:1.8, size:'S', stockC:0, stockT:0, name:'polera mtx dept.naranjo.fluo'},
+    {sku:'VAL-D3S-004-01', brand:'D3SI', cat:'Vestuario Alto', costo:6661, precio:11990, markup:1.8, size:'L', stockC:39, stockT:39, name:'polera mujer blanca'},
+    {sku:'VAL-D3S-004-02', brand:'D3SI', cat:'Vestuario Alto', costo:6661, precio:11990, markup:1.8, size:'S', stockC:20, stockT:20, name:'polera mujer blanca'},
+    {sku:'VAL-D3S-005-01', brand:'D3SI', cat:'Vestuario Alto', costo:6661, precio:11990, markup:1.8, size:'M', stockC:14, stockT:14, name:'polera mujer negro'},
+    {sku:'VAL-OTR-029-01', brand:'Otro', cat:'Vestuario Alto', costo:3000, precio:12990, markup:4.33, size:'L', stockC:1, stockT:1, name:'polera pique'},
+    {sku:'VAL-OTR-029-02', brand:'Otro', cat:'Vestuario Alto', costo:3000, precio:12990, markup:4.33, size:'S', stockC:1, stockT:1, name:'polera pique'},
+    {sku:'CAL-LIP-008-01', brand:'Lippi', cat:'Calzado', costo:5550, precio:9990, markup:1.8, size:'U', stockC:2, stockT:2, name:'tazon lippi rojo'},
+    {sku:'CAL-LIP-009-01', brand:'lippi', cat:'Calzado', costo:57772, precio:103990, markup:1.8, size:'37', stockC:1, stockT:1, name:'zapatilla'},
+    {sku:'CAL-OTR-039-01', brand:'Otro', cat:'Calzado', costo:24994, precio:44990, markup:1.8, size:'38', stockC:1, stockT:1, name:'zapatilla body and soul beige'},
+    {sku:'CAL-BOD-001-01', brand:'Body and soul', cat:'Calzado', costo:24994, precio:44990, markup:1.8, size:'37', stockC:1, stockT:1, name:'zapatilla body and soul gris'},
+    {sku:'CAL-BOD-001-02', brand:'Body and soul', cat:'Calzado', costo:24994, precio:44990, markup:1.8, size:'38', stockC:1, stockT:1, name:'zapatilla body and soul gris'},
+    {sku:'CAL-BOD-001-03', brand:'Body and soul', cat:'Calzado', costo:24994, precio:44990, markup:1.8, size:'39', stockC:0, stockT:0, name:'zapatilla body and soul gris'},
+    {sku:'CAL-BOD-002-01', brand:'Body and soul', cat:'Calzado', costo:24994, precio:44990, markup:1.8, size:'39', stockC:1, stockT:1, name:'zapatilla body and soul negro'}
   ];
 
   let invFlipped = false;
@@ -8317,7 +4592,7 @@
 
   // ---- Mi Inventario ----
   function fmtPeso(n){ return '$'+(n||0).toLocaleString('es-CL'); }
-  const verCostos = () => ROL_PERMISOS[CONFIG_EMPRESA.usuarioActual.rol]?.verCostos !== false;
+  const verCostos = () => ROL_PERMISOS[CONFIG_EMPRESA.usuarioActual.role]?.verCostos !== false;
 
   function _donutPt(cx,cy,r,deg){
     const rad=deg*Math.PI/180;
@@ -8365,7 +4640,7 @@
               <div class="inv-legend-dot" style="background:${c.color}; margin-top:3px;"></div>
               <div style="flex:1; min-width:0;">
                 <div style="display:flex; align-items:center; gap:8px; margin-bottom:3px;">
-                  <span style="font-size:12.5px; font-weight:700; color:var(--ink);">${c.nombre}</span>
+                  <span style="font-size:12.5px; font-weight:700; color:var(--ink);">${c.name}</span>
                   <span class="inv-legend-pct" style="color:${c.color};">${c.pct}%</span>
                 </div>
                 <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">Cantidad: <b>${c.stock.toLocaleString('es-CL')}</b> unidades${verCostos() ? ' &nbsp;|&nbsp; Costo Neto: <b>'+fmtPeso(c.costo)+'</b>' : ''}</div>
@@ -8386,7 +4661,7 @@
       <div class="inv-cat-grid">
         ${INV_CATS.map(c=>`
           <div class="inv-cat-card">
-            <div class="inv-cat-name">${c.nombre}</div>
+            <div class="inv-cat-name">${c.name}</div>
             <div class="inv-cat-row"><span>Productos:</span><span style="font-weight:700;">${c.productos}</span></div>
             <div class="inv-cat-row"><span>Stock Total:</span><span style="font-weight:700;">${c.stock.toLocaleString('es-CL')}</span></div>
             ${verCostos() ? `<div class="inv-cat-row"><span>Costo Neto:</span><span class="inv-cat-val">${fmtPeso(c.costo)}</span></div>` : ''}
@@ -8396,10 +4671,10 @@
     // Filtrar productos
     let prods = INV_PRODUCTOS.filter(p=>{
       const q = invBusqueda.toLowerCase();
-      const matchQ = !q || p.nombre.toLowerCase().includes(q) || p.sku.includes(q) || p.marca.toLowerCase().includes(q);
-      const matchM = !invFiltroMarca || p.marca.toLowerCase().includes(invFiltroMarca.toLowerCase());
+      const matchQ = !q || p.name.toLowerCase().includes(q) || p.sku.includes(q) || p.brand.toLowerCase().includes(q);
+      const matchM = !invFiltroMarca || p.brand.toLowerCase().includes(invFiltroMarca.toLowerCase());
       const matchC = !invFiltroCat  || p.cat.toLowerCase().includes(invFiltroCat.toLowerCase());
-      const matchT = !invFiltroTalla|| String(p.talla).toLowerCase().includes(invFiltroTalla.toLowerCase());
+      const matchT = !invFiltroTalla|| String(p.size).toLowerCase().includes(invFiltroTalla.toLowerCase());
       return matchQ && matchM && matchC && matchT;
     });
     const total = prods.length;
@@ -8409,9 +4684,9 @@
 
     const tableRows = prods.map(p=>`
       <tr>
-        <td><div style="font-size:12px; font-weight:600; color:var(--ink);">${p.nombre}</div></td>
+        <td><div style="font-size:12px; font-weight:600; color:var(--ink);">${p.name}</div></td>
         <td class="inv-sku">${p.sku}</td>
-        <td style="font-size:12px;">${p.marca}</td>
+        <td style="font-size:12px;">${p.brand}</td>
         <td style="font-size:12px;">${p.cat}</td>
         ${verCostos() ? `<td style="font-size:12px; font-weight:700;">${fmtPeso(p.costo)}</td>` : ''}
         <td>
@@ -8419,7 +4694,7 @@
           ${verCostos() ? `<div class="inv-markup">Markup: ${p.markup.toFixed(2)}</div>` : ''}
           <div class="inv-pricing-tag">🏷️ Pricing</div>
         </td>
-        <td style="font-size:12px;">${p.talla}</td>
+        <td style="font-size:12px;">${p.size}</td>
         <td><span class="inv-stock-badge ${p.stockC<=3?'inv-stock-low':'inv-stock-ok'}">${p.stockC}</span></td>
         <td style="font-size:12px; font-weight:600;">${p.stockT}</td>
       </tr>`).join('') || `<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:30px;">Sin resultados</td></tr>`;
@@ -8502,7 +4777,7 @@
       tip.style.cssText = 'position:fixed;pointer-events:none;z-index:9999;background:#1F2937;color:#fff;border-radius:14px;padding:14px 18px;min-width:210px;box-shadow:0 8px 28px #0006;font-size:13px;line-height:1.7;display:none;';
       document.body.appendChild(tip);
     }
-    tip.innerHTML = `<div style="font-size:14px;font-weight:800;margin-bottom:8px;border-bottom:1px solid #374151;padding-bottom:6px;display:flex;align-items:center;gap:7px;"><span style="width:10px;height:10px;border-radius:50%;background:${c.color};display:inline-block;"></span>${c.nombre}</div>
+    tip.innerHTML = `<div style="font-size:14px;font-weight:800;margin-bottom:8px;border-bottom:1px solid #374151;padding-bottom:6px;display:flex;align-items:center;gap:7px;"><span style="width:10px;height:10px;border-radius:50%;background:${c.color};display:inline-block;"></span>${c.name}</div>
       <div style="display:flex;justify-content:space-between;gap:24px;"><span style="color:#9CA3AF;">Productos:</span><span style="font-weight:700;">${c.productos}</span></div>
       <div style="display:flex;justify-content:space-between;gap:24px;"><span style="color:#9CA3AF;">Stock Total:</span><span style="font-weight:700;">${c.stock.toLocaleString('es-CL')}</span></div>
       ${verCostos()?`<div style="display:flex;justify-content:space-between;gap:24px;"><span style="color:#9CA3AF;">Costo Neto:</span><span style="font-weight:700;">${fmtPeso(c.costo)}</span></div>`:''}
@@ -8527,10 +4802,10 @@
   let CP_PRODS = [];
 
   function cpNewProd(){
-    return {nombre:'',imagen:'',genero:'Unisex',marca:'',categoria:'',catSearch:'',catOpen:false,factura:'',proveedor:'',tallas:[cpNewTalla()]};
+    return {name:'',imagen:'',genero:'Unisex',brand:'',categoria:'',catSearch:'',catOpen:false,factura:'',proveedor:'',tallas:[cpNewTalla()]};
   }
   function cpNewTalla(){
-    return {talla:'',costo:'',precio:'',sku:Array.from({length:14},()=>Math.floor(Math.random()*10)).join(''),stock:''};
+    return {size:'',costo:'',precio:'',sku:Array.from({length:14},()=>Math.floor(Math.random()*10)).join(''),stock:''};
   }
 
   window.abrirModalCrearProducto = function(){
@@ -8569,7 +4844,7 @@
       <div class="cp-prod-header">
         <div class="cp-prod-icon">📦</div>
         <div>
-          <div class="cp-prod-title" id="cp-title-${pi}">${p.nombre||'Producto '+(pi+1)}</div>
+          <div class="cp-prod-title" id="cp-title-${pi}">${p.name||'Producto '+(pi+1)}</div>
           <div class="cp-prod-sub" id="cp-sub-${pi}">${p.tallas.length} talla${p.tallas.length!==1?'s':''}</div>
         </div>
         ${CP_PRODS.length>1?`<button onclick="cpEliminarProducto(${pi})" style="margin-left:auto;background:rgba(255,255,255,.22);border:none;border-radius:8px;padding:5px 12px;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;">✕ Eliminar</button>`:''}
@@ -8578,7 +4853,7 @@
         <div class="cp-grid3">
           <div class="cp-field">
             <label>👕 Nombre del producto</label>
-            <input value="${p.nombre}" oninput="CP_PRODS[${pi}].nombre=this.value;const t=document.getElementById('cp-title-${pi}');if(t)t.textContent=this.value||'Producto ${pi+1}';" placeholder="Ej: Zapatillas deportivas">
+            <input value="${p.name}" oninput="CP_PRODS[${pi}].name=this.value;const t=document.getElementById('cp-title-${pi}');if(t)t.textContent=this.value||'Producto ${pi+1}';" placeholder="Ej: Zapatillas deportivas">
           </div>
           <div class="cp-field">
             <label>🖼️ URL de imagen</label>
@@ -8594,7 +4869,7 @@
         <div class="cp-grid3">
           <div class="cp-field">
             <label>📦 Marca</label>
-            <input value="${p.marca}" oninput="CP_PRODS[${pi}].marca=this.value" placeholder="Ej: D3SI, Kannu">
+            <input value="${p.brand}" oninput="CP_PRODS[${pi}].brand=this.value" placeholder="Ej: D3SI, Kannu">
           </div>
           <div class="cp-field">
             <label>🧾 Factura N°</label>
@@ -8643,7 +4918,7 @@
       <div class="cp-talla-grid">
         <div>
           <div class="cp-talla-label">TALLA</div>
-          <input class="cp-talla-input" value="${t.talla}" oninput="CP_PRODS[${pi}].tallas[${ti}].talla=this.value" placeholder="XL, 42, M…">
+          <input class="cp-talla-input" value="${t.size}" oninput="CP_PRODS[${pi}].tallas[${ti}].size=this.value" placeholder="XL, 42, M…">
         </div>
         <div>
           <div class="cp-talla-label">$ COSTO NETO</div>
@@ -8739,11 +5014,11 @@
   window.cpGuardar = function(){
     let count=0;
     CP_PRODS.forEach(p=>{
-      if(!p.nombre.trim()) return;
+      if(!p.name.trim()) return;
       p.tallas.forEach(t=>{
-        if(!t.talla) return;
+        if(!t.size) return;
         const costo=parseFloat(t.costo)||0, precio=parseFloat(t.precio)||0;
-        INV_PRODUCTOS.push({sku:t.sku, nombre:p.nombre, marca:p.marca||'—', cat:p.categoria||'Sin categoría', costo, precio, markup:costo>0&&precio>0?parseFloat((precio/costo).toFixed(2)):0, talla:t.talla, stockC:parseInt(t.stock)||0, stockT:parseInt(t.stock)||0});
+        INV_PRODUCTOS.push({sku:t.sku, name:p.name, brand:p.brand||'—', cat:p.categoria||'Sin categoría', costo, precio, markup:costo>0&&precio>0?parseFloat((precio/costo).toFixed(2)):0, size:t.size, stockC:parseInt(t.stock)||0, stockT:parseInt(t.stock)||0});
         count++;
       });
     });
@@ -8788,17 +5063,17 @@
   };
 
   let DESCUENTOS_MOCK = [
-    {id:'D001', tipo:'tienda-pct',  nombre:'Rebajas de Invierno',        alcance:'Toda la tienda', valor:'15%',   base:'',         vigencia:'01-06-2026 → 31-08-2026', encendido:true},
-    {id:'D002', tipo:'pct-directo', nombre:'Oferta Lanzamiento D3SI',    alcance:'D3SI® La Fusta', valor:'10%',   base:'$86.990',  vigencia:'Permanente',               encendido:true},
-    {id:'D003', tipo:'monto-fijo',  nombre:'Descuento Fijo Cinturón',    alcance:'Cinturón Trekking', valor:'$3.000', base:'$14.990', vigencia:'Permanente',             encendido:true},
-    {id:'D004', tipo:'categoria',   nombre:'Accesorios -20%',            alcance:'Accesorios',     valor:'20%',   base:'',         vigencia:'15-07-2026 → 15-08-2026', encendido:true},
-    {id:'D005', tipo:'marca',       nombre:'Kannu Season Sale',          alcance:'Marca: Kannu',   valor:'12%',   base:'',         vigencia:'01-07-2026 → 31-07-2026', encendido:false},
-    {id:'D006', tipo:'modelo',      nombre:'Oferta Provincia Marine',    alcance:'Outdoor Provincia Marine', valor:'8%', base:'$84.990', vigencia:'Permanente',        encendido:true},
-    {id:'D007', tipo:'talla',       nombre:'Tallas Grandes Calzado',     alcance:'Tallas 43-46',   valor:'18%',   base:'',         vigencia:'Permanente',               encendido:true},
-    {id:'D008', tipo:'2x1',         nombre:'2×1 Cinturones',             alcance:'Accesorios Cuero', valor:'2×1', base:'',        vigencia:'20-07-2026 → 31-07-2026', encendido:false},
-    {id:'D009', tipo:'cascada',     nombre:'Compra 3+ artículos',        alcance:'Todo el stock',  valor:'5%+8%', base:'',         vigencia:'Permanente',               encendido:true},
-    {id:'D010', tipo:'temporada',   nombre:'Pre-Temporada Primavera',    alcance:'Vestuario',      valor:'25%',   base:'',         vigencia:'01-09-2026 → 30-09-2026', encendido:false},
-    {id:'D011', tipo:'combo',       nombre:'Pack Calzado + Cinturón',    alcance:'Calzado+Acces.', valor:'$5.000',base:'',         vigencia:'Permanente',               encendido:true},
+    {id:'D001', tipo:'tienda-pct',  name:'Rebajas de Invierno',        alcance:'Toda la tienda', valor:'15%',   base:'',         vigencia:'01-06-2026 → 31-08-2026', encendido:true},
+    {id:'D002', tipo:'pct-directo', name:'Oferta Lanzamiento D3SI',    alcance:'D3SI® La Fusta', valor:'10%',   base:'$86.990',  vigencia:'Permanente',               encendido:true},
+    {id:'D003', tipo:'monto-fijo',  name:'Descuento Fijo Cinturón',    alcance:'Cinturón Trekking', valor:'$3.000', base:'$14.990', vigencia:'Permanente',             encendido:true},
+    {id:'D004', tipo:'categoria',   name:'Accesorios -20%',            alcance:'Accesorios',     valor:'20%',   base:'',         vigencia:'15-07-2026 → 15-08-2026', encendido:true},
+    {id:'D005', tipo:'marca',       name:'Kannu Season Sale',          alcance:'Marca: Kannu',   valor:'12%',   base:'',         vigencia:'01-07-2026 → 31-07-2026', encendido:false},
+    {id:'D006', tipo:'modelo',      name:'Oferta Provincia Marine',    alcance:'Outdoor Provincia Marine', valor:'8%', base:'$84.990', vigencia:'Permanente',        encendido:true},
+    {id:'D007', tipo:'talla',       name:'Tallas Grandes Calzado',     alcance:'Tallas 43-46',   valor:'18%',   base:'',         vigencia:'Permanente',               encendido:true},
+    {id:'D008', tipo:'2x1',         name:'2×1 Cinturones',             alcance:'Accesorios Cuero', valor:'2×1', base:'',        vigencia:'20-07-2026 → 31-07-2026', encendido:false},
+    {id:'D009', tipo:'cascada',     name:'Compra 3+ artículos',        alcance:'Todo el stock',  valor:'5%+8%', base:'',         vigencia:'Permanente',               encendido:true},
+    {id:'D010', tipo:'temporada',   name:'Pre-Temporada Primavera',    alcance:'Vestuario',      valor:'25%',   base:'',         vigencia:'01-09-2026 → 30-09-2026', encendido:false},
+    {id:'D011', tipo:'combo',       name:'Pack Calzado + Cinturón',    alcance:'Calzado+Acces.', valor:'$5.000',base:'',         vigencia:'Permanente',               encendido:true},
   ];
 
   function renderDescuentos(){
@@ -8809,7 +5084,7 @@
         <tr>
           <td><span class="dsc-estado ${d.encendido?'activa':'pausada'}">${d.encendido?'Activa':'Pausada'}</span></td>
           <td>
-            <div style="font-weight:700; font-size:13px;">${d.nombre}</div>
+            <div style="font-weight:700; font-size:13px;">${d.name}</div>
             <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">${d.alcance}</div>
           </td>
           <td style="min-width:70px;"><span style="display:inline-block; padding:2px 8px; border-radius:8px; font-size:10.5px; font-weight:700; background:${tc.bg||'#F3F4F6'}; color:${tc.color||'#374151'};">${tc.label||d.tipo}</span></td>
@@ -8867,15 +5142,15 @@
 
   // ---- Transferencias ----
   let TIENDAS_BODEGAS = [
-    {id:'T1', tipo:'tienda', nombre:'Tienda Central Purén',   direccion:'Almargo 593, Purén',       m2:120, contacto:'Alejandro Contreras', tel:'+56 9 8765 4321',
+    {id:'T1', tipo:'tienda', name:'Tienda Central Purén',   direccion:'Almargo 593, Purén',       m2:120, contacto:'Alejandro Contreras', tel:'+56 9 8765 4321',
      administrador:'U001', nCajas:2, modoOperativo:'vendedor_cajero',    turnos:'am_pm'},
-    {id:'T2', tipo:'tienda', nombre:'Tienda Sucursal Lebu',   direccion:'Av. Zenteno 112, Lebu',    m2:95,  contacto:'Rosa Flores',          tel:'+56 9 7654 3210',
+    {id:'T2', tipo:'tienda', name:'Tienda Sucursal Lebu',   direccion:'Av. Zenteno 112, Lebu',    m2:95,  contacto:'Rosa Flores',          tel:'+56 9 7654 3210',
      administrador:'U002', nCajas:1, modoOperativo:'caja_centralizada',  turnos:'unico'},
-    {id:'B1', tipo:'bodega', nombre:'Bodega A — Central',     direccion:'Almargo 595, Purén',       m2:80,  contacto:'Carlos Fuentes',       tel:'+56 9 6543 2109',
+    {id:'B1', tipo:'bodega', name:'Bodega A — Central',     direccion:'Almargo 595, Purén',       m2:80,  contacto:'Carlos Fuentes',       tel:'+56 9 6543 2109',
      administrador:'U001', nCajas:0, modoOperativo:null, turnos:null},
-    {id:'B2', tipo:'bodega', nombre:'Bodega B — Secundaria',  direccion:'Av. Libertad 210, Purén',  m2:60,  contacto:'Carlos Fuentes',       tel:'+56 9 6543 2109',
+    {id:'B2', tipo:'bodega', name:'Bodega B — Secundaria',  direccion:'Av. Libertad 210, Purén',  m2:60,  contacto:'Carlos Fuentes',       tel:'+56 9 6543 2109',
      administrador:'U001', nCajas:0, modoOperativo:null, turnos:null},
-    {id:'B3', tipo:'bodega', nombre:'Bodega C — Overflow',    direccion:'Industrial Sur 44, Purén', m2:40,  contacto:'Rosa Flores',          tel:'+56 9 7654 3210',
+    {id:'B3', tipo:'bodega', name:'Bodega C — Overflow',    direccion:'Industrial Sur 44, Purén', m2:40,  contacto:'Rosa Flores',          tel:'+56 9 7654 3210',
      administrador:'U003', nCajas:0, modoOperativo:null, turnos:null},
   ];
   const MODO_OP_LABEL = { vendedor_cajero:'Vendedor = Cajero', caja_centralizada:'Caja Centralizada' };
@@ -8891,7 +5166,7 @@
   let trFiltroOrigen='', trFiltroDestino='', trFiltroEstado='';
 
   function renderTransferencias(){
-    const opciones = ['Todas las tiendas/bodegas', ...TIENDAS_BODEGAS.map(t=>t.nombre)];
+    const opciones = ['Todas las tiendas/bodegas', ...TIENDAS_BODEGAS.map(t=>t.name)];
     const estados  = ['Todos los estados','pendiente','en-transito','recibida','cancelada'];
     const etLabel  = {pendiente:'Pendiente', 'en-transito':'En tránsito', recibida:'Recibida', cancelada:'Cancelada'};
 
@@ -8972,7 +5247,7 @@
 
     function adminNombre(uid){
       const u = USUARIOS_MOCK.find(x=>x.id===uid);
-      return u ? u.nombre : '—';
+      return u ? u.name : '—';
     }
 
     function chip(label, color, bg){
@@ -8999,7 +5274,7 @@
             <span style="font-size:22px;margin-top:1px;">${isTienda?'🏪':'🏭'}</span>
             <div style="flex:1;">
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <span style="font-size:13.5px;font-weight:800;color:var(--ink);">${t.nombre}</span>
+                <span style="font-size:13.5px;font-weight:800;color:var(--ink);">${t.name}</span>
                 ${isTienda ? chip('TIENDA','#2D4A66','#EFF6FF') : chip('BODEGA','#15803D','#F0FDF4')}
                 ${modoChip} ${cajasChip} ${turnoChip}
               </div>
@@ -9046,15 +5321,15 @@
   // ---- Modal Agregar / Editar Local ----
   window.abrirModalLocal = function(id){
     const t = id ? TIENDAS_BODEGAS.find(x=>x.id===id) : null;
-    const titulo = t ? `Editar ${t.nombre}` : 'Agregar local';
+    const titulo = t ? `Editar ${t.name}` : 'Agregar local';
 
     // Generar ID nuevo
     const nextTiendaNum = TIENDAS_BODEGAS.filter(x=>x.tipo==='tienda').length + 1;
     const nextBodegaNum = TIENDAS_BODEGAS.filter(x=>x.tipo==='bodega').length + 1;
 
     const adminOpts = USUARIOS_MOCK
-      .filter(u=>u.activo && ['gerente','admin'].includes(u.rol))
-      .map(u=>`<option value="${u.id}" ${t&&t.administrador===u.id?'selected':''}>${u.nombre} (${u.rol})</option>`)
+      .filter(u=>u.activo && ['gerente','admin'].includes(u.role))
+      .map(u=>`<option value="${u.id}" ${t&&t.administrador===u.id?'selected':''}>${u.name} (${u.role})</option>`)
       .join('');
 
     const m = document.getElementById('modalLocalBox');
@@ -9077,7 +5352,7 @@
         <!-- Nombre -->
         <div class="usr-field">
           <label>Nombre del local</label>
-          <input id="locNombre" type="text" placeholder="Ej: Tienda Central Purén" value="${t?t.nombre:''}" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;box-sizing:border-box;">
+          <input id="locNombre" type="text" placeholder="Ej: Tienda Central Purén" value="${t?t.name:''}" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;box-sizing:border-box;">
         </div>
 
         <!-- Dirección + Superficie -->
@@ -9188,7 +5463,7 @@
     }
 
     entry.tipo      = tipo;
-    entry.nombre    = nombre;
+    entry.name    = nombre;
     entry.direccion = direccion;
     entry.m2        = m2;
     entry.contacto  = contacto;
@@ -9219,7 +5494,7 @@
   window.abrirModalTransferencia = function(){
     openModal('modalNuevaTransferencia');
     // Poblar selects
-    const opts = TIENDAS_BODEGAS.map(t=>`<option value="${t.nombre}">${t.tipo==='tienda'?'🏪':'🏭'} ${t.nombre}</option>`).join('');
+    const opts = TIENDAS_BODEGAS.map(t=>`<option value="${t.name}">${t.tipo==='tienda'?'🏪':'🏭'} ${t.name}</option>`).join('');
     document.getElementById('trModalOrigen').innerHTML  = '<option value="">Seleccionar…</option>'+opts;
     document.getElementById('trModalDestino').innerHTML = '<option value="">Seleccionar…</option>'+opts;
   };
@@ -9340,7 +5615,7 @@
       const unidades = INV_PRODUCTOS
         .filter(p=>p.cat===cat)
         .reduce((s,p)=>s + (p.stockC||0), 0);
-      return {nombre:cat, valor, unidades};
+      return {name:cat, valor, unidades};
     });
     const totalValorCosto = categorias.reduce((s,c)=>s+c.valor, 0);
     const totalUnidades   = categorias.reduce((s,c)=>s+c.unidades, 0);
@@ -9354,16 +5629,16 @@
   //   - Gastos fijos año $42.24M - Comisiones $3.76M - IVA a pagar $26.8M - PPM $9M ≈ $96.6M
   let PREBALANCE_DATA = {
     activos: [
-      {nombre:'Estanterías y exhibidores',       valor:  3200000, vida_util: 60},
-      {nombre:'POS y cajas registradoras',       valor:   980000, vida_util: 36},
-      {nombre:'Computadores y equipos',          valor:  1200000, vida_util: 36},
+      {name:'Estanterías y exhibidores',       valor:  3200000, vida_util: 60},
+      {name:'POS y cajas registradoras',       valor:   980000, vida_util: 36},
+      {name:'Computadores y equipos',          valor:  1200000, vida_util: 36},
     ],
     // Activo Corriente adicional (más allá del inventario automático)
     activoCorrienteExtra: [],
     // Intangibles: marcas, software, licencias, etc.
     intangibles: [
-      {nombre:'Marca Desi Outdoor', valor: 0},
-      {nombre:'Marca Avocco',       valor: 0},
+      {name:'Marca Desi Outdoor', valor: 0},
+      {name:'Marca Avocco',       valor: 0},
     ],
     // Solo créditos bancarios — el formato debe coincidir con lo que guarda el modal:
     // {banco, cuenta, capital, cuota, nCuotas, tasa, tasaTipo, fechaInicio}
@@ -9479,9 +5754,9 @@
     obligacionesPrevisionales: 0,   // AFP + Isapre por pagar
     honorariosExtra: 0,             // Honorarios adicionales no registrados
     activosFijos: [                 // Activos fijos con depreciación lineal
-      {nombre:'Estanterías y exhibidores', valorOriginal:3200000, depAnual:20},
-      {nombre:'POS y cajas registradoras', valorOriginal:980000,  depAnual:33},
-      {nombre:'Computadores y equipos',   valorOriginal:1200000,  depAnual:33},
+      {name:'Estanterías y exhibidores', valorOriginal:3200000, depAnual:20},
+      {name:'POS y cajas registradoras', valorOriginal:980000,  depAnual:33},
+      {name:'Computadores y equipos',   valorOriginal:1200000,  depAnual:33},
     ]
   };
 
@@ -9551,7 +5826,7 @@
       {n:'Mercadería (Inventario)',       v: mercat, auto:true},
       {n:'PPM estimado (0,25% ventas)', v: PPM, auto:true},
       {n:'Remanente Crédito Fiscal IVA', v: remanIVAFinal + (BT_DATA.remananteIVAAnterior||0), auto:true},
-    ].concat(activosFijosVL.map(a=>({n:a.nombre+' (V.Libro)', v:a.valorLibro, auto:true})));
+    ].concat(activosFijosVL.map(a=>({n:a.name+' (V.Libro)', v:a.valorLibro, auto:true})));
     const totalActivo = actRows.reduce((s,r)=>s+r.v,0);
 
     // PASIVO (col 6)
@@ -9611,7 +5886,7 @@
       const dep = Math.round(a.valorOriginal*(a.depAnual/100));
       const vl  = Math.max(0, a.valorOriginal - dep);
       return `<tr>
-        <td>${a.nombre}</td>
+        <td>${a.name}</td>
         <td>${fmtPeso(a.valorOriginal)}</td>
         <td>${a.depAnual}%</td>
         <td>${fmtPeso(dep)}</td>
@@ -9949,13 +6224,13 @@
     // ── Filas de activos extras e intangibles ──
     const filasExtraC  = extraCorr.map((a,i)=>`
       <div class="pb-bs-row">
-        <span class="rname">${a.nombre} ${pencil(`pbEditActivoCorr(${i})`)} ${cross(`pbDelActivoCorr(${i})`)}</span>
+        <span class="rname">${a.name} ${pencil(`pbEditActivoCorr(${i})`)} ${cross(`pbDelActivoCorr(${i})`)}</span>
         <span class="rval">${fmtPeso(a.valor)}</span>
       </div>`).join('');
 
     const filasIntang = intangibles.map((a,i)=>`
       <div class="pb-bs-row">
-        <span class="rname">${a.nombre} ${pencil(`pbEditIntangible(${i})`)} ${cross(`pbDelIntangible(${i})`)}</span>
+        <span class="rname">${a.name} ${pencil(`pbEditIntangible(${i})`)} ${cross(`pbDelIntangible(${i})`)}</span>
         <span class="rval">${a.valor>0?fmtPeso(a.valor):'<span style="color:#D1D5DB;">$0</span>'}</span>
       </div>`).join('');
 
@@ -9968,7 +6243,7 @@
             <span class="rval neg">${fmtPeso(cc.corriente)}</span>
           </div>`).join('') + extraPasC.map((a,i)=>`
           <div class="pb-bs-row">
-            <span class="rname">${a.nombre} ${pencil(`pbEditPasivoCorrExtra(${i})`)} ${cross(`pbDelPasivoCorrExtra(${i})`)}</span>
+            <span class="rname">${a.name} ${pencil(`pbEditPasivoCorrExtra(${i})`)} ${cross(`pbDelPasivoCorrExtra(${i})`)}</span>
             <span class="rval neg">${fmtPeso(a.valor)}</span>
           </div>`).join('');
 
@@ -10015,7 +6290,7 @@
             <div class="pb-bs-block-body">
               ${fijos.map((a,i)=>`
                 <div class="pb-bs-row">
-                  <span class="rname">${a.nombre} <span style="font-size:11px;color:#9CA3AF;">${a.vida_util} meses</span> ${pencil(`pbEditActivoFijo(${i})`)}</span>
+                  <span class="rname">${a.name} <span style="font-size:11px;color:#9CA3AF;">${a.vida_util} meses</span> ${pencil(`pbEditActivoFijo(${i})`)}</span>
                   <span class="rval">${fmtPeso(a.valor)}</span>
                 </div>`).join('')}
               ${addBtn('openModal(\'modalActivoFijo\')', 'Agregar activo fijo')}
@@ -10102,7 +6377,7 @@
     if(!n) return;
     const v = parseInt(prompt('Valor ($):').replace(/\D/g,''));
     if(isNaN(v)||v<0) return;
-    PREBALANCE_DATA.activoCorrienteExtra.push({nombre:n, valor:v});
+    PREBALANCE_DATA.activoCorrienteExtra.push({name:n, valor:v});
     renderPreBalance();
   };
   window.pbDelActivoCorr = function(i){
@@ -10114,7 +6389,7 @@
     if(!n) return;
     const v = parseInt(prompt('Valor ($):').replace(/\D/g,''));
     if(isNaN(v)||v<0) return;
-    PREBALANCE_DATA.intangibles.push({nombre:n, valor:v});
+    PREBALANCE_DATA.intangibles.push({name:n, valor:v});
     renderPreBalance();
   };
   window.pbDelIntangible = function(i){
@@ -10126,7 +6401,7 @@
     if(!n) return;
     const v = parseInt(prompt('Monto ($):').replace(/\D/g,''));
     if(isNaN(v)||v<0) return;
-    PREBALANCE_DATA.pasivoCorrienteExtra.push({nombre:n, valor:v});
+    PREBALANCE_DATA.pasivoCorrienteExtra.push({name:n, valor:v});
     renderPreBalance();
   };
   window.pbDelPasivoCorrExtra = function(i){
@@ -10142,31 +6417,31 @@
     if(!puedEditarPB()) return;
     const a = PREBALANCE_DATA.intangibles[i];
     if(!a) return;
-    const v = parseInt((prompt(`Valor de "${a.nombre}" ($):`, a.valor)||'').replace(/\D/g,''));
+    const v = parseInt((prompt(`Valor de "${a.name}" ($):`, a.valor)||'').replace(/\D/g,''));
     if(!isNaN(v)&&v>=0){ a.valor=v; renderPreBalance(); }
   };
   window.pbEditActivoCorr = function(i){
     if(!puedEditarPB()) return;
     const a = PREBALANCE_DATA.activoCorrienteExtra[i];
     if(!a) return;
-    const n = prompt('Nombre:', a.nombre)||a.nombre;
+    const n = prompt('Nombre:', a.name)||a.name;
     const v = parseInt((prompt(`Valor de "${n}" ($):`, a.valor)||'').replace(/\D/g,''));
-    if(!isNaN(v)&&v>=0){ a.nombre=n; a.valor=v; renderPreBalance(); }
+    if(!isNaN(v)&&v>=0){ a.name=n; a.valor=v; renderPreBalance(); }
   };
   window.pbEditActivoFijo = function(i){
     if(!puedEditarPB()) return;
     const a = PREBALANCE_DATA.activos[i];
     if(!a) return;
-    const v = parseInt((prompt(`Valor de "${a.nombre}" ($):`, a.valor)||'').replace(/\D/g,''));
+    const v = parseInt((prompt(`Valor de "${a.name}" ($):`, a.valor)||'').replace(/\D/g,''));
     if(!isNaN(v)&&v>=0){ a.valor=v; renderPreBalance(); }
   };
   window.pbEditPasivoCorrExtra = function(i){
     if(!puedEditarPB()) return;
     const a = PREBALANCE_DATA.pasivoCorrienteExtra[i];
     if(!a) return;
-    const n = prompt('Nombre:', a.nombre)||a.nombre;
+    const n = prompt('Nombre:', a.name)||a.name;
     const v = parseInt((prompt(`Monto de "${n}" ($):`, a.valor)||'').replace(/\D/g,''));
-    if(!isNaN(v)&&v>=0){ a.nombre=n; a.valor=v; renderPreBalance(); }
+    if(!isNaN(v)&&v>=0){ a.name=n; a.valor=v; renderPreBalance(); }
   };
 
   // renderPBActivos eliminada — reemplazada por renderPreBalance()
@@ -10368,35 +6643,35 @@
 
   // ── MOCK: REMUNERACIONES DEL MES ────────────────────────────────────────────
   const REMUNERACIONES_MOCK = [
-    { id:'R001', mes:'2026-07', nombre:'Alejandro Contreras', rol:'Gerente',
+    { id:'R001', mes:'2026-07', name:'Alejandro Contreras', role:'Gerente',
       tipoContrato:'remuneracion', sueldoBase:2500000,
       sueldoLiquido:1950000,
       previredTrabajador:425000,   // AFP 10% + Salud 7% = 17%
       previredEmpleador:61000,     // SIS 1.54% + Mutual 0.9% + SANNA 0.02%
       totalCostoEmpresa:2561000,
       estado:'pagado', fechaPago:'2026-07-05', previredVence:'2026-08-10' },
-    { id:'R002', mes:'2026-07', nombre:'Rosa Flores', rol:'Vendedor',
+    { id:'R002', mes:'2026-07', name:'Rosa Flores', role:'Vendedor',
       tipoContrato:'remuneracion', sueldoBase:620000,
       sueldoLiquido:483600,
       previredTrabajador:105400,
       previredEmpleador:15159,
       totalCostoEmpresa:635159,
       estado:'pagado', fechaPago:'2026-07-05', previredVence:'2026-08-10' },
-    { id:'R003', mes:'2026-07', nombre:'Carlos Fuentes', rol:'Bodeguero',
+    { id:'R003', mes:'2026-07', name:'Carlos Fuentes', role:'Bodeguero',
       tipoContrato:'remuneracion', sueldoBase:580000,
       sueldoLiquido:452400,
       previredTrabajador:98600,
       previredEmpleador:14178,
       totalCostoEmpresa:594178,
       estado:'pendiente', fechaPago:null, previredVence:'2026-08-10' },
-    { id:'R004', mes:'2026-07', nombre:'Pedro Espinoza', rol:'Cajero',
+    { id:'R004', mes:'2026-07', name:'Pedro Espinoza', role:'Cajero',
       tipoContrato:'remuneracion', sueldoBase:530000,
       sueldoLiquido:413400,
       previredTrabajador:90100,
       previredEmpleador:12943,
       totalCostoEmpresa:542943,
       estado:'pendiente', fechaPago:null, previredVence:'2026-08-10' },
-    { id:'R005', mes:'2026-07', nombre:'Valentina Rios', rol:'Contadora',
+    { id:'R005', mes:'2026-07', name:'Valentina Rios', role:'Contadora',
       tipoContrato:'honorarios', sueldoBase:450000,
       sueldoLiquido:381375,        // bruto * (1-15.25%)
       previredTrabajador:68625,    // retencion 15.25%
@@ -10882,12 +7157,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
       'Gastos ' + fmtTabla(gastosOperTarjeta) + ' · Imp. ' + fmtTabla(impuestosTarjeta);
     document.getElementById('cardUtilidad').textContent = fmtTabla(utilidadNeta);
     document.getElementById('cardMargen').textContent = (S.ventas>0 ? (utilidadNeta*100/S.ventas).toFixed(1) : '0.0') + '%';
-    // ROI = Utilidad Neta ÷ Inversión Total × 100
-    // Inversión total: FOB $100M + Shipping $8M + Viaje China $10M + Internación $3.57M = $121.57M
-    const INV_TOTAL_ROI = 119000000; // Inversión total: $100M mercadería neto + $19M IVA = $119M
-    const roi = INV_TOTAL_ROI > 0 ? (utilidadNeta / INV_TOTAL_ROI * 100) : 0;
-    document.getElementById('cardROI').textContent = roi.toFixed(1) + '%';
-    document.getElementById('cardROIHint').textContent = fmtTabla(utilidadNeta) + ' ÷ ' + fmtTabla(INV_TOTAL_ROI);
+    // (cardROI eliminado del UI)
 
     // ---- gráfico de evolución mensual: ventana fija de 16 meses, coloreada según el período elegido ----
     const impuestosTotal = ivaPagarTotal + impuestoRenta;
@@ -11317,17 +7587,17 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
   const fmtDiario = n => '$' + (Math.round(n)||0).toLocaleString('es-CL');
 
   let DIARIO_DATA = [
-    {mes:'Julio 2026', nombre:'Previred', categoria:'Gasto de Administración', fecha:'20-07-2026', monto:891005, estado:'aprobado'},
-    {mes:'Julio 2026', nombre:'Dominios .com / .cl / .com.mx', categoria:'Gasto de Administración', fecha:'13-07-2026', monto:45000, estado:'pendiente'},
-    {mes:'Julio 2026', nombre:'Personal, agua, luz, internet y teléfono', categoria:'Gasto de Administración', fecha:'01-07-2026', monto:3000000, estado:'aprobado'},
-    {mes:'Julio 2026', nombre:'Arriendo local', categoria:'Gasto de Administración', fecha:'01-07-2026', monto:300000, estado:'aprobado'},
-    {mes:'Junio 2026', nombre:'Marketing (Facebook Ads)', categoria:'Gasto de Venta', fecha:'01-06-2026', monto:200000, estado:'pendiente'},
-    {mes:'Junio 2026', nombre:'Personal, agua, luz, internet y teléfono', categoria:'Gasto de Administración', fecha:'01-06-2026', monto:3000000, estado:'aprobado'},
-    {mes:'Junio 2026', nombre:'Arriendo local', categoria:'Gasto de Administración', fecha:'01-06-2026', monto:300000, estado:'aprobado'},
-    {mes:'Enero 2026', nombre:'Compra mercadería (Factura Afecta)', categoria:'Costo de Mercadería', fecha:'05-01-2026', monto:70000000, estado:'aprobado'},
-    {mes:'Enero 2026', nombre:'Viáticos', categoria:'Gasto de Venta', fecha:'10-01-2026', monto:10000000, estado:'aprobado'},
-    {mes:'Enero 2026', nombre:'Fletes (IVA incluido)', categoria:'Gasto de Venta', fecha:'12-01-2026', monto:1500000, estado:'aprobado'},
-    {mes:'Enero 2026', nombre:'Gastos aduaneros (exento)', categoria:'Gasto de Administración', fecha:'08-01-2026', monto:1500000, estado:'aprobado'}
+    {mes:'Julio 2026', name:'Previred', categoria:'Gasto de Administración', fecha:'20-07-2026', monto:891005, estado:'aprobado'},
+    {mes:'Julio 2026', name:'Dominios .com / .cl / .com.mx', categoria:'Gasto de Administración', fecha:'13-07-2026', monto:45000, estado:'pendiente'},
+    {mes:'Julio 2026', name:'Personal, agua, luz, internet y teléfono', categoria:'Gasto de Administración', fecha:'01-07-2026', monto:3000000, estado:'aprobado'},
+    {mes:'Julio 2026', name:'Arriendo local', categoria:'Gasto de Administración', fecha:'01-07-2026', monto:300000, estado:'aprobado'},
+    {mes:'Junio 2026', name:'Marketing (Facebook Ads)', categoria:'Gasto de Venta', fecha:'01-06-2026', monto:200000, estado:'pendiente'},
+    {mes:'Junio 2026', name:'Personal, agua, luz, internet y teléfono', categoria:'Gasto de Administración', fecha:'01-06-2026', monto:3000000, estado:'aprobado'},
+    {mes:'Junio 2026', name:'Arriendo local', categoria:'Gasto de Administración', fecha:'01-06-2026', monto:300000, estado:'aprobado'},
+    {mes:'Enero 2026', name:'Compra mercadería (Factura Afecta)', categoria:'Costo de Mercadería', fecha:'05-01-2026', monto:70000000, estado:'aprobado'},
+    {mes:'Enero 2026', name:'Viáticos', categoria:'Gasto de Venta', fecha:'10-01-2026', monto:10000000, estado:'aprobado'},
+    {mes:'Enero 2026', name:'Fletes (IVA incluido)', categoria:'Gasto de Venta', fecha:'12-01-2026', monto:1500000, estado:'aprobado'},
+    {mes:'Enero 2026', name:'Gastos aduaneros (exento)', categoria:'Gasto de Administración', fecha:'08-01-2026', monto:1500000, estado:'aprobado'}
   ];
 
   function renderDiarioContable(){
@@ -11344,7 +7614,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
         ? '<span class="estado-badge aprobado">✓ Aprobado</span>'
         : '<span class="estado-badge pendiente">⏳ Pendiente</span>';
       html += '<tr class="gasto-row">'+
-        '<td style="padding-left:24px;">'+g.nombre+'</td>'+
+        '<td style="padding-left:24px;">'+g.name+'</td>'+
         '<td><span style="background:'+cat.bg+'; color:'+cat.fg+'; font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:20px;">'+g.categoria+'</span></td>'+
         '<td>'+g.fecha+'</td>'+
         '<td style="font-family:var(--mono); font-weight:700;">'+fmtDiario(g.monto)+' &nbsp; '+estadoBadge+'</td>'+
@@ -12120,7 +8390,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
 
   function renderContactosTable(lista, tipo){
     const el = document.getElementById('facturacionContent');
-    const rol = CONFIG_EMPRESA.usuarioActual.rol;
+    const rol = CONFIG_EMPRESA.usuarioActual.role;
     const puedeVer    = ['gerente','admin','vendedor'].includes(rol);
     const puedeAgregar = puedeVer;
     const puedeEditar  = isGerente();
@@ -12311,7 +8581,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
     // Sincronizar encabezado de empresa desde CONFIG_EMPRESA
     ['cotEmpNombre','nvEmpNombre'].forEach(elId=>{
       const el = document.getElementById(elId);
-      if(el) el.textContent = e.nombre;
+      if(el) el.textContent = e.name;
     });
     ['cotEmpMeta','nvEmpMeta'].forEach(elId=>{
       const el = document.getElementById(elId);
@@ -12327,7 +8597,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
     if(bancosEl){
       bancosEl.innerHTML = e.bancos.map(b=>`
         <div class="cot-bank-card">
-          <h4>${b.nombre}</h4>
+          <h4>${b.name}</h4>
           <p>${b.tipo}: ${b.numero}<br>Razón Social: ${b.titular}<br>RUT: ${b.rut}<br>Email: ${b.email}</p>
         </div>
       `).join('');
@@ -12776,7 +9046,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
         const d = new Date(f + 'T12:00:00');
         if(d.getFullYear()===year && d.getMonth()===month) {
           if(!mapa[f]) mapa[f] = [];
-          mapa[f].push({ nombre: u.nombre.split(' ')[0], tipo: s.tipo,
+          mapa[f].push({ name: u.name.split(' ')[0], tipo: s.tipo,
             color: COLORES[s.tipo]||'#9CA3AF', estado: s.estado, detalle: s.detalle });
         }
         if((s.tipo==='vacaciones' || s.tipo==='licencia') && s.detalle) {
@@ -12787,8 +9057,8 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
               if(cur.getFullYear()===year && cur.getMonth()===month) {
                 var key = cur.toISOString().substring(0,10);
                 if(!mapa[key]) mapa[key]=[];
-                var ya = mapa[key].some(function(e){ return e.nombre===u.nombre.split(' ')[0]; });
-                if(!ya) mapa[key].push({ nombre:u.nombre.split(' ')[0], tipo:s.tipo,
+                var ya = mapa[key].some(function(e){ return e.name===u.name.split(' ')[0]; });
+                if(!ya) mapa[key].push({ name:u.name.split(' ')[0], tipo:s.tipo,
                   color:COLORES[s.tipo]||'#9CA3AF', estado:s.estado, detalle:s.detalle });
               }
               cur.setDate(cur.getDate()+1);
@@ -12819,7 +9089,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
     var html = DOWS.map(function(d){ return '<div class="rrhh-cal-dow">'+d+'</div>'; }).join('');
     for(var i=0;i<offset;i++) html += '<div class="rrhh-cal-day empty"></div>';
 
-    var activosIds = USUARIOS_MOCK.filter(function(u){ return u.activo; }).map(function(u){ return u.nombre.split(' ')[0]; });
+    var activosIds = USUARIOS_MOCK.filter(function(u){ return u.activo; }).map(function(u){ return u.name.split(' ')[0]; });
 
     for(var d=1; d<=diasMes; d++) {
       var fechaStr = y + '-' + String(m+1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
@@ -12841,9 +9111,9 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
       evs.forEach(function(e) {
         var tl = {vacaciones:'🌴',permiso:'🕐',mediaMañana:'🕐 ½Mañana',mediaTarde:'🕓 ½Tarde',
                   diaCompleto:'📅 Día',luto:'🖤 Luto',horasExtra:'⏱️ HH.EE.'};
-        tipLines.push((tl[e.tipo]||e.tipo)+' '+e.nombre+(e.estado==='pendiente'?' ⚠️pend.':''));
+        tipLines.push((tl[e.tipo]||e.tipo)+' '+e.name+(e.estado==='pendiente'?' ⚠️pend.':''));
       });
-      var ausentes = evs.map(function(e){ return e.nombre; });
+      var ausentes = evs.map(function(e){ return e.name; });
       var disponibles = activosIds.filter(function(n){ return !ausentes.includes(n); });
       if(disponibles.length && !esFeriado && !esDom && !esSab)
         tipLines.push('✅ '+disponibles.join(', '));
@@ -12907,7 +9177,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
 
     // Categorize
     var activos = USUARIOS_MOCK.filter(function(u){ return u.activo; });
-    var nombresCortos = activos.map(function(u){ return u.nombre.split(' ')[0]; });
+    var nombresCortos = activos.map(function(u){ return u.name.split(' ')[0]; });
 
     var conLicencia  = evsDia.filter(function(e){ return e.tipo==='licencia'; });
     var conVacaciones= evsDia.filter(function(e){ return e.tipo==='vacaciones'; });
@@ -12915,7 +9185,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
     var conPermiso   = evsDia.filter(function(e){ return ['permiso','diaCompleto','mediaMañana','mediaTarde'].includes(e.tipo); });
     var conHHEE      = evsDia.filter(function(e){ return e.tipo==='horasExtra'; });
 
-    var ausentes = evsDia.map(function(e){ return e.nombre; });
+    var ausentes = evsDia.map(function(e){ return e.name; });
     var presentes = (esDom||esSab||esFeriado) ? [] : nombresCortos.filter(function(n){ return !ausentes.includes(n); });
 
     function group(list, color, icon, label) {
@@ -12925,7 +9195,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
         if(e.tipo==='mediaMañana') extra=' <span style="font-size:10px;opacity:.7;">½Mañ.</span>';
         if(e.tipo==='mediaTarde')  extra=' <span style="font-size:10px;opacity:.7;">½Tarde</span>';
         var pend = e.estado==='pendiente' ? ' <span style="font-size:10px;color:#F59E0B;">⚠️</span>' : '';
-        return '<span style="display:inline-flex;align-items:center;gap:4px;background:'+color+'22;border:1px solid '+color+'44;color:'+color+';border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700;margin:2px;">'+e.nombre+extra+pend+'</span>';
+        return '<span style="display:inline-flex;align-items:center;gap:4px;background:'+color+'22;border:1px solid '+color+'44;color:'+color+';border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700;margin:2px;">'+e.name+extra+pend+'</span>';
       }).join('');
       return '<div style="margin-bottom:10px;">'
         +'<div style="font-size:11.5px;font-weight:800;color:#6B7280;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">'+icon+' '+label+'</div>'
@@ -12935,8 +9205,8 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
     function groupPresentes(list) {
       if(!list.length) return '';
       var chips = list.map(function(n){
-        var u = activos.find(function(x){ return x.nombre.split(' ')[0]===n; });
-        var rol = u ? (ROL_PERMISOS[u.rol]||{}) : {};
+        var u = activos.find(function(x){ return x.name.split(' ')[0]===n; });
+        var rol = u ? (ROL_PERMISOS[u.role]||{}) : {};
         var bg = rol.bg||'#F3F4F6', color = rol.color||'#374151';
         return '<span style="display:inline-flex;align-items:center;gap:4px;background:'+bg+';color:'+color+';border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700;margin:2px;">'+n+'</span>';
       }).join('');
@@ -13494,7 +9764,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
       var tipoLabel = TIPO_LABEL[r.tipoContrato] || r.tipoContrato;
 
       html += '<tr style="border-bottom:1px solid var(--border);">'
-        + '<td style="padding:8px 10px;font-weight:600;color:var(--ink);">'+r.nombre+'<br><span style="font-size:11px;color:var(--muted);font-weight:400;">'+r.rol+'</span></td>'
+        + '<td style="padding:8px 10px;font-weight:600;color:var(--ink);">'+r.name+'<br><span style="font-size:11px;color:var(--muted);font-weight:400;">'+r.role+'</span></td>'
         + '<td style="padding:8px 10px;font-size:12.5px;color:var(--muted);">'+tipoLabel+'</td>'
         + '<td style="padding:8px 10px;text-align:right;font-family:var(--mono);">$'+r.sueldoBase.toLocaleString('es-CL')+'</td>'
         + '<td style="padding:8px 10px;text-align:right;font-family:var(--mono);color:#DC2626;">-$'+r.previredTrabajador.toLocaleString('es-CL')+'</td>'
@@ -13612,7 +9882,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
           }
           DIARIO_DATA.unshift({
             mes: mesActual2,
-            nombre: 'Previred',
+            name: 'Previred',
             categoria: 'Gasto de Administración',
             fecha: dd + '-' + mm + '-' + yyyy,
             monto: totPrevired || 891005,
@@ -13657,7 +9927,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
           } catch(e){}
           DIARIO_DATA.unshift({
             mes: mesActual3,
-            nombre: 'IVA — Declaración SII',
+            name: 'IVA — Declaración SII',
             categoria: 'Gasto de Administración',
             fecha: dd + '-' + mm + '-' + yyyy,
             monto: montoIVA || 0,
@@ -13695,7 +9965,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
   }
 
   function renderRRHHTrabajadorView() {
-    var yo = USUARIOS_MOCK.find(function(u){ return u.id === CONFIG_EMPRESA.usuarioActual.id || u.nombre === CONFIG_EMPRESA.usuarioActual.nombre; });
+    var yo = USUARIOS_MOCK.find(function(u){ return u.id === CONFIG_EMPRESA.usuarioActual.id || u.name === CONFIG_EMPRESA.usuarioActual.name; });
     var wrap = document.getElementById('rrhh-solicitudes-list');
     // Reuse the solicitudes panel for personal view
     var container = document.getElementById('rrhhTab-solicitudes');
@@ -13741,10 +10011,10 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
       '<div style="background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:20px 22px;margin-bottom:18px;">'
       +'<div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">'
       +'<div style="width:52px;height:52px;border-radius:50%;background:#7C3AED20;color:#7C3AED;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">'
-      +yo.nombre.split(' ').map(function(n){return n[0];}).join('').substring(0,2)
+      +yo.name.split(' ').map(function(n){return n[0];}).join('').substring(0,2)
       +'</div>'
       +'<div>'
-      +'<div style="font-size:15px;font-weight:800;color:var(--ink);">'+yo.nombre+'</div>'
+      +'<div style="font-size:15px;font-weight:800;color:var(--ink);">'+yo.name+'</div>'
       +'<div style="font-size:12px;color:var(--muted);">'+yo.email+' · '+yo.telefono+'</div>'
       +'<div style="font-size:11.5px;color:var(--muted);margin-top:2px;">'+(yo.tipoContrato==='remuneracion'?'Contrato laboral':'Honorarios')+' · Desde '+new Date(yo.fechaInicio).toLocaleDateString('es-CL')+'</div>'
       +'</div>'
@@ -13775,7 +10045,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
 
     function renderRRHH() {
     renderRRHHCalendar();
-    var esTrabajador = ['trabajador','cajero','vendedor','bodeguero'].includes(CONFIG_EMPRESA.usuarioActual.rol);
+    var esTrabajador = ['trabajador','cajero','vendedor','bodeguero'].includes(CONFIG_EMPRESA.usuarioActual.role);
     if(esTrabajador) {
       // Show/hide sections for trabajador
       var resEl = document.getElementById('rrhh-resumen');
@@ -13818,7 +10088,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
       bodeguero:'&#128230;',trabajador:'&#128119;',contador:'&#128200;',auditor:'&#128269;'};
 
     var conteo = {};
-    activos.forEach(function(u){ conteo[u.rol] = (conteo[u.rol]||0) + 1; });
+    activos.forEach(function(u){ conteo[u.role] = (conteo[u.role]||0) + 1; });
 
     var chips = ROLES_ORDER.filter(function(r){ return conteo[r]; }).map(function(r){
       var c = ROLES_COLORS[r]||'#6B7280';
@@ -13865,7 +10135,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
     var ROLES_COLORS = {gerente:'#1E3A5F',admin:'#2D4A66',cajero:'#0F766E',vendedor:'#0E7490',
       bodeguero:'#15803D',trabajador:'#7C3AED',contador:'#B45309',auditor:'#6B7280'};
 
-    var miRol = CONFIG_EMPRESA.usuarioActual.rol;
+    var miRol = CONFIG_EMPRESA.usuarioActual.role;
     var puedeAbrirFicha = ['gerente','admin'].includes(miRol);
     var puedeVerDesvinculados = ['gerente','admin','auditor'].includes(miRol);
 
@@ -13901,7 +10171,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
       if(!total) return '<div style="color:var(--muted);font-size:13px;padding:16px 0;">'+(opts.empty||'Sin registros.')+'</div>';
 
       ROLES_ORDEN.forEach(function(rol) {
-        var grupo = lista.filter(function(u){ return u.rol===rol; });
+        var grupo = lista.filter(function(u){ return u.role===rol; });
         if(!grupo.length) return;
         var color = ROLES_COLORS[rol]||'#6B7280';
         var label = ROLES_LABELS[rol]||rol;
@@ -13926,11 +10196,11 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
             + '<div style="display:flex;align-items:center;gap:12px;">'
             // Avatar
             + '<div style="width:42px;height:42px;border-radius:50%;background:'+color+'20;color:'+color+';font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;opacity:'+(opts.avatarOpacity||'1')+';">'
-            + u.nombre.split(' ').map(function(n){ return n[0]; }).join('').substring(0,2)
+            + u.name.split(' ').map(function(n){ return n[0]; }).join('').substring(0,2)
             + '</div>'
             // Nombre / email / tel
             + '<div style="flex:1;min-width:0;">'
-            + '<div style="font-weight:700;font-size:13.5px;color:'+(opts.nameColor||'var(--ink)')+';">'+u.nombre+'</div>'
+            + '<div style="font-weight:700;font-size:13.5px;color:'+(opts.nameColor||'var(--ink)')+';">'+u.name+'</div>'
             + '<div style="font-size:11.5px;color:var(--muted);margin-top:2px;">'+u.email+'</div>'
             + '<div style="font-size:11.5px;color:var(--muted);">'+u.telefono+'</div>'
             + (opts.extraInfo ? opts.extraInfo(u) : '')
@@ -14065,7 +10335,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
     var todas = [];
     USUARIOS_MOCK.filter(function(u){ return u.activo; }).forEach(function(u) {
       (u.solicitudesRRHH||[]).forEach(function(s) {
-        todas.push(Object.assign({}, s, {nombreU:u.nombre, idU:u.id}));
+        todas.push(Object.assign({}, s, {nombreU:u.name, idU:u.id}));
       });
     });
     todas.sort(function(a,b){ return b.fecha.localeCompare(a.fecha); });
@@ -14109,7 +10379,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
           var inicio = u.fechaInicio ? new Date(u.fechaInicio) : null;
           var anios = inicio ? ((Date.now()-inicio)/(365.25*24*3600*1000)).toFixed(1) : '—';
           return '<tr style="border-bottom:1px solid #F3F4F6;">'
-            +'<td style="padding:10px;font-weight:700;color:var(--ink);">'+u.nombre+'</td>'
+            +'<td style="padding:10px;font-weight:700;color:var(--ink);">'+u.name+'</td>'
             +'<td style="padding:10px;font-size:12px;color:var(--muted);">'+anios+' años</td>'
             +'<td style="padding:10px;text-align:center;font-family:var(--mono);font-weight:700;">'+vac.acum+' días</td>'
             +'<td style="padding:10px;text-align:center;font-family:var(--mono);color:#B45309;">'+vac.tomados+' días</td>'
@@ -14205,7 +10475,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
     if(!tbody) return;
     tbody.innerHTML = IM_FILAS.map((f,i)=>{
       const prod = INV_PRODUCTOS.find(p=>p.sku===f.sku);
-      const nombre = prod ? prod.nombre+' T.'+prod.talla : (f.nombre||'—');
+      const nombre = prod ? prod.name+' T.'+prod.size : (f.name||'—');
       const stockActual = prod ? (prod.stockC||0) : 0;
       const costoActual = prod ? (prod.costo||0) : 0;
       // Diferencia
@@ -14245,7 +10515,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
   }
 
   window.imAgregarFila = function(){
-    IM_FILAS.push({sku:'', nombre:'', facturado:'', recibido:'', costo:'', tipo:'repos'});
+    IM_FILAS.push({sku:'', name:'', facturado:'', recibido:'', costo:'', tipo:'repos'});
     imRenderFilas();
   };
 
@@ -14269,11 +10539,11 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
     IM_FILAS[i].sku = val;
     const drop = document.getElementById('im-drop-'+i);
     if(!val || val.length < 2){ drop.classList.remove('open'); return; }
-    const matches = INV_PRODUCTOS.filter(p=> p.sku.toLowerCase().includes(val.toLowerCase()) || p.nombre.toLowerCase().includes(val.toLowerCase())).slice(0,8);
+    const matches = INV_PRODUCTOS.filter(p=> p.sku.toLowerCase().includes(val.toLowerCase()) || p.name.toLowerCase().includes(val.toLowerCase())).slice(0,8);
     if(!matches.length){ drop.classList.remove('open'); return; }
     drop.innerHTML = matches.map(p=>
       '<div class="im-sku-opt" onmousedown="imSeleccionarSku('+i+',\''+p.sku+'\')">'
-        +'<div>'+p.nombre+' <span style="color:#3D5A47;font-weight:700;">T.'+p.talla+'</span></div>'
+        +'<div>'+p.name+' <span style="color:#3D5A47;font-weight:700;">T.'+p.size+'</span></div>'
         +'<div class="opt-sku">'+p.sku+' · Stock: '+p.stockC+' · Costo: $'+p.costo.toLocaleString('es-CL')+'</div>'
       +'</div>'
     ).join('');
@@ -14319,7 +10589,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
     IM_RESOLUCIONES = {};
     lista.innerHTML = disc.map((d,di)=>{
       const prod = INV_PRODUCTOS.find(p=>p.sku===d.fila.sku);
-      const nombre = prod ? prod.nombre+' T.'+prod.talla : d.fila.sku;
+      const nombre = prod ? prod.name+' T.'+prod.size : d.fila.sku;
       const id = 'disc_'+di;
       IM_RESOLUCIONES[id] = null;
 
@@ -14401,9 +10671,9 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
       } else if(f.tipo==='nuevo'){
         // Create minimal entry
         INV_PRODUCTOS.push({
-          sku: f.sku, nombre: f.nombre||f.sku, marca:'—', cat:'Sin categoría',
+          sku: f.sku, name: f.name||f.sku, brand:'—', cat:'Sin categoría',
           costo: costoNuevo, precio: Math.round(costoNuevo*2.5), markup:2.5,
-          talla:'—', stockC:recibido, stockT:recibido
+          size:'—', stockC:recibido, stockT:recibido
         });
         creados++;
         totalUnidades += recibido;
@@ -14518,7 +10788,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
     document.getElementById('boletaFolio').textContent = v.id;
 
     const emp = (typeof EMPRESA_DATA !== 'undefined') ? EMPRESA_DATA : {};
-    const razSoc = emp.nombre || emp.razonSocial || 'DESI AVOCCO';
+    const razSoc = emp.name || emp.razonSocial || 'DESI AVOCCO';
     const rut = emp.rut || '76.XXX.XXX-X';
     document.getElementById('boletaEmisor').textContent = razSoc + ' · RUT: ' + rut;
 
@@ -14532,7 +10802,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
     const pagoMap = {efectivo:'💵 Efectivo',debito:'💳 Débito',credito:'💳 Crédito'};
     document.getElementById('boletaPago').textContent = pagoMap[v.tipoPago] || v.tipoPago;
     document.getElementById('boletaEstadoSII').textContent = v.estado==='anulado' ? '⛔ Anulada' : '✅ Aceptada por SII';
-    document.getElementById('boletaCajero').textContent = USUARIO_ACTUAL?.nombre || 'Cajero';
+    document.getElementById('boletaCajero').textContent = USUARIO_ACTUAL?.name || 'Cajero';
 
     document.getElementById('boletaAnaladaBanner').style.display = v.estado==='anulado' ? 'block' : 'none';
     document.getElementById('btnAnularBoleta').disabled = v.estado==='anulado';
@@ -14541,8 +10811,8 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
     v.items.forEach(function(i){
       const sub = i.precio * (i.qty||1);
       itemsHtml += '<div class="boleta-item-row">' +
-        '<div><div class="boleta-item-name">' + i.nombre + '</div>' +
-        '<div class="boleta-item-sku">' + i.sku + ' · T.' + i.talla + '</div></div>' +
+        '<div><div class="boleta-item-name">' + i.name + '</div>' +
+        '<div class="boleta-item-sku">' + i.sku + ' · T.' + i.size + '</div></div>' +
         '<div class="boleta-item-qty">' + (i.qty||1) + '</div>' +
         '<div class="boleta-item-precio">' + fmtPeso(i.precio) + '</div>' +
         '<div class="boleta-item-sub">' + fmtPeso(sub) + '</div>' +
@@ -14592,278 +10862,1024 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
 
   window.anularDesdeBoleta = function(){ pedirConfirmAnulacion(); };
 
-</script>
 
-<!-- ── MODAL BOLETA SII ─────────────────────────── -->
-<div class="modal-overlay" id="modalBoleta" onclick="if(event.target===this)cerrarBoleta()">
-  <div class="modal-box" style="max-width:520px;width:95vw;overflow:hidden;padding:0;">
-    <div class="boleta-header" id="boletaHeader">
-      <div class="boleta-header-left">
-        <h3 id="boletaTipoDoc">Boleta Electrónica</h3>
-        <p id="boletaEmisor">DESI AVOCCO · RUT: 76.XXX.XXX-X</p>
-      </div>
-      <div class="boleta-folio">
-        <div style="opacity:.7;margin-bottom:2px;">N° Folio</div>
-        <strong id="boletaFolio">—</strong>
-      </div>
-    </div>
-    <div id="boletaAnaladaBanner" class="boleta-anulada-banner" style="display:none;">
-      ⛔ DOCUMENTO ANULADO — No tiene validez tributaria
-    </div>
-    <div class="boleta-meta">
-      <div class="boleta-meta-item">
-        <div class="boleta-meta-label">Fecha</div>
-        <div class="boleta-meta-val" id="boletaFecha">—</div>
-      </div>
-      <div class="boleta-meta-item">
-        <div class="boleta-meta-label">Tipo de pago</div>
-        <div class="boleta-meta-val" id="boletaPago">—</div>
-      </div>
-      <div class="boleta-meta-item">
-        <div class="boleta-meta-label">Estado SII</div>
-        <div class="boleta-meta-val" id="boletaEstadoSII">—</div>
-      </div>
-      <div class="boleta-meta-item">
-        <div class="boleta-meta-label">Cajero</div>
-        <div class="boleta-meta-val" id="boletaCajero">—</div>
-      </div>
-    </div>
-    <div class="boleta-items">
-      <div class="boleta-items-head">
-        <span>Producto</span><span style="text-align:center">Cant.</span><span style="text-align:right">P.Unit.</span><span style="text-align:right">Subtotal</span>
-      </div>
-      <div id="boletaItemsBody"></div>
-    </div>
-    <div class="boleta-totales">
-      <div class="boleta-total-row"><span style="color:var(--muted)">Subtotal neto</span><span id="boletaNeto">—</span></div>
-      <div class="boleta-total-row"><span style="color:var(--muted)">IVA 19%</span><span id="boletaIVA">—</span></div>
-      <div class="boleta-total-row final"><span>Total</span><span id="boletaTotal">—</span></div>
-    </div>
-    <div class="boleta-status-bar">
-      <div style="font-size:11px;color:var(--muted);">🔗 Pendiente conexión API SII · Haulmer</div>
-      <div style="font-size:11px;color:var(--muted);" id="boletaTimestamp"></div>
-    </div>
-    <div id="boletaFooterNormal" style="padding:14px 16px;display:flex;gap:8px;justify-content:space-between;align-items:center;border-top:1px solid var(--border);background:#fff;border-radius:0 0 18px 18px;">
-      <div style="display:flex;gap:8px;">
-        <button class="btn-boleta-reimp" onclick="reimprimirBoleta()">🖨️ Reimprimir</button>
-        <button class="btn-boleta-reimp" onclick="cerrarBoleta();setTimeout(function(){abrirDevolucion(_boletaVentaId||'');},100)" style="color:var(--muted)">🔄 Devolución</button>
-        <button class="btn-boleta-anul" id="btnAnularBoleta" onclick="pedirConfirmAnulacion()">🚫 Anular</button>
-      </div>
-      <button class="modal-close" onclick="cerrarBoleta()">✕</button>
-    </div>
-    <div id="boletaFooterConfirm" style="display:none;padding:16px 20px;border-top:2px solid #FCA5A5;background:#FFF5F5;border-radius:0 0 18px 18px;">
-      <div style="font-size:13px;font-weight:700;color:#B91C1C;margin-bottom:12px;">⚠️ ¿Está seguro que desea anular este documento SII?</div>
-      <div style="font-size:11.5px;color:#7F1D1D;margin-bottom:14px;line-height:1.5;">Esta acción notificará al SII. El documento quedará sin validez tributaria y no podrá revertirse.</div>
-      <div style="display:flex;gap:10px;">
-        <button onclick="confirmarAnulacion()" style="flex:1;padding:10px;border-radius:10px;border:none;background:#DC2626;color:#fff;font-size:13px;font-weight:800;cursor:pointer;">🚫 Sí, anular documento</button>
-        <button onclick="cancelarConfirmAnulacion()" style="flex:1;padding:10px;border-radius:10px;border:1.5px solid var(--border);background:#fff;font-size:13px;font-weight:700;cursor:pointer;">← No, volver</button>
-      </div>
-    </div>
-  </div>
-</div>
+// ===== LOGIN / ONBOARDING =====
+(function(){
+  // Tenants mockeados — en producción esto es GET /auth/check-email
+  // Un usuario puede pertenecer a 1 o N negocios (multitenant)
+  // rubro:'master' → acceso al panel AraucoPro (ERP-CRM de la plataforma)
+  var TENANTS_MOCK = {
 
+    // ── Alejandro Contreras ── (acceso directo y exclusivo a su tienda)
+    'acontreras@desi.cl': {
+      name: 'Alejandro Contreras',
+      password: 'demo1234',
+      negocios: [
+        { negocio:'Desi Avocco', rubro:'ropa', role:'Gerente' }
+      ]
+    },
 
+    // ── Cuentas Master AraucoPro (acceso identificado por persona) ──
+    // acontreras@araucopro.com: acceso a Master + su propia tienda
+    'acontreras@araucopro.com': {
+      name: 'Alejandro Contreras',
+      password: 'demo1234',
+      negocios: [
+        { negocio:'AraucoPro', rubro:'master', role:'Master' },
+        { negocio:'Desi Avocco', rubro:'ropa', role:'Gerente' }
+      ]
+    },
+    'fcalderon@araucopro.com': {
+      name: 'Felipe Calderón',
+      password: 'demo1234',
+      negocios: [
+        { negocio:'AraucoPro', rubro:'master', role:'Master' }
+      ]
+    },
+    'mgomez@araucopro.com': {
+      name: 'Miguel Gómez',
+      password: 'demo1234',
+      negocios: [
+        { negocio:'AraucoPro', rubro:'master', role:'Master' }
+      ]
+    },
 
-<!-- ── MODAL DEVOLUCIÓN ─────────────────────────── -->
-<div class="modal-overlay" id="modalDevolucion" onclick="if(event.target===this)cerrarDevolucion()">
-  <div class="modal-box" style="max-width:500px;width:95vw;">
-    <div class="modal-header">
-      <h2>🔄 Devolución / Cambio</h2>
-      <button class="modal-close" onclick="cerrarDevolucion()">✕</button>
-    </div>
-    <div class="modal-body" style="padding:20px 24px;">
+    // ── Demo / testing ──
+    'demo@araucopro.com': {
+      name: 'Demo',
+      password: 'demo1234',
+      negocios: [
+        { negocio:'AraucoPro Demo', rubro:'ferreteria', role:'Admin' }
+      ]
+    }
+  };
 
-      <!-- PASO 1: ¿Boleta o Factura? -->
-      <div class="dev-step active" id="dev-paso1">
-        <div class="dev-question">¿Con qué tipo de documento se realizó la venta?</div>
-        <div class="dev-opts">
-          <button class="dev-opt" onclick="devPaso2('boleta')">
-            <span class="dev-opt-icon">🧾</span>
-            <div><div>Boleta electrónica</div><div class="dev-opt-sub">Venta a consumidor final</div></div>
-          </button>
-          <button class="dev-opt" onclick="devPaso2('factura')">
-            <span class="dev-opt-icon">📄</span>
-            <div><div>Factura electrónica</div><div class="dev-opt-sub">Venta a empresa con RUT</div></div>
-          </button>
-        </div>
-      </div>
+  // Exponer TENANTS_MOCK globalmente para acceso desde scripts externos (post-app.js)
+  window.TENANTS_MOCK = TENANTS_MOCK;
 
-      <!-- PASO 2A: Boleta → ¿mismo o diferente valor? -->
-      <div class="dev-step" id="dev-paso2-boleta">
-        <button class="dev-back" onclick="devVolver('dev-paso1')">← Volver</button>
-        <div class="dev-question">¿El producto de cambio tiene el mismo valor?</div>
-        <div class="dev-opts">
-          <button class="dev-opt" onclick="devPaso3('boleta-igual')">
-            <span class="dev-opt-icon">⚖️</span>
-            <div><div>Mismo valor</div><div class="dev-opt-sub">Se conserva la boleta original, se registra el cambio</div></div>
-          </button>
-          <button class="dev-opt" onclick="devPaso3('boleta-diferente')">
-            <span class="dev-opt-icon">↕️</span>
-            <div><div>Diferente valor</div><div class="dev-opt-sub">Se debe anular el documento y emitir uno nuevo</div></div>
-          </button>
-        </div>
-      </div>
+  // Helper para cambio de workspace: actualiza CONFIG_EMPRESA y sidebar desde dentro del IIFE
+  window._wsActualizarTenant = function(negocio, rubro, nombre){
+    if(typeof CONFIG_EMPRESA !== 'undefined'){
+      CONFIG_EMPRESA.name  = negocio;
+      CONFIG_EMPRESA.rubro = rubro;
+      if(nombre && CONFIG_EMPRESA.usuarioActual) CONFIG_EMPRESA.usuarioActual.name = nombre;
+    }
+    if(typeof aplicarFiltroSidebar === 'function') aplicarFiltroSidebar();
+  };
 
-      <!-- PASO 2B: Factura → anular con nota de crédito -->
-      <div class="dev-step" id="dev-paso2-factura">
-        <button class="dev-back" onclick="devVolver('dev-paso1')">← Volver</button>
-        <div class="dev-alert red">
-          <strong>📄 Factura → Nota de Crédito obligatoria</strong><br>
-          Las facturas no se pueden cambiar directamente. El proceso correcto es anular la factura original emitiendo una <strong>Nota de Crédito</strong> al cliente, y luego emitir una nueva factura si corresponde.<br><br>
-          <em>🔗 La emisión de Nota de Crédito estará disponible al conectar la API SII/Haulmer.</em>
-        </div>
-        <button onclick="cerrarDevolucionIrAnular()" style="width:100%;padding:11px;border-radius:10px;border:none;background:#DC2626;color:#fff;font-size:13px;font-weight:800;cursor:pointer;">🚫 Ir a Anular documento</button>
-      </div>
+  // Quién está logueado en el Master (audit trail)
+  var _masterUsuarioActual = { name: '', email: '' };
 
-      <!-- PASO 3A: Boleta mismo valor → formulario de cambio -->
-      <div class="dev-step" id="dev-paso3-boleta-igual">
-        <button class="dev-back" onclick="devVolver('dev-paso2-boleta')">← Volver</button>
-        <div class="dev-alert blue">
-          <strong>⚖️ Cambio por mismo valor</strong><br>
-          La boleta original se conserva. Se registrará un sub-asiento de cambio en el diario indicando qué producto salió y cuál entró.
-        </div>
-        <div class="dev-form-row">
-          <label>Producto que el cliente devuelve (sale del cliente)</label>
-          <input id="dev-sale" placeholder="Ej: D3SI La Fusta T.40 — SKU: CAL-D3S-004">
-        </div>
-        <div class="dev-form-row">
-          <label>Producto que entregamos (entra al cliente)</label>
-          <input id="dev-entra" placeholder="Ej: D3SI La Fusta T.42 — SKU: CAL-D3S-004">
-        </div>
-        <div class="dev-form-row">
-          <label>Motivo del cambio</label>
-          <input id="dev-motivo" placeholder="Ej: Talla incorrecta">
-        </div>
-        <button onclick="confirmarCambioIgual()" style="width:100%;padding:11px;border-radius:10px;border:none;background:#3D5A47;color:#fff;font-size:13px;font-weight:800;cursor:pointer;margin-top:4px;">✅ Registrar cambio en el diario</button>
-      </div>
+  var _loginEmail = '';
+  var _loginRubro = '';
+  var _loginStep  = 1;
 
-      <!-- PASO 3B: Boleta diferente valor → anular -->
-      <div class="dev-step" id="dev-paso3-boleta-diferente">
-        <button class="dev-back" onclick="devVolver('dev-paso2-boleta')">← Volver</button>
-        <div class="dev-alert red">
-          <strong>↕️ Diferente valor → Anular documento</strong><br>
-          Se debe anular la boleta original y emitir una nueva con el valor correcto.
-        </div>
-        <div id="dev-alerta-banco" class="dev-alert warn" style="display:none;">
-          <strong>⏳ Aviso importante — pago con débito/crédito</strong><br>
-          La devolución del saldo a la tarjeta del cliente puede demorar <strong>hasta 7 días hábiles</strong> dependiendo del banco emisor. Infórmele al cliente antes de proceder.
-        </div>
-        <button onclick="cerrarDevolucionIrAnular()" style="width:100%;padding:11px;border-radius:10px;border:none;background:#DC2626;color:#fff;font-size:13px;font-weight:800;cursor:pointer;">🚫 Ir a Anular documento</button>
-      </div>
+  // ── Mostrar / ocultar pasos ──
+  function showStep(id){
+    document.querySelectorAll('.login-step').forEach(function(s){ s.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+  }
 
-    </div>
-  </div>
-</div>
+  // ── Paso 1: verificar email ──
+  var RUBRO_ICONS  = { ferreteria:'🔧', supermercado:'🛒', ropa:'👗', master:'⚡' };
+  var RUBRO_LABELS = { ferreteria:'Ferretería', supermercado:'Supermercado', ropa:'Ropa & Calzado', master:'Panel de gestión AraucoPro' };
 
+  var MASTER_EMAIL    = 'soporte@araucopro.com';
+  var MASTER_PASSWORD = 'AraucoPro2024!';
 
-<!-- ── MODAL INGRESAR MERCADERÍA ──────────────────── -->
-<div class="modal-overlay" id="modalIngMerc" onclick="if(event.target===this)cerrarIngMerc()">
-  <div class="modal-box" style="max-width:900px;width:97vw;max-height:92vh;overflow-y:auto;">
-    <div class="modal-header" style="position:sticky;top:0;z-index:10;">
-      <h2 id="imModalTitle">📦 Ingresar Mercadería</h2>
-      <button class="modal-close" onclick="cerrarIngMerc()">✕</button>
-    </div>
-    <div class="modal-body" style="padding:20px 24px;">
+  // Tenants mock del Master Admin
+  // ventasPorMes[i] = venta bruta mes i (0=Ene … 11=Dic) año 2026
+  // boletasPorMes[i] = cantidad de boletas emitidas ese mes
+  var MASTER_TENANTS = [
+    {
+      negocio:'Desi Avocco', rut:'76.543.210-K', rubro:'ropa', email:'acontreras@desi.cl', usuarios:6, activo:true,
+      fechaAlta:'2024-03-12', plan:'Pro', contacto:'Alejandro Contreras', telefono:'+56 9 8765 4321',
+      ventasPorMes:[380000,415000,455000,492000,525000,558000,580000,610000,645000,685000,725000,855000],
+      boletasPorMes:[84,92,101,109,117,124,129,136,143,152,161,190]
+    },
+    {
+      negocio:'Ferretería El Maestro', rut:'76.234.567-3', rubro:'ferreteria', email:'jmartinez@elmaestro.cl', usuarios:4, activo:true,
+      fechaAlta:'2024-07-01', plan:'Starter', contacto:'José Martínez', telefono:'+56 9 7654 3210',
+      ventasPorMes:[290000,312000,352000,372000,398000,412000,420000,437000,452000,472000,504000,462000],
+      boletasPorMes:[83,89,101,106,114,118,120,125,129,135,144,132]
+    },
+    {
+      negocio:'Super Los Robles', rut:'76.891.234-1', rubro:'supermercado', email:'clopez@losrobles.cl', usuarios:4, activo:true,
+      fechaAlta:'2025-01-15', plan:'Pro', contacto:'Carmen López', telefono:'+56 9 6543 2109',
+      ventasPorMes:[280000,298000,322000,342000,362000,380000,390000,406000,418000,432000,452000,482000],
+      boletasPorMes:[100,106,115,122,129,136,139,145,149,154,161,172]
+    }
+  ];
+  // Exponer para acceso desde post-scripts
+  window.MASTER_TENANTS = MASTER_TENANTS;
 
-      <!-- PASO 1: Formulario -->
-      <div class="im-paso active" id="im-paso1">
-        <div class="im-header-grid">
-          <div class="im-fg"><label>Proveedor</label><input id="im-proveedor" placeholder="Ej: Distribuidora D3SI SpA"></div>
-          <div class="im-fg"><label>N° Factura</label><input id="im-factura" placeholder="Ej: 003847" style="font-family:var(--mono);"></div>
-          <div class="im-fg"><label>Fecha de recepción</label><input id="im-fecha" type="date"></div>
-        </div>
+  // ── Empleados AraucoPro ────────────────────────────────────────────────────
+  var MASTER_EMPLEADOS = [
+    {
+      id:'AP001', nombre:'Alejandro Contreras', rol:'CEO / Fundador',
+      email:'acontreras@araucopro.com', telefono:'+56 9 8765 4321',
+      fechaInicio:'2024-01-01', sueldoBase:400000, activo:true,
+      rut:'17.234.567-8', avatar:'👨‍💼'
+    },
+    {
+      id:'AP002', nombre:'Felipe', rol:'Desarrollo',
+      email:'felipe@araucopro.com', telefono:'+56 9 0000 0001',
+      fechaInicio:'2024-03-01', sueldoBase:300000, activo:true,
+      rut:'—', avatar:'👨‍💻'
+    },
+    {
+      id:'AP003', nombre:'Miguel', rol:'Desarrollo',
+      email:'miguel@araucopro.com', telefono:'+56 9 0000 0002',
+      fechaInicio:'2024-03-01', sueldoBase:300000, activo:true,
+      rut:'—', avatar:'👨‍💻'
+    }
+  ];
 
-        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.5;">
-          Ingresa cada SKU recibido. Para productos existentes el sistema calcula el nuevo costo promedio ponderado automáticamente.
-        </div>
+  window.renderMasterRRHH = function(){
+    var el = document.getElementById('escd-panel-rrhh-inner');
+    if(!el) return;
+    var totalSueldos = MASTER_EMPLEADOS.reduce(function(a,e){ return a + e.sueldoBase; }, 0);
+    el.innerHTML = MASTER_EMPLEADOS.map(function(e){
+      var meses = (function(){
+        var d = new Date(e.fechaInicio), hoy = new Date();
+        return (hoy.getFullYear()-d.getFullYear())*12 + (hoy.getMonth()-d.getMonth());
+      })();
+      var fa = (function(s){ var p=s.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; })(e.fechaInicio);
+      return '<div style="background:#fff;border-radius:14px;border:1px solid #E4E4EC;padding:22px 24px;">' +
+        '<div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">' +
+          '<div style="width:52px;height:52px;border-radius:14px;background:#F0F1F5;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">' + e.avatar + '</div>' +
+          '<div style="flex:1;min-width:0;">' +
+            '<div style="font-size:15px;font-weight:800;color:#0F2033;">' + e.nombre + '</div>' +
+            '<div style="font-size:12px;color:#9CA3AF;">' + e.rol + '</div>' +
+          '</div>' +
+          '<span style="background:#D1FAE5;color:#065F46;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:700;">● Activo</span>' +
+        '</div>' +
+        '<div style="height:1px;background:#F3F4F6;margin-bottom:14px;"></div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">' +
+          _cfila('Email', e.email) +
+          _cfila('Teléfono', e.telefono) +
+          _cfila('Fecha de ingreso', fa) +
+          _cfila('Antigüedad', meses + ' meses') +
+        '</div>' +
+        '<div style="height:1px;background:#F3F4F6;margin-bottom:12px;"></div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+          '<div>' +
+            '<div style="font-size:10px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;">Sueldo base</div>' +
+            '<div style="font-size:18px;font-weight:900;color:#0F5132;">$' + e.sueldoBase.toLocaleString('es-CL') + '</div>' +
+          '</div>' +
+          '<button onclick="alert(\'Editar empleado: ' + e.nombre + '\')" style="background:#F3F4F6;border:none;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:700;color:#374151;cursor:pointer;">Editar</button>' +
+        '</div>' +
+      '</div>';
+    }).join('') +
+    // Resumen total
+    '<div style="background:#0F2033;border-radius:14px;padding:22px 24px;color:#fff;display:flex;align-items:center;justify-content:space-between;">' +
+      '<div>' +
+        '<div style="font-size:11px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Total nómina mensual</div>' +
+        '<div style="font-size:26px;font-weight:900;color:#4ADE80;">$' + totalSueldos.toLocaleString('es-CL') + '</div>' +
+      '</div>' +
+      '<div style="font-size:32px;">👥</div>' +
+    '</div>';
+  };
 
-        <table class="im-table" id="im-tabla">
-          <thead><tr>
-            <th>SKU</th>
-            <th>Producto</th>
-            <th style="text-align:center;">Facturado</th>
-            <th style="text-align:center;">Recibido</th>
-            <th style="text-align:center;">Δ</th>
-            <th>Costo neto unit.</th>
-            <th>Nuevo costo prom.</th>
-            <th>Tipo</th>
-            <th></th>
-          </tr></thead>
-          <tbody id="im-tbody"></tbody>
-        </table>
-        <button class="im-add-btn" onclick="imAgregarFila()">＋ Agregar línea</button>
+  window.masterNuevoEmpleado = function(){
+    alert('Funcionalidad de agregar empleado próximamente disponible.');
+  };
 
-        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
-          <button class="cfg-btn-cancel" onclick="cerrarIngMerc()">Cancelar</button>
-          <button class="cfg-btn-save" onclick="imValidarYContinuar()">Revisar ingreso →</button>
-        </div>
-      </div>
+  // Período y negocio activos en el gráfico master
+  var _masterFiltroPeriodo = 'ano_actual';
+  var _masterFiltroNegocio = 'todos';
+  var _altaRubro = '';
 
-      <!-- PASO 2: Resolución de discrepancias -->
-      <div class="im-paso" id="im-paso2">
-        <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:16px;" id="im-disc-titulo"></div>
-        <div id="im-disc-lista"></div>
-        <div style="display:flex;justify-content:space-between;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">
-          <button class="cfg-btn-cancel" onclick="imVolverPaso1()">← Volver</button>
-          <button class="cfg-btn-save" onclick="imConfirmarIngreso()">✅ Confirmar ingreso</button>
-        </div>
-      </div>
+  // Períodos disponibles (igual que Estado de Resultados)
+  var MASTER_PERIODOS = [
+    {key:'mes_actual', label:'Mes actual (Julio)'},
+    {key:'q1',  label:'Q1 (Ene–Mar)'},
+    {key:'q2',  label:'Q2 (Abr–Jun)'},
+    {key:'q3',  label:'Q3 (Jul–Sep)'},
+    {key:'q4',  label:'Q4 (Oct–Dic)'},
+    {key:'ult3', label:'Últimos 3 meses'},
+    {key:'ult6', label:'Últimos 6 meses'},
+    {key:'ano_actual', label:'Presente año (2026)'},
+    {key:'ano_anterior', label:'Año anterior (2025)'},
+    {key:'ult12', label:'Últimos 12 meses'}
+  ];
+  var MASTER_MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  var MASTER_MES_ACTUAL = 6; // Julio (0-based), actual = hasta el mes en curso
 
-      <!-- PASO 3: Confirmado -->
-      <div class="im-paso" id="im-paso3" style="text-align:center;padding:32px 0;">
-        <div style="font-size:40px;margin-bottom:12px;">✅</div>
-        <div style="font-size:17px;font-weight:800;color:var(--ink);margin-bottom:6px;">Ingreso registrado</div>
-        <div style="font-size:13px;color:var(--muted);margin-bottom:20px;" id="im-resumen-final"></div>
-        <button class="cfg-btn-save" onclick="cerrarIngMerc()">Cerrar</button>
-      </div>
+  // ── Login unificado: email + contraseña en un solo paso ──
+  window.loginCheckEmail = function(){ loginSubmit(); }; // alias por compatibilidad
 
-    </div>
-  </div>
-</div>
+  window.loginSubmit = function(){
+    var email = (document.getElementById('loginEmail').value || '').trim().toLowerCase();
+    var pass  = (document.getElementById('loginPassword').value || '');
+    var err   = document.getElementById('loginPassError');
 
+    // Validar formato email
+    var re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if(!re.test(email)){
+      err.textContent = 'Ingresa un correo válido.';
+      err.style.display = 'block';
+      document.getElementById('loginEmail').focus();
+      return;
+    }
+    if(!pass){
+      err.textContent = 'Ingresa tu contraseña.';
+      err.style.display = 'block';
+      document.getElementById('loginPassword').focus();
+      return;
+    }
+    err.style.display = 'none';
+    _loginEmail = email;
 
-<!-- ── MODAL SOLICITAR PERMISO RRHH ────────────────── -->
-<div class="modal-overlay" id="modalSolicRRHH" onclick="if(event.target===this)cerrarSolicRRHH()">
-  <div class="modal-box" style="max-width:480px;">
-    <div class="modal-header">
-      <h2 id="solicRRHHTitle">📋 Registrar Solicitud</h2>
-      <button class="modal-close" onclick="cerrarSolicRRHH()">✕</button>
-    </div>
-    <div class="modal-body" style="padding:20px 24px;">
-      <!-- Paso 1: Tipo -->
-      <div id="solic-paso1">
-        <div style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">¿Qué tipo de solicitud desea registrar?</div>
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <button class="im-disc-opt" onclick="solicPaso2('mediaMañana')">🕐 Media mañana — permiso hasta el mediodía</button>
-          <button class="im-disc-opt" onclick="solicPaso2('mediaTarde')">🕓 Media tarde — permiso desde el mediodía</button>
-          <button class="im-disc-opt" onclick="solicPaso2('diaCompleto')">📅 Día completo — jornada completa ausente</button>
-          <button class="im-disc-opt" onclick="solicPaso2('luto')">🖤 Luto — fallecimiento de familiar</button>
-          <button class="im-disc-opt" onclick="solicPaso2('vacaciones')">🌴 Vacaciones — días hábiles de descanso anual</button>
-          <button class="im-disc-opt" onclick="solicPaso2('horasExtra')">⏱️ Horas extras — reconocimiento de HH.EE.</button>
-          <button class="im-disc-opt" onclick="solicPaso2('licencia')">&#127973; Licencia medica — reposo prescrito por medico</button>
-        </div>
-      </div>
-      <!-- Paso 2: Detalle según tipo -->
-      <div id="solic-paso2" style="display:none;">
-        <div style="margin-bottom:12px;">
-          <span id="solic-tipo-label" style="font-size:13px;font-weight:700;color:var(--ink);"></span>
-        </div>
-        <div id="solic-detalle-form"></div>
-        <div style="display:flex;gap:10px;margin-top:16px;">
-          <button class="cfg-btn-cancel" onclick="solicVolver()">← Volver</button>
-          <button class="cfg-btn-save" onclick="solicConfirmar()">✅ Registrar solicitud</button>
-        </div>
-      </div>
-      <!-- Paso 3: Confirmado -->
-      <div id="solic-paso3" style="display:none;text-align:center;padding:24px 0;">
-        <div style="font-size:36px;margin-bottom:10px;">✅</div>
-        <div style="font-size:15px;font-weight:800;color:var(--ink);margin-bottom:6px;">Solicitud registrada</div>
-        <div style="font-size:12px;color:var(--muted);margin-bottom:18px;" id="solic-resumen"></div>
-        <button class="cfg-btn-save" onclick="cerrarSolicRRHH()">Cerrar</button>
-      </div>
-    </div>
-  </div>
-</div>
+    // Caso: Tenant existente (master o tienda — se distingue por rubro en loginElegirNegocio)
+    if(TENANTS_MOCK[email]){
+      var t = TENANTS_MOCK[email];
+      if(pass !== t.password){
+        err.textContent = 'Contraseña incorrecta. Intenta nuevamente.';
+        err.style.display = 'block';
+        document.getElementById('loginPassword').focus();
+        return;
+      }
+      // Credenciales OK
+      if(t.negocios.length === 1){
+        loginEntrarAlSistema(t.name, t.negocios[0].negocio, t.negocios[0].rubro);
+      } else {
+        document.getElementById('loginMultiNombre').textContent =
+          'Hola ' + t.name + ', tienes acceso a ' + t.negocios.length + ' negocios';
+        var grid = document.getElementById('loginMultiNegocios');
+        grid.innerHTML = t.negocios.map(function(n){
+          return '<div class="rubro-card" onclick="loginElegirNegocio(\'' +
+            n.negocio.replace(/'/g,"\\'") + '\',\'' + n.rubro + '\',\'' + n.role + '\')">' +
+            '<div class="rubro-icon">' + (RUBRO_ICONS[n.rubro]||'🏢') + '</div>' +
+            '<div class="rubro-info">' +
+              '<div class="rubro-name">' + n.negocio + '</div>' +
+              '<div class="rubro-desc" style="display:flex;align-items:center;gap:6px;">' +
+                '<span style="background:#F3F4F6;border-radius:20px;padding:2px 8px;font-size:11px;font-weight:700;color:#374151;">' + n.role + '</span>' +
+                (RUBRO_LABELS[n.rubro]||'') +
+              '</div>' +
+            '</div>' +
+            '<div style="margin-left:auto;font-size:18px;color:#9CA3AF;">›</div>' +
+          '</div>';
+        }).join('');
+        showStep('loginStep2Multi');
+      }
+      return;
+    }
 
-</body>
-</html>
+    // Caso 3: Email desconocido
+    showStep('loginStepNoReg');
+  };
+
+  // ── Master Admin ──
+  window.loginSubmitMaster = function(){
+    var pass = document.getElementById('loginMasterPass').value;
+    var err  = document.getElementById('loginMasterError');
+    if(pass !== MASTER_PASSWORD){ err.style.display='block'; return; }
+    err.style.display='none';
+    // Ocultar login, mostrar master dashboard
+    document.getElementById('loginScreen').classList.add('hidden');
+    var ms = document.getElementById('masterAdminScreen');
+    ms.style.display = 'flex';
+    renderMasterTenants();
+  };
+
+  window.masterLogout = function(){
+    document.getElementById('masterAdminScreen').style.display = 'none';
+    document.getElementById('loginScreen').classList.remove('hidden');
+    document.getElementById('loginScreen').style.opacity = '1';
+    // Limpiar campos y audit trail
+    document.getElementById('loginEmail').value = '';
+    document.getElementById('loginPassword').value = '';
+    var masterUserEl = document.getElementById('masterCurrentUser');
+    if(masterUserEl) masterUserEl.textContent = '—';
+    _masterUsuarioActual = { name: '', email: '' };
+    showStep('loginStep1');
+  };
+
+  function masterVentaMes(t, mesIdx){ return t.ventasPorMes[mesIdx] || 0; }
+  function masterComisionAP(ventaBruta, boletas){
+    // AraucoPro: 0.74% neto sobre venta bruta + $19 neto por boleta
+    return Math.round(ventaBruta * 0.0074 + boletas * 19);
+  }
+
+  function renderMasterTenants(){
+    var ANO_R = 2026;
+    var mesActual = MASTER_MES_ACTUAL;
+    // Portafolio = suma acumulada anual de ventas brutas de todos los tenants hasta el mes actual
+    var totalVentasAnual = 0;
+    var totalBoletasAnual = 0;
+    for(var mri = 0; mri <= mesActual; mri++){
+      totalVentasAnual  += MASTER_TENANTS.reduce(function(a,t){ return a + masterGetVenta(t, ANO_R, mri); }, 0);
+      totalBoletasAnual += MASTER_TENANTS.reduce(function(a,t){ return a + masterGetBoletas(t, ANO_R, mri); }, 0);
+    }
+    var totalComisionAP = masterComisionAP(totalVentasAnual, totalBoletasAnual);
+    var totalUsuarios = MASTER_TENANTS.reduce(function(a,t){ return a + t.usuarios; }, 0);
+
+    document.getElementById('masterStatNegocios').textContent = MASTER_TENANTS.filter(function(t){ return t.activo; }).length;
+    document.getElementById('masterStatUsuarios').textContent = totalUsuarios;
+    document.getElementById('masterStatVentas').textContent = '$' + totalVentasAnual.toLocaleString('es-CL') + '.-';
+    document.getElementById('masterStatComision').textContent = '$' + totalComisionAP.toLocaleString('es-CL') + '.-';
+
+    var RUBI = { ferreteria:'🔧', supermercado:'🛒', ropa:'👗' };
+    var RUBL = { ferreteria:'Ferretería', supermercado:'Supermercado', ropa:'Ropa & Calzado' };
+
+    var rows = MASTER_TENANTS.map(function(t){
+      var vMes     = masterVentaMes(t, mesActual);
+      var comision = masterComisionAP(vMes, masterGetBoletas(t, ANO_R, mesActual));
+      return '<tr style="border-bottom:1px solid #F3F4F6;">' +
+        '<td style="padding:14px 20px;font-weight:700;color:#0F2033;">' + t.negocio + '</td>' +
+        '<td style="padding:14px 14px;font-size:12px;color:#6B7280;font-family:monospace;">' + (t.rut||'—') + '</td>' +
+        '<td style="padding:14px 16px;font-size:13px;color:#374151;">' + (RUBI[t.rubro]||'') + ' ' + (RUBL[t.rubro]||t.rubro) + '</td>' +
+        '<td style="padding:14px 16px;font-size:12.5px;color:#6B7280;">' + t.email + '</td>' +
+        '<td style="padding:14px 16px;text-align:right;font-weight:700;">' + t.usuarios + '</td>' +
+        '<td style="padding:14px 16px;text-align:right;font-weight:700;color:#0F5132;">$' + vMes.toLocaleString('es-CL') + '</td>' +
+        '<td style="padding:14px 16px;text-align:right;font-weight:700;color:#B45309;">$' + comision.toLocaleString('es-CL') + '</td>' +
+        '<td style="padding:14px 16px;text-align:center;">' +
+          '<span style="background:' + (t.activo ? '#D1FAE5' : '#FEE2E2') + ';color:' + (t.activo ? '#065F46' : '#991B1B') + ';padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:700;">' +
+          (t.activo ? 'Activo' : 'Inactivo') + '</span></td>' +
+      '</tr>';
+    }).join('');
+    document.getElementById('masterTenantsTbody').innerHTML = rows;
+
+    // Render gráfico
+    renderMasterChart();
+  }
+
+  // ── Estado de Resultados AraucoPro (panel nativo master) ──────────────────
+  window.renderMasterResultados = function(){
+    var el = document.getElementById('escd-panel-resultados-inner');
+    if(!el) return;
+    var ANO_ER = 2026;
+    // Calcular totales acumulados año a la fecha
+    var ventaBrutaAP = 0; // ingresos brutos AP (comisiones, incluye IVA)
+    for(var mi=0; mi<=MASTER_MES_ACTUAL; mi++){
+      var vbMes = MASTER_TENANTS.reduce(function(a,t){ return a + masterGetVenta(t,ANO_ER,mi); },0);
+      var bolMes= MASTER_TENANTS.reduce(function(a,t){ return a + masterGetBoletas(t,ANO_ER,mi); },0);
+      ventaBrutaAP += masterComisionAP(vbMes, bolMes);
+    }
+    // Desglose
+    var iva     = Math.round(ventaBrutaAP * 19 / 119);   // IVA incluido
+    var neto    = ventaBrutaAP - iva;
+    // Gastos operacionales AP (mock: hosting + equipo + telefonía + admin)
+    var gastos  = Math.round(neto * 0.42);               // ~42% del neto como estructura de costos
+    var utilidad= neto - gastos;
+    var margen  = neto > 0 ? (utilidad / neto * 100).toFixed(1) : '0.0';
+
+    function _erCard(eyebrow, val, bgClass, valColor){
+      return '<div style="background:' + bgClass + ';border-radius:14px;border:1px solid #E4E4EC;padding:18px 20px;">' +
+        '<div style="font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;">' + eyebrow + '</div>' +
+        '<div style="font-size:22px;font-weight:900;color:' + valColor + ';">$' + val.toLocaleString('es-CL') + '</div>' +
+      '</div>';
+    }
+    el.innerHTML =
+      // Cards row
+      '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:28px;">' +
+        _erCard('Venta Bruta AraucoPro', ventaBrutaAP, '#F0FDF4', '#0F5132') +
+        _erCard('IVA', iva, '#EFF6FF', '#1D4ED8') +
+        _erCard('Neto', neto, '#fff', '#0F2033') +
+        _erCard('Gastos', gastos, '#fff', '#4B5563') +
+        '<div style="background:#FFF7ED;border-radius:14px;border:1px solid #E4E4EC;padding:18px 20px;">' +
+          '<div style="font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;">Utilidad</div>' +
+          '<div style="font-size:22px;font-weight:900;color:#B45309;">$' + utilidad.toLocaleString('es-CL') + '</div>' +
+          '<div style="font-size:11px;color:#9CA3AF;margin-top:4px;">Margen ' + margen + '%</div>' +
+        '</div>' +
+      '</div>' +
+      // Tabla mensual
+      '<div style="background:#fff;border-radius:14px;border:1px solid #E4E4EC;overflow:hidden;">' +
+        '<div style="padding:16px 20px;border-bottom:1.5px solid #F0F1F5;">' +
+          '<div style="font-size:13px;font-weight:700;color:#0F2033;">Detalle mensual ' + ANO_ER + '</div>' +
+        '</div>' +
+        '<table style="width:100%;border-collapse:collapse;">' +
+        '<thead><tr style="background:#F8FAFC;">' +
+          '<th style="padding:10px 16px;text-align:left;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;">Mes</th>' +
+          '<th style="padding:10px 16px;text-align:right;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;">Venta Bruta AP</th>' +
+          '<th style="padding:10px 16px;text-align:right;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;">IVA</th>' +
+          '<th style="padding:10px 16px;text-align:right;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;">Neto</th>' +
+          '<th style="padding:10px 16px;text-align:right;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;">Gastos</th>' +
+          '<th style="padding:10px 16px;text-align:right;font-size:11px;font-weight:700;color:#B45309;text-transform:uppercase;">Utilidad</th>' +
+        '</tr></thead><tbody>' +
+        (function(){
+          var rows = '';
+          var MESES_FULL = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+          for(var mi2=0; mi2<=MASTER_MES_ACTUAL; mi2++){
+            var vb2 = MASTER_TENANTS.reduce(function(a,t){ return a + masterGetVenta(t,ANO_ER,mi2); },0);
+            var bol2= MASTER_TENANTS.reduce(function(a,t){ return a + masterGetBoletas(t,ANO_ER,mi2); },0);
+            var ap2 = masterComisionAP(vb2, bol2);
+            var iv2 = Math.round(ap2 * 19 / 119);
+            var ne2 = ap2 - iv2;
+            var ga2 = Math.round(ne2 * 0.42);
+            var ut2 = ne2 - ga2;
+            rows += '<tr style="border-bottom:1px solid #F3F4F6;">' +
+              '<td style="padding:11px 16px;font-weight:600;color:#0F2033;">' + MESES_FULL[mi2] + ' ' + ANO_ER + '</td>' +
+              '<td style="padding:11px 16px;text-align:right;color:#0F5132;font-weight:700;">$' + ap2.toLocaleString('es-CL') + '</td>' +
+              '<td style="padding:11px 16px;text-align:right;color:#1D4ED8;">$' + iv2.toLocaleString('es-CL') + '</td>' +
+              '<td style="padding:11px 16px;text-align:right;color:#374151;">$' + ne2.toLocaleString('es-CL') + '</td>' +
+              '<td style="padding:11px 16px;text-align:right;color:#6B7280;">$' + ga2.toLocaleString('es-CL') + '</td>' +
+              '<td style="padding:11px 16px;text-align:right;font-weight:800;color:#B45309;">$' + ut2.toLocaleString('es-CL') + '</td>' +
+            '</tr>';
+          }
+          return rows;
+        })() +
+        '</tbody></table></div>';
+  };
+
+  // ── Módulo Clientes (tenants) ──────────────────────────────────────────────
+  var RUBRO_ICON_M  = { ferreteria:'🔧', supermercado:'🛒', ropa:'👗', master:'⚡' };
+  var RUBRO_LABEL_M = { ferreteria:'Ferretería', supermercado:'Supermercado', ropa:'Ropa & Calzado' };
+  var PLAN_COLOR    = { Pro:'#4F46E5', Starter:'#0891B2', Enterprise:'#7C3AED' };
+
+  window.renderMasterClientes = function(){
+    var el = document.getElementById('escd-panel-clientes-inner');
+    if(!el) return;
+    var cards = MASTER_TENANTS.map(function(t){
+      var icon   = RUBRO_ICON_M[t.rubro] || '🏢';
+      var label  = RUBRO_LABEL_M[t.rubro] || t.rubro;
+      var planCol= PLAN_COLOR[t.plan] || '#6B7280';
+      var fa     = t.fechaAlta ? (function(d){ var p=d.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; })(t.fechaAlta) : '—';
+      var ventaMes = masterVentaMes(t, MASTER_MES_ACTUAL);
+      var apMes    = masterComisionAP(ventaMes, masterGetBoletas(t, 2026, MASTER_MES_ACTUAL));
+      return '<div style="background:#fff;border-radius:14px;border:1px solid #E4E4EC;padding:22px 24px;display:flex;flex-direction:column;gap:14px;">' +
+        // Header
+        '<div style="display:flex;align-items:flex-start;gap:14px;">' +
+          '<div style="width:48px;height:48px;border-radius:12px;background:#F0F1F5;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">' + icon + '</div>' +
+          '<div style="flex:1;min-width:0;">' +
+            '<div style="font-size:15px;font-weight:800;color:#0F2033;margin-bottom:2px;">' + t.negocio + '</div>' +
+            '<div style="font-size:12px;color:#9CA3AF;">' + label + '</div>' +
+          '</div>' +
+          '<span style="background:' + (t.activo ? '#D1FAE5' : '#FEE2E2') + ';color:' + (t.activo ? '#065F46' : '#991B1B') + ';padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:700;flex-shrink:0;">' +
+            (t.activo ? '● Activo' : '● Inactivo') + '</span>' +
+        '</div>' +
+        // Divider
+        '<div style="height:1px;background:#F3F4F6;"></div>' +
+        // Datos
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">' +
+          _cfila('RUT', t.rut || '—') +
+          _cfila('Email', t.email) +
+          _cfila('Contacto', t.contacto || '—') +
+          _cfila('Teléfono', t.telefono || '—') +
+          _cfila('Fecha de alta', fa) +
+          _cfila('Usuarios activos', t.usuarios) +
+        '</div>' +
+        // Divider
+        '<div style="height:1px;background:#F3F4F6;"></div>' +
+        // Métricas 2×2
+        (function(){
+          var ANO_C = 2026;
+          var mesPrev = MASTER_MES_ACTUAL > 0 ? MASTER_MES_ACTUAL - 1 : 0;
+          var ventaAnual = 0;
+          for(var mi2=0; mi2<=MASTER_MES_ACTUAL; mi2++) ventaAnual += masterGetVenta(t, ANO_C, mi2);
+          var ventaPrev = masterGetVenta(t, ANO_C, mesPrev);
+          var bolPrev   = masterGetBoletas(t, ANO_C, mesPrev);
+          var apPrev    = masterComisionAP(ventaPrev, bolPrev);
+          var apAcum    = 0;
+          for(var mi3=0; mi3<=MASTER_MES_ACTUAL; mi3++) apAcum += masterComisionAP(masterGetVenta(t,ANO_C,mi3), masterGetBoletas(t,ANO_C,mi3));
+          var MESES_NOM = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+          function _mCard(lab, valStr, col){
+            return '<div style="background:#F8FAFC;border-radius:10px;padding:12px 14px;">' +
+              '<div style="font-size:10px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;white-space:nowrap;">' + lab + '</div>' +
+              '<div style="font-size:13px;font-weight:800;color:' + col + ';white-space:nowrap;">' + valStr + '</div>' +
+            '</div>';
+          }
+          return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+            _mCard('Venta bruta anual', '$' + ventaAnual.toLocaleString('es-CL'), '#0F5132') +
+            _mCard('Comisión mes ant. (' + MESES_NOM[mesPrev] + ')', '$' + Math.round(apPrev/1000) + 'K', '#B45309') +
+            _mCard('Venta bruta ' + MESES_NOM[mesPrev], '$' + ventaPrev.toLocaleString('es-CL'), '#374151') +
+            _mCard('Comisión total acumulada', '$' + Math.round(apAcum/1000) + 'K', '#B45309') +
+          '</div>';
+        })() +
+      '</div>';
+    }).join('');
+    el.innerHTML = cards;
+  };
+
+  function _cfila(label, val){
+    return '<div>' +
+      '<div style="font-size:10.5px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;">' + label + '</div>' +
+      '<div style="font-size:13px;color:#374151;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + val + '</div>' +
+    '</div>';
+  }
+
+  // ── Módulo Facturación Haulmer ──────────────────────────────────────────────
+  var _factTab = 'cronologico'; // tab activo
+
+  window.masterFactTab = function(tab){
+    _factTab = tab;
+    ['cronologico','por-negocio','resumen'].forEach(function(t){
+      var btn = document.getElementById('fact-tab-' + t);
+      var pnl = document.getElementById('fact-pnl-' + t);
+      var active = t === tab;
+      if(btn){ btn.style.background = active ? '#0F2033' : '#fff'; btn.style.color = active ? '#fff' : '#6B7280'; btn.style.borderColor = active ? '#0F2033' : '#E5E7EB'; }
+      if(pnl){ pnl.style.display = active ? 'block' : 'none'; }
+    });
+  };
+
+  window.renderMasterFacturacion = function(){
+    var el = document.getElementById('escd-panel-facturacion-inner');
+    if(!el) return;
+
+    var MESES_LABELS = MASTER_MESES;
+    var ANO = 2026;
+    var MAX_MES = MASTER_MES_ACTUAL; // hasta julio inclusive
+
+    // ── Tab 1: Cronológico (mes+negocio, más reciente primero) ──
+    var filasCron = [];
+    for(var mi = MAX_MES; mi >= 0; mi--){
+      MASTER_TENANTS.forEach(function(t){
+        var vb = masterGetVenta(t, ANO, mi);
+        var bo = masterGetBoletas(t, ANO, mi);
+        var ap = masterComisionAP(vb, bo);
+        var ingBol = bo * 19;
+        filasCron.push({ mes:mi, negocio:t.negocio, rubro:t.rubro, vb:vb, bo:bo, ingBol:ingBol, ap:ap });
+      });
+    }
+    var htmlCron = '<table style="width:100%;border-collapse:collapse;">' +
+      '<thead><tr style="background:#F8FAFC;border-bottom:1.5px solid #E4E4EC;">' +
+        '<th style="padding:11px 16px;text-align:left;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Mes</th>' +
+        '<th style="padding:11px 16px;text-align:left;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Negocio</th>' +
+        '<th style="padding:11px 16px;text-align:right;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Venta Bruta</th>' +
+        '<th style="padding:11px 16px;text-align:right;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">N° Boletas</th>' +
+        '<th style="padding:11px 16px;text-align:right;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Ingresos por Boletas</th>' +
+        '<th style="padding:11px 16px;text-align:right;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Comisión AP</th>' +
+      '</tr></thead><tbody>' +
+      filasCron.map(function(f, idx){
+        var esCierreDesMes = (idx + 1) % MASTER_TENANTS.length === 0;
+        var borderStyle = esCierreDesMes
+          ? 'border-bottom:2.5px solid #CBD5E1;'
+          : 'border-bottom:1px solid #F3F4F6;';
+        return '<tr style="' + borderStyle + 'background:#fff;">' +
+          '<td style="padding:12px 16px;font-weight:700;color:#0F2033;">' + MESES_LABELS[f.mes] + ' ' + ANO + '</td>' +
+          '<td style="padding:12px 16px;font-size:13px;color:#374151;">' + (RUBRO_ICON_M[f.rubro]||'🏢') + ' ' + f.negocio + '</td>' +
+          '<td style="padding:12px 16px;text-align:right;font-weight:700;color:#0F5132;">$' + f.vb.toLocaleString('es-CL') + '</td>' +
+          '<td style="padding:12px 16px;text-align:right;color:#6B7280;">' + f.bo + '</td>' +
+          '<td style="padding:12px 16px;text-align:right;color:#374151;font-weight:600;">$' + f.ingBol.toLocaleString('es-CL') + '</td>' +
+          '<td style="padding:12px 16px;text-align:right;font-weight:700;color:#B45309;">$' + f.ap.toLocaleString('es-CL') + '</td>' +
+        '</tr>';
+      }).join('') + '</tbody></table>';
+
+    // ── Tab 2: Por Negocio (filas=negocio, cols=mes) ──
+    var mesesCols = [];
+    for(var m2=0; m2<=MAX_MES; m2++) mesesCols.push(m2);
+    var htmlNeg = '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;min-width:700px;">' +
+      '<thead><tr style="background:#F8FAFC;border-bottom:1.5px solid #E4E4EC;">' +
+        '<th style="padding:10px 16px;text-align:left;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;position:sticky;left:0;background:#F8FAFC;">Negocio</th>' +
+        mesesCols.map(function(m){ return '<th style="padding:10px 12px;text-align:right;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;">' + MESES_LABELS[m] + '</th>'; }).join('') +
+        '<th style="padding:10px 12px;text-align:right;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;background:#F0F1F5;">Total</th>' +
+      '</tr></thead><tbody>' +
+      MASTER_TENANTS.map(function(t){
+        var total = 0;
+        var celdas = mesesCols.map(function(m){
+          var ap = masterComisionAP(masterGetVenta(t,ANO,m), masterGetBoletas(t,ANO,m));
+          total += ap;
+          return '<td style="padding:11px 12px;text-align:right;color:#B45309;font-weight:600;">$' + Math.round(ap/1000) + 'K</td>';
+        }).join('');
+        return '<tr style="border-bottom:1px solid #F3F4F6;">' +
+          '<td style="padding:11px 16px;font-weight:700;color:#0F2033;position:sticky;left:0;background:#fff;">' + (RUBRO_ICON_M[t.rubro]||'') + ' ' + t.negocio + '</td>' +
+          celdas +
+          '<td style="padding:11px 12px;text-align:right;font-weight:800;color:#0F2033;background:#F0F1F5;">$' + Math.round(total/1000) + 'K</td>' +
+        '</tr>';
+      }).join('') +
+      // Fila total
+      (function(){
+        var tots = mesesCols.map(function(m){
+          return MASTER_TENANTS.reduce(function(a,t){ return a + masterComisionAP(masterGetVenta(t,ANO,m), masterGetBoletas(t,ANO,m)); },0);
+        });
+        var grandTotal = tots.reduce(function(a,v){ return a+v; }, 0);
+        return '<tr style="background:#0F2033;font-weight:800;">' +
+          '<td style="padding:11px 16px;color:#fff;position:sticky;left:0;background:#0F2033;">TOTAL</td>' +
+          tots.map(function(v){ return '<td style="padding:11px 12px;text-align:right;color:#4ADE80;">$' + Math.round(v/1000) + 'K</td>'; }).join('') +
+          '<td style="padding:11px 12px;text-align:right;color:#4ADE80;">$' + Math.round(grandTotal/1000) + 'K</td>' +
+        '</tr>';
+      })() +
+      '</tbody></table></div>';
+
+    // ── Tab 3: Resumen ──
+    var MASTER_MESES_FULL = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    var totalAPAno  = 0;
+    var mejorMesVal = 0; var mejorMesIdx = MAX_MES;
+    var mesesData   = [];
+    for(var m3=0; m3<=MAX_MES; m3++){
+      var bolMesTot  = MASTER_TENANTS.reduce(function(a,t){ return a + masterGetBoletas(t,ANO,m3); }, 0);
+      var vbMesTot   = MASTER_TENANTS.reduce(function(a,t){ return a + masterGetVenta(t,ANO,m3); }, 0);
+      var apMesTot   = masterComisionAP(vbMesTot, bolMesTot);
+      var hlmMesTot  = Math.round(vbMesTot * 0.0149 + bolMesTot * 80); // Facturación bruta Haulmer total
+      totalAPAno += apMesTot;
+      mesesData.push({ mes:m3, vb:vbMesTot, bol:bolMesTot, hlm:hlmMesTot, ap:apMesTot });
+      if(apMesTot > mejorMesVal){ mejorMesVal = apMesTot; mejorMesIdx = m3; }
+    }
+    var promedioMes = Math.round(totalAPAno / (MAX_MES+1));
+    var htmlRes =
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;">' +
+        _resKpi('Total facturado en ' + ANO, '$' + totalAPAno.toLocaleString('es-CL'), '#B45309', 'Haulmer + AraucoPro = 1,49% + $79') +
+        _resKpi('Promedio mensual ' + ANO, '$' + promedioMes.toLocaleString('es-CL'), '#0891B2', 'AraucoPro = 0,74% + $19') +
+        _resKpi('Mejor mes', MASTER_MESES_FULL[mejorMesIdx] + ' · $' + mejorMesVal.toLocaleString('es-CL'), '#065F46', '') +
+      '</div>' +
+      '<div style="background:#fff;border-radius:14px;border:1px solid #E4E4EC;overflow:hidden;">' +
+        '<table style="width:100%;border-collapse:collapse;">' +
+        '<thead><tr style="background:#F8FAFC;border-bottom:1.5px solid #E4E4EC;">' +
+          '<th style="padding:11px 16px;text-align:left;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Mes</th>' +
+          '<th style="padding:11px 16px;text-align:right;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Venta Bruta del Portafolio</th>' +
+          '<th style="padding:11px 16px;text-align:right;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Facturación Bruta Haulmer Total</th>' +
+          '<th style="padding:11px 16px;text-align:right;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Facturación Bruta AraucoPro</th>' +
+          '<th style="padding:11px 16px;text-align:right;font-size:11px;font-weight:700;color:#B45309;text-transform:uppercase;letter-spacing:.05em;">Ingreso Neto AP</th>' +
+        '</tr></thead><tbody>' +
+        mesesData.map(function(d){
+          var apBruta = masterComisionAP(d.vb, d.bol); // 0.74% + $19/boleta
+          return '<tr style="border-bottom:1px solid #F3F4F6;">' +
+            '<td style="padding:12px 16px;font-weight:700;color:#0F2033;">' + MASTER_MESES_FULL[d.mes] + ' ' + ANO + '</td>' +
+            '<td style="padding:12px 16px;text-align:right;color:#374151;font-weight:600;">$' + d.vb.toLocaleString('es-CL') + '</td>' +
+            '<td style="padding:12px 16px;text-align:right;color:#6B7280;font-weight:600;">$' + d.hlm.toLocaleString('es-CL') + '</td>' +
+            '<td style="padding:12px 16px;text-align:right;color:#374151;font-weight:600;">$' + apBruta.toLocaleString('es-CL') + '</td>' +
+            '<td style="padding:12px 16px;text-align:right;font-weight:800;color:#B45309;">$' + d.ap.toLocaleString('es-CL') + '</td>' +
+          '</tr>';
+        }).join('') +
+        '</tbody></table></div>';
+
+    // Armar HTML completo con tabs
+    el.innerHTML =
+      // Tab bar
+      '<div style="display:flex;gap:8px;margin-bottom:20px;">' +
+        _factTabBtn('cronologico','📋 Cronológico') +
+        _factTabBtn('por-negocio','📊 Por Negocio') +
+        _factTabBtn('resumen','💰 Resumen') +
+      '</div>' +
+      '<div id="fact-pnl-cronologico" style="background:#fff;border-radius:14px;border:1px solid #E4E4EC;overflow:hidden;">' + htmlCron + '</div>' +
+      '<div id="fact-pnl-por-negocio" style="display:none;">' + htmlNeg + '</div>' +
+      '<div id="fact-pnl-resumen" style="display:none;">' + htmlRes + '</div>';
+
+    // Activar tab por defecto
+    window.masterFactTab('cronologico');
+  };
+
+  function _factTabBtn(id, label){
+    return '<button id="fact-tab-' + id + '" onclick="masterFactTab(\'' + id + '\')" ' +
+      'style="padding:8px 16px;border-radius:8px;border:1.5px solid #E5E7EB;font-size:13px;font-weight:600;color:#6B7280;background:#fff;cursor:pointer;">' +
+      label + '</button>';
+  }
+
+  function _resKpi(label, val, color, sub){
+    return '<div style="background:#fff;border-radius:14px;border:1px solid #E4E4EC;padding:20px 22px;">' +
+      '<div style="font-size:11px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">' + label + '</div>' +
+      '<div style="font-size:26px;font-weight:900;color:' + color + ';margin-bottom:' + (sub?'6':'0') + 'px;">' + val + '</div>' +
+      (sub ? '<div style="font-size:11px;color:#9CA3AF;">' + sub + '</div>' : '') +
+    '</div>';
+  }
+
+  // ── Obtener índices de meses para el período seleccionado ──
+  function masterGetMesesPeriodo(key){
+    var m = MASTER_MES_ACTUAL; // 6 = Julio
+    switch(key){
+      case 'mes_actual':  return [{anio:2026, i:m}];
+      case 'q1':          return [{anio:2026,i:0},{anio:2026,i:1},{anio:2026,i:2}];
+      case 'q2':          return [{anio:2026,i:3},{anio:2026,i:4},{anio:2026,i:5}];
+      case 'q3':          return [{anio:2026,i:6},{anio:2026,i:7},{anio:2026,i:8}];
+      case 'q4':          return [{anio:2026,i:9},{anio:2026,i:10},{anio:2026,i:11}];
+      case 'ult3':        return [{anio:2026,i:m-2},{anio:2026,i:m-1},{anio:2026,i:m}];
+      case 'ult6':        return [m-5,m-4,m-3,m-2,m-1,m].map(function(x){ return {anio:2026,i:x}; });
+      case 'ano_anterior':return [0,1,2,3,4,5,6,7,8,9,10,11].map(function(x){ return {anio:2025,i:x}; });
+      case 'ult12':       // 12 meses hacia atrás desde mes actual
+        return (function(){
+          var res=[];
+          for(var k=11;k>=0;k--){
+            var mi=m-k; var ay=2026;
+            if(mi<0){ mi+=12; ay=2025; }
+            res.push({anio:ay,i:mi});
+          }
+          return res;
+        })();
+      case 'ano_actual':
+      default:
+        return [0,1,2,3,4,5,6,7,8,9,10,11].map(function(x){ return {anio:2026,i:x}; });
+    }
+  }
+
+  // ── Datos de venta de un tenant para un anio/mes dado ──
+  function masterGetVenta(tenant, anio, mesIdx){
+    // Solo tenemos datos 2026; 2025 se simula con -15% para tener algo
+    var v = tenant.ventasPorMes[mesIdx] || 0;
+    if(anio === 2025) v = Math.round(v * 0.85);
+    return v;
+  }
+  function masterGetBoletas(tenant, anio, mesIdx){
+    var b = tenant.boletasPorMes[mesIdx] || 0;
+    if(anio === 2025) b = Math.round(b * 0.85);
+    return b;
+  }
+
+  // ── Colores por tenant ──
+  var MASTER_TENANT_COLORS = ['#16A34A','#3B82F6','#F59E0B'];
+  var MASTER_TENANT_GRAY   = ['#A7C7B1','#BFCFE8','#E2C98A'];
+
+  var COLOR_BRUTA_TODOS = '#16A34A'; // verde único cuando filtro = todos
+  var COLOR_AP_STRIPE   = '#F97316'; // naranja para ingreso AraucoPro
+
+  function fmtMaster(v){
+    if(v >= 1000000) return '$' + (v/1000000).toFixed(1) + 'M';
+    if(v >= 1000)    return '$' + Math.round(v/1000) + 'K';
+    return '$' + Math.round(v);
+  }
+
+  function renderMasterChart(){
+    var chartEl  = document.getElementById('masterChartBars');
+    var legendEl = document.getElementById('masterChartLegend');
+    if(!chartEl) return;
+
+    var isTodos  = _masterFiltroNegocio === 'todos';
+    var meses    = masterGetMesesPeriodo(_masterFiltroPeriodo);
+    var esFuturo = function(anio, i){ return anio===2026 && i > MASTER_MES_ACTUAL; };
+    var tenants  = isTodos
+      ? MASTER_TENANTS
+      : MASTER_TENANTS.filter(function(t){ return t.negocio === _masterFiltroNegocio; });
+
+    // Escala: basada en venta bruta máxima (sin incluir AP para que la franja sea proporcional)
+    var maxVal = 1;
+    meses.forEach(function(m){
+      if(esFuturo(m.anio, m.i)) return;
+      var sum = tenants.reduce(function(a,t){ return a + masterGetVenta(t, m.anio, m.i); }, 0);
+      if(sum > maxVal) maxVal = sum;
+    });
+
+    var ALTO   = 160; // px altura máxima de barras
+    var LABEL_H = 40; // px zona fija de etiquetas encima de la barra
+
+    chartEl.innerHTML = meses.map(function(m){
+      var label    = MASTER_MESES[m.i] + " '" + String(m.anio).slice(2);
+      var esActual = (m.anio===2026 && m.i === MASTER_MES_ACTUAL);
+
+      // Mes futuro → barra punteada
+      if(esFuturo(m.anio, m.i)){
+        return '<div style="display:flex;flex-direction:column;align-items:center;flex:1;min-width:0;">' +
+          '<div style="height:'+LABEL_H+'px;"></div>' +
+          '<div style="width:100%;max-width:52px;height:'+ALTO+'px;border:1.5px dashed #E4E4EC;border-radius:4px 4px 0 0;box-sizing:border-box;"></div>' +
+          '<div style="font-size:10px;color:#C7C7D1;margin-top:8px;white-space:nowrap;">'+label+'</div>' +
+        '</div>';
+      }
+
+      // Totales del mes
+      var totalBruto = tenants.reduce(function(a,t){ return a + masterGetVenta(t, m.anio, m.i); }, 0);
+      var totalAP    = tenants.reduce(function(a,t){
+        return a + masterComisionAP(masterGetVenta(t,m.anio,m.i), masterGetBoletas(t,m.anio,m.i));
+      }, 0);
+
+      // Etiquetas siempre visibles encima de la barra
+      var apLbl    = fmtMaster(totalAP);
+      var brutaLbl = fmtMaster(totalBruto);
+      var labelHtml = (totalBruto > 0)
+        ? '<div style="height:'+LABEL_H+'px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:3px;">' +
+            '<div style="font-size:8.5px;font-weight:800;color:#EA580C;line-height:1.35;white-space:nowrap;">' + apLbl + '</div>' +
+            '<div style="font-size:8px;color:#9CA3AF;line-height:1.35;white-space:nowrap;">' + brutaLbl + '</div>' +
+          '</div>'
+        : '<div style="height:'+LABEL_H+'px;"></div>';
+
+      // Segmentos de la barra
+      var segHtml = '';
+
+      if(isTodos){
+        // UN color para la venta bruta agregada
+        var brutaPx = maxVal > 0 ? (totalBruto / maxVal * ALTO) : 0;
+        if(brutaPx > 0){
+          segHtml += '<div style="height:'+brutaPx+'px;background:'+COLOR_BRUTA_TODOS+';width:100%;"></div>';
+        }
+      } else {
+        // Color por tenant (single o múltiples si se filtra)
+        tenants.forEach(function(t, ti){
+          var v  = masterGetVenta(t, m.anio, m.i);
+          var px = maxVal > 0 ? (v / maxVal * ALTO) : 0;
+          if(px <= 0) return;
+          segHtml += '<div style="height:'+px+'px;background:'+MASTER_TENANT_COLORS[ti % MASTER_TENANT_COLORS.length]+';width:100%;"></div>';
+        });
+      }
+
+      // Franja naranja AP siempre encima
+      var apPx = maxVal > 0 ? Math.max(totalAP / maxVal * ALTO, totalAP > 0 ? 3 : 0) : 0;
+      if(apPx > 0){
+        segHtml += '<div style="height:'+apPx+'px;background:'+COLOR_AP_STRIPE+';width:100%;border-top:1.5px solid #fff;"></div>';
+      }
+
+      return '<div style="display:flex;flex-direction:column;align-items:center;flex:1;min-width:0;" ' +
+        'onmousemove="masterShowTooltip(event,'+m.anio+','+m.i+')" onmouseleave="masterHideTooltip()">' +
+        labelHtml +
+        '<div style="display:flex;flex-direction:column-reverse;width:100%;max-width:52px;height:'+ALTO+'px;border-radius:4px 4px 0 0;overflow:hidden;' +
+          (totalBruto<=0 ? 'background:#F0F0F4;' : '') + '">' + segHtml + '</div>' +
+        '<div style="font-size:10px;color:'+(esActual?'#0F2033':'#9CA3AF')+';font-weight:'+(esActual?'700':'400')+';margin-top:7px;white-space:nowrap;">' + label + '</div>' +
+      '</div>';
+    }).join('');
+
+    // Eje Y
+    var yEl = document.getElementById('masterChartYMax');
+    if(yEl) yEl.textContent = fmtMaster(maxVal);
+
+    // Leyenda
+    if(legendEl){
+      var legItems = '';
+      if(isTodos){
+        legItems += '<div style="display:flex;align-items:center;gap:6px;font-size:12px;">' +
+          '<span style="width:10px;height:10px;border-radius:3px;background:'+COLOR_BRUTA_TODOS+';display:inline-block;flex-shrink:0;"></span>' +
+          '<span style="color:#6B7280;">Venta bruta agregada (todos los negocios)</span></div>';
+      } else {
+        tenants.forEach(function(t, ti){
+          legItems += '<div style="display:flex;align-items:center;gap:6px;font-size:12px;">' +
+            '<span style="width:10px;height:10px;border-radius:3px;background:'+MASTER_TENANT_COLORS[ti % MASTER_TENANT_COLORS.length]+';display:inline-block;flex-shrink:0;"></span>' +
+            '<span style="color:#6B7280;">'+t.negocio+'</span></div>';
+        });
+      }
+      legItems += '<div style="display:flex;align-items:center;gap:6px;font-size:12px;">' +
+        '<span style="width:10px;height:10px;border-radius:3px;background:'+COLOR_AP_STRIPE+';display:inline-block;flex-shrink:0;"></span>' +
+        '<span style="color:#6B7280;">Ingreso neto AraucoPro (0.74% + $19/boleta)</span></div>';
+      legendEl.innerHTML = legItems;
+    }
+
+    // Sync selector negocio
+    var selNeg = document.getElementById('masterFiltroNegocio');
+    if(selNeg) selNeg.value = _masterFiltroNegocio;
+  }
+
+  window.masterShowTooltip = function(ev, anio, mesIdx){
+    var tooltipEl = document.getElementById('masterChartTooltip');
+    var chartWrap = document.getElementById('masterChartWrap');
+    if(!tooltipEl || !chartWrap) return;
+    var tenants = _masterFiltroNegocio === 'todos'
+      ? MASTER_TENANTS
+      : MASTER_TENANTS.filter(function(t){ return t.negocio === _masterFiltroNegocio; });
+    var totalBruto = 0;
+    var filas = tenants.map(function(t, ti){
+      var v = masterGetVenta(t, anio, mesIdx);
+      totalBruto += v;
+      return '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+MASTER_TENANT_COLORS[ti % MASTER_TENANT_COLORS.length]+';margin-right:5px;"></span>' +
+        t.negocio + ': <b>$' + v.toLocaleString('es-CL') + '</b>';
+    }).join('<br>');
+    var totalAP = tenants.reduce(function(a,t){
+      return a + masterComisionAP(masterGetVenta(t,anio,mesIdx), masterGetBoletas(t,anio,mesIdx));
+    },0);
+    tooltipEl.innerHTML =
+      '<b>' + MASTER_MESES[mesIdx] + ' ' + anio + '</b><br>' +
+      'Venta bruta total: <b>$' + totalBruto.toLocaleString('es-CL') + '</b><br><br>' +
+      filas + '<br><br>' +
+      '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#F97316;margin-right:5px;"></span>' +
+      'Ingreso neto AraucoPro: <b>$' + totalAP.toLocaleString('es-CL') + '</b>';
+    var wr = chartWrap.getBoundingClientRect();
+    var left = (ev.clientX - wr.left) + 16;
+    if(left + 260 > wr.width) left = (ev.clientX - wr.left) - 272;
+    tooltipEl.style.left = left + 'px';
+    tooltipEl.style.top  = Math.max(0, (ev.clientY - wr.top) - 100) + 'px';
+    tooltipEl.style.display = 'block';
+  };
+  window.masterHideTooltip = function(){
+    var el = document.getElementById('masterChartTooltip');
+    if(el) el.style.display = 'none';
+  };
+  window.renderMasterChart = renderMasterChart; // exponer para script inline HTML
+  window.masterSetPeriodo = function(key){
+    _masterFiltroPeriodo = key;
+    // Cerrar dropdown si está abierto
+    var dd = document.getElementById('masterPeriodoDropdown');
+    if(dd) dd.style.display = 'none';
+    renderMasterChart();
+  };
+  window.masterSetNegocio = function(val){
+    _masterFiltroNegocio = val;
+    renderMasterChart();
+  };
+  window.masterTogglePeriodoDD = function(){
+    var dd = document.getElementById('masterPeriodoDropdown');
+    if(!dd) return;
+    dd.style.display = dd.style.display==='block' ? 'none' : 'block';
+  };
+
+  window.masterNuevoNegocio = function(){
+    document.getElementById('altaNegocio').value = '';
+    document.getElementById('altaEmail').value = '';
+    document.getElementById('altaError').style.display = 'none';
+    _altaRubro = '';
+    document.querySelectorAll('#altaRubroGroup > div').forEach(function(d){
+      d.style.borderColor = '#E5E7EB'; d.style.background = '#fff'; d.style.color = '#374151';
+    });
+    document.getElementById('masterModalAlta').style.display = 'flex';
+  };
+
+  window.altaSelectRubro = function(rubro, el){
+    _altaRubro = rubro;
+    document.querySelectorAll('#altaRubroGroup > div').forEach(function(d){
+      d.style.borderColor = '#E5E7EB'; d.style.background = '#fff'; d.style.color = '#374151';
+    });
+    el.style.borderColor = '#0F5132'; el.style.background = '#F0F7F4'; el.style.color = '#0F5132';
+  };
+
+  window.masterCerrarAlta = function(){
+    document.getElementById('masterModalAlta').style.display = 'none';
+  };
+
+  window.masterConfirmarAlta = function(){
+    var negocio = document.getElementById('altaNegocio').value.trim();
+    var email   = document.getElementById('altaEmail').value.trim();
+    var err     = document.getElementById('altaError');
+    if(!negocio || !email || !_altaRubro){ err.style.display='block'; return; }
+    err.style.display='none';
+    // Mock: agregar tenant
+    MASTER_TENANTS.push({ negocio:negocio, rubro:_altaRubro, email:email, usuarios:1, ventasMes:0, activo:true });
+    renderMasterTenants();
+    masterCerrarAlta();
+    // Toast de confirmación
+    var t = document.createElement('div');
+    t.style.cssText = 'position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#0F5132;color:#fff;padding:12px 24px;border-radius:12px;font-size:13px;font-weight:700;z-index:99999;box-shadow:0 8px 24px rgba(0,0,0,.2);';
+    t.textContent = '✅ Tenant "' + negocio + '" creado. Credenciales enviadas a ' + email;
+    document.body.appendChild(t);
+    setTimeout(function(){ t.remove(); }, 4000);
+  };
+
+  // (loginSubmitExisting eliminado — lógica unificada en loginSubmit)
+  window.loginSubmitExisting = window.loginSubmit; // alias por si queda alguna referencia
+
+  window.loginElegirNegocio = function(negocio, rubro, rol){
+    var t = TENANTS_MOCK[_loginEmail];
+    if(rubro === 'master'){
+      // Registrar quién entró (audit trail)
+      _masterUsuarioActual = { name: t.name, email: _loginEmail };
+      // Guardar sesión — CRÍTICO para que cambiarWorkspace pueda identificar al usuario
+      window._sessionActual = { email: _loginEmail, name: t.name, negocio: 'AraucoPro', rubro: 'master' };
+      // Mostrar panel master
+      document.getElementById('loginScreen').classList.add('hidden');
+      var ms = document.getElementById('masterAdminScreen');
+      ms.style.display = 'flex';
+      // Actualizar topbar del master con el usuario real
+      var masterUserEl = document.getElementById('masterCurrentUser');
+      if(masterUserEl) masterUserEl.textContent = t.name + ' · ' + _loginEmail;
+      renderMasterTenants();
+      // Workspace switcher para usuario con múltiples negocios
+      var _wsEmailM = _loginEmail;
+      setTimeout(function(){
+        var tm = TENANTS_MOCK[_wsEmailM];
+        if(tm && tm.negocios && tm.negocios.length > 1 && window.renderWorkspaceSwitcher){
+          window.renderWorkspaceSwitcher(tm.negocios, '__master__');
+        }
+      }, 100);
+      return;
+    }
+    loginEntrarAlSistema(t.name, negocio, rubro);
+  };
+
+  window.loginForgotPass = function(){
+    alert('Para recuperar tu contraseña escribe a soporte@araucopro.com');
+  };
+
+  // ── Volver ──
+  window.loginGoBack = function(step){
+    if(step === 1){ showStep('loginStep1'); _loginStep=1; }
+  };
+
+  // ── Entrar al sistema ──
+  function loginEntrarAlSistema(nombre, negocio, rubro){
+    var screen = document.getElementById('loginScreen');
+    var app    = document.getElementById('mainApp');
+    var mobBtn = document.getElementById('mob-menu-btn');
+    var mobOv  = document.getElementById('mob-overlay');
+
+    // Animación de salida
+    screen.style.transition = 'opacity .4s';
+    screen.style.opacity = '0';
+    setTimeout(function(){
+      screen.classList.add('hidden');
+      app.style.display = 'flex';
+      if(mobBtn) mobBtn.style.display = '';
+      if(mobOv)  mobOv.style.display  = '';
+
+      // Actualizar topbar con datos del usuario
+      var topbarSub = document.querySelector('.topbar .sub');
+      if(topbarSub && negocio) topbarSub.textContent = negocio;
+
+      // Actualizar CONFIG_EMPRESA si está disponible
+      if(typeof CONFIG_EMPRESA !== 'undefined'){
+        if(negocio) CONFIG_EMPRESA.name = negocio;
+        if(rubro)   CONFIG_EMPRESA.rubro  = rubro;
+        if(nombre && CONFIG_EMPRESA.usuarioActual) CONFIG_EMPRESA.usuarioActual.name = nombre;
+      }
+
+      // Guardar sesión en memoria
+      window._sessionActual = { email: _loginEmail, name: nombre, negocio: negocio, rubro: rubro };
+
+      // Inicializar workspace switcher si el usuario tiene múltiples negocios
+      var _wsEmail = _loginEmail;
+      setTimeout(function(){
+        var t = TENANTS_MOCK[_wsEmail];
+        if(t && t.negocios && t.negocios.length > 1 && window.renderWorkspaceSwitcher){
+          window.renderWorkspaceSwitcher(t.negocios, negocio);
+        }
+      }, 450);
+
+      // Trigger re-render inicial
+      if(typeof aplicarFiltroSidebar === 'function') aplicarFiltroSidebar();
+    }, 400);
+  }
+
+  // Ocultar mob-btn hasta que haya login
+  var mobBtn = document.getElementById('mob-menu-btn');
+  var mobOv  = document.getElementById('mob-overlay');
+  if(mobBtn) mobBtn.style.display = 'none';
+  if(mobOv)  mobOv.style.display  = 'none';
+
+  // Auto-focus en email
+  setTimeout(function(){
+    var em = document.getElementById('loginEmail');
+    if(em) em.focus();
+  }, 100);
+
+})();

@@ -1,0 +1,2923 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>AraucoPro · Desi Avocco</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- ===================== LOGIN / ONBOARDING SCREEN ===================== -->
+<div id="loginScreen">
+  <div class="login-card">
+
+    <!-- Logo -->
+    <div class="login-logo">
+      <div class="login-logo-icon">⚡</div>
+      <div class="login-logo-text">Arauco<span class="pro">Pro</span></div>
+    </div>
+
+    <!-- PASO 1: Email + Contraseña (pantalla única) -->
+    <div class="login-step active" id="loginStep1">
+      <div class="login-title">Bienvenido</div>
+      <div class="login-sub">Ingresa tus credenciales para continuar</div>
+      <label class="login-label">Correo electrónico</label>
+      <input class="login-input" id="loginEmail" type="email" placeholder="tucorreo@empresa.com"
+             onkeydown="if(event.key==='Enter') document.getElementById('loginPassword').focus()">
+      <label class="login-label" style="margin-top:14px;">Contraseña</label>
+      <input class="login-input" id="loginPassword" type="password" placeholder="••••••••"
+             onkeydown="if(event.key==='Enter') loginSubmit()">
+      <div class="login-error" id="loginPassError" style="margin-top:8px;"></div>
+      <button class="login-btn" onclick="loginSubmit()">Entrar al sistema</button>
+      <button class="login-btn-secondary" onclick="loginForgotPass()">Olvidé mi contraseña</button>
+    </div>
+
+    <!-- (eliminado paso 2A separado — ahora todo en paso 1) -->
+    <div class="login-step" id="loginStep2Existing" style="display:none!important;"></div>
+
+    <!-- PASO 2C: Selector de negocio (usuario multitenant) -->
+    <div class="login-step" id="loginStep2Multi">
+      <button class="login-back" onclick="loginGoBack(1)">← Volver</button>
+      <div class="login-steps-dots">
+        <div class="login-dot active"></div><div class="login-dot active"></div>
+      </div>
+      <div class="login-title">¿A cuál negocio entras hoy?</div>
+      <div class="login-sub" id="loginMultiNombre">Tienes acceso a más de un negocio</div>
+      <div class="rubro-grid" id="loginMultiNegocios" style="margin-top:8px;"></div>
+    </div>
+
+    <!-- PASO: Email no registrado -->
+    <div class="login-step" id="loginStepNoReg">
+      <button class="login-back" onclick="loginGoBack(1)">← Volver</button>
+      <div style="text-align:center;padding:8px 0 20px;">
+        <div style="font-size:48px;margin-bottom:12px;">🔒</div>
+        <div class="login-title">Cuenta no encontrada</div>
+        <div class="login-sub">Este correo no está registrado en AraucoPro.<br>Para activar tu acceso, contacta a nuestro equipo:</div>
+        <div style="margin:20px 0;">
+          <a href="mailto:soporte@araucopro.com" style="display:inline-flex;align-items:center;gap:8px;background:#F0F7F4;border:1.5px solid #C5DDD0;border-radius:10px;padding:12px 20px;font-size:13.5px;font-weight:700;color:#0F5132;text-decoration:none;">
+            ✉️ soporte@araucopro.com
+          </a>
+        </div>
+        <div style="font-size:12px;color:#9CA3AF;line-height:1.6;">El equipo AraucoPro activará tu cuenta<br>y te enviará tus credenciales de acceso.</div>
+      </div>
+    </div>
+
+    <!-- PASO: Master Admin — contraseña -->
+    <div class="login-step" id="loginStepMaster">
+      <button class="login-back" onclick="loginGoBack(1)">← Volver</button>
+      <div style="text-align:center;margin-bottom:20px;">
+        <div style="font-size:36px;margin-bottom:8px;">🛡️</div>
+        <div class="login-title">Acceso Master Admin</div>
+        <div class="login-sub">Panel de control AraucoPro</div>
+      </div>
+      <label class="login-label">Contraseña maestra</label>
+      <input class="login-input" id="loginMasterPass" type="password" placeholder="••••••••••••"
+             onkeydown="if(event.key==='Enter') loginSubmitMaster()">
+      <div class="login-error" id="loginMasterError">Contraseña incorrecta.</div>
+      <button class="login-btn" onclick="loginSubmitMaster()">Entrar al panel →</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== MASTER ADMIN DASHBOARD ===================== -->
+<div id="masterAdminScreen" style="display:none;position:fixed;inset:0;z-index:9998;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;flex-direction:column;">
+
+  <!-- ── Topbar ── -->
+  <div style="background:#0F2033;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;z-index:2;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#1A1A1A,#0F3D25);display:flex;align-items:center;justify-content:center;font-size:15px;">⚡</div>
+      <div style="font-size:16px;font-weight:900;color:#fff;letter-spacing:-.02em;">Arauco<span style="color:#4ADE80;">Pro</span>
+        <span style="font-size:10.5px;font-weight:600;background:rgba(255,255,255,.1);border-radius:20px;padding:2px 9px;letter-spacing:.05em;margin-left:6px;">ESCRITORIO</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;">
+      <span id="masterCurrentUser" style="font-size:12px;color:rgba(255,255,255,.5);">—</span>
+      <button onclick="masterLogout()" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:#fff;padding:5px 13px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">Cerrar sesión</button>
+    </div>
+  </div>
+
+  <!-- ── Cuerpo: sidebar + contenido ── -->
+  <div style="display:flex;flex:1;overflow:hidden;">
+
+    <!-- ── Sidebar ── -->
+    <div style="width:216px;background:#0F2033;flex-shrink:0;display:flex;flex-direction:column;padding:16px 0;overflow-y:auto;">
+
+      <!-- Workspace switcher (multi-negocio) — dropdown -->
+      <div id="workspaceSwitcherMaster" style="display:none;padding:0 12px 12px;">
+        <button id="wsMasterToggleBtn" onclick="window._wsMasterOpen=!window._wsMasterOpen;document.getElementById('workspaceSwitcherMasterItems').style.display=window._wsMasterOpen?'block':'none';this.querySelector('.ws-arrow').style.transform=window._wsMasterOpen?'rotate(180deg)':'rotate(0deg)';"
+          style="width:100%;display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.08);border:none;border-radius:8px;padding:7px 10px;cursor:pointer;color:rgba(255,255,255,.65);font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;">
+          <span>Mis accesos</span>
+          <span class="ws-arrow" style="font-size:9px;transition:transform .15s;">▼</span>
+        </button>
+        <div id="workspaceSwitcherMasterItems" style="display:none;margin-top:4px;"></div>
+      </div>
+
+      <!-- Sección principal -->
+      <div style="padding:0 12px;margin-bottom:4px;">
+        <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.08em;padding:0 8px;margin-bottom:6px;">Resumen</div>
+        <div id="escd-nav-inicio" class="escd-nav-item escd-nav-active" onclick="esdNavegar('inicio')">
+          <span style="font-size:15px;">🏠</span> Escritorio
+        </div>
+      </div>
+
+      <!-- Divisor -->
+      <div style="height:1px;background:rgba(255,255,255,.07);margin:10px 12px;"></div>
+
+      <!-- Módulos importados -->
+      <div style="padding:0 12px;margin-bottom:4px;">
+        <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.08em;padding:0 8px;margin-bottom:6px;">Módulos</div>
+        <div id="escd-nav-egresos" class="escd-nav-item" onclick="esdNavegar('egresos')">
+          <span style="font-size:15px;">💸</span> Egresos
+        </div>
+        <div id="escd-nav-resultados" class="escd-nav-item" onclick="esdNavegar('resultados')">
+          <span style="font-size:15px;">📊</span> Estado de Resultados
+        </div>
+      </div>
+
+      <!-- Divisor -->
+      <div style="height:1px;background:rgba(255,255,255,.07);margin:10px 12px;"></div>
+
+      <!-- Gestión de clientes -->
+      <div style="padding:0 12px;">
+        <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.08em;padding:0 8px;margin-bottom:6px;">Gestión</div>
+        <div id="escd-nav-clientes" class="escd-nav-item" onclick="esdNavegar('clientes')">
+          <span style="font-size:15px;">🏢</span> Clientes
+        </div>
+        <div id="escd-nav-facturacion" class="escd-nav-item" onclick="esdNavegar('facturacion')">
+          <span style="font-size:15px;">📄</span> Facturación Haulmer
+        </div>
+        <div id="escd-nav-rrhh" class="escd-nav-item" onclick="esdNavegar('rrhh')">
+          <span style="font-size:15px;">👥</span> RRHH
+        </div>
+        <div id="escd-nav-configuracion" class="escd-nav-item" onclick="esdNavegar('configuracion')">
+          <span style="font-size:15px;">⚙️</span> Configuración
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Área de contenido ── -->
+    <div style="flex:1;overflow-y:auto;background:#F0F1F5;">
+
+      <!-- Panel: Inicio (dashboard) -->
+      <div id="escd-panel-inicio" style="padding:28px 32px;">
+
+        <!-- Métricas top -->
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;">
+          <div style="background:#fff;border-radius:14px;padding:20px 22px;border:1px solid #E4E4EC;">
+            <div style="font-size:11px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">Negocios activos</div>
+            <div style="font-size:32px;font-weight:900;color:#0F2033;" id="masterStatNegocios">3</div>
+            <div style="font-size:12px;color:#6B7280;margin-top:4px;">tenants en producción</div>
+          </div>
+          <div style="background:#fff;border-radius:14px;padding:20px 22px;border:1px solid #E4E4EC;">
+            <div style="font-size:11px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">Usuarios totales</div>
+            <div style="font-size:32px;font-weight:900;color:#0F2033;" id="masterStatUsuarios">14</div>
+            <div style="font-size:12px;color:#6B7280;margin-top:4px;">en todos los negocios</div>
+          </div>
+          <div style="background:#fff;border-radius:14px;padding:20px 22px;border:1px solid #E4E4EC;">
+            <div style="font-size:11px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">Ventas de Portafolio</div>
+            <div style="font-size:26px;font-weight:900;color:#0F5132;" id="masterStatVentas">$1.4M</div>
+            <div style="font-size:12px;color:#6B7280;margin-top:4px;" id="masterStatVentasSub">CLP en todos los tenants</div>
+          </div>
+          <div style="background:#fff;border-radius:14px;padding:20px 22px;border:1px solid #E4E4EC;">
+            <div style="font-size:11px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">Comisión AraucoPro</div>
+            <div style="font-size:26px;font-weight:900;color:#B45309;" id="masterStatComision">$21K</div>
+            <div style="font-size:12px;color:#6B7280;margin-top:4px;">0,74 + $19 por boleta sobre portafolio</div>
+          </div>
+        </div>
+
+        <!-- Sección gráfico de desempeño -->
+        <div style="background:#fff;border-radius:14px;border:1px solid #E4E4EC;padding:22px 24px;margin-bottom:24px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+            <div>
+              <div style="font-size:15px;font-weight:800;color:#0F2033;">Evolución mensual de Ventas Brutas</div>
+              <div style="font-size:12px;color:#9CA3AF;margin-top:2px;">Una barra por mes del período elegido. Franja naranja = ingreso neto AraucoPro.</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <select id="masterFiltroNegocio" onchange="masterSetNegocio(this.value)"
+                style="padding:7px 12px;border-radius:8px;border:1.5px solid #E5E7EB;font-size:12.5px;font-weight:600;color:#374151;background:#F8FAFC;cursor:pointer;outline:none;">
+                <option value="todos">Todos los negocios</option>
+                <option value="Desi Avocco">Desi Avocco</option>
+                <option value="Ferretería El Maestro">Ferretería El Maestro</option>
+                <option value="Super Los Robles">Super Los Robles</option>
+              </select>
+              <div style="position:relative;">
+                <button onclick="masterTogglePeriodoDD()"
+                  style="padding:7px 14px;border-radius:8px;border:1.5px solid #E5E7EB;font-size:12.5px;font-weight:600;color:#374151;background:#F8FAFC;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;min-width:180px;">
+                  <span id="masterPeriodoLabel">Presente año (2026)</span> <span style="font-size:10px;color:#9CA3AF;">▼</span>
+                </button>
+                <div id="masterPeriodoDropdown" style="display:none;position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1.5px solid #E5E7EB;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:200;min-width:200px;padding:6px 0;">
+                  <div onclick="masterSelectPeriodo('mes_actual','Mes actual (Julio)')"    class="master-periodo-item">Mes actual (Julio)</div>
+                  <div onclick="masterSelectPeriodo('q1','Q1 (Ene–Mar)')"                 class="master-periodo-item">Q1 (Ene–Mar)</div>
+                  <div onclick="masterSelectPeriodo('q2','Q2 (Abr–Jun)')"                 class="master-periodo-item">Q2 (Abr–Jun)</div>
+                  <div onclick="masterSelectPeriodo('q3','Q3 (Jul–Sep)')"                 class="master-periodo-item">Q3 (Jul–Sep)</div>
+                  <div onclick="masterSelectPeriodo('q4','Q4 (Oct–Dic)')"                 class="master-periodo-item">Q4 (Oct–Dic)</div>
+                  <div style="border-top:1px solid #F3F4F6;margin:4px 0;"></div>
+                  <div onclick="masterSelectPeriodo('ult3','Últimos 3 meses')"            class="master-periodo-item">Últimos 3 meses</div>
+                  <div onclick="masterSelectPeriodo('ult6','Últimos 6 meses')"            class="master-periodo-item">Últimos 6 meses</div>
+                  <div style="border-top:1px solid #F3F4F6;margin:4px 0;"></div>
+                  <div onclick="masterSelectPeriodo('ano_actual','Presente año (2026)')"  class="master-periodo-item master-periodo-active">Presente año (2026)</div>
+                  <div onclick="masterSelectPeriodo('ano_anterior','Año anterior (2025)')" class="master-periodo-item">Año anterior (2025)</div>
+                  <div onclick="masterSelectPeriodo('ult12','Últimos 12 meses')"          class="master-periodo-item">Últimos 12 meses</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="masterChartWrap" style="position:relative;">
+            <div style="display:flex;align-items:flex-start;gap:8px;">
+              <!-- Eje Y: 40px zona vacía (labels) + 160px barra -->
+              <div style="display:flex;flex-direction:column;flex-shrink:0;width:44px;text-align:right;">
+                <div style="height:40px;"></div><!-- espacio igual a LABEL_H -->
+                <div style="display:flex;flex-direction:column;justify-content:space-between;height:160px;padding-bottom:24px;">
+                  <span id="masterChartYMax" style="font-size:10px;color:#9CA3AF;">$1.4M</span>
+                  <span style="font-size:10px;color:#9CA3AF;">$0</span>
+                </div>
+              </div>
+              <div id="masterChartBars" style="display:flex;align-items:flex-end;gap:4px;flex:1;min-width:0;"></div>
+            </div>
+            <div id="masterChartLegend" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;padding-left:52px;"></div>
+            <div id="masterChartTooltip" style="display:none;position:absolute;background:#0F2033;color:#fff;padding:10px 14px;border-radius:10px;font-size:12px;line-height:1.6;pointer-events:none;z-index:100;max-width:260px;box-shadow:0 4px 16px rgba(0,0,0,.3);"></div>
+          </div>
+        </div>
+
+        <!-- Header tabla + botón alta -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+          <div style="font-size:16px;font-weight:800;color:#0F2033;">Negocios registrados</div>
+          <button onclick="masterNuevoNegocio()" style="background:#0F5132;color:#fff;border:none;border-radius:10px;padding:10px 18px;font-size:13px;font-weight:800;cursor:pointer;">+ Dar de alta nuevo negocio</button>
+        </div>
+        <!-- Tabla tenants -->
+        <div style="background:#fff;border-radius:14px;border:1px solid #E4E4EC;overflow:hidden;">
+          <table style="width:100%;border-collapse:collapse;" id="masterTenantsTable">
+            <thead>
+              <tr style="background:#F8FAFC;border-bottom:1.5px solid #E4E4EC;">
+                <th style="padding:12px 20px;text-align:left;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Negocio</th>
+                <th style="padding:12px 14px;text-align:left;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">RUT</th>
+                <th style="padding:12px 16px;text-align:left;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Rubro</th>
+                <th style="padding:12px 16px;text-align:left;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Representante</th>
+                <th style="padding:12px 16px;text-align:right;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Usuarios</th>
+                <th style="padding:12px 16px;text-align:right;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Ventas / mes</th>
+                <th style="padding:12px 16px;text-align:right;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Comisión</th>
+                <th style="padding:12px 16px;text-align:center;font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.05em;">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="masterTenantsTbody"></tbody>
+          </table>
+        </div>
+
+      </div><!-- /escd-panel-inicio -->
+
+      <!-- Panel: Clientes -->
+      <div id="escd-panel-clientes" style="display:none;padding:28px 32px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+          <div>
+            <div style="font-size:18px;font-weight:900;color:#0F2033;">Clientes</div>
+            <div style="font-size:12px;color:#9CA3AF;margin-top:2px;">Ficha de cada negocio registrado en AraucoPro</div>
+          </div>
+          <button onclick="masterNuevoNegocio()" style="background:#0F5132;color:#fff;border:none;border-radius:10px;padding:10px 18px;font-size:13px;font-weight:800;cursor:pointer;">+ Nuevo Negocio</button>
+        </div>
+        <div id="escd-panel-clientes-inner" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px;"></div>
+      </div>
+
+      <!-- Panel: Facturación Haulmer -->
+      <div id="escd-panel-facturacion" style="display:none;padding:28px 32px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+          <div>
+            <div style="font-size:18px;font-weight:900;color:#0F2033;">Facturación a Haulmer</div>
+            <div style="font-size:12px;color:#9CA3AF;margin-top:2px;">Diario de comisiones e ingresos netos AraucoPro por período</div>
+          </div>
+        </div>
+        <div id="escd-panel-facturacion-inner"></div>
+      </div>
+
+      <!-- Panel: Egresos (módulo transplantado) -->
+      <div id="escd-panel-egresos" style="display:none;padding:28px 32px;"></div>
+
+      <!-- Panel: Estado de Resultados AraucoPro (panel nativo master) -->
+      <div id="escd-panel-resultados" style="display:none;padding:28px 32px;">
+        <div style="margin-bottom:24px;">
+          <div style="font-size:18px;font-weight:900;color:#0F2033;">Estado de Resultados</div>
+          <div style="font-size:13px;color:#9CA3AF;margin-top:2px;">AraucoPro · resultados acumulados del período</div>
+        </div>
+        <div id="escd-panel-resultados-inner"></div>
+      </div>
+
+      <!-- Panel: RRHH AraucoPro (panel nativo master) -->
+      <div id="escd-panel-rrhh" style="display:none;padding:28px 32px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+          <div>
+            <div style="font-size:18px;font-weight:900;color:#0F2033;">Recursos Humanos</div>
+            <div style="font-size:13px;color:#9CA3AF;margin-top:2px;">Equipo AraucoPro</div>
+          </div>
+          <button onclick="masterNuevoEmpleado()" style="background:#0F5132;color:#fff;border:none;border-radius:10px;padding:10px 20px;font-size:13px;font-weight:700;cursor:pointer;">+ Nuevo Usuario</button>
+        </div>
+        <div id="escd-panel-rrhh-inner" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;"></div>
+      </div>
+
+      <!-- Panel: Configuración (módulo transplantado) -->
+      <div id="escd-panel-configuracion" style="display:none;"></div>
+
+    </div><!-- /content area -->
+  </div><!-- /body flex -->
+
+  <!-- Modal: Alta nuevo negocio -->
+  <div id="masterModalAlta" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10000;display:flex;align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:18px;padding:36px;width:100%;max-width:460px;box-shadow:0 24px 64px rgba(0,0,0,.25);">
+      <div style="font-size:17px;font-weight:900;color:#0F2033;margin-bottom:6px;">Dar de alta nuevo negocio</div>
+      <div style="font-size:13px;color:#6B7280;margin-bottom:24px;">Se creará el tenant y se enviará acceso al representante.</div>
+
+      <label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:5px;">Nombre del negocio</label>
+      <input id="altaNegocio" class="login-input" type="text" placeholder="Ej: Ferretería El Maestro">
+
+      <label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:5px;">Email representante legal</label>
+      <input id="altaEmail" class="login-input" type="email" placeholder="gerente@sunegocio.cl">
+
+      <label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:8px;">Rubro</label>
+      <div style="display:flex;gap:8px;margin-bottom:20px;" id="altaRubroGroup">
+        <div onclick="altaSelectRubro('ferreteria',this)" style="flex:1;border:1.5px solid #E5E7EB;border-radius:10px;padding:10px 8px;text-align:center;cursor:pointer;font-size:12px;font-weight:700;color:#374151;transition:all .15s;">🔧<br>Ferretería</div>
+        <div onclick="altaSelectRubro('supermercado',this)" style="flex:1;border:1.5px solid #E5E7EB;border-radius:10px;padding:10px 8px;text-align:center;cursor:pointer;font-size:12px;font-weight:700;color:#374151;transition:all .15s;">🛒<br>Supermercado</div>
+        <div onclick="altaSelectRubro('ropa',this)" style="flex:1;border:1.5px solid #E5E7EB;border-radius:10px;padding:10px 8px;text-align:center;cursor:pointer;font-size:12px;font-weight:700;color:#374151;transition:all .15s;">👗<br>Ropa & Calzado</div>
+      </div>
+
+      <div id="altaError" style="font-size:12.5px;color:#DC2626;margin-bottom:10px;display:none;">Completa todos los campos.</div>
+      <div style="display:flex;gap:10px;">
+        <button onclick="masterCerrarAlta()" style="flex:1;padding:12px;border-radius:10px;border:1.5px solid #E5E7EB;background:#fff;color:#6B7280;font-size:13px;font-weight:700;cursor:pointer;">Cancelar</button>
+        <button onclick="masterConfirmarAlta()" style="flex:2;padding:12px;border-radius:10px;border:none;background:#0F5132;color:#fff;font-size:13px;font-weight:800;cursor:pointer;">Crear tenant y enviar acceso →</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===================== APP ===================== -->
+<!-- Hamburguesa y overlay para móvil -->
+<button id="mob-menu-btn" onclick="toggleMobSidebar()" aria-label="Abrir menú">☰</button>
+<div id="mob-overlay" onclick="toggleMobSidebar()"></div>
+
+<div class="app" id="mainApp" style="display:none;">
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <div class="sidebar" id="appSidebar">
+    <div class="logo-area">
+      <div class="logo-row">
+        <div class="logo-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M4 18V10L12 4L20 10V18" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M9 18V13H15V18" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M4 18H20" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div style="flex:1;">
+          <div class="logo-wordmark">Arauco<span class="pro">Pro</span></div>
+        </div>
+      </div>
+      <div class="logo-tagline">ERP · CRM · POS · SHOPIFY · SII</div>
+    </div>
+
+    <!-- Workspace switcher — dropdown -->
+    <div id="workspaceSwitcherTenant" style="display:none;padding:0 10px 12px;">
+      <button id="wsTenantToggleBtn" onclick="window._wsTenantOpen=!window._wsTenantOpen;document.getElementById('workspaceSwitcherTenantItems').style.display=window._wsTenantOpen?'block':'none';this.querySelector('.ws-arrow-t').style.transform=window._wsTenantOpen?'rotate(180deg)':'rotate(0deg)';"
+        style="width:100%;display:flex;align-items:center;justify-content:space-between;background:rgba(15,32,51,.06);border:1px solid rgba(15,32,51,.1);border-radius:8px;padding:7px 10px;cursor:pointer;color:var(--muted,#6B7280);font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;">
+        <span>Mis accesos</span>
+        <span class="ws-arrow-t" style="font-size:9px;transition:transform .15s;">▼</span>
+      </button>
+      <div id="workspaceSwitcherTenantItems" style="display:none;margin-top:4px;"></div>
+    </div>
+
+    <div class="nav-scroll">
+      <div class="nav-item new-badge" data-view="caja"><span class="icn">🏠</span>Caja</div>
+      <div class="nav-item new-badge" data-view="inventario" id="navInventario"><span class="icn">📦</span>Inventario<span class="caret" id="inventarioCaret">▾</span></div>
+      <div id="inventarioSidebarMenu" style="display:none;"></div>
+      <div class="nav-item new-badge" data-view="facturacion" id="navFacturacion"><span class="icn">🧾</span>Comercial<span class="caret" id="facturacionCaret">▾</span></div>
+      <div id="facturacionSidebarMenu" style="display:none;"></div>
+      <div class="nav-item new-badge" data-view="egresos"><span class="icn">💸</span>Egresos</div>
+      <div class="nav-item new-badge" data-view="kpis"><span class="icn">📈</span>KPI's</div>
+      <div class="nav-item new-badge" data-view="resultados"><span class="icn">📊</span>Estado de Resultados</div>
+      <div class="nav-item new-badge" data-view="prebalance" id="navPrebalance"><span class="icn">⚖️</span>Pre-Balance</div>
+      <div class="nav-item new-badge" data-view="informes" id="navInformes"><span class="icn">📑</span>Informes</div>
+      <div class="nav-item new-badge" data-view="rrhh"><span class="icn">👥</span>Recursos Humanos</div>
+      <div class="nav-item new-badge" data-view="configuracion" id="navConfiguracion"><span class="icn">⚙️</span>Configuración<span class="caret" id="configuracionCaret">▾</span></div>
+      <div id="configuracionSidebarMenu" style="display:none;"></div>
+    </div>
+
+    <div class="sidebar-footer">
+      <span style="font-size:12.5px; font-weight:600; color:var(--muted);">Modo Claro</span>
+      <div class="toggle"></div>
+    </div>
+  </div>
+
+  <!-- ===================== MAIN ===================== -->
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="topbarTitle">Bienvenido, Alejandro Contreras</h1>
+        <div class="sub" id="topbarSub">Tienda: DESI AVOCCO</div>
+      </div>
+      <div class="topbar-right">
+        <!-- Chip solo lectura — visible solo si el rol tiene soloLectura:true -->
+        <span id="topbarReadonlyChip" class="topbar-readonly-chip" style="display:none;">🔒 Solo lectura</span>
+        <button id="btnFullscreen" class="btn-fullscreen" onclick="toggleFullscreen()" title="Pantalla completa">⛶</button>
+        <div class="btn-logout">⏻ Logout</div>
+        <div class="user-chip">
+          <span class="uname">Alejandro Contreras</span>
+          <div class="avatar">AC</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="filterbar" id="filterbarCaja">
+      <!-- Dropdown custom centrado — solo gerente/admin -->
+      <div id="sucursalSelectorWrap" style="display:none; align-items:center; flex:1; position:relative;">
+        <div id="canalDropdownTrigger" onclick="canalDropdownToggle()"
+          style="width:100%; padding:8px 36px 8px 14px; border:1px solid var(--border); border-radius:9px;
+                 font-size:13px; font-weight:600; background:#fff; color:var(--ink); cursor:pointer;
+                 text-align:center; user-select:none; position:relative; box-sizing:border-box;">
+          <span id="canalDropdownLabel">🏢 Todos los canales de venta</span>
+          <span style="position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:11px; color:var(--muted);" id="canalDropdownArrow">▾</span>
+        </div>
+        <div id="canalDropdownMenu" style="display:none; position:absolute; top:calc(100% + 4px); left:0; right:0; z-index:200;
+             background:#fff; border:1px solid var(--border); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.10); overflow:hidden;">
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ===================== VISTA: CAJA (dashboard) ===================== -->
+      <div id="view-caja">
+        <div id="bdayBannerCaja"></div>
+
+        <!-- ══ ACORDEÓN BRÚJULA — colapsa al scroll/clic en POS ══ -->
+        <div id="cajaBrujulaAccordion">
+
+          <!-- Header siempre visible — toggle -->
+          <button id="cajaBrujulaToggle" onclick="cajaBrujulaAbrir()" aria-expanded="false">
+            <span id="cajaBrujulaArrow" style="font-size:13px;transition:transform .25s;">▶</span>
+            <span style="font-size:12.5px;font-weight:700;letter-spacing:.03em;">Ver avances del mes</span>
+            <span id="cajaBrujulaHint" style="margin-left:auto;font-size:11px;color:var(--muted);font-weight:400;">Ver resumen</span>
+          </button>
+
+          <!-- Contenido colapsable -->
+          <div id="cajaBrujulaBody" style="display:none;overflow:hidden;">
+
+            <div style="padding:10px 0 8px;">
+              <div class="eyebrow2" style="margin-top:0;margin-bottom:6px;">✦ Resumen diario</div>
+              <div style="display:flex; border:2px solid var(--ink); border-radius:12px; overflow:hidden; background:#fff; position:relative;">
+                <div class="summary-card cream" style="flex:1.3; border-radius:0; display:flex; flex-direction:column; justify-content:center; position:relative; padding:12px 16px;">
+                  <div class="eyebrow3">Ventas Totales Hoy</div>
+                  <div class="big" style="font-size:26px;">1.480.000</div>
+                  <div class="small">9 ventas hoy — Efectivo + Débito/Crédito/Web</div>
+                  <div class="badge-icon" style="width:24px;height:24px;font-size:11px;">🧾</div>
+                </div>
+                <div style="flex:1; display:flex; flex-direction:column; position:relative; border-left:2px solid var(--ink);">
+                  <div class="summary-card green" style="border-radius:0; flex:1; padding:10px 14px; border-bottom:1px solid rgba(0,0,0,.1);">
+                    <div class="eyebrow3">Efectivo</div>
+                    <div class="big" style="font-size:16px;">360.000</div>
+                    <div class="small">3 ventas hoy</div>
+                    <div class="badge-icon" style="width:22px; height:22px; font-size:11px;">💵</div>
+                  </div>
+                  <div class="summary-card blue" style="border-radius:0; flex:1; padding:10px 14px;">
+                    <div class="eyebrow3">Débito / Crédito / Web</div>
+                    <div class="big" style="font-size:16px;">1.120.000</div>
+                    <div class="small">6 ventas hoy</div>
+                    <div class="badge-icon" style="width:22px; height:22px; font-size:11px;">💳</div>
+                  </div>
+                  <div style="position:absolute; left:-14px; top:50%; transform:translateY(-50%); width:28px; height:28px; border-radius:50%; background:var(--ink); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px; box-shadow:0 2px 8px rgba(0,0,0,.25); z-index:2;">+</div>
+                </div>
+              </div>
+
+              <div class="section-title">Desempeño del mes de julio</div>
+              <div class="stats-header">📊 Panel de estadísticas globales</div>
+              <div class="stats-grid">
+                <div>
+                  <div class="mini-stat"><div class="ic">🧾</div><div><div class="label">Boletas Emitidas</div><div class="val">780</div></div></div>
+                  <div class="mini-stat"><div class="ic">🧾</div><div><div class="label">Facturas Emitidas</div><div class="val">12</div></div></div>
+                  <div class="mini-stat"><div class="ic">📊</div><div><div class="label">Mark Up Promedio</div><div class="val" id="cajaMargenBruto">—</div></div></div>
+                </div>
+                <div class="gauge-card" id="cajaMesGaugeCard"></div>
+                <div>
+                  <div class="mini-stat"><div class="ic">$</div><div><div class="label">Depósitos bancarios de hoy (o pendientes): 6</div><div class="val">$850.000</div></div></div>
+                  <div class="mini-stat"><div class="ic">$</div><div><div class="label">Ventas de hoy: 9</div><div class="val">$1.480.000</div></div></div>
+                  <div class="mini-stat"><div class="ic">🧾</div><div><div class="label">Ticket promedio</div><div class="val">$36.538</div></div></div>
+                </div>
+              </div>
+            </div>
+
+          </div><!-- /cajaBrujulaBody -->
+        </div><!-- /cajaBrujulaAccordion -->
+
+        <!-- ========== POS DE VENTA — siempre visible ========== -->
+        <div class="pos-section">
+          <div class="pos-eyebrow">✦ Punto de venta</div>
+          <div class="pos-search-wrap">
+            <span class="pos-search-icon">🔍</span>
+            <input id="posSearch" placeholder="Código de barras o nombre del producto…" autocomplete="off"
+              oninput="posHandleSearch(this.value)" onkeydown="posHandleKey(event)">
+            <div class="pos-results" id="posResults"></div>
+          </div>
+
+          <div class="pos-cart" id="posCart">
+            <div id="posCartItems">
+              <div class="pos-cart-empty"><div class="ec-icon">🛒</div>El carrito está vacío<br>Agrega productos para comenzar una venta.</div>
+            </div>
+            <div class="pos-cart-footer" id="posCartFooter" style="display:none;">
+              <div id="posDescChipWrap">
+                <div class="pos-desc-chip disabled" id="posDescChip" onclick="posAbrirDescuento()">🏷️ Aplicar descuento</div>
+              </div>
+              <div id="posDescApplied" style="display:none;" class="pos-desc-applied">
+                <span id="posDescAppliedLabel">—</span>
+                <button onclick="posQuitarDescuento()">×</button>
+              </div>
+              <div class="pos-totals">
+                <div class="pos-total-row"><span class="label">Subtotal</span><span class="val" id="posSubtotal">$0</span></div>
+                <div class="pos-total-row discount" id="posDescRow" style="display:none;"><span class="label">Descuento</span><span class="val" id="posDescVal">—</span></div>
+                <div class="pos-total-row grand"><span class="label">Total</span><span class="val" id="posTotal">$0</span></div>
+              </div>
+              <div class="pos-actions">
+                <select class="pos-pago-select" id="posTipoPago">
+                  <option value="efectivo">💵 Efectivo</option>
+                  <option value="debito">💳 Débito</option>
+                  <option value="credito">💳 Crédito</option>
+                </select>
+                <button class="pos-btn-vender" id="posBtnVender" onclick="posEjecutarVenta()">Vender →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ════ DIARIO DE VENTAS — siempre visible, debajo del POS ════ -->
+        <div id="cajadiarioWrap" style="margin-top:8px; margin-bottom:18px;">
+          <div class="diario-sep"><span>Diario de ventas</span></div>
+          <div style="display:flex; gap:10px; align-items:center; margin-bottom:16px;">
+            <div class="diario-search-wrap" style="flex:1; margin-bottom:0;">
+              <span class="diario-search-icon">🔍</span>
+              <input id="diarioSearch" placeholder="Buscar por producto, código, talla, tipo de pago, estado…" oninput="renderDiario()">
+            </div>
+            <div class="dr-wrap" id="drWrap">
+              <div class="dr-input" id="drInput" onclick="drToggle()">
+                <span style="font-size:15px;">📅</span>
+                <span class="dr-label">Período:</span>
+                <span class="dr-val" id="drDisplay">Todas las fechas</span>
+                <span style="color:var(--muted); font-size:11px; margin-left:4px;">▾</span>
+              </div>
+              <div class="dr-panel" id="drPanel">
+                <div class="dr-cal" id="drCal0"></div>
+                <div class="dr-cal" id="drCal1"></div>
+                <div style="width:100%;">
+                  <div class="dr-footer">
+                    <button class="dr-clear" onclick="drClear()">↺ Limpiar filtro</button>
+                    <button class="dr-apply" onclick="drApply()">Aplicar</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button class="btn-refresh" onclick="drClear()" title="Quitar filtro de fecha">↺</button>
+          </div>
+          <div id="diariBannerPendientes" style="display:none; background:#FFFBEB; border:1.5px solid #FCD34D;
+               border-radius:10px; padding:10px 14px; margin-bottom:12px;"></div>
+          <div id="diarioContent"></div>
+        </div><!-- /cajadiarioWrap -->
+
+      </div>
+
+      <!-- ===================== VISTA: INVENTARIO ===================== -->
+      <div id="view-inventario" style="display:none;">
+        <!-- Banner de solicitudes pendientes en Inventario — visible solo Admin/Gerente -->
+        <div id="invBannerPendientes" style="display:none; background:#FFFBEB; border:1.5px solid #FCD34D;
+             border-radius:10px; padding:10px 14px; margin-bottom:12px;"></div>
+        <div id="invContent"></div>
+      </div>
+
+      <!-- ===================== VISTA: KPI's ===================== -->
+      <div id="view-kpis" style="display:none;">
+        <div style="margin-bottom:20px;"></div>
+
+        <!-- ===== Fila 1: KBO — objetivo de negocio, editable ===== -->
+        <div class="kbo-panel-wrap">
+        <div class="glass-card" style="padding:24px 28px; position:relative;">
+          <span class="info-glasses">👓
+            <div class="tooltip-box">
+              <b>KBO</b> — Key Business Objective<br>
+              La dirección estratégica de más alto nivel del negocio. No se mide directo: es la brújula que guía todo lo demás.
+              <span class="qh">Qué hacer: revísalo y ajústalo solo cuando cambie la estrategia anual — no en el día a día.</span>
+            </div>
+          </span>
+          <div class="eyebrow2" style="margin-bottom:6px;">🎯 Objetivo de Negocio (KBO)</div>
+          <div class="hint" style="margin-bottom:12px;">La brújula de más alto nivel — todo lo demás en este módulo debería apuntar hacia acá.</div>
+          <div contenteditable="true" id="kboText" style="font-size:16px; font-weight:700; line-height:1.5; padding:14px 16px; border:1px dashed rgba(255,255,255,.9); border-radius:10px; background:rgba(255,255,255,.4); outline:none; color:var(--ink);">Ser la marca líder en calzado y vestuario outdoor de La Araucanía, reconocida por su autenticidad y su anclaje en la identidad sureña.</div>
+          <div class="hint" style="margin-top:8px;">✏️ Haz clic en el texto para editarlo.</div>
+        </div>
+        </div>
+
+        <div style="display:flex; justify-content:center; margin:2px 0;"><div style="font-size:20px; color:var(--muted); line-height:1;">⌄</div></div>
+
+        <!-- ===== Fila 2: OKR — objetivos trimestrales, se desprenden del KBO ===== -->
+        <div class="okr-panel-wrap">
+        <div class="glass-card" style="padding:24px 28px; position:relative; border-left:4px solid var(--violet);">
+          <span class="info-glasses">👓
+            <div class="tooltip-box">
+              <b>OKR</b> — Objectives and Key Results<br>
+              Un Objetivo (cualitativo, inspirador) + 3-4 Key Results (medibles) que prueban si se logró. Conecta el KBO con el día a día.
+              <span class="qh">Qué hacer: revisar el avance cada semana. Si un Key Result no se mueve en un mes, es señal de replantear el objetivo, no de esperar.</span>
+            </div>
+          </span>
+          <div class="eyebrow2" style="margin-bottom:6px; color:var(--violet);">🧭 Objetivos del Trimestre (OKR)</div>
+          <div class="hint" style="margin-bottom:14px;">Se desprenden del KBO de arriba. Todo el equipo los debería tener presentes, no solo el administrador.</div>
+
+          <label style="display:block; font-size:12px; font-weight:600; margin-bottom:5px;">Objetivo</label>
+          <div contenteditable="true" id="okrObjetivo" style="font-size:14px; font-weight:700; padding:10px 14px; border:1px dashed rgba(255,255,255,.9); border-radius:9px; background:rgba(255,255,255,.4); outline:none; margin-bottom:14px;">Consolidar el canal mayorista sin perder la identidad de marca en tienda física.</div>
+
+          <label style="display:block; font-size:12px; font-weight:600; margin-bottom:5px;">Resultados clave (medibles)</label>
+          <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px;">
+            <div style="width:20px; height:20px; border-radius:50%; background:var(--violet-soft); color:var(--violet); font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0;">1</div>
+            <div contenteditable="true" class="okr-kr" style="flex:1; font-size:13px; padding:8px 12px; border:1px dashed rgba(255,255,255,.9); border-radius:8px; background:rgba(255,255,255,.4); outline:none;">Subir Canal Mayorista de 20% a 30% de la venta total</div>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px;">
+            <div style="width:20px; height:20px; border-radius:50%; background:var(--violet-soft); color:var(--violet); font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0;">2</div>
+            <div contenteditable="true" class="okr-kr" style="flex:1; font-size:13px; padding:8px 12px; border:1px dashed rgba(255,255,255,.9); border-radius:8px; background:rgba(255,255,255,.4); outline:none;">Mantener margen de ganancia sobre 30% durante el trimestre</div>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px;">
+            <div style="width:20px; height:20px; border-radius:50%; background:var(--violet-soft); color:var(--violet); font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0;">3</div>
+            <div contenteditable="true" class="okr-kr" style="flex:1; font-size:13px; padding:8px 12px; border:1px dashed rgba(255,255,255,.9); border-radius:8px; background:rgba(255,255,255,.4); outline:none;">Reducir mermas de inventario bajo 2% de las ventas del mes</div>
+          </div>
+
+          <div style="margin-top:14px; background:rgba(255,255,255,.45); border-radius:10px; padding:12px 16px; display:flex; gap:10px; align-items:flex-start;">
+            <span style="font-size:16px;">📅</span>
+            <div class="hint" style="margin:0; color:var(--violet);">Reunión de <b>30 minutos, una vez por semana</b>, liderada por el administrador, con todo el equipo revisando el avance de estos 3 resultados.</div>
+          </div>
+        </div>
+        </div>
+
+        <div class="chart-panel-wrap">
+        <div class="glass-card" style="padding:24px 28px; position:relative;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:14px; margin-bottom:4px;">
+            <h2 style="margin:0; flex:1 1 320px; min-width:0;">Evolución de Ventas Totales</h2>
+            <div style="display:flex; gap:10px; flex-wrap:nowrap; align-items:flex-start; flex-shrink:0;">
+              <div style="display:flex; gap:10px; flex-wrap:wrap;" id="canalSummaryBoxes"></div>
+              <span class="info-glasses" style="position:relative; top:0; right:0;">👓
+                <div class="tooltip-box">
+                  <b>KPI</b> — Key Performance Indicator<br>
+                  Mide desempeño continuo contra un objetivo operacional. Es el termómetro del día a día del negocio.
+                  <span class="qh">Qué hacer: revisarlo seguido (semanal/mensual) y usarlo para decidir — si un número no cambiaría ninguna decisión tuya, no vale la pena seguir midiéndolo.</span>
+                </div>
+              </span>
+            </div>
+          </div>
+          <div class="hint" style="margin-bottom:16px;">Pasa el mouse sobre el gráfico para ver la distribución de ventas por canal en cada mes.</div>
+
+          <div id="kpiChartWrap" style="position:relative;">
+            <svg id="kpiChartSvg" viewBox="0 0 1000 320" style="width:100%; height:auto; display:block;"></svg>
+            <div id="kpiTooltip" style="display:none; position:absolute; background:#1C1B29; color:#fff; padding:10px 14px; border-radius:9px; font-size:12px; line-height:1.6; pointer-events:none; z-index:10; box-shadow:0 8px 20px rgba(0,0,0,.25); white-space:nowrap;"></div>
+          </div>
+
+          <div style="display:flex; gap:24px; margin-top:14px; flex-wrap:wrap;" id="canalLegend"></div>
+        </div>
+        </div>
+
+        <div class="ranking-panel-wrap">
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px;" id="rankingCards"></div>
+        </div>
+
+        <div class="kpi-glass-panel">
+          <div class="section-title" style="margin:0;">KPI</div>
+          <div class="hint" style="margin-top:2px;">Clic en cualquier tarjeta para ver su evolución de los últimos 6 meses.</div>
+          <div class="kpi-glass-grid" id="kpiGlassGrid"></div>
+        </div>
+
+        <div class="kri-glass-panel">
+          <div class="section-title" style="margin:0; color:var(--red);">KRI</div>
+          <div class="hint" style="margin-top:2px;">Señales de riesgo — no miden desempeño, miden qué tan expuesto queda el negocio. Clic para ver su evolución.</div>
+          <div class="kri-glass-grid" id="kriGlassGrid"></div>
+        </div>
+      </div>
+
+      <!-- ===================== VISTA: ESTADO DE RESULTADOS ===================== -->
+      <div id="view-resultados" style="display:none;">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:20px;">
+          <span style="color:var(--muted); font-size:13px;">Período:</span>
+          <select id="periodoSelect" style="padding:6px 10px; border:1px solid var(--border); border-radius:8px; font-size:12.5px; background:#fcfcfd; color:var(--ink); font-weight:600;">
+            <option value="mes_actual">Mes actual (Julio)</option>
+            <option value="q1">Q1 (Ene–Mar)</option>
+            <option value="q2">Q2 (Abr–Jun)</option>
+            <option value="q3">Q3 (Jul–Sep)</option>
+            <option value="q4">Q4 (Oct–Dic)</option>
+            <option value="ult3">Últimos 3 meses</option>
+            <option value="ult6">Últimos 6 meses</option>
+            <option value="ano_actual" selected>Presente año (2026)</option>
+            <option value="ano_anterior">Año anterior (2025)</option>
+            <option value="ult12">Últimos 12 meses</option>
+          </select>
+        </div>
+
+        <div class="summary-grid" style="grid-template-columns:repeat(5,1fr);">
+          <div class="summary-card green" style="padding:14px 16px;"><div class="eyebrow3">Ventas Brutas</div><div class="big" style="font-size:20px;" id="cardVentasBrutas">$698.118</div></div>
+          <div class="summary-card blue" style="padding:14px 16px;"><div class="eyebrow3">IVA</div><div class="big" style="font-size:20px;" id="cardCostoMerc">$0</div></div>
+          <div class="summary-card" style="padding:14px 16px; background:#EFF6FF;"><div class="eyebrow3" style="color:var(--violet);">Gastos + Impuestos</div><div class="big" style="font-size:20px; color:var(--violet);" id="cardGastos">$0</div><div style="font-size:10px; color:#4A6F8A; margin-top:3px;" id="cardGastosHint">Gastos $0 · Imp. $0</div></div>
+          <div class="summary-card cream" style="padding:14px 16px;"><div class="eyebrow3">Utilidad</div><div class="big" style="font-size:20px;" id="cardUtilidad">$547.057</div></div>
+          <div class="summary-card green" style="padding:14px 16px;"><div class="eyebrow3">Margen de Ganancia (ROS)</div><div class="big" style="font-size:20px;" id="cardMargen">78.4%</div></div>
+        </div>
+
+        <div class="card" style="margin-top:18px; padding:22px 26px;">
+          <h2 style="margin:0 0 4px 0;">Evolución mensual de Ventas Brutas</h2>
+          <div class="hint" style="margin-bottom:16px;">Una barra por mes del período elegido, para ver cómo evoluciona el negocio en el tiempo.</div>
+          <div id="monthlyChartWrap" style="position:relative;">
+            <div id="monthlyChart" style="display:flex; align-items:flex-end; gap:8px; height:210px; border-bottom:2px solid var(--ink); padding-top:10px;"></div>
+            <div id="monthlyChartTooltip" style="display:none; position:absolute; background:#1C1B29; color:#fff; padding:10px 14px; border-radius:9px; font-size:12px; line-height:1.6; pointer-events:none; z-index:10; box-shadow:0 8px 20px rgba(0,0,0,.25); white-space:nowrap;"></div>
+          </div>
+          <div id="compLegend" style="display:flex; gap:24px; margin-top:14px; flex-wrap:wrap;"></div>
+        </div>
+
+        <div class="card pl-card" style="margin-top:18px;">
+          <div class="pl-title">ESTADO DE RESULTADOS</div>
+          <div class="hint" id="periodoCardLabel" style="margin-top:-8px; margin-bottom:14px;">2026</div>
+
+          <div class="pl-row"><span>Ventas Brutas <span style="font-weight:400; font-size:11px; color:var(--muted);">(IVA incluido)</span></span><span class="amt" id="plVentasNetas">$698.118</span></div>
+          <div class="pl-row"><span>(-) Costo neto mercaderías</span><span class="amt neg" id="plCostoMerc">$0</span></div>
+          <div class="pl-row subtotal"><span>Utilidad Bruta</span><span class="amt" id="plUtilidadBruta">$698.118</span></div>
+
+          <div class="pl-section-label">(-) Gastos Operativos</div>
+
+          <details class="pl-details">
+            <summary>
+              <span class="sum-label"><span class="chev">▸</span>Gastos de Ventas <span class="pl-badge locked" style="background:#F0F0F4; color:var(--muted);">mixto</span></span>
+              <span class="amt neg" id="glosaComisionTotal">($11.653.-)</span>
+            </summary>
+            <div class="pl-detail-body" id="gastosVentaGlosas">
+              <!-- glosas generadas dinámicamente por JS -->
+            </div>
+          </details>
+
+          <details class="pl-details">
+            <summary>
+              <span class="sum-label"><span class="chev">▸</span>Gastos Administrativos <span class="pl-badge manual">📝 Ingresado por ti en Egresos</span></span>
+              <span class="amt neg" id="plGastosAdmin">($15.000.-)</span>
+            </summary>
+            <div class="pl-detail-body" id="gastosAdminGlosas">
+              <!-- glosas generadas dinámicamente por JS -->
+            </div>
+          </details>
+
+          <div class="pl-row subtotal"><span>Utilidad Operativa <span style="font-weight:400; font-size:11px; color:var(--muted);">(EBIT)</span></span><span class="amt" id="plUtilidadOperativa">$671.465</span></div>
+
+          <div class="pl-row"><span>Ingresos Financieros</span><span class="amt" id="plIngresosFin">$0</span></div>
+
+          <details class="pl-details">
+            <summary>
+              <span class="sum-label"><span class="chev">▸</span>Gastos Financieros <span class="pl-badge manual">📝 Ingresado por ti en Egresos</span></span>
+              <span class="amt" id="glosaCuotaBanco" style="color:#C7C7D1;">$0.-</span>
+            </summary>
+            <div class="pl-detail-body">
+              <div class="pl-glosa">
+                <div><div class="glabel">Intereses crédito bancario</div><div class="gsub" id="glosaCuotaBancoSub">Préstamo $142.090.000 · 0,88% mensual · 6 cuotas jul–dic 2026</div></div>
+                <div class="gamt" id="glosaCuotaBanco2" style="color:#C7C7D1;">$0.-</div>
+              </div>
+              <div class="field-hint" style="padding:0 0 4px 0;" id="glosaCuotaBancoNota">Intereses del período — el capital ($142.090.000) se refleja en el Pre-Balance como pasivo.</div>
+            </div>
+          </details>
+
+          <div class="pl-row"><span>Otros Ingresos</span><span class="amt" id="plOtrosIng">$0</span></div>
+          <div class="pl-row"><span>(-) Otros Gastos</span><span class="amt neg" id="plOtrosGast">$0</span></div>
+
+          <div class="pl-row subtotal"><span>Utilidad (Pérdida) antes de Impuestos</span><span class="amt" id="plUtilidadAntesImp">$671.465</span></div>
+
+          <!-- ── BLOQUE IVA ── -->
+          <div class="pl-section-label">IVA</div>
+          <div class="pl-row" style="padding-left:14px; flex-direction:column; align-items:stretch; gap:2px;">
+            <div style="display:flex; justify-content:space-between;">
+              <span>IVA Débito <span style="color:var(--muted); font-weight:400;">— IVA en ventas del período</span></span>
+              <span class="amt neg" id="plDebitoFiscal">($111.464.-)</span>
+            </div>
+            <div class="field-hint" style="padding:0;" id="plDebitoFiscalNota">Ventas brutas $698.118 ÷ 1,19 = Ventas netas $586.654 → IVA Débito = $698.118 − $586.654 = $111.464.-</div>
+          </div>
+          <div class="pl-row" style="padding-left:14px;">
+            <span>IVA Crédito <span style="color:var(--muted); font-weight:400;">— IVA soportado en compras del período</span></span>
+            <span class="amt" id="plCreditoFiscal">$8.000.-</span>
+          </div>
+          <div class="field-hint" style="padding:0 0 6px 14px;" id="plRemanenteNota">Remanente a favor disponible al cierre del período: $0.-</div>
+          <div class="pl-row subtotal" style="padding-left:14px;">
+            <span>IVA A PAGAR <span style="color:var(--muted); font-weight:400; text-transform:none;">(Débito − Crédito)</span></span>
+            <span class="amt neg" id="plIvaPagar">($103.464.-)</span>
+          </div>
+
+          <!-- ── BLOQUE IMPUESTO A LA RENTA ── -->
+          <div class="pl-section-label" style="margin-top:10px;">Impuesto a la Renta</div>
+          <div class="pl-row" style="padding-left:14px;">
+            <span>Impuesto 1ª Categoría (25%) <span style="color:var(--muted); font-weight:400;" id="plRentaSub"></span></span>
+            <span class="amt neg" id="plRenta">$0</span>
+          </div>
+          <div class="pl-row" style="padding-left:14px;">
+            <span>(-) PPM aportado <span style="color:var(--muted); font-weight:400;" id="plPpmSub">— 3% sobre ventas brutas del período</span></span>
+            <span class="amt" id="plPpm">$0</span>
+          </div>
+          <div class="pl-row subtotal" style="padding-left:14px;">
+            <span>Impuesto a la Renta a pagar <span style="color:var(--muted); font-weight:400; text-transform:none;" id="plRentaAPagarSub"></span></span>
+            <span class="amt neg" id="plRentaAPagar">$0</span>
+          </div>
+
+          <div class="pl-row total"><span>Utilidad Neta</span><span class="amt" id="plUtilidadNeta">$547.057</span></div>
+        </div>
+
+        <div class="card" style="margin-top:18px; padding:0; overflow:hidden;">
+          <div style="padding:20px 24px 14px 24px; display:flex; justify-content:space-between; align-items:baseline;">
+            <div>
+              <h2 style="margin:0;">Detalle mensual</h2>
+              <div class="hint" style="margin:2px 0 0 0;">Responde al período seleccionado arriba. Pasa el mouse sobre Gastos e Impuestos para ver el detalle.</div>
+            </div>
+            <div class="field-hint" id="detalleMesesLabel" style="white-space:nowrap;">12 meses</div>
+          </div>
+          <table style="margin-top:0;">
+            <thead>
+              <tr>
+                <th style="padding-left:24px; text-align:left;">Mes</th>
+                <th style="text-align:right;">Ventas Brutas</th>
+                <th style="text-align:right;">Costo Neto</th>
+                <th style="text-align:right;">Gastos+Pérdidas</th>
+                <th style="text-align:right;">Préstamos Bancarios</th>
+                <th style="text-align:right;">IVA 19%+PPM</th>
+                <th style="text-align:right;">Imp. Renta (25%)</th>
+                <th style="text-align:right; padding-right:24px;">Utilidad</th>
+              </tr>
+            </thead>
+            <tbody id="detalleMensualBody">
+              <!-- filas generadas por JS -->
+            </tbody>
+            <tfoot>
+              <tr style="background:#FAFAFB; font-weight:800;">
+                <td style="padding-left:24px;">Total período</td>
+                <td style="text-align:right;" id="totVentas">$0</td>
+                <td style="text-align:right;" id="totCostos">$0</td>
+                <td style="text-align:right;" id="totGastos">$0</td>
+                <td style="text-align:right;" id="totPrestamos">$0</td>
+                <td style="text-align:right;" id="totImpuestos">$0</td>
+                <td style="text-align:right;" id="totRenta">$0</td>
+                <td style="text-align:right; padding-right:24px;" id="totUtilidad">$0</td>
+              </tr>
+            </tfoot>
+          </table>
+          <div id="detalleTooltip" style="display:none; position:fixed; background:#1C1B29; color:#fff; padding:10px 14px; border-radius:9px; font-size:12px; line-height:1.6; pointer-events:none; z-index:100; box-shadow:0 8px 20px rgba(0,0,0,.25); white-space:nowrap;"></div>
+        </div>
+      </div>
+
+      <!-- ===================== VISTA: COMERCIAL (Cotizaciones + esqueleto Ventas/Compras, referencia Nubox/Haulmer) ===================== -->
+      <div id="view-facturacion" style="display:none;">
+        <div class="eyebrow2" style="display:none;">🧾 Comercial</div>
+        <div style="margin-bottom:20px;color:var(--muted);font-size:13px;">Cotizaciones, ventas y compras. La parte de facturación electrónica es un esqueleto de referencia, estructurado sobre el sistema real (Nubox/Haulmer) que ya usan en Clínica Jánica.</div>
+
+        <!-- ---- Panel de contenido (el menú vive desplegado en el sidebar, bajo "Comercial") ---- -->
+        <div class="card" id="facturacionContent" style="min-height:420px;"></div>
+      </div>
+
+      <div id="view-egresos" style="display:none;">
+        <!-- Banner solicitudes pendientes en Egresos -->
+        <div id="egresosBannerPendientes" style="display:none; background:#FFFBEB; border:1.5px solid #FCD34D;
+             border-radius:10px; padding:10px 14px; margin-bottom:12px;"></div>
+        <!-- ── LIQUIDACIONES DEL MES ──────────────────────────────────── -->
+        <div id="remuCard" style="background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:20px 22px;margin-bottom:22px;transition:opacity .4s;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+            <div>
+              <div style="font-size:15px;font-weight:800;color:var(--ink);">&#128176; Remuneraciones — <span id="remuMesLabel">Julio 2026</span></div>
+              <div style="font-size:12px;color:var(--muted);">Imposiciones Previred vencen el <strong style="color:#DC2626;" id="remuFechaVenc">10 de Agosto</strong></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span id="previredTickVerde" style="display:none;font-size:22px;color:#15803D;font-weight:900;">✓</span>
+              <div style="background:#FEF2F2;border:1.5px solid #FCA5A5;border-radius:8px;padding:6px 13px;font-size:12px;font-weight:700;color:#DC2626;">
+                &#9203; Previred: <span id="remuPreviredFecha">10-Ago-2026</span>
+              </div>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;">
+                <div id="previredToggleWrap" onclick="previredPagado()" style="position:relative;width:42px;height:24px;border-radius:12px;background:#D1D5DB;cursor:pointer;transition:background .25s;flex-shrink:0;">
+                  <div id="previredToggleThumb" style="position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .25s;"></div>
+                </div>
+                <span id="previredToggleLabel" style="font-size:13px;font-weight:700;color:#6B7280;white-space:nowrap;">Ya fue pagado</span>
+              </label>
+            </div>
+          </div>
+          <div id="remuTabla" style="overflow-x:auto;"></div>
+          <div id="remuTotales" style="margin-top:14px;padding-top:12px;border-top:1.5px solid var(--border);display:grid;grid-template-columns:repeat(3,1fr);gap:12px;"></div>
+        </div>
+
+        <!-- ── AVISO IVA (aparece desde el día 15) ─────────────────────── -->
+        <div id="ivaCard" style="background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:20px 22px;margin-bottom:22px;display:none;transition:opacity .4s;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <div>
+              <div style="font-size:15px;font-weight:800;color:var(--ink);">🧾 IVA a pagar — <span id="ivaMesLabel">Julio 2026</span></div>
+              <div style="font-size:12px;color:var(--muted);">Declaración SII vence el <strong style="color:#B45309;" id="ivaFechaVenc">12 de Agosto</strong></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span id="ivaTickVerde" style="display:none;font-size:22px;color:#15803D;font-weight:900;">✓</span>
+              <div style="background:#FDF4E7;border:1.5px solid #FCD34D;border-radius:8px;padding:6px 13px;font-size:12px;font-weight:700;color:#B45309;">
+                &#9203; SII: <span id="ivaFechaBadge">12-Ago-2026</span>
+              </div>
+              <!-- Toggle "Ya fue pagado" -->
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;">
+                <div id="ivaToggleWrap" onclick="ivaPagado()" style="position:relative;width:42px;height:24px;border-radius:12px;background:#D1D5DB;cursor:pointer;transition:background .25s;flex-shrink:0;">
+                  <div id="ivaToggleThumb" style="position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .25s;"></div>
+                </div>
+                <span id="ivaToggleLabel" style="font-size:13px;font-weight:700;color:#6B7280;white-space:nowrap;">Ya fue pagado</span>
+              </label>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;padding-top:12px;border-top:1.5px solid var(--border);">
+            <div style="background:#F8FAFC;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;">
+              <div style="font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:700;">IVA DÉBITO (VENTAS)</div>
+              <div style="font-size:18px;font-weight:800;color:var(--ink);font-family:var(--mono);" id="ivaDebitoVal">$0</div>
+            </div>
+            <div style="background:#FEF2F2;border:1.5px solid #FCA5A5;border-radius:10px;padding:12px 14px;">
+              <div style="font-size:11px;color:#DC2626;margin-bottom:4px;font-weight:700;">IVA CRÉDITO (COMPRAS)</div>
+              <div style="font-size:18px;font-weight:800;color:#DC2626;font-family:var(--mono);" id="ivaCreditoVal">$0</div>
+            </div>
+            <div style="background:#FDF4E7;border:1.5px solid #FCD34D;border-radius:10px;padding:12px 14px;">
+              <div style="font-size:11px;color:#B45309;margin-bottom:4px;font-weight:700;">A PAGAR AL SII</div>
+              <div style="font-size:18px;font-weight:800;color:#B45309;font-family:var(--mono);" id="ivaPagarVal">$0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="eyebrow2" style="display:none;">💸 Egresos</div>
+        <div class="section-title" style="margin-top:0;">Agregar y clasificar un gasto</div>
+        <div style="color:var(--muted); font-size:13px; margin-bottom:20px;">Tienda: DESI AVOCCO — el sistema arma la categoría, la vigencia y el tratamiento de IVA solo, a partir de 3 preguntas.</div>
+
+  <div class="grid">
+    <!-- ===== GUÍA ===== -->
+    <div class="card">
+      <h2>Guía de clasificación</h2>
+      <div class="hint">3 preguntas. El sistema arma la categoría completa.</div>
+
+      <div class="step">
+        <div class="step-label"><span class="step-num">1</span> ¿Para qué es este egreso?</div>
+        <button class="opt" data-nat="admin">Pagar personal y mantener el negocio (arriendo, luz, internet, dominio, emails, ERP)</button>
+        <button class="opt" data-nat="venta">Vender o promocionar mis productos (viáticos, radio, redes sociales)</button>
+        <button class="opt" data-nat="fin">Pagar créditos o intereses</button>
+        <button class="opt" data-nat="fin" style="border-color:var(--violet); color:var(--violet); font-weight:700;" onclick="openModal('modalCredito')">🏦 Registrar cuota de crédito bancario → Pre-Balance</button>
+        <button class="opt perdida" data-nat="perdida">Es una pérdida de este mes (garantía, merma, robo)</button>
+      </div>
+
+      <div class="step">
+        <div class="step-label"><span class="step-num">2</span> ¿Con qué frecuencia ocurre este gasto?</div>
+        <button class="opt" data-comp="fijo">Es de todos los meses</button>
+        <button class="opt" data-comp="puntual">Es puntual (pasó una sola vez)</button>
+      </div>
+
+      <div class="matrix-title">Mapa de clasificación</div>
+      <div class="matrix" id="matrix">
+        <div></div><div class="row-label" style="grid-column:1/2;"></div>
+      </div>
+
+      <div class="result-badge" id="resultBadge">
+        <b>Selecciona ambas preguntas</b>
+        El sistema completará la categoría y la vigencia automáticamente.
+      </div>
+    </div>
+
+    <!-- ===== FORMULARIO ===== -->
+    <div class="card">
+      <h2>Agregar Nuevo Gasto</h2>
+      <div class="hint">Categoría y vigencia se completan solas desde la guía.</div>
+
+      <label>Nombre del gasto <span class="req">*</span></label>
+      <input type="text" id="nombre" placeholder="Ej: Arriendo local / Cuota crédito banco / Merma bodega julio">
+
+      <div class="row2">
+        <div>
+          <label>Categoría (automático) <span class="req">*</span></label>
+          <select id="catSelect">
+            <option value="">Selecciona en la guía →</option>
+            <option value="admin">Gasto de Administración</option>
+            <option value="venta">Gasto de Venta</option>
+            <option value="fin">Gasto Financiero</option>
+            <option value="perdida">Pérdida (garantía / merma / robo)</option>
+          </select>
+        </div>
+        <div>
+          <label>Comportamiento (automático)</label>
+          <select id="compSelect">
+            <option value="">—</option>
+            <option value="fijo">Fijo</option>
+            <option value="puntual">Puntual</option>
+          </select>
+        </div>
+      </div>
+
+      <label style="margin-top:20px;" id="vigenciaLabel">Vigencia (deriva de tu respuesta en la guía)</label>
+      <div class="tabs" id="vigenciaTabs">
+        <div class="tab" data-tab="recurrente">Recurrente indefinido</div>
+        <div class="tab" data-tab="prorrateo">Prorrateo</div>
+        <div class="tab" data-tab="unico">Pago único</div>
+      </div>
+      <div class="field-hint" id="vigenciaHint">Si eliges "Es puntual", la vigencia se fija automáticamente en Pago único. Si eliges "Es de todos los meses", puedes elegir entre Recurrente o Prorrateo.</div>
+
+      <div class="vigencia-panel" id="panel-unico" style="display:none;">
+        <div class="desc">Impacta un solo mes. Ej: robo puntual, garantía de un cliente, reparación.</div>
+        <div class="row2">
+          <div><label>Fecha</label><input type="date" value="2026-07-13"></div>
+          <div><label>Monto <span class="req">*</span></label><input type="text" inputmode="numeric" class="money-input" id="montoUnico" placeholder="$0.-"></div>
+        </div>
+      </div>
+
+      <div class="vigencia-panel" id="panel-prorrateo" style="display:none;">
+        <div class="desc">Un monto se distribuye en el tiempo entre dos fechas. Cuotas de crédito y gastos prorrateados (dominios, seguros) son el mismo patrón — solo cambia si conoces el total o la cuota.</div>
+        <div class="tabs">
+          <div class="tab prorrateo-mode-tab active" data-mode="total">Sé el monto total</div>
+          <div class="tab prorrateo-mode-tab" data-mode="cuota">Sé el monto por cuota/mes</div>
+        </div>
+
+        <div id="prorrateo-modo-total" style="margin-top:14px;">
+          <div class="row2">
+            <div><label>Monto total <span class="req">*</span></label><input type="text" inputmode="numeric" class="money-input" id="montoProrrateoTotal" placeholder="$45.000.-"></div>
+            <div><label>Cantidad de meses/cuotas</label><input type="number" id="prorrateoCantidadA" placeholder="12" value="12"></div>
+          </div>
+          <div class="field-hint" id="prorrateoResultA">→ se registran $0.-/mes</div>
+        </div>
+
+        <div id="prorrateo-modo-cuota" style="margin-top:14px; display:none;">
+          <div class="row2">
+            <div><label>Monto por cuota/mes <span class="req">*</span></label><input type="text" inputmode="numeric" class="money-input" id="montoProrrateoCuota" placeholder="$1.500.000.-"></div>
+            <div><label>Cantidad de cuotas</label><input type="number" id="prorrateoCantidadB" placeholder="4" value="4"></div>
+          </div>
+          <div class="field-hint" id="prorrateoResultB">→ total $0.-</div>
+        </div>
+
+        <div class="row2" style="margin-top:14px;">
+          <div><label>Fecha de inicio</label><input type="date" id="fechaInicioProrrateo"></div>
+          <div><label>Fecha de término (automático)</label><input type="date" id="fechaTerminoProrrateo" readonly></div>
+        </div>
+        <label style="margin-top:12px;">Alertas de vencimiento (útil para renovaciones)</label>
+        <div class="field-hint" style="margin-top:-2px; margin-bottom:2px;">Selecciona si quieres ser notificado para la renovación, y con cuánta anticipación.</div>
+        <div class="alert-row">
+          <div class="chip"><span class="tick">✓</span>15 días antes</div>
+          <div class="chip"><span class="tick">✓</span>5 días antes</div>
+          <div class="chip"><span class="tick">✓</span>3 días antes</div>
+          <div class="chip"><span class="tick">✓</span>El mismo día</div>
+        </div>
+      </div>
+
+      <div class="vigencia-panel" id="panel-recurrente" style="display:none;">
+        <div class="desc">Se repite mes a mes con el mismo monto, sin fecha de término conocida.</div>
+        <div class="row2">
+          <div><label>Monto total <span class="req">*</span></label><input type="text" inputmode="numeric" class="money-input" id="montoRecurrente" placeholder="$0.-" value="$23.000.-"></div>
+          <div><label>Día de cobro/pago</label><input type="number" placeholder="5"></div>
+        </div>
+      </div>
+
+      <!-- ===== MODULO 3: DOCUMENTO / IVA ===== -->
+      <div class="section-divider"><span class="step-num">3</span><h3>Documento tributario e IVA</h3></div>
+
+      <label style="margin-top:16px;">¿Con qué respaldo cuenta este gasto?</label>
+      <div class="doc-tabs">
+        <div class="doc-tab active" data-doc="facturaafecta">Factura Afecta</div>
+        <div class="doc-tab" data-doc="exentaboleta">Factura Exenta o Boleta</div>
+        <div class="doc-tab" data-doc="informal">Sin respaldo tributario</div>
+      </div>
+
+      <div class="doc-panel" id="doc-facturaafecta">
+        <div class="desc">Factura afecta a IVA. El monto anotado se toma como el total pagado; el sistema calcula el desglose solo.</div>
+        <div class="row3">
+          <div><label>Total pagado</label><input type="text" id="out-total-facturaafecta" readonly></div>
+          <div><label>Monto Neto</label><input type="text" id="out-neto-facturaafecta" readonly></div>
+          <div><label>IVA (19%)</label><input type="text" id="out-iva-facturaafecta" readonly></div>
+        </div>
+        <div class="ok-box show">✓ Genera crédito fiscal IVA. Se descuenta del IVA a pagar del mes.</div>
+      </div>
+
+      <div class="doc-panel" id="doc-exentaboleta" style="display:none;">
+        <div class="desc">Factura Exenta y Boleta reciben el mismo tratamiento: no hay IVA que desglosar ni crédito fiscal que recuperar. El monto completo es gasto.</div>
+        <label>Total pagado</label>
+        <input type="text" id="out-total-exentaboleta" readonly>
+        <div class="warn-box show">⚠ No genera crédito fiscal IVA. Igual es válido como gasto para renta.</div>
+      </div>
+
+      <div class="doc-panel" id="doc-informal" style="display:none;">
+        <div class="desc">Se registra el monto tal cual lo anotaste, sin desglose de IVA.</div>
+        <label>Monto</label>
+        <input type="text" id="out-monto-informal" readonly>
+        <div class="warn-box show">⚠ Gasto sin respaldo tributario: no genera crédito fiscal IVA y puede ser observado como "gasto rechazado" por el SII. Se marcará internamente como "no documentado".</div>
+      </div>
+
+      <div class="btn-row">
+        <div class="btn btn-ghost">Cancelar</div>
+        <div class="btn btn-primary">Agregar Gasto</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card preview">
+    <h2>Vista previa: cómo queda registrado</h2>
+    <table>
+      <tr><th>Campo</th><th>Valor</th></tr>
+      <tr><td>Categoría</td><td id="pv-cat">—</td></tr>
+      <tr><td>Comportamiento</td><td id="pv-comp">—</td></tr>
+      <tr><td>Vigencia</td><td id="pv-vig">—</td></tr>
+      <tr><td>Documento</td><td id="pv-doc">Factura</td></tr>
+      <tr><td>¿Genera crédito fiscal IVA?</td><td id="pv-iva">Sí</td></tr>
+    </table>
+  </div>
+
+  <div class="card" style="margin-top:18px; padding:0; overflow:visible;">
+    <div style="padding:20px 24px 14px 24px;">
+      <h2 style="margin:0;">Diario Contable</h2>
+      <div class="hint" style="margin:2px 0 0 0;">Todos los gastos ingresados, agrupados por mes. Solo un administrador puede aprobar o editar.</div>
+    </div>
+    <table style="margin-top:0;">
+      <thead>
+        <tr>
+          <th style="padding-left:24px;">Egreso</th>
+          <th>Categoría</th>
+          <th>Fecha Facturación</th>
+          <th>Monto Total</th>
+          <th style="padding-right:24px;">Acción</th>
+        </tr>
+      </thead>
+      <tbody id="diarioContableBody">
+        <!-- filas generadas por JS -->
+      </tbody>
+    </table>
+  </div>
+
+
+      </div><!-- /view-egresos content wrapper closes below after grid+preview -->
+
+      <!-- ===================== VISTA: PRE-BALANCE ===================== -->
+      <div id="view-prebalance" style="display:none;">
+        <!-- Tabs principales -->
+        <div class="pb-main-tabs">
+          <button class="pb-main-tab active" id="pbTab1" onclick="switchPbTab(1)">⚖️ Pre-Balance de Gestión</button>
+          <button class="pb-main-tab" id="pbTab2" onclick="switchPbTab(2)">📋 Balance de Trabajo Estimado</button>
+        </div>
+        <div id="pbPanel"><!-- Renderizado por JS --></div>
+        <div id="pbPanel2" style="display:none;"><!-- Balance de Trabajo --></div>
+      </div>
+
+      <!-- ===================== VISTA: INFORMES ===================== -->
+      <div id="view-informes" style="display:none;">
+        <div style="padding:32px 28px;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; max-width:760px;">
+            <div class="pb-informe-card" onclick="document.getElementById('navPrebalance').click()" title="Ver Pre-Balance">
+              <div class="pb-informe-icon">⚖️</div>
+              <div class="pb-informe-title">Pre-Balance</div>
+              <div class="pb-informe-sub">Activos, Pasivos y Patrimonio Neto</div>
+              <span class="pb-informe-badge" style="background:#DCFCE7;color:#166534;">Ver informe</span>
+            </div>
+            <div class="pb-informe-card" onclick="openERComparado()" title="Estado de Resultados Comparado">
+              <div class="pb-informe-icon">📊</div>
+              <div class="pb-informe-title">Estado de Resultados Comparado</div>
+              <div class="pb-informe-sub">Trimestres y semestres 2025 vs 2026</div>
+              <span class="pb-informe-badge" style="background:#EFF6FF;color:#2D4A66;">Ver comparativa</span>
+            </div>
+            <div class="pb-informe-card"><div class="pb-informe-icon">📉</div><div class="pb-informe-title">Tabla de Amortización</div><div class="pb-informe-sub">Desglose cuota por cuota</div><span class="pb-informe-badge">Próximamente</span></div>
+            <div class="pb-informe-card"><div class="pb-informe-icon">💰</div><div class="pb-informe-title">Flujo de Caja Proyectado</div><div class="pb-informe-sub">Proyección 6–12 meses</div><span class="pb-informe-badge">Próximamente</span></div>
+            <div class="pb-informe-card"><div class="pb-informe-icon">📋</div><div class="pb-informe-title">Informe de Pasivos</div><div class="pb-informe-sub">Resumen de deudas y vencimientos</div><span class="pb-informe-badge">Próximamente</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== VISTA: CONFIGURACIÓN ===================== -->
+      <div id="view-configuracion" style="display:none;">
+        <div id="cfgPanel"><!-- Renderizado por JS --></div>
+      </div>
+
+      <!-- ====== VIEW: RRHH ====== -->
+      <div id="view-rrhh" style="display:none;">
+        <div style="padding:0 28px 28px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+            <div>
+              <div style="font-size:20px;font-weight:800;color:var(--ink);display:none;">Recursos Humanos</div>
+              <div style="font-size:12.5px;color:var(--muted);display:none;">Gestion de personas y equipo</div>
+            </div>
+            <button class="btn btn-primary" onclick="abrirSolicitudRRHH()" style="gap:6px;">+ Solicitar Permiso</button>
+          </div>
+
+          <!-- Calendario RRHH -->
+          <div class="rrhh-cal-wrap">
+            <div class="rrhh-cal-nav">
+              <button onclick="rrhhCalPrev()">&#9664;</button>
+              <div id="rrhhCalTitle" style="font-size:16px;font-weight:700;color:var(--ink);">-</div>
+              <button onclick="rrhhCalNext()">&#9654;</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;margin-bottom:6px;">
+              <div style="font-size:11px;font-weight:700;color:var(--muted);padding:4px 0;">Lun</div>
+              <div style="font-size:11px;font-weight:700;color:var(--muted);padding:4px 0;">Mar</div>
+              <div style="font-size:11px;font-weight:700;color:var(--muted);padding:4px 0;">Mie</div>
+              <div style="font-size:11px;font-weight:700;color:var(--muted);padding:4px 0;">Jue</div>
+              <div style="font-size:11px;font-weight:700;color:var(--muted);padding:4px 0;">Vie</div>
+              <div style="font-size:11px;font-weight:700;color:#e57373;padding:4px 0;">Sab</div>
+              <div style="font-size:11px;font-weight:700;color:#e57373;padding:4px 0;">Dom</div>
+            </div>
+            <div id="rrhhCalGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;"></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;flex-wrap:wrap;gap:10px;">
+              <div style="display:flex;gap:14px;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);"><div style="width:12px;height:12px;border-radius:3px;background:#4CAF50;"></div> Trabajando</div>
+                <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);"><div style="width:12px;height:12px;border-radius:3px;background:#FF9800;"></div> Permiso</div>
+                <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);"><div style="width:12px;height:12px;border-radius:3px;background:#2196F3;"></div> Vacaciones</div>
+                <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);"><div style="width:12px;height:12px;border-radius:3px;background:#9C27B0;"></div> Feriado</div>
+                <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);"><div style="width:12px;height:12px;border-radius:3px;background:#EF4444;"></div> Licencia</div>
+                <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);"><div style="width:12px;height:12px;border-radius:3px;background:#eee;"></div> Sin actividad</div>
+              </div>
+              <button onclick="abrirModalReporteCierre()" style="display:flex;align-items:center;gap:7px;background:none;border:none;cursor:pointer;font-size:13px;font-weight:700;color:var(--ink);padding:0;" title="Generar y enviar reporte de planilla al contador">
+                Enviar Reporte de cierre de mes
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+            <!-- Panel día seleccionado — dentro de la tarjeta del calendario -->
+            <div id="rrhh-dia-panel" style="margin-top:16px;"></div>
+          </div>
+          <div id="rrhh-cal-tooltip" style="position:fixed;background:#222;color:#fff;padding:8px 12px;border-radius:8px;font-size:12px;display:none;z-index:9999;pointer-events:none;max-width:220px;"></div>
+
+          <!-- Resumen equipo -->
+          <div id="rrhh-resumen" style="margin-bottom:18px;"></div>
+
+          <!-- Tabs RRHH -->
+          <div class="usr-tabs" style="margin:0 0 18px;">
+            <div class="usr-tab active" id="rrhhTabBtn-trabajadores" onclick="switchRRHHTab('trabajadores')">Trabajadores</div>
+            <div class="usr-tab" id="rrhhTabBtn-solicitudes" onclick="switchRRHHTab('solicitudes')">Solicitudes</div>
+            <div class="usr-tab" id="rrhhTabBtn-vacaciones" onclick="switchRRHHTab('vacaciones')">Vacaciones</div>
+          </div>
+          <div class="usr-tab-panel active" id="rrhhTab-trabajadores">
+            <div id="rrhh-trabajadores-list"></div>
+          </div>
+          <div class="usr-tab-panel" id="rrhhTab-solicitudes">
+            <div id="rrhh-solicitudes-list"></div>
+          </div>
+          <div class="usr-tab-panel" id="rrhhTab-vacaciones">
+            <div id="rrhh-vacaciones-list"></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ===================== PANEL LATERAL: NOTIFICACIONES ===================== -->
+<div id="modalNotificaciones" onclick="if(event.target===this)this.style.display='none'">
+  <div id="modalNotifInner">
+    <div id="modalNotifHeader">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:22px;">🔔</span>
+        <div>
+          <div style="font-size:15px;font-weight:800;color:var(--ink);">Solicitudes pendientes</div>
+          <div style="font-size:11.5px;color:var(--muted);">Aprobaciones requeridas</div>
+        </div>
+      </div>
+      <button onclick="document.getElementById('modalNotificaciones').style.display='none'"
+        style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);line-height:1;">✕</button>
+    </div>
+    <div id="notifContent" style="flex:1;overflow-y:auto;padding:16px 18px;">
+      <!-- Inyectado por renderPanelNotificaciones() -->
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: AGREGAR / EDITAR LOCAL ===================== -->
+<div class="modal-overlay" id="modalLocal" onclick="if(event.target===this)closeModal('modalLocal')" style="display:none;">
+  <div class="modal-box" id="modalLocalBox" style="max-width:600px;width:95vw;max-height:90vh;overflow-y:auto;">
+    <!-- Contenido inyectado por abrirModalLocal() -->
+  </div>
+</div>
+
+<!-- ===================== MODAL: ESTADO DE RESULTADOS COMPARADO ===================== -->
+<div class="modal-overlay" id="modalERC" onclick="if(event.target===this)closeModal('modalERC')" style="display:none;">
+  <div class="modal-box erc-modal-box">
+    <div class="modal-header">
+      <h2>📊 Estado de Resultados Comparado</h2>
+      <button class="modal-close" onclick="closeModal('modalERC')">×</button>
+    </div>
+    <div class="modal-body" id="ercContent" style="padding:20px 24px 28px;">
+      <!-- Renderizado por JS -->
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: NUEVA COTIZACIÓN ===================== -->
+<div class="modal-overlay" id="modalCotizacion" onclick="if(event.target===this)closeModal('modalCotizacion')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>📋 Nueva Cotización</h2>
+      <button class="modal-close" onclick="closeModal('modalCotizacion')">×</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Encabezado empresa + N° doc -->
+      <div class="cot-company-header">
+        <div>
+          <p class="cot-company-name" id="cotEmpNombre">DESI AVOCCO</p>
+          <p class="cot-company-meta" id="cotEmpMeta">
+            VENTA AL POR MAYOR DE VESTUARIO, CALZADO, TECNOLOGÍA Y ACCESORIOS<br>
+            🏢 Almargo 593, Purén, La Araucanía<br>
+            ✉️ alejandro.contreras@d3si.cl
+          </p>
+          <p style="font-size:12px; color:var(--muted); margin:8px 0 0 0;">📅 Emisión: <b id="cotFechaEmision"></b></p>
+        </div>
+        <div class="cot-badge-doc">
+          <span id="cotRutBadge">R.U.T.: 77.058.146-K</span><br>COTIZACIÓN ELECTRÓNICA
+          <div class="cot-num" id="cotNumero">N° 5101</div>
+        </div>
+      </div>
+
+      <!-- Datos de transferencia bancaria -->
+      <div class="cot-section">
+        <div class="cot-section-title">🏦 Datos de Transferencia Bancaria</div>
+        <div class="cot-bank-grid" id="cotBancosGrid">
+          <div class="cot-bank-card">
+            <h4>Banco Chile</h4>
+            <p>Cta Cte: 144 032 6403<br>Razón Social: D3SI SpA<br>RUT: 77.058.146-K<br>Email: alejandro.contreras@d3si.cl</p>
+          </div>
+          <div class="cot-bank-card">
+            <h4>Banco Estado</h4>
+            <p>Cta Cte: 629 0034 9276<br>Razón Social: D3SI SpA<br>RUT: 77.058.146-K<br>Email: alejandro.contreras@d3si.cl</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vencimiento -->
+      <div class="cot-section">
+        <div class="cot-section-title">📅 Vencimiento</div>
+        <div class="cot-vencimiento-row">
+          <span style="font-size:13px; color:var(--muted);">Esta cotización tiene validez de</span>
+          <input type="number" id="cotVencimientoDias" value="30" min="1" max="365" onchange="recalcCotVencimiento()">
+          <select onchange="recalcCotVencimiento()" id="cotVencimientoUnidad">
+            <option value="dias">Días</option>
+            <option value="semanas">Semanas</option>
+          </select>
+          <span style="font-size:13px; color:var(--muted);">— vence el <b id="cotFechaVencimiento"></b></span>
+        </div>
+      </div>
+
+      <!-- Datos del cliente -->
+      <div class="cot-section">
+        <div class="cot-section-title">👤 Datos del Cliente</div>
+        <div class="cot-client-grid">
+          <div class="cot-field"><label>RUT</label><input type="text" id="cotRut" placeholder="76.123.456-7" oninput="autocompletarCliente()"></div>
+          <div class="cot-field"><label>Razón Social</label><input type="text" id="cotRazonSocial" placeholder="Empresa SpA"></div>
+          <div class="cot-field"><label>Giro</label><input type="text" id="cotGiro" placeholder="Comercio al por mayor"></div>
+        </div>
+        <div class="cot-client-grid2">
+          <div class="cot-field"><label>Comuna</label><input type="text" id="cotComuna" placeholder="Temuco"></div>
+          <div class="cot-field"><label>Email</label><input type="email" id="cotEmail" placeholder="cliente@empresa.cl"></div>
+          <div class="cot-field"><label>Teléfono</label><input type="text" id="cotTelefono" placeholder="+56 9 1234 5678"></div>
+        </div>
+      </div>
+
+      <!-- Agregar productos -->
+      <div class="cot-section">
+        <div class="cot-section-title">📦 Agregar Productos</div>
+        <div class="cot-products-row">
+          <div class="cot-field" style="flex:2;">
+            <label>Producto / Descripción</label>
+            <select id="cotProductoSelect">
+              <option value="">Buscar producto existente…</option>
+              <option value="Zapatilla Trail Pucón">Zapatilla Trail Pucón — $49.990</option>
+              <option value="Bota Trekking Araucanía">Bota Trekking Araucanía — $89.990</option>
+              <option value="Chaqueta Cortavientos">Chaqueta Cortavientos — $59.990</option>
+              <option value="Mochila 20L">Mochila 20L — $35.990</option>
+              <option value="Polerón Merino">Polerón Merino — $44.990</option>
+              <option value="Pantalón Trekking">Pantalón Trekking — $39.990</option>
+            </select>
+          </div>
+          <div class="cot-field" style="width:90px;">
+            <label>Cantidad</label>
+            <input type="number" id="cotCantidad" value="1" min="1" style="text-align:center;">
+          </div>
+          <div class="cot-field" style="width:130px;">
+            <label>Precio unit. neto</label>
+            <input type="text" id="cotPrecioUnit" placeholder="$0" style="font-family:var(--mono);">
+          </div>
+          <button class="cot-add-btn" onclick="agregarProductoCot()">+ Agregar</button>
+        </div>
+        <table class="cot-product-table">
+          <thead><tr><th>#</th><th>Descripción</th><th style="text-align:right;">Cant.</th><th style="text-align:right;">P. Unit. Neto</th><th style="text-align:right;">Total Neto</th><th></th></tr></thead>
+          <tbody id="cotProductoBody"><tr><td colspan="6" class="cot-product-empty">Sin productos agregados todavía.</td></tr></tbody>
+        </table>
+      </div>
+
+      <!-- Descuentos / Cargos -->
+      <div class="cot-section">
+        <div class="cot-section-title">% Descuentos / Cargos</div>
+        <div class="cot-descuento-row">
+          <div class="cot-field"><label>Descripción</label><input type="text" id="cotDescuentoDesc" placeholder="Ej: descuento por volumen"></div>
+          <div class="cot-field" style="width:140px;"><label>Tipo</label>
+            <select id="cotDescuentoTipo"><option value="desc">Descuento</option><option value="cargo">Cargo</option></select>
+          </div>
+          <div class="cot-field" style="width:110px;"><label>Porcentaje</label>
+            <input type="number" id="cotDescuentoPct" placeholder="0-100" min="0" max="100" style="font-family:var(--mono);">
+          </div>
+          <button class="cot-add-btn" onclick="agregarDescuentoCot()">Agregar</button>
+        </div>
+        <div id="cotDescuentosList" style="margin-top:8px;"></div>
+      </div>
+
+      <!-- Observaciones -->
+      <div class="cot-section">
+        <div class="cot-section-title">📝 Otras Observaciones</div>
+        <div class="cot-field cot-obs">
+          <textarea id="cotObservaciones" placeholder="Observaciones adicionales sobre la cotización…"></textarea>
+        </div>
+      </div>
+
+      <!-- Resumen financiero -->
+      <div class="cot-section" style="margin-bottom:0;">
+        <div class="cot-section-title">$ Resumen Financiero</div>
+        <div class="cot-resumen">
+          <div class="cot-resumen-row"><span>Monto Neto:</span><span class="amt" id="cotResMneto">$0</span></div>
+          <div class="cot-resumen-row"><span>Subtotal:</span><span class="amt" id="cotResSubtotal">$0</span></div>
+          <div class="cot-resumen-row"><span>IVA (19%):</span><span class="amt" id="cotResIva">$0</span></div>
+          <div class="cot-resumen-row"><span>Monto Total:</span><span class="amt" id="cotResTotal">$0</span></div>
+        </div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalCotizacion')">Cancelar</button>
+      <button class="btn btn-primary" onclick="generarCotizacion()">Generar Cotización</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: NUEVA NOTA DE VENTA ===================== -->
+<div class="modal-overlay" id="modalNotaVenta" onclick="if(event.target===this)closeModal('modalNotaVenta')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>📓 Nueva Nota de Venta</h2>
+      <button class="modal-close" onclick="closeModal('modalNotaVenta')">×</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Encabezado -->
+      <div class="cot-company-header">
+        <div>
+          <p class="cot-company-name" id="nvEmpNombre">DESI AVOCCO</p>
+          <p class="cot-company-meta" id="nvEmpMeta">
+            VENTA AL POR MAYOR DE VESTUARIO, CALZADO, TECNOLOGÍA Y ACCESORIOS<br>
+            🏢 Almargo 593, Purén, La Araucanía
+          </p>
+          <p style="font-size:12px; color:var(--muted); margin:8px 0 0 0;">📅 Fecha: <b id="nvFechaEmision"></b></p>
+        </div>
+        <div class="cot-badge-doc" style="border-color:var(--teal); color:var(--teal);">
+          <span id="nvRutBadge">R.U.T.: 77.058.146-K</span><br>NOTA DE VENTA
+          <div class="cot-num" id="nvNumero" style="color:var(--teal);">N° NV-1006</div>
+        </div>
+      </div>
+
+      <!-- Datos del cliente -->
+      <div class="cot-section">
+        <div class="cot-section-title">👤 Datos del Cliente</div>
+        <div class="cot-client-grid">
+          <div class="cot-field"><label>RUT</label><input type="text" id="nvRut" placeholder="76.123.456-7"></div>
+          <div class="cot-field"><label>Nombre / Razón Social</label><input type="text" id="nvNombre" placeholder="Juan Pérez / Empresa SpA"></div>
+          <div class="cot-field"><label>Giro</label><input type="text" id="nvGiro" placeholder="Comercio"></div>
+        </div>
+        <div class="cot-client-grid2">
+          <div class="cot-field"><label>Email</label><input type="email" id="nvEmail" placeholder="cliente@email.cl"></div>
+          <div class="cot-field"><label>Teléfono</label><input type="text" id="nvTelefono" placeholder="+56 9 …"></div>
+          <div class="cot-field"><label>Forma de pago</label>
+            <select id="nvFormaPago">
+              <option>Efectivo</option>
+              <option>Transferencia</option>
+              <option>Débito</option>
+              <option>Crédito</option>
+              <option>Crédito 30 días</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Productos -->
+      <div class="cot-section">
+        <div class="cot-section-title">📦 Productos</div>
+        <div class="cot-products-row">
+          <div class="cot-field" style="flex:2;">
+            <label>Producto</label>
+            <select id="nvProductoSelect">
+              <option value="">Buscar producto existente…</option>
+              <option value="Zapatilla Trail Pucón">Zapatilla Trail Pucón — $49.990</option>
+              <option value="Bota Trekking Araucanía">Bota Trekking Araucanía — $89.990</option>
+              <option value="Chaqueta Cortavientos">Chaqueta Cortavientos — $59.990</option>
+              <option value="Mochila 20L">Mochila 20L — $35.990</option>
+              <option value="Polerón Merino">Polerón Merino — $44.990</option>
+            </select>
+          </div>
+          <div class="cot-field" style="width:90px;"><label>Cantidad</label><input type="number" id="nvCantidad" value="1" min="1" style="text-align:center;"></div>
+          <div class="cot-field" style="width:130px;"><label>Precio unit.</label><input type="text" id="nvPrecioUnit" placeholder="$0" style="font-family:var(--mono);"></div>
+          <button class="cot-add-btn" onclick="agregarProductoNV()">+ Agregar</button>
+        </div>
+        <table class="cot-product-table">
+          <thead><tr><th>#</th><th>Descripción</th><th style="text-align:right;">Cant.</th><th style="text-align:right;">P. Unit.</th><th style="text-align:right;">Total</th><th></th></tr></thead>
+          <tbody id="nvProductoBody"><tr><td colspan="6" class="cot-product-empty">Sin productos agregados.</td></tr></tbody>
+        </table>
+      </div>
+
+      <!-- Observaciones -->
+      <div class="cot-section">
+        <div class="cot-section-title">📝 Observaciones</div>
+        <div class="cot-field cot-obs">
+          <textarea id="nvObservaciones" placeholder="Observaciones…"></textarea>
+        </div>
+      </div>
+
+      <!-- Resumen -->
+      <div class="cot-section" style="margin-bottom:0;">
+        <div class="cot-section-title">$ Resumen Financiero</div>
+        <div class="cot-resumen">
+          <div class="cot-resumen-row"><span>Monto Neto:</span><span class="amt" id="nvResMneto">$0</span></div>
+          <div class="cot-resumen-row"><span>IVA (19%):</span><span class="amt" id="nvResIva">$0</span></div>
+          <div class="cot-resumen-row"><span>Monto Total:</span><span class="amt" id="nvResTotal">$0</span></div>
+        </div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalNotaVenta')">Cancelar</button>
+      <button class="btn btn-primary" style="background:var(--teal); border-color:var(--teal);" onclick="generarNotaVenta()">Crear Nota de Venta</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: REPORTE CIERRE MES ===================== -->
+<div class="modal-overlay" id="modalReporteCierre" onclick="if(event.target===this)closeModal('modalReporteCierre')">
+  <div class="modal-box" style="max-width:1020px;width:96vw;max-height:92vh;display:flex;flex-direction:column;">
+    <div class="modal-header" style="flex-shrink:0;">
+      <h2>📊 Reporte de cierre de mes — <span id="rcMesTitulo" style="font-weight:500;"></span></h2>
+      <button class="modal-close" onclick="closeModal('modalReporteCierre')">×</button>
+    </div>
+    <div style="display:flex;gap:0;flex:1;overflow:hidden;">
+      <!-- IZQUIERDA: planilla -->
+      <div style="flex:1.6;overflow-y:auto;padding:20px 18px 20px 24px;border-right:1.5px solid var(--border);">
+        <div style="font-size:11.5px;color:var(--muted);margin-bottom:12px;" id="rcResumen"></div>
+        <div style="font-size:11px;font-weight:800;color:#6B7280;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;">Planilla de remuneraciones</div>
+        <div id="rcTabla" style="overflow-x:auto;margin-bottom:16px;"></div>
+        <div id="rcTotal" style="background:#F0F7F2;border:1.5px solid #BBF7D0;border-radius:10px;padding:12px 16px;margin-bottom:16px;"></div>
+        <div style="font-size:11px;font-weight:800;color:#6B7280;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;">Destinatarios</div>
+        <div id="rcDestinatarios"></div>
+      </div>
+      <!-- DERECHA: observaciones -->
+      <div style="flex:1;overflow-y:auto;padding:20px 24px 20px 18px;display:flex;flex-direction:column;gap:0;">
+        <div style="font-size:11px;font-weight:800;color:#6B7280;text-transform:uppercase;letter-spacing:.04em;margin-bottom:12px;">Observaciones del cierre</div>
+        <div id="rcObservaciones" style="flex:1;"></div>
+        <div style="margin-top:20px;padding-top:16px;border-top:1.5px solid var(--border);">
+          <button id="rcBtnEnviar" onclick="generarYEnviarReporte()" style="width:100%;padding:13px;border:none;border-radius:10px;background:var(--accent);color:#fff;font-size:13.5px;font-weight:700;cursor:pointer;margin-bottom:8px;">
+            📤 Generar PDF y registrar en Egresos
+          </button>
+          <button onclick="abrirPDFReporte()" style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:10px;background:#fff;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink);">
+            👁️ Solo previsualizar PDF
+          </button>
+          <button onclick="closeModal('modalReporteCierre')" style="width:100%;padding:8px;border:none;border-radius:10px;background:none;font-size:12.5px;font-weight:600;cursor:pointer;color:#9CA3AF;margin-top:4px;">
+            Cancelar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: FINIQUITO / DESVINCULACIÓN ===================== -->
+<div class="modal-overlay" id="modalFiniquito" onclick="if(event.target===this)closeModal('modalFiniquito')">
+  <div class="modal-box" style="max-width:540px;">
+    <div class="modal-header">
+      <h2>🚫 Registrar Desvinculación</h2>
+      <button class="modal-close" onclick="closeModal('modalFiniquito')">×</button>
+    </div>
+    <div class="modal-body" style="padding:24px;">
+
+      <!-- Info trabajador -->
+      <div id="finiquitoWorkerInfo" style="background:#F8FAFC;border:1.5px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:20px;display:flex;align-items:center;gap:12px;">
+        <div id="finiquitoAvatar" style="width:40px;height:40px;border-radius:50%;background:#F3F4F6;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;"></div>
+        <div>
+          <div id="finiquitoNombre" style="font-weight:700;font-size:14px;color:var(--ink);"></div>
+          <div id="finiquitoMeta" style="font-size:11.5px;color:var(--muted);margin-top:2px;"></div>
+        </div>
+      </div>
+
+      <!-- Causal -->
+      <div class="usr-field" style="margin-bottom:14px;">
+        <label>Causal de desvinculación</label>
+        <select id="finiquitoCausal" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;">
+          <option value="necesidades_empresa">Art. 161 — Necesidades de la empresa</option>
+          <option value="mutuo_acuerdo">Art. 159 N°1 — Mutuo acuerdo</option>
+          <option value="renuncia">Art. 159 N°2 — Renuncia voluntaria</option>
+          <option value="termino_plazo">Art. 159 N°4 — Término contrato a plazo fijo</option>
+          <option value="falta_grave">Art. 160 — Falta grave / causal disciplinaria</option>
+          <option value="caso_fortuito">Art. 159 N°6 — Caso fortuito / fuerza mayor</option>
+        </select>
+      </div>
+
+      <!-- Fecha finiquito -->
+      <div class="usr-field" style="margin-bottom:14px;">
+        <label>Fecha de firma finiquito</label>
+        <input type="date" id="finiquitoFecha" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;box-sizing:border-box;" oninput="recalcFiniquito()">
+      </div>
+
+      <!-- Cálculo indemnización -->
+      <div id="finiquitoCalcBox" style="background:#F0F7F2;border:1.5px solid #BBD9C4;border-radius:10px;padding:14px 16px;margin-bottom:14px;">
+        <div style="font-size:11px;font-weight:800;color:#3D5A47;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;">Indemnización Art. 163 CT — cálculo automático</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;color:var(--muted);margin-bottom:10px;">
+          <div>Inicio contrato: <strong id="fcInicio" style="color:var(--ink);">—</strong></div>
+          <div>Años servicio: <strong id="fcAnios" style="color:var(--ink);">—</strong></div>
+          <div>Años computables (tope 11): <strong id="fcAniosTope" style="color:var(--ink);">—</strong></div>
+          <div>Base cálculo (bruto imponible): <strong id="fcBase" style="color:var(--ink);">—</strong></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid #BBD9C4;padding-top:10px;">
+          <div style="font-size:13px;font-weight:700;color:#3D5A47;">Monto sugerido:</div>
+          <div id="fcMonto" style="font-size:18px;font-weight:900;color:#3D5A47;">$0</div>
+        </div>
+        <div id="fcTributario" style="font-size:10.5px;color:#6B7280;margin-top:6px;"></div>
+      </div>
+
+      <!-- Monto real pagado -->
+      <div class="usr-field" style="margin-bottom:14px;">
+        <label>Monto finiquito pagado <span style="font-size:11px;color:var(--muted);font-weight:400;">(editable si difiere del cálculo)</span></label>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:14px;font-weight:700;color:var(--muted);">$</span>
+          <input type="number" id="finiquitoMonto" min="0" style="flex:1;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;" placeholder="0">
+        </div>
+      </div>
+
+      <!-- Notas -->
+      <div class="usr-field">
+        <label>Detalle / observaciones</label>
+        <textarea id="finiquitoDetalle" rows="3" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;resize:vertical;box-sizing:border-box;" placeholder="Motivo, condiciones del acuerdo, observaciones…"></textarea>
+      </div>
+
+      <div style="background:#FEF9C3;border:1px solid #FDE047;border-radius:8px;padding:10px 12px;margin-top:14px;font-size:11.5px;color:#854D0E;line-height:1.5;">
+        ⚠️ Al confirmar: el monto se registrará en <strong>Egresos</strong> del mes de la firma y en <strong>Estado de Resultados</strong>. Esta acción es permanente.
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalFiniquito')">Cancelar</button>
+      <button class="btn" style="background:#B91C1C;color:#fff;border:none;" onclick="confirmarFiniquito()">🚫 Confirmar desvinculación</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: RESET CLAVE ===================== -->
+<div class="modal-overlay" id="modalResetClave" onclick="if(event.target===this)closeModal('modalResetClave')">
+  <div class="modal-box" style="max-width:420px;">
+    <div class="modal-header">
+      <h2>🔑 Resetear clave</h2>
+      <button class="modal-close" onclick="closeModal('modalResetClave')">×</button>
+    </div>
+    <div class="modal-body" style="padding:24px;">
+      <div style="background:#F8FAFC;border:1.5px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:20px;">
+        <div style="font-size:13px;font-weight:700;color:var(--ink);" id="resetClaveNombre">—</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px;" id="resetClaveEmail">—</div>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Se enviará un email al trabajador con su usuario y la nueva clave que ingreses abajo. Puede ser de 4 a 8 dígitos o letras.</p>
+      <label style="font-size:12.5px;font-weight:700;color:var(--ink);display:block;margin-bottom:6px;">Nueva clave</label>
+      <input id="resetClaveInput" type="text" maxlength="8" placeholder="ej: 1234"
+        style="width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:9px;font-size:15px;letter-spacing:4px;font-weight:700;box-sizing:border-box;"/>
+      <input type="hidden" id="resetClaveUserId"/>
+      <div id="resetClaveError" style="color:#EF4444;font-size:12px;margin-top:6px;min-height:16px;"></div>
+      <div style="display:flex;gap:10px;margin-top:20px;">
+        <button onclick="closeModal('modalResetClave')" style="flex:1;padding:10px;border:1.5px solid var(--border);border-radius:9px;background:#fff;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink);">Cancelar</button>
+        <button onclick="confirmarResetClave()" style="flex:2;padding:10px;border:none;border-radius:9px;background:var(--accent);color:#fff;font-size:13px;font-weight:700;cursor:pointer;">📧 Enviar nueva clave</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== DRAWER: FICHA TRABAJADOR ===================== -->
+<div class="usr-drawer-overlay" id="modalEditarUsuario" onclick="if(event.target===this)closeModal('modalEditarUsuario')">
+  <div class="usr-drawer-panel">
+    <div class="usr-drawer-header">
+      <h2 id="usrModalTitle">👤 Ficha del trabajador</h2>
+      <button class="usr-drawer-close" onclick="closeModal('modalEditarUsuario')">×</button>
+    </div>
+    <div class="usr-drawer-body">
+      <div class="usr-tabs">
+        <div class="usr-tab active" onclick="switchUsrTab('datos')">👤 Personal</div>
+        <div class="usr-tab" onclick="switchUsrTab('contrato')">📋 Contrato</div>
+        <div class="usr-tab" onclick="switchUsrTab('acceso')">🔐 Acceso</div>
+        <div class="usr-tab" onclick="switchUsrTab('permisos')">☑️ Permisos</div>
+        <div class="usr-tab" onclick="switchUsrTab('descuentos')">🏷️ Descuentos</div>
+        <div class="usr-tab" onclick="switchUsrTab('historial')">📁 Historial</div>
+        <div class="usr-tab" onclick="switchUsrTab('rrhh')">👷 RRHH</div>
+      </div>
+
+      <!-- TAB 1: PERSONAL -->
+      <div class="usr-tab-panel active" id="usrTab-datos">
+        <div style="font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;">Identificación</div>
+        <div class="usr-grid2">
+          <div class="usr-field"><label>Nombre completo</label><input id="usrNombre" placeholder="Nombre y apellido"></div>
+          <div class="usr-field"><label>RUT</label><input id="usrRut" placeholder="12.345.678-9"></div>
+        </div>
+        <div class="usr-grid2">
+          <div class="usr-field"><label>Fecha de nacimiento</label><input id="usrFechaNacimiento" type="date"></div>
+          <div class="usr-field"><label>Teléfono</label><input id="usrTelefono" placeholder="+56 9 XXXX XXXX"></div>
+        </div>
+        <div style="height:1px;background:var(--border);margin:14px 0;"></div>
+        <div style="font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;">Contacto</div>
+        <div class="usr-field"><label>Email</label><input id="usrEmail" type="email" placeholder="correo@empresa.cl"></div>
+        <div class="usr-field"><label>Domicilio personal</label><input id="usrDomicilio" placeholder="Calle, número, ciudad"></div>
+      </div>
+
+      <!-- TAB 2: CONTRATO -->
+      <div class="usr-tab-panel" id="usrTab-contrato">
+
+        <!-- Sección: Datos del contrato -->
+        <div style="font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;">Datos del contrato</div>
+        <div class="usr-grid2">
+          <div class="usr-field"><label>Fecha de ingreso</label><input id="usrFechaInicio" type="date"></div>
+          <div class="usr-field"><label>Tipo de contrato</label>
+            <select id="usrTipoContrato" onchange="actualizarSueldoLiquido(); toggleCamposContrato(); toggleMutual();">
+              <option value="remuneracion">Contrato laboral (liquidación)</option>
+              <option value="honorarios">Boleta de honorarios</option>
+              <option value="factura_exenta">Factura exenta (sin retención)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Campos condicionales contrato laboral -->
+        <div id="usrCamposContrato" style="display:none;">
+          <div class="usr-grid2">
+            <div class="usr-field">
+              <label>Duración del contrato</label>
+              <select id="usrDuracionContrato" onchange="togglePlazoMeses(); actualizarSueldoLiquido();">
+                <option value="indefinido">Indefinido</option>
+                <option value="plazo_fijo">Plazo fijo</option>
+              </select>
+            </div>
+            <div class="usr-field" id="usrPlazoMesesWrap" style="display:none;">
+              <label>Duración plazo fijo
+                <span id="usrContratoNumBadge" style="display:none;margin-left:6px;font-size:10px;font-weight:700;background:#FEF3C7;color:#92400E;border-radius:20px;padding:2px 8px;"></span>
+              </label>
+              <select id="usrPlazoMeses" onchange="evaluarContratosPlazo()">
+                <option value="3">3 meses</option>
+                <option value="6">6 meses</option>
+                <option value="9">9 meses</option>
+                <option value="12">12 meses</option>
+                <option value="18">18 meses</option>
+                <option value="24">24 meses</option>
+              </select>
+              <div id="usrAvisoPlazos" style="font-size:11px;margin-top:5px;"></div>
+            </div>
+          </div>
+          <div class="usr-grid2">
+            <div class="usr-field">
+              <label>Jornada laboral</label>
+              <select id="usrJornada">
+                <option value="completa">Jornada completa</option>
+                <option value="parcial">Jornada parcial</option>
+                <option value="sin_jornada">Sin jornada fija (Art. 22 C.T.)</option>
+              </select>
+            </div>
+            <div class="usr-field">
+              <label>Horas semanales <span style="font-weight:400;color:var(--muted);">(1–56)</span></label>
+              <input id="usrHorasSemanales" type="number" min="1" max="56" placeholder="42" style="font-family:var(--mono);">
+              <div style="font-size:10.5px;color:var(--muted);margin-top:3px;">Ordinaria: máx. 42 h · Con HH.EE.: tope 56 h (Art. 22 y 31 C.T.)</div>
+            </div>
+          </div>
+
+          <div style="height:1px;background:var(--border);margin:14px 0;"></div>
+          <div style="font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;">Previsión</div>
+
+          <div class="usr-grid2">
+            <div class="usr-field">
+              <label>Previsión de salud</label>
+              <select id="usrPrevision" onchange="toggleIsapre(); actualizarSueldoLiquido();">
+                <option value="fonasa">Fonasa (7%)</option>
+                <option value="isapre">Isapre (cotización variable)</option>
+              </select>
+              <div id="usrIsapreWrap" style="margin-top:8px;display:none;">
+                <select id="usrIsapre" style="width:100%;" onchange="actualizarSueldoLiquido();">
+                  <option value="nueva_mas_vida">Nueva Más Vida</option>
+                  <option value="colmena">Colmena</option>
+                  <option value="banmedica">Banmédica</option>
+                  <option value="consalud">Consalud</option>
+                  <option value="cruz_blanca">Cruz Blanca</option>
+                  <option value="vida_3">Vida 3</option>
+                  <option value="esencial">Esencial</option>
+                </select>
+              </div>
+            </div>
+            <div class="usr-field">
+              <label>Fondo de pensión (AFP)</label>
+              <select id="usrAFP" onchange="actualizarSueldoLiquido();">
+                <option value="uno">AFP Uno &nbsp;(com. 0.46%)</option>
+                <option value="modelo">AFP Modelo &nbsp;(com. 0.58%)</option>
+                <option value="planvital">AFP PlanVital &nbsp;(com. 1.16%)</option>
+                <option value="habitat">AFP Hábitat &nbsp;(com. 1.27%)</option>
+                <option value="capital">AFP Capital &nbsp;(com. 1.44%)</option>
+                <option value="cuprum">AFP Cuprum &nbsp;(com. 1.44%)</option>
+                <option value="provida">AFP ProVida &nbsp;(com. 1.45%)</option>
+              </select>
+            </div>
+          </div>
+          <div class="usr-grid2">
+            <div class="usr-field" id="usrMutualWrap">
+              <label>Mutual de Seguridad (Ley 16.744)</label>
+              <select id="usrMutual" style="width:100%;" onchange="actualizarSueldoLiquido();">
+                <option value="achs">ACHS &nbsp;(0.90%)</option>
+                <option value="mutual_seguridad">Mutual CChC &nbsp;(0.85%)</option>
+                <option value="ist">IST &nbsp;(0.95%)</option>
+              </select>
+            </div>
+            <div class="usr-field" id="usrGratWrap">
+              <label>Gratificación legal</label>
+              <select id="usrGratificacion" style="width:100%;" onchange="actualizarSueldoLiquido();">
+                <option value="art50">📋 Art. 50 — 25% separada (tope $219.115/mes)</option>
+                <option value="absorcion">✅ Absorción — incluida en sueldo base</option>
+              </select>
+              <div style="font-size:10.5px;color:#9CA3AF;margin-top:4px;">Si sueldo = IMM ($553.553) la absorción es ilegal (DT 190/13)</div>
+            </div>
+          </div>
+
+          <div style="height:1px;background:var(--border);margin:14px 0;"></div>
+          <div style="font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;">Remuneración pactada</div>
+
+          <div class="usr-field" style="max-width:280px;">
+            <label>Sueldo base bruto ($)</label>
+            <input id="usrSueldoBase" oninput="actualizarSueldoLiquido()" type="number" placeholder="ej: 620000" style="font-family:var(--mono);font-size:15px;font-weight:700;">
+            <div style="font-size:10.5px;color:var(--muted);margin-top:4px;">Monto bruto imponible según contrato, sin gratificación</div>
+          </div>
+        </div>
+
+        <!-- Calculadora live (honorarios y factura exenta también) -->
+        <div id="usrCalculadoraCard" style="margin-top:16px;"></div>
+
+        <div id="usrHistorialWrap" style="display:none;"></div>
+        <button class="usr-desvincular-btn" id="usrDesvincularBtn" onclick="desvincularUsuario()" style="margin-top:16px;">🚫 Registrar desvinculación</button>
+      </div>
+
+      <!-- TAB RRHH -->
+      <div class="usr-tab-panel" id="usrTab-rrhh">
+        <!-- Vacaciones -->
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;">Vacaciones legales</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;" id="usrVacGrid">
+          <div style="background:#F0F7F2;border:1.5px solid #BBD9C4;border-radius:10px;padding:12px;text-align:center;">
+            <div style="font-size:22px;font-weight:800;color:#3D5A47;" id="usrVacAcum">—</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">Días acumulados</div>
+          </div>
+          <div style="background:#FEF9EC;border:1.5px solid #FDE68A;border-radius:10px;padding:12px;text-align:center;">
+            <div style="font-size:22px;font-weight:800;color:#B45309;" id="usrVacTomados">—</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">Tomados este año</div>
+          </div>
+          <div style="background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:10px;padding:12px;text-align:center;">
+            <div style="font-size:22px;font-weight:800;color:#1D4ED8;" id="usrVacDisp">—</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">Disponibles</div>
+          </div>
+        </div>
+        <!-- Solicitudes -->
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;">Solicitudes RRHH</div>
+        <div id="usrSolicitudesRRHH" style="font-size:12.5px;color:var(--muted);">Sin solicitudes registradas.</div>
+        <div style="margin-top:12px;">
+          <button onclick="abrirSolicitudRRHH()" style="width:100%;padding:10px 16px;background:#3D5A47;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;">
+            + Registrar solicitud del trabajador
+          </button>
+        </div>
+        <div style="margin-top:10px;padding:10px 14px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;font-size:11.5px;color:#92400E;">
+          ⚠️ Cada solicitud aprobada debe ser conversada personalmente con el <b>Administrador</b> antes de su resolución.
+        </div>
+
+        <!-- Conceptos del mes -->
+        <div style="margin-top:20px;border-top:1.5px solid var(--border);padding-top:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;">Conceptos de liquidación del mes</div>
+            <button onclick="toggleFormConcepto()" style="padding:4px 12px;border:1.5px solid var(--border);border-radius:7px;background:#fff;font-size:11.5px;font-weight:700;cursor:pointer;color:var(--ink);">+ Agregar</button>
+          </div>
+          <!-- form agregar concepto (oculto por defecto) -->
+          <div id="formConceptoWrap" style="display:none;background:#F8FAFC;border:1.5px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+              <div>
+                <label style="font-size:11.5px;font-weight:700;color:var(--ink);display:block;margin-bottom:4px;">Tipo</label>
+                <select id="cncTipo" onchange="actualizarSignoConcepto()" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:12.5px;">
+                  <optgroup label="— Adicionales (+)">
+                    <option value="bono">⭐ Bono / Gratificación</option>
+                    <option value="asignacionColacion">🍽️ Asignación colación</option>
+                    <option value="asignacionMovilizacion">🚌 Asignación movilización</option>
+                  </optgroup>
+                  <optgroup label="— Descuentos (−)">
+                    <option value="ausencia">⛔ Ausencia injustificada</option>
+                    <option value="anticipo">💸 Anticipo de sueldo</option>
+                    <option value="cuotaSindical">🤝 Cuota sindical</option>
+                    <option value="embargo">⚖️ Embargo judicial</option>
+                    <option value="prestamo">🏦 Préstamo empresa (cuota)</option>
+                  </optgroup>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:11.5px;font-weight:700;color:var(--ink);display:block;margin-bottom:4px;">Monto <span id="cncSignoLabel" style="color:#15803D;">+</span></label>
+                <input id="cncMonto" type="number" min="1" placeholder="ej: 50000" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:12.5px;box-sizing:border-box;"/>
+              </div>
+            </div>
+            <div style="margin-bottom:10px;">
+              <label style="font-size:11.5px;font-weight:700;color:var(--ink);display:block;margin-bottom:4px;">Detalle / descripción</label>
+              <input id="cncDetalle" type="text" placeholder="ej: Bono desempeño Q3 2026" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:12.5px;box-sizing:border-box;"/>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+              <div>
+                <label style="font-size:11.5px;font-weight:700;color:var(--ink);display:block;margin-bottom:4px;">Mes de aplicación</label>
+                <input id="cncMes" type="month" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:12.5px;box-sizing:border-box;"/>
+              </div>
+              <div id="cncCuotasWrap" style="display:none;">
+                <label style="font-size:11.5px;font-weight:700;color:var(--ink);display:block;margin-bottom:4px;">Cuota N° / Total cuotas</label>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <input id="cncCuota" type="number" min="1" value="1" style="width:56px;padding:8px 8px;border:1.5px solid var(--border);border-radius:8px;font-size:12px;"/>
+                  <span style="color:var(--muted);">de</span>
+                  <input id="cncTotalCuotas" type="number" min="1" value="12" style="width:56px;padding:8px 8px;border:1.5px solid var(--border);border-radius:8px;font-size:12px;"/>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button onclick="toggleFormConcepto()" style="flex:1;padding:8px;border:1.5px solid var(--border);border-radius:8px;background:#fff;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink);">Cancelar</button>
+              <button onclick="guardarConceptoLiquidacion()" style="flex:2;padding:8px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;">Guardar concepto</button>
+            </div>
+          </div>
+          <div id="usrConceptosMes" style="font-size:12.5px;color:var(--muted);">Sin conceptos registrados este mes.</div>
+        </div>
+      </div>
+
+      <!-- TAB 2: ACCESO Y MÓDULOS -->
+      <div class="usr-tab-panel" id="usrTab-acceso">
+        <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:10px;">Rol base</div>
+        <div class="usr-rol-grid" id="usrRolGrid"></div>
+
+        <!-- Sucursales asignadas — solo para cajero/vendedor/bodeguero -->
+        <div id="usrSucursalSec" style="display:none; margin-bottom:16px;">
+          <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:8px;">Sucursales / Bodegas asignadas</div>
+          <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">El usuario operará en los locales marcados. El primero en seleccionarse es la sucursal principal.</div>
+          <div id="usrSucursalGrid" style="display:flex; flex-direction:column; gap:7px;"></div>
+        </div>
+
+        <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:10px; margin-top:4px;">Módulos accesibles</div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">Los módulos del rol base están marcados en violeta. Puedes agregar módulos extra (verde) para este usuario específico.</div>
+        <div class="usr-modulos-grid" id="usrModulosGrid"></div>
+      </div>
+
+      <!-- TAB 3: PERMISOS GRANULARES -->
+      <div class="usr-tab-panel" id="usrTab-permisos">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:16px;">Permisos adicionales sobre el perfil base del rol. Se activan individualmente para este usuario.</div>
+        <div class="usr-perm-section">
+          <div class="usr-perm-title">Ventas y Caja</div>
+          <div class="usr-perm-item">
+            <input type="checkbox" id="perm-aplicarDescuento">
+            <div class="usr-perm-text"><div class="name">Aplicar descuento en venta</div><div class="desc">Puede usar el chip de descuento en el POS (hasta su tope autorizado)</div></div>
+          </div>
+          <div class="usr-perm-item">
+            <input type="checkbox" id="perm-solicitarAnulacion">
+            <div class="usr-perm-text"><div class="name">Solicitar anulación de boleta</div><div class="desc">Admin o Gerente deben autorizar — queda registro en el diario</div></div>
+            <span class="usr-perm-tag admin">Admin autoriza</span>
+          </div>
+          <div class="usr-perm-item">
+            <input type="checkbox" id="perm-crearCotizacion">
+            <div class="usr-perm-text"><div class="name">Crear cotizaciones y notas de venta</div><div class="desc">Acceso a Comercial → Cotizaciones y Notas de Venta</div></div>
+          </div>
+        </div>
+        <div class="usr-perm-section">
+          <div class="usr-perm-title">Inventario</div>
+          <div class="usr-perm-item">
+            <input type="checkbox" id="perm-registrarMerma">
+            <div class="usr-perm-text"><div class="name">Registrar mermas, robos y pérdidas</div><div class="desc">Puede ingresar el registro — Gerente autoriza y toma decisión final</div></div>
+            <span class="usr-perm-tag gerente">Gerente autoriza</span>
+          </div>
+        </div>
+        <div class="usr-perm-section">
+          <div class="usr-perm-title">Egresos y Reportes</div>
+          <div class="usr-perm-item">
+            <input type="checkbox" id="perm-ingresarEgreso">
+            <div class="usr-perm-text"><div class="name">Ingresar egresos</div><div class="desc">Puede registrar gastos — Admin edita/autoriza, Gerente cambia estado final</div></div>
+          </div>
+          <div class="usr-perm-item">
+            <input type="checkbox" id="perm-exportarInformes">
+            <div class="usr-perm-text"><div class="name">Exportar e imprimir informes</div><div class="desc">Puede descargar reportes en PDF o Excel</div></div>
+          </div>
+          <div class="usr-perm-item">
+            <input type="checkbox" id="perm-borrarRegistros">
+            <div class="usr-perm-text"><div class="name">Borrar registros</div><div class="desc">Puede eliminar datos (egresos, cotizaciones, NV). Uso con precaución.</div></div>
+            <span class="usr-perm-tag admin">Solo Admin+</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: DESCUENTOS -->
+      <div class="usr-tab-panel" id="usrTab-descuentos">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:16px;">Define hasta qué porcentaje puede aplicar este usuario a su discreción en una venta. Los descuentos pre-configurados en Inventario se aplican automáticamente y no consumen este tope.</div>
+        <div class="usr-desc-wrap">
+          <div class="usr-desc-label">Descuento máximo autorizado</div>
+          <div class="usr-desc-pct" id="usrDescPctDisplay">0 <span>%</span></div>
+          <input type="range" class="usr-desc-slider" id="usrDescSlider" min="0" max="25" step="1" value="0" oninput="usrDescUpdate()">
+          <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#9CA3AF; margin-top:2px;"><span>Sin descuento</span><span>5%</span><span>10%</span><span>15%</span><span>20%</span><span>25%</span></div>
+          <div class="usr-desc-equiv" id="usrDescEquiv">Equivale a <b>$0</b> sobre el ticket promedio de la tienda ($36.538)</div>
+        </div>
+        <div class="usr-field">
+          <label>Tope en monto fijo (opcional, si prefiere definirlo en $)</label>
+          <input id="usrDescMonto" type="number" placeholder="Ej: 10000 (deja en 0 para usar solo el %)" oninput="usrDescMontoUpdate()">
+        </div>
+        <div style="background:#F0FDF4; border:1px solid #BBF7D0; border-radius:10px; padding:12px 14px; font-size:12.5px; color:#15803D;">
+          ✅ Si se define tanto % como $, el sistema aplicará el <b>mayor beneficio</b> para el cliente dentro del tope autorizado.
+        </div>
+      </div>
+
+      <!-- TAB 5: Historial laboral -->
+      <div class="usr-tab-panel" id="usrTab-historial">
+        <div id="usrHistorialTimeline" style="margin-bottom:20px;"></div>
+
+        <!-- Formulario agregar entrada -->
+        <div class="hl-add-form">
+          <div class="hl-add-title">+ Agregar evento al historial</div>
+          <div class="hl-tipo-btns" id="hlTipoBtns">
+            <button class="hl-tipo-btn" data-tipo="felicitacion" onclick="hlSelTipo(this)">⭐ Felicitación</button>
+            <button class="hl-tipo-btn" data-tipo="actualizacion" onclick="hlSelTipo(this)">✏️ Actualización</button>
+            <button class="hl-tipo-btn" data-tipo="falta" onclick="hlSelTipo(this)">⚠️ Falta</button>
+            <button class="hl-tipo-btn" data-tipo="reclamo" onclick="hlSelTipo(this)">🚨 Reclamo</button>
+            <button class="hl-tipo-btn" data-tipo="desvinculacion" onclick="hlSelTipo(this)">🚫 Desvinculación</button>
+          </div>
+          <div class="usr-field" style="margin-bottom:10px;">
+            <label>Título del evento</label>
+            <input id="hlEvento" type="text" placeholder="Ej: Reconocimiento por desempeño">
+          </div>
+          <div class="usr-field" style="margin-bottom:12px;">
+            <label>Detalle (opcional)</label>
+            <textarea id="hlDetalle" rows="2" style="resize:vertical; font-size:13px; padding:8px 10px; border:1.5px solid var(--border); border-radius:8px; width:100%; box-sizing:border-box;" placeholder="Descripción adicional del evento..."></textarea>
+          </div>
+          <button onclick="hlAgregarEntrada()" style="padding:8px 18px; background:var(--violet); color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer;">Registrar evento</button>
+        </div>
+      </div>
+    </div>
+    <div class="usr-drawer-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalEditarUsuario')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarUsuario()">Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: AGREGAR CLIENTE ===================== -->
+<div class="modal-overlay" id="modalAgregarCliente" onclick="if(event.target===this)closeModal('modalAgregarCliente')">
+  <div class="modal-box" style="max-width:600px;">
+    <div class="modal-header">
+      <div class="modal-title">👥 Agregar Cliente</div>
+      <button class="modal-close" onclick="closeModal('modalAgregarCliente')">✕</button>
+    </div>
+    <div class="modal-body" id="modalAgregarClienteBody"></div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modalAgregarCliente')">Cancelar</button>
+      <button class="btn-primary" onclick="guardarContacto('clientes')">Guardar Cliente</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: AGREGAR PROVEEDOR ===================== -->
+<div class="modal-overlay" id="modalAgregarProveedor" onclick="if(event.target===this)closeModal('modalAgregarProveedor')">
+  <div class="modal-box" style="max-width:600px;">
+    <div class="modal-header">
+      <div class="modal-title">🏭 Agregar Proveedor</div>
+      <button class="modal-close" onclick="closeModal('modalAgregarProveedor')">✕</button>
+    </div>
+    <div class="modal-body" id="modalAgregarProveedorBody"></div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modalAgregarProveedor')">Cancelar</button>
+      <button class="btn-primary" onclick="guardarContacto('proveedores')">Guardar Proveedor</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: CREAR PRODUCTO ===================== -->
+<div class="modal-overlay" id="modalCrearProducto" onclick="if(event.target===this)closeModal('modalCrearProducto')">
+  <div class="modal-box" style="max-width:700px; max-height:92vh; display:flex; flex-direction:column; padding:0; overflow:hidden;">
+    <div class="modal-header" style="padding:16px 24px; border-bottom:1px solid var(--border); flex-shrink:0;">
+      <div class="modal-title">📦 Crear Productos</div>
+      <button class="modal-close" onclick="closeModal('modalCrearProducto')">✕</button>
+    </div>
+    <div id="cpModalBody" style="overflow-y:auto; flex:1;"></div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: NUEVA TRANSFERENCIA ===================== -->
+<div class="modal-overlay" id="modalNuevaTransferencia" onclick="if(event.target===this)closeModal('modalNuevaTransferencia')">
+  <div class="modal-box" style="max-width:520px;">
+    <div class="modal-header">
+      <div class="modal-title">🔄 Nueva Transferencia</div>
+      <button class="modal-close" onclick="closeModal('modalNuevaTransferencia')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="usr-field">
+        <label>Origen</label>
+        <select id="trModalOrigen" style="width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:10px; font-size:13px;"></select>
+      </div>
+      <div class="usr-field">
+        <label>Destino</label>
+        <select id="trModalDestino" style="width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:10px; font-size:13px;"></select>
+      </div>
+      <div class="usr-field">
+        <label>Producto / ítem a transferir</label>
+        <input id="trModalProducto" placeholder="Ej: D3SI® La Fusta Talla 40" style="width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:10px; font-size:13px; box-sizing:border-box;">
+      </div>
+      <div class="usr-field">
+        <label>Cantidad</label>
+        <input id="trModalQty" type="number" min="1" placeholder="Ej: 5" style="width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:10px; font-size:13px; box-sizing:border-box;">
+      </div>
+      <div class="usr-field">
+        <label>Notas (opcional)</label>
+        <textarea id="trModalNotas" rows="2" placeholder="Motivo de la transferencia…" style="width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:10px; font-size:13px; box-sizing:border-box; resize:vertical;"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modalNuevaTransferencia')">Cancelar</button>
+      <button class="btn-primary" onclick="confirmarTransferencia()">Crear Transferencia</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: AGREGAR DESCUENTO ===================== -->
+<div class="modal-overlay" id="modalAgregarDescuento" onclick="if(event.target===this)closeModal('modalAgregarDescuento')">
+  <div class="modal-box" style="max-width:580px; max-height:88vh; overflow-y:auto;">
+    <div class="modal-header">
+      <div class="modal-title">🏷️ Crear Descuento</div>
+      <button class="modal-close" onclick="closeModal('modalAgregarDescuento')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="usr-field">
+        <label>Nombre del descuento</label>
+        <input id="dscNombre" placeholder="Ej: Rebajas de Invierno" style="width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:10px; font-size:13px; box-sizing:border-box;">
+      </div>
+      <div class="usr-field">
+        <label>Tipo de descuento</label>
+        <div id="dscModalTipoGrid" style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:6px;"></div>
+      </div>
+      <div id="dscCamposDinamicos" style="margin-top:6px;"></div>
+      <div class="usr-field">
+        <label>Alcance / descripción breve</label>
+        <input id="dscAlcance" placeholder="Ej: Todo el stock de calzado" style="width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:10px; font-size:13px; box-sizing:border-box;">
+      </div>
+      <div class="usr-field">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+          <input type="checkbox" id="dscVigenciaCb" onchange="dscToggleVigencia(this)">
+          Definir período de vigencia
+        </label>
+        <div id="dscVigenciaFechas" style="display:none; gap:10px; margin-top:8px;">
+          <div style="flex:1;">
+            <div style="font-size:11px; font-weight:700; color:var(--muted); margin-bottom:4px;">DESDE</div>
+            <input type="date" id="dscFechaInicio" style="width:100%; padding:8px 10px; border:1.5px solid var(--border); border-radius:8px; font-size:13px; box-sizing:border-box;">
+          </div>
+          <div style="flex:1;">
+            <div style="font-size:11px; font-weight:700; color:var(--muted); margin-bottom:4px;">HASTA</div>
+            <input type="date" id="dscFechaFin" style="width:100%; padding:8px 10px; border:1.5px solid var(--border); border-radius:8px; font-size:13px; box-sizing:border-box;">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('modalAgregarDescuento')">Cancelar</button>
+      <button class="btn-primary" onclick="guardarDescuento()">Crear Descuento</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: NUEVO USUARIO ===================== -->
+<div class="modal-overlay" id="modalNuevoUsuario" onclick="if(event.target===this)closeModal('modalNuevoUsuario')">
+  <div class="modal-box" style="max-width:640px; max-height:88vh; overflow-y:auto;">
+    <div class="modal-header">
+      <span id="nuevoUsrTitle">➕ Nuevo Usuario</span>
+      <button class="modal-close" onclick="closeModal('modalNuevoUsuario')">×</button>
+    </div>
+    <div style="padding:8px 8px 0;">
+      <div class="usr-tabs">
+        <div class="nw-tab active" onclick="switchNwTab('datos')">👤 Datos personales</div>
+        <div class="nw-tab" onclick="switchNwTab('acceso')">🔐 Acceso y módulos</div>
+        <div class="nw-tab" onclick="switchNwTab('permisos')">☑️ Permisos</div>
+        <div class="nw-tab" onclick="switchNwTab('descuentos')">🏷️ Descuentos</div>
+        <div class="nw-tab" onclick="switchNwTab('historial')">📋 Historial</div>
+      </div>
+
+      <!-- TAB 1 -->
+      <div class="usr-tab-panel active" id="nwTab-datos">
+        <div class="usr-grid2">
+          <div class="usr-field"><label>Nombre completo *</label><input id="nwNombre" placeholder="Nombre y apellido"></div>
+          <div class="usr-field"><label>RUT *</label><input id="nwRut" placeholder="12.345.678-9"></div>
+        </div>
+        <div class="usr-field"><label>Domicilio personal</label><input id="nwDomicilio" placeholder="Calle, número, ciudad"></div>
+        <div class="usr-grid2">
+          <div class="usr-field"><label>Email *</label><input id="nwEmail" type="email" placeholder="correo@empresa.cl"></div>
+          <div class="usr-field"><label>Teléfono</label><input id="nwTelefono" placeholder="+56 9 XXXX XXXX"></div>
+        </div>
+        <div class="usr-grid2">
+          <div class="usr-field"><label>Fecha de inicio *</label><input id="nwFechaInicio" type="date"></div>
+          <div class="usr-field"><label>Fecha de nacimiento</label><input id="nwFechaNacimiento" type="date"></div>
+        </div>
+        <div class="usr-grid2">
+          <div class="usr-field"><label>Tipo de contrato</label>
+            <select id="nwTipoContrato">
+              <option value="indefinido">Indefinido</option>
+              <option value="plazo-fijo">Plazo Fijo</option>
+              <option value="part-time">Part-time</option>
+              <option value="honorarios">Honorarios</option>
+            </select>
+          </div>
+          <div class="usr-field">
+            <label>Jornada laboral</label>
+            <select id="usrJornada">
+              <option value="completa">Jornada completa</option>
+              <option value="parcial">Jornada parcial</option>
+              <option value="sin_jornada">Sin jornada fija (Art. 22 C.T.)</option>
+            </select>
+          </div>
+          <div class="usr-field">
+            <label>Horas semanales <span style="font-weight:400;color:var(--muted);">(1–56)</span></label>
+            <input id="nwHorasSemanales" type="number" min="1" max="56" placeholder="42"
+              style="font-family:var(--mono);"
+              title="Jornada ordinaria máx. 42 h/sem · Con horas extra tope legal 56 h/sem">
+            <div style="font-size:10.5px;color:var(--muted);margin-top:3px;">Ordinaria: máx. 42 h · Con HH.EE.: tope 56 h (Art. 22 y 31 C.T.)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2 -->
+      <div class="usr-tab-panel" id="nwTab-acceso">
+        <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:10px;">Rol base</div>
+        <div class="usr-rol-grid" id="nwRolGrid"></div>
+
+        <!-- Sucursales — solo para cajero/vendedor/bodeguero -->
+        <div id="nwSucursalSec" style="display:none; margin-bottom:16px;">
+          <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:8px;">Sucursales / Bodegas asignadas</div>
+          <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">El primer local seleccionado será la sucursal principal del usuario.</div>
+          <div id="nwSucursalGrid" style="display:flex; flex-direction:column; gap:7px;">
+            ${TIENDAS_BODEGAS.map(t=>`
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding:6px 10px;border:1.5px solid var(--border);border-radius:9px;background:#fff;font-weight:500;color:var(--ink);">
+                <input type="checkbox" name="nwSucursal" value="${t.id}" style="accent-color:var(--violet);width:14px;height:14px;">
+                <span style="font-size:16px;">${t.tipo==='tienda'?'🏪':'🏭'}</span>
+                <span>${t.nombre}</span>
+                <span style="font-size:10.5px;color:var(--muted);margin-left:2px;">${t.tipo==='tienda'?'Tienda':'Bodega'}</span>
+              </label>`).join('')}
+          </div>
+        </div>
+
+        <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:10px; margin-top:4px;">Módulos accesibles</div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:10px;">Los módulos del rol base están marcados en violeta. Puedes agregar extras en verde.</div>
+        <div class="usr-modulos-grid" id="nwModulosGrid"></div>
+      </div>
+
+      <!-- TAB 3 -->
+      <div class="usr-tab-panel" id="nwTab-permisos">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:14px;">Permisos granulares adicionales para este usuario, independiente del rol base.</div>
+        <div id="nwPermisosPanel"></div>
+      </div>
+
+      <!-- TAB 4 -->
+      <div class="usr-tab-panel" id="nwTab-descuentos">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:16px;">Define el tope de descuento que puede aplicar este usuario a su discreción en una venta.</div>
+        <div class="usr-desc-wrap">
+          <div class="usr-desc-label">Descuento máximo autorizado</div>
+          <div class="usr-desc-pct" id="nwDescPctDisplay">0 <span>%</span></div>
+          <input type="range" class="usr-desc-slider" id="nwDescSlider" min="0" max="25" step="1" value="0" oninput="nwDescUpdate()">
+          <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#9CA3AF; margin-top:2px;"><span>Sin descuento</span><span>5%</span><span>10%</span><span>15%</span><span>20%</span><span>25%</span></div>
+          <div class="usr-desc-equiv" id="nwDescEquiv">Equivale a <b>$0</b> sobre el ticket promedio</div>
+        </div>
+        <div class="usr-field">
+          <label>Tope en monto fijo (opcional)</label>
+          <input id="nwDescMonto" type="number" placeholder="Ej: 10000 (deja en 0 para usar solo el %)">
+        </div>
+      </div>
+
+      <!-- TAB 5 -->
+      <div class="usr-tab-panel" id="nwTab-historial">
+        <div style="background:#F0FDF4; border:1px solid #BBF7D0; border-radius:10px; padding:14px; font-size:13px; color:#15803D; margin-bottom:16px;">
+          🟢 Al crear el usuario se registrará automáticamente el evento de <b>inicio de relación laboral</b> en el historial.
+        </div>
+        <div class="usr-field">
+          <label>Detalle del inicio (opcional)</label>
+          <textarea id="nwInicioDetalle" rows="3" style="resize:vertical; font-size:13px; padding:8px 10px; border:1.5px solid var(--border); border-radius:8px; width:100%; box-sizing:border-box;" placeholder="Descripción del cargo, área, condiciones especiales..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalNuevoUsuario')">Cancelar</button>
+      <button class="btn btn-primary" onclick="crearUsuario()">Crear usuario</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: DESCUENTO MANUAL ===================== -->
+<div class="modal-overlay" id="modalDescuentoManual" onclick="if(event.target===this)closeModal('modalDescuentoManual')">
+  <div class="modal-box" style="max-width:400px;">
+    <div class="modal-header">
+      <h2>🏷️ Aplicar Descuento</h2>
+      <button class="modal-close" onclick="closeModal('modalDescuentoManual')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="desc-tipo-tabs">
+        <button class="desc-tipo-tab active" id="descTabPct" onclick="posDescTipoSwitch('pct')">% Porcentaje</button>
+        <button class="desc-tipo-tab" id="descTabMonto" onclick="posDescTipoSwitch('monto')">$ Monto fijo</button>
+      </div>
+      <div class="cred-field">
+        <label id="descInputLabel">Porcentaje de descuento (%)</label>
+        <input id="descValorInput" type="number" min="0" placeholder="Ej: 10" oninput="posDescPreview()">
+      </div>
+      <div class="desc-tope-warn" id="descTopeWarn" style="display:none;"></div>
+      <div class="desc-preview" id="descPreview" style="display:none;">
+        <div class="total-antes" id="descAntes">—</div>
+        <div class="total-despues" id="descDespues">—</div>
+        <div class="ahorro" id="descAhorro">—</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalDescuentoManual')">Cancelar</button>
+      <button class="btn btn-primary" id="descConfirmarBtn" onclick="posConfirmarDescuento()">Aplicar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: CRÉDITO BANCARIO ===================== -->
+<div class="modal-overlay" id="modalCredito" onclick="if(event.target===this)closeModal('modalCredito')">
+  <div class="modal-box" style="max-width:720px;">
+    <div class="modal-header">
+      <h2>🏦 Registrar Crédito Bancario</h2>
+      <button class="modal-close" onclick="closeModal('modalCredito')">×</button>
+    </div>
+    <div class="modal-body">
+      <!-- Institución -->
+      <div class="cred-grid2">
+        <div class="cred-field"><label>Institución bancaria</label><input id="credBanco" placeholder="Ej: Banco Chile, Scotiabank…"></div>
+        <div class="cred-field"><label>Cuenta corriente de pago</label><input id="credCuenta" placeholder="Ej: Cta Cte 144 032 6403"></div>
+      </div>
+      <!-- Montos -->
+      <div class="cred-grid3">
+        <div class="cred-field"><label>Capital solicitado ($)</label><input id="credCapital" type="number" placeholder="0" oninput="recalcCredito()"></div>
+        <div class="cred-field"><label>Cuota mensual pactada ($)</label><input id="credCuota" type="number" placeholder="0" oninput="recalcCredito()"></div>
+        <div class="cred-field"><label>N° de cuotas total</label><input id="credNCuotas" type="number" placeholder="Ej: 48" oninput="recalcCredito()"></div>
+      </div>
+      <!-- Tasa -->
+      <div class="cred-grid2" style="margin-bottom:14px;">
+        <div class="cred-field">
+          <label>Tasa de interés</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input id="credTasa" type="number" step="0.01" placeholder="Ej: 18" style="flex:1;" oninput="recalcCredito()">
+            <select id="credTasaTipo" style="width:130px;" onchange="recalcCredito()">
+              <option value="anual">% anual (CAE)</option>
+              <option value="mensual">% mensual</option>
+            </select>
+          </div>
+        </div>
+        <div class="cred-field"><label>Fecha de 1ª cuota</label><input id="credFechaInicio" type="date" oninput="recalcCredito()"></div>
+      </div>
+
+      <!-- Resumen calculado -->
+      <div class="cred-resumen" id="credResumen" style="display:none;">
+        <div class="cred-resumen-title">📊 Resumen calculado</div>
+        <div class="cred-resumen-grid">
+          <div class="cred-resumen-item"><div class="label">Cuota actual</div><div class="val" id="credCuotaActual">—</div></div>
+          <div class="cred-resumen-item"><div class="label">Saldo pendiente</div><div class="val" id="credSaldo">—</div></div>
+          <div class="cred-resumen-item"><div class="label">Capital amortizado</div><div class="val" id="credCapitalPagado">—</div></div>
+          <div class="cred-resumen-item"><div class="label">Interés este mes</div><div class="val" id="credInteresMes">—</div></div>
+          <div class="cred-resumen-item"><div class="label">Capital este mes</div><div class="val" id="credCapitalMes">—</div></div>
+          <div class="cred-resumen-item"><div class="label">Total interés pagado</div><div class="val" id="credTotalInteres">—</div></div>
+        </div>
+        <!-- Tabla amortización -->
+        <div class="cred-tabla-wrap" id="credTablaWrap"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalCredito')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarCredito()">Guardar en Pre-Balance</button>
+    </div>
+  </div>
+<!-- ── MODAL BOLETA SII ─────────────────────────── -->
+<div class="modal-overlay" id="modalBoleta" onclick="if(event.target===this)cerrarBoleta()">
+  <div class="modal-box" style="max-width:520px;width:95vw;overflow:hidden;padding:0;">
+    <div class="boleta-header" id="boletaHeader">
+      <div class="boleta-header-left">
+        <h3 id="boletaTipoDoc">Boleta Electrónica</h3>
+        <p id="boletaEmisor">DESI AVOCCO · RUT: 76.XXX.XXX-X</p>
+      </div>
+      <div class="boleta-folio">
+        <div style="opacity:.7;margin-bottom:2px;">N° Folio</div>
+        <strong id="boletaFolio">—</strong>
+      </div>
+    </div>
+    <div id="boletaAnaladaBanner" class="boleta-anulada-banner" style="display:none;">
+      ⛔ DOCUMENTO ANULADO — No tiene validez tributaria
+    </div>
+    <div class="boleta-meta">
+      <div class="boleta-meta-item">
+        <div class="boleta-meta-label">Fecha</div>
+        <div class="boleta-meta-val" id="boletaFecha">—</div>
+      </div>
+      <div class="boleta-meta-item">
+        <div class="boleta-meta-label">Tipo de pago</div>
+        <div class="boleta-meta-val" id="boletaPago">—</div>
+      </div>
+      <div class="boleta-meta-item">
+        <div class="boleta-meta-label">Estado SII</div>
+        <div class="boleta-meta-val" id="boletaEstadoSII">—</div>
+      </div>
+      <div class="boleta-meta-item">
+        <div class="boleta-meta-label">Cajero</div>
+        <div class="boleta-meta-val" id="boletaCajero">—</div>
+      </div>
+    </div>
+    <div class="boleta-items">
+      <div class="boleta-items-head">
+        <span>Producto</span><span style="text-align:center">Cant.</span><span style="text-align:right">P.Unit.</span><span style="text-align:right">Subtotal</span>
+      </div>
+      <div id="boletaItemsBody"></div>
+    </div>
+    <div class="boleta-totales">
+      <div class="boleta-total-row"><span style="color:var(--muted)">Subtotal neto</span><span id="boletaNeto">—</span></div>
+      <div class="boleta-total-row"><span style="color:var(--muted)">IVA 19%</span><span id="boletaIVA">—</span></div>
+      <div class="boleta-total-row final"><span>Total</span><span id="boletaTotal">—</span></div>
+    </div>
+    <div class="boleta-status-bar">
+      <div style="font-size:11px;color:var(--muted);">🔗 Pendiente conexión API SII · Haulmer</div>
+      <div style="font-size:11px;color:var(--muted);" id="boletaTimestamp"></div>
+    </div>
+    <div id="boletaFooterNormal" style="padding:14px 16px;display:flex;gap:8px;justify-content:space-between;align-items:center;border-top:1px solid var(--border);background:#fff;border-radius:0 0 18px 18px;">
+      <div style="display:flex;gap:8px;">
+        <button class="btn-boleta-reimp" onclick="reimprimirBoleta()">🖨️ Reimprimir</button>
+        <button class="btn-boleta-reimp" onclick="cerrarBoleta();setTimeout(function(){abrirDevolucion(_boletaVentaId||'');},100)" style="color:var(--muted)">🔄 Devolución</button>
+        <button class="btn-boleta-anul" id="btnAnularBoleta" onclick="pedirConfirmAnulacion()">🚫 Anular</button>
+      </div>
+      <button class="modal-close" onclick="cerrarBoleta()">✕</button>
+    </div>
+    <div id="boletaFooterConfirm" style="display:none;padding:16px 20px;border-top:2px solid #FCA5A5;background:#FFF5F5;border-radius:0 0 18px 18px;">
+      <div style="font-size:13px;font-weight:700;color:#B91C1C;margin-bottom:12px;">⚠️ ¿Está seguro que desea anular este documento SII?</div>
+      <div style="font-size:11.5px;color:#7F1D1D;margin-bottom:14px;line-height:1.5;">Esta acción notificará al SII. El documento quedará sin validez tributaria y no podrá revertirse.</div>
+      <div style="display:flex;gap:10px;">
+        <button onclick="confirmarAnulacion()" style="flex:1;padding:10px;border-radius:10px;border:none;background:#DC2626;color:#fff;font-size:13px;font-weight:800;cursor:pointer;">🚫 Sí, anular documento</button>
+        <button onclick="cancelarConfirmAnulacion()" style="flex:1;padding:10px;border-radius:10px;border:1.5px solid var(--border);background:#fff;font-size:13px;font-weight:700;cursor:pointer;">← No, volver</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- ── MODAL DEVOLUCIÓN ─────────────────────────── -->
+<div class="modal-overlay" id="modalDevolucion" onclick="if(event.target===this)cerrarDevolucion()">
+  <div class="modal-box" style="max-width:500px;width:95vw;">
+    <div class="modal-header">
+      <h2>🔄 Devolución / Cambio</h2>
+      <button class="modal-close" onclick="cerrarDevolucion()">✕</button>
+    </div>
+    <div class="modal-body" style="padding:20px 24px;">
+
+      <!-- PASO 1: ¿Boleta o Factura? -->
+      <div class="dev-step active" id="dev-paso1">
+        <div class="dev-question">¿Con qué tipo de documento se realizó la venta?</div>
+        <div class="dev-opts">
+          <button class="dev-opt" onclick="devPaso2('boleta')">
+            <span class="dev-opt-icon">🧾</span>
+            <div><div>Boleta electrónica</div><div class="dev-opt-sub">Venta a consumidor final</div></div>
+          </button>
+          <button class="dev-opt" onclick="devPaso2('factura')">
+            <span class="dev-opt-icon">📄</span>
+            <div><div>Factura electrónica</div><div class="dev-opt-sub">Venta a empresa con RUT</div></div>
+          </button>
+        </div>
+      </div>
+
+      <!-- PASO 2A: Boleta → ¿mismo o diferente valor? -->
+      <div class="dev-step" id="dev-paso2-boleta">
+        <button class="dev-back" onclick="devVolver('dev-paso1')">← Volver</button>
+        <div class="dev-question">¿El producto de cambio tiene el mismo valor?</div>
+        <div class="dev-opts">
+          <button class="dev-opt" onclick="devPaso3('boleta-igual')">
+            <span class="dev-opt-icon">⚖️</span>
+            <div><div>Mismo valor</div><div class="dev-opt-sub">Se conserva la boleta original, se registra el cambio</div></div>
+          </button>
+          <button class="dev-opt" onclick="devPaso3('boleta-diferente')">
+            <span class="dev-opt-icon">↕️</span>
+            <div><div>Diferente valor</div><div class="dev-opt-sub">Se debe anular el documento y emitir uno nuevo</div></div>
+          </button>
+        </div>
+      </div>
+
+      <!-- PASO 2B: Factura → anular con nota de crédito -->
+      <div class="dev-step" id="dev-paso2-factura">
+        <button class="dev-back" onclick="devVolver('dev-paso1')">← Volver</button>
+        <div class="dev-alert red">
+          <strong>📄 Factura → Nota de Crédito obligatoria</strong><br>
+          Las facturas no se pueden cambiar directamente. El proceso correcto es anular la factura original emitiendo una <strong>Nota de Crédito</strong> al cliente, y luego emitir una nueva factura si corresponde.<br><br>
+          <em>🔗 La emisión de Nota de Crédito estará disponible al conectar la API SII/Haulmer.</em>
+        </div>
+        <button onclick="cerrarDevolucionIrAnular()" style="width:100%;padding:11px;border-radius:10px;border:none;background:#DC2626;color:#fff;font-size:13px;font-weight:800;cursor:pointer;">🚫 Ir a Anular documento</button>
+      </div>
+
+      <!-- PASO 3A: Boleta mismo valor → formulario de cambio -->
+      <div class="dev-step" id="dev-paso3-boleta-igual">
+        <button class="dev-back" onclick="devVolver('dev-paso2-boleta')">← Volver</button>
+        <div class="dev-alert blue">
+          <strong>⚖️ Cambio por mismo valor</strong><br>
+          La boleta original se conserva. Se registrará un sub-asiento de cambio en el diario indicando qué producto salió y cuál entró.
+        </div>
+        <div class="dev-form-row">
+          <label>Producto que el cliente devuelve (sale del cliente)</label>
+          <input id="dev-sale" placeholder="Ej: D3SI La Fusta T.40 — SKU: CAL-D3S-004">
+        </div>
+        <div class="dev-form-row">
+          <label>Producto que entregamos (entra al cliente)</label>
+          <input id="dev-entra" placeholder="Ej: D3SI La Fusta T.42 — SKU: CAL-D3S-004">
+        </div>
+        <div class="dev-form-row">
+          <label>Motivo del cambio</label>
+          <input id="dev-motivo" placeholder="Ej: Talla incorrecta">
+        </div>
+        <button onclick="confirmarCambioIgual()" style="width:100%;padding:11px;border-radius:10px;border:none;background:#3D5A47;color:#fff;font-size:13px;font-weight:800;cursor:pointer;margin-top:4px;">✅ Registrar cambio en el diario</button>
+      </div>
+
+      <!-- PASO 3B: Boleta diferente valor → anular -->
+      <div class="dev-step" id="dev-paso3-boleta-diferente">
+        <button class="dev-back" onclick="devVolver('dev-paso2-boleta')">← Volver</button>
+        <div class="dev-alert red">
+          <strong>↕️ Diferente valor → Anular documento</strong><br>
+          Se debe anular la boleta original y emitir una nueva con el valor correcto.
+        </div>
+        <div id="dev-alerta-banco" class="dev-alert warn" style="display:none;">
+          <strong>⏳ Aviso importante — pago con débito/crédito</strong><br>
+          La devolución del saldo a la tarjeta del cliente puede demorar <strong>hasta 7 días hábiles</strong> dependiendo del banco emisor. Infórmele al cliente antes de proceder.
+        </div>
+        <button onclick="cerrarDevolucionIrAnular()" style="width:100%;padding:11px;border-radius:10px;border:none;background:#DC2626;color:#fff;font-size:13px;font-weight:800;cursor:pointer;">🚫 Ir a Anular documento</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ── MODAL INGRESAR MERCADERÍA ──────────────────── -->
+<div class="modal-overlay" id="modalIngMerc" onclick="if(event.target===this)cerrarIngMerc()">
+  <div class="modal-box" style="max-width:900px;width:97vw;max-height:92vh;overflow-y:auto;">
+    <div class="modal-header" style="position:sticky;top:0;z-index:10;">
+      <h2 id="imModalTitle">📦 Ingresar Mercadería</h2>
+      <button class="modal-close" onclick="cerrarIngMerc()">✕</button>
+    </div>
+    <div class="modal-body" style="padding:20px 24px;">
+
+      <!-- PASO 1: Formulario -->
+      <div class="im-paso active" id="im-paso1">
+        <div class="im-header-grid">
+          <div class="im-fg"><label>Proveedor</label><input id="im-proveedor" placeholder="Ej: Distribuidora D3SI SpA"></div>
+          <div class="im-fg"><label>N° Factura</label><input id="im-factura" placeholder="Ej: 003847" style="font-family:var(--mono);"></div>
+          <div class="im-fg"><label>Fecha de recepción</label><input id="im-fecha" type="date"></div>
+        </div>
+
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.5;">
+          Ingresa cada SKU recibido. Para productos existentes el sistema calcula el nuevo costo promedio ponderado automáticamente.
+        </div>
+
+        <table class="im-table" id="im-tabla">
+          <thead><tr>
+            <th>SKU</th>
+            <th>Producto</th>
+            <th style="text-align:center;">Facturado</th>
+            <th style="text-align:center;">Recibido</th>
+            <th style="text-align:center;">Δ</th>
+            <th>Costo neto unit.</th>
+            <th>Nuevo costo prom.</th>
+            <th>Tipo</th>
+            <th></th>
+          </tr></thead>
+          <tbody id="im-tbody"></tbody>
+        </table>
+        <button class="im-add-btn" onclick="imAgregarFila()">＋ Agregar línea</button>
+
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+          <button class="cfg-btn-cancel" onclick="cerrarIngMerc()">Cancelar</button>
+          <button class="cfg-btn-save" onclick="imValidarYContinuar()">Revisar ingreso →</button>
+        </div>
+      </div>
+
+      <!-- PASO 2: Resolución de discrepancias -->
+      <div class="im-paso" id="im-paso2">
+        <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:16px;" id="im-disc-titulo"></div>
+        <div id="im-disc-lista"></div>
+        <div style="display:flex;justify-content:space-between;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">
+          <button class="cfg-btn-cancel" onclick="imVolverPaso1()">← Volver</button>
+          <button class="cfg-btn-save" onclick="imConfirmarIngreso()">✅ Confirmar ingreso</button>
+        </div>
+      </div>
+
+      <!-- PASO 3: Confirmado -->
+      <div class="im-paso" id="im-paso3" style="text-align:center;padding:32px 0;">
+        <div style="font-size:40px;margin-bottom:12px;">✅</div>
+        <div style="font-size:17px;font-weight:800;color:var(--ink);margin-bottom:6px;">Ingreso registrado</div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:20px;" id="im-resumen-final"></div>
+        <button class="cfg-btn-save" onclick="cerrarIngMerc()">Cerrar</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ── MODAL SOLICITAR PERMISO RRHH ────────────────── -->
+<div class="modal-overlay" id="modalSolicRRHH" onclick="if(event.target===this)cerrarSolicRRHH()">
+  <div class="modal-box" style="max-width:480px;">
+    <div class="modal-header">
+      <h2 id="solicRRHHTitle">📋 Registrar Solicitud</h2>
+      <button class="modal-close" onclick="cerrarSolicRRHH()">✕</button>
+    </div>
+    <div class="modal-body" style="padding:20px 24px;">
+      <!-- Paso 1: Tipo -->
+      <div id="solic-paso1">
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">¿Qué tipo de solicitud desea registrar?</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button class="im-disc-opt" onclick="solicPaso2('mediaMañana')">🕐 Media mañana — permiso hasta el mediodía</button>
+          <button class="im-disc-opt" onclick="solicPaso2('mediaTarde')">🕓 Media tarde — permiso desde el mediodía</button>
+          <button class="im-disc-opt" onclick="solicPaso2('diaCompleto')">📅 Día completo — jornada completa ausente</button>
+          <button class="im-disc-opt" onclick="solicPaso2('luto')">🖤 Luto — fallecimiento de familiar</button>
+          <button class="im-disc-opt" onclick="solicPaso2('vacaciones')">🌴 Vacaciones — días hábiles de descanso anual</button>
+          <button class="im-disc-opt" onclick="solicPaso2('horasExtra')">⏱️ Horas extras — reconocimiento de HH.EE.</button>
+          <button class="im-disc-opt" onclick="solicPaso2('licencia')">&#127973; Licencia medica — reposo prescrito por medico</button>
+        </div>
+      </div>
+      <!-- Paso 2: Detalle según tipo -->
+      <div id="solic-paso2" style="display:none;">
+        <div style="margin-bottom:12px;">
+          <span id="solic-tipo-label" style="font-size:13px;font-weight:700;color:var(--ink);"></span>
+        </div>
+        <div id="solic-detalle-form"></div>
+        <div style="display:flex;gap:10px;margin-top:16px;">
+          <button class="cfg-btn-cancel" onclick="solicVolver()">← Volver</button>
+          <button class="cfg-btn-save" onclick="solicConfirmar()">✅ Registrar solicitud</button>
+        </div>
+      </div>
+      <!-- Paso 3: Confirmado -->
+      <div id="solic-paso3" style="display:none;text-align:center;padding:24px 0;">
+        <div style="font-size:36px;margin-bottom:10px;">✅</div>
+        <div style="font-size:15px;font-weight:800;color:var(--ink);margin-bottom:6px;">Solicitud registrada</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:18px;" id="solic-resumen"></div>
+        <button class="cfg-btn-save" onclick="cerrarSolicRRHH()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ESCRITORIO: estilos sidebar + dropdown período ===================== -->
+<style>
+/* Sidebar nav items */
+.escd-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255,255,255,.65);
+  cursor: pointer;
+  transition: background .12s, color .12s;
+  margin-bottom: 2px;
+  user-select: none;
+}
+.escd-nav-item:hover        { background: rgba(255,255,255,.08); color: #fff; }
+.escd-nav-active            { background: rgba(255,255,255,.13) !important; color: #fff !important; }
+.escd-nav-disabled          { opacity: .38; cursor: default; pointer-events: none; }
+
+/* masterAdminScreen: ensure flex column when visible */
+#masterAdminScreen { display: none; flex-direction: column; }
+#masterAdminScreen.visible { display: flex !important; }
+
+/* Dropdown período */
+.master-periodo-item {
+  padding: 8px 16px;
+  font-size: 13px;
+  color: #374151;
+  cursor: pointer;
+  transition: background .1s;
+  white-space: nowrap;
+}
+.master-periodo-item:hover { background: #F3F4F6; }
+.master-periodo-active    { font-weight: 700; color: #0F2033; }
+</style>
+<!-- ===================== LOGIN JS ===================== -->
+<script src="app.js"></script>
+
+<!-- ===================== ESCRITORIO: navegación interna ===================== -->
+<!-- Este bloque va DESPUÉS de app.js para que masterLogout ya esté definido -->
+<script>
+(function(){
+  var _esdPanelActual   = 'inicio';
+  var _esdOrigParent    = {}; // {egresos: DOMNode, resultados: DOMNode}
+
+  function devolverTransplantados(){
+    ['egresos','resultados'].forEach(function(m){
+      var viewEl  = document.getElementById('view-' + m);
+      var panelEl = document.getElementById('escd-panel-' + m);
+      if(viewEl && panelEl && panelEl.contains(viewEl)){
+        var orig = _esdOrigParent[m];
+        if(orig) orig.appendChild(viewEl);
+        viewEl.style.display = 'none';
+      }
+    });
+  }
+
+  var _PANELES_NATIVOS    = ['inicio','clientes','facturacion','resultados','rrhh'];
+  var _PANELES_TRANSPLANT = ['egresos','configuracion'];
+
+  window.esdNavegar = function(panel){
+    // 1. Devolver módulos transplantados a su contenedor original
+    devolverTransplantados();
+
+    // 2. Ocultar todos los paneles
+    _PANELES_NATIVOS.concat(_PANELES_TRANSPLANT).forEach(function(p){
+      var el = document.getElementById('escd-panel-' + p);
+      if(el) el.style.display = 'none';
+    });
+
+    // 3. Marcar nav activo
+    document.querySelectorAll('.escd-nav-item').forEach(function(n){ n.classList.remove('escd-nav-active'); });
+    var activeNav = document.getElementById('escd-nav-' + panel);
+    if(activeNav) activeNav.classList.add('escd-nav-active');
+    _esdPanelActual = panel;
+
+    // 4. Paneles nativos del Escritorio
+    if(panel === 'inicio'){
+      document.getElementById('escd-panel-inicio').style.display = 'block';
+      if(window.renderMasterTenants) window.renderMasterTenants();
+      return;
+    }
+    if(panel === 'clientes'){
+      document.getElementById('escd-panel-clientes').style.display = 'block';
+      if(window.renderMasterClientes) window.renderMasterClientes();
+      return;
+    }
+    if(panel === 'facturacion'){
+      document.getElementById('escd-panel-facturacion').style.display = 'block';
+      if(window.renderMasterFacturacion) window.renderMasterFacturacion();
+      return;
+    }
+    if(panel === 'resultados'){
+      document.getElementById('escd-panel-resultados').style.display = 'block';
+      if(window.renderMasterResultados) window.renderMasterResultados();
+      return;
+    }
+    if(panel === 'rrhh'){
+      document.getElementById('escd-panel-rrhh').style.display = 'block';
+      if(window.renderMasterRRHH) window.renderMasterRRHH();
+      return;
+    }
+
+    // 5. Trasplantar módulos del tenant app
+    var viewEl  = document.getElementById('view-' + panel);
+    var panelEl = document.getElementById('escd-panel-' + panel);
+    if(!viewEl || !panelEl) return;
+
+    if(!_esdOrigParent[panel]) _esdOrigParent[panel] = viewEl.parentNode;
+    panelEl.appendChild(viewEl);
+    panelEl.style.display = 'block';
+    viewEl.style.display  = 'block';
+
+    // 6. Disparar re-render del módulo
+    if(panel === 'egresos' && window.actualizarCardsEgresos){
+      window.actualizarCardsEgresos();
+    }
+    if(panel === 'configuracion' && window.renderConfiguracion){
+      window.renderConfiguracion();
+    }
+  };
+
+  // Envolver masterLogout para limpiar estado del Escritorio
+  var _origLogout = window.masterLogout;
+  window.masterLogout = function(){
+    devolverTransplantados();
+    // Reset nav al Inicio
+    document.querySelectorAll('.escd-nav-item').forEach(function(n){ n.classList.remove('escd-nav-active'); });
+    var ini = document.getElementById('escd-nav-inicio');
+    if(ini) ini.classList.add('escd-nav-active');
+    _PANELES_NATIVOS.concat(_PANELES_TRANSPLANT).forEach(function(p){
+      var el = document.getElementById('escd-panel-' + p);
+      if(el) el.style.display = p === 'inicio' ? 'block' : 'none';
+    });
+    _esdPanelActual = 'inicio';
+    if(_origLogout) _origLogout();
+  };
+
+  // Selector de período del gráfico
+  window.masterSelectPeriodo = function(key, label){
+    var labelEl = document.getElementById('masterPeriodoLabel');
+    if(labelEl) labelEl.textContent = label;
+    document.querySelectorAll('.master-periodo-item').forEach(function(el){
+      el.classList.remove('master-periodo-active');
+    });
+    if(event && event.target) event.target.classList.add('master-periodo-active');
+    if(window.masterSetPeriodo) window.masterSetPeriodo(key);
+  };
+
+  // Cerrar dropdown período al click fuera
+  document.addEventListener('click', function(e){
+    var dd = document.getElementById('masterPeriodoDropdown');
+    if(!dd || dd.style.display === 'none') return;
+    var wrap = dd.parentElement;
+    if(wrap && !wrap.contains(e.target)) dd.style.display = 'none';
+  });
+
+  // ── Workspace Switcher ──────────────────────────────────────────────────
+  // Íconos por rubro
+  var WS_ICONS = { master:'⚡', ropa:'👗', ferreteria:'🔧', supermercado:'🛒' };
+  var WS_LABELS = { master:'Escritorio Master' };
+
+  // Renderiza los tabs en ambos sidebars
+  function renderWorkspaceSwitcher(negocios, negocioActual){
+    if(!negocios || negocios.length < 2) return; // solo mostrar si hay +1 acceso
+
+    function buildItems(dark){
+      return negocios.map(function(n){
+        var isActive = (n.negocio === negocioActual) ||
+                       (n.rubro === 'master' && negocioActual === '__master__');
+        var label = n.rubro === 'master' ? 'Master AraucoPro' : n.negocio;
+        var icon  = WS_ICONS[n.rubro] || '🏢';
+        if(dark){
+          // Sidebar oscuro (Escritorio)
+          return '<div onclick="cambiarWorkspace(\'' + n.negocio.replace(/'/g,"\\'") + '\',\'' + n.rubro + '\')" ' +
+            'style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;cursor:pointer;' +
+            'font-size:12.5px;font-weight:' + (isActive?'700':'500') + ';' +
+            'color:' + (isActive?'#fff':'rgba(255,255,255,.5)') + ';' +
+            'background:' + (isActive?'rgba(255,255,255,.14)':'transparent') + ';' +
+            'margin-bottom:2px;transition:all .12s;">' +
+            '<span style="font-size:14px;">' + icon + '</span>' + label +
+            (isActive ? '<span style="margin-left:auto;width:6px;height:6px;border-radius:50%;background:#4ADE80;flex-shrink:0;"></span>' : '') +
+            '</div>';
+        } else {
+          // Sidebar claro (tenant app)
+          return '<div onclick="cambiarWorkspace(\'' + n.negocio.replace(/'/g,"\\'") + '\',\'' + n.rubro + '\')" ' +
+            'style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;cursor:pointer;' +
+            'font-size:12.5px;font-weight:' + (isActive?'700':'500') + ';' +
+            'color:' + (isActive?'var(--ink, #0F2033)':'var(--muted, #6B7280)') + ';' +
+            'background:' + (isActive?'rgba(15,32,51,.07)':'transparent') + ';' +
+            'margin-bottom:2px;transition:all .12s;">' +
+            '<span style="font-size:14px;">' + icon + '</span>' + label +
+            (isActive ? '<span style="margin-left:auto;width:6px;height:6px;border-radius:50%;background:#16A34A;flex-shrink:0;"></span>' : '') +
+            '</div>';
+        }
+      }).join('');
+    }
+
+    // Sidebar tenant (claro)
+    var wsTenant = document.getElementById('workspaceSwitcherTenant');
+    var wsTenantItems = document.getElementById('workspaceSwitcherTenantItems');
+    if(wsTenant && wsTenantItems){
+      wsTenantItems.innerHTML = buildItems(false);
+      wsTenantItems.style.display = 'none';
+      window._wsTenantOpen = false;
+      var btnT = document.getElementById('wsTenantToggleBtn');
+      if(btnT){ var arT = btnT.querySelector('.ws-arrow-t'); if(arT) arT.style.transform = 'rotate(0deg)'; }
+      wsTenant.style.display = 'block';
+    }
+
+    // Sidebar master (oscuro)
+    var wsMaster = document.getElementById('workspaceSwitcherMaster');
+    var wsMasterItems = document.getElementById('workspaceSwitcherMasterItems');
+    if(wsMaster && wsMasterItems){
+      wsMasterItems.innerHTML = buildItems(true);
+      wsMasterItems.style.display = 'none';
+      window._wsMasterOpen = false;
+      var btnM = document.getElementById('wsMasterToggleBtn');
+      if(btnM){ var arM = btnM.querySelector('.ws-arrow'); if(arM) arM.style.transform = 'rotate(0deg)'; }
+      wsMaster.style.display = 'block';
+    }
+  }
+
+  // Cambia de workspace sin cerrar sesión
+  window.cambiarWorkspace = function(negocio, rubro){
+    var email = window._sessionActual && window._sessionActual.email;
+    if(!email) return;
+    var t = window.TENANTS_MOCK && window.TENANTS_MOCK[email];
+    if(!t) return;
+
+    if(rubro === 'master'){
+      // Ir al Escritorio Master
+      document.getElementById('mainApp').style.display = 'none';
+      var ms = document.getElementById('masterAdminScreen');
+      ms.style.display = 'flex';
+      // Actualizar topbar master
+      var mu = document.getElementById('masterCurrentUser');
+      if(mu) mu.textContent = t.name + ' · ' + email;
+      if(window.renderMasterTenants) window.renderMasterTenants();
+      // Actualizar switchers
+      renderWorkspaceSwitcher(t.negocios, '__master__');
+    } else {
+      // Ir a la tienda tenant
+      if(typeof devolverTransplantados === 'function') devolverTransplantados();
+      document.getElementById('masterAdminScreen').style.display = 'none';
+      var app = document.getElementById('mainApp');
+      app.style.display = 'flex';
+      // Actualizar topbar
+      var sub = document.getElementById('topbarSub');
+      if(sub) sub.textContent = negocio;
+      // Actualizar CONFIG_EMPRESA + sidebar desde dentro del IIFE principal (donde están accesibles)
+      if(window._wsActualizarTenant) window._wsActualizarTenant(negocio, rubro, t.name);
+      // Actualizar sesión actual
+      if(window._sessionActual) { window._sessionActual.negocio = negocio; window._sessionActual.rubro = rubro; }
+      // Actualizar switchers
+      renderWorkspaceSwitcher(t.negocios, negocio);
+    }
+  };
+
+  // Exponer para que loginEntrarAlSistema y loginElegirNegocio puedan llamarlo tras login
+  window.renderWorkspaceSwitcher = renderWorkspaceSwitcher;
+
+  // Hook: inicializar switcher cuando se entre al sistema (post-login)
+  // Observar cambios en _sessionActual a través de un intervalo ligero (solo las primeras veces)
+  var _wsInitCheck = setInterval(function(){
+    var s = window._sessionActual;
+    var email = s && s.email;
+    if(!email) return;
+    var t = window.TENANTS_MOCK && window.TENANTS_MOCK[email];
+    if(!t || !t.negocios || t.negocios.length < 2){ clearInterval(_wsInitCheck); return; }
+    var negocioActual = (document.getElementById('masterAdminScreen').style.display !== 'none')
+      ? '__master__'
+      : (s.negocio || t.negocios[0].negocio);
+    renderWorkspaceSwitcher(t.negocios, negocioActual);
+    clearInterval(_wsInitCheck);
+  }, 300);
+})();
+</script>
+
+</body>
+</html>

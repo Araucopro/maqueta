@@ -517,6 +517,123 @@ const CategoriasAPI = {
 };
 
 // ============================================================
+// MÓDULO: COMPRAS (Facturas de proveedor recibidas vía SII/OpenFactura)
+// Estado: ⏳ pendiente — integración OpenFactura pendiente
+// Lógica front: COMPRAS_MOCK en app.js — 3 estados: recibida | en_inventario | rechazada
+// Flujo: Compras → Ver factura → "Ingresar Mercadería ↗" → pre-llena modal IM
+// Notas de diseño (sesión 2026-07-23):
+//   - Libro de Compras: AUTOMÁTICO al recibir (no requiere acción del usuario)
+//   - Aceptación tácita SII: 8 días hábiles sin rechazo = aceptada automáticamente
+//   - "Nueva Compra" manual: formulario para compras al extranjero, Declaración de Ingreso, etc.
+//   - Tabs UI: Recibidas / En Inventario / Rechazadas (simplificado vs Nubox)
+// ============================================================
+const ComprasAPI = {
+  /**
+   * PENDIENTE (OpenFactura): GET /compras?storeID=uuid&desde=YYYY-MM-DD&hasta=YYYY-MM-DD
+   * Respuesta esperada: DTE[] con líneas de detalle
+   * Campos clave por DTE:
+   *   folio, tipo, fecha, rut, proveedor, exento, neto, iva, total, estado
+   *   lineas: [{ desc, sku?, qty, precio, neto }]
+   * Fuente real: API OpenFactura → SII inbox del tenant
+   */
+  listar: (storeID, desde, hasta) =>
+    apiFetch(`/compras?storeID=${storeID}&desde=${desde}&hasta=${hasta}`),
+
+  /**
+   * PENDIENTE: GET /compras/:folio/xml
+   * Retorna el XML DTE parseado como JSON para pre-llenar Ingresar Mercadería
+   */
+  obtenerXML: (folio) => apiFetch(`/compras/${folio}/xml`),
+
+  /**
+   * PENDIENTE: PATCH /compras/:folio/estado
+   * Body: { estado: 'rechazada' | 'en_inventario' }
+   * La transición recibida → en_inventario ocurre al confirmar Ingresar Mercadería
+   */
+  actualizarEstado: (folio, estado) =>
+    apiFetch(`/compras/${folio}/estado`, {
+      method: 'PATCH',
+      body: JSON.stringify({ estado }),
+    }),
+};
+
+// ============================================================
+// MÓDULO: INGRESAR MERCADERÍA (Recepción física de stock)
+// Estado: ⏳ pendiente — lógica front completa, back por definir
+// Lógica front: IM_FILAS + IM_PENDIENTES en app.js (closure IIFE)
+// Notas de diseño (sesión 2026-07-23):
+//   - IM_PENDIENTES persiste entre sesiones (NO se borra al cerrar modal)
+//   - PPP para primer ingreso: si el SKU no existe en INV_PRODUCTOS, PPP = costo neto
+//   - Pre-llenado desde Compras: imDesdeFactura(idx) inyecta COMPRAS_MOCK[idx].lineas en IM_FILAS
+//   - Al confirmar: si vino de factura, COMPRAS_MOCK[idx].estado → 'en_inventario'
+//   - Precio plaza = PPP × Factor (bidireccional: editar uno actualiza el otro)
+// ============================================================
+const IngresarMercaderiaAPI = {
+  /**
+   * PENDIENTE: POST /inventario/ingreso
+   * Body: {
+   *   storeID:    string,
+   *   proveedor:  string,
+   *   factura:    string,
+   *   fecha:      string (YYYY-MM-DD),
+   *   lineas: [{
+   *     sku:         string,
+   *     nombre:      string,
+   *     qty:         number,       // unidades ingresadas (recibido - dañadas)
+   *     costoNeto:   number,       // precio unitario neto
+   *     nuevoPPP:    number,       // costo promedio ponderado calculado en front
+   *     precioPlaza: number,       // precio venta con IVA sugerido
+   *     factor:      number,       // markup aplicado
+   *     esNuevo:     boolean,      // true = producto nuevo a crear en inventario
+   *   }],
+   *   discrepancias: [{            // actas generadas automáticamente
+   *     sku:       string,
+   *     nombre:    string,
+   *     tipo:      'falta' | 'exceso' | 'daniado',
+   *     qty:       number,
+   *     ulabel:    string,
+   *     estado:    'pendiente',
+   *   }]
+   * }
+   * Efecto back: actualiza StoreProduct.stock y priceCost (PPP), crea productos nuevos si esNuevo
+   */
+  confirmar: (payload) =>
+    apiFetch('/inventario/ingreso', { method: 'POST', body: JSON.stringify(payload) }),
+};
+
+// ============================================================
+// MÓDULO: ACTAS DE DISCREPANCIAS
+// Estado: ⏳ pendiente — lógica front completa en IM_PENDIENTES[]
+// Notas de diseño (sesión 2026-07-23):
+//   - Estados por tipo:
+//     falta:   pendiente | reliquidacion | nota_credito | reposicion | resuelto
+//     daniado: pendiente | nota_credito | reposicion | resuelto
+//     exceso:  pendiente | devolucion | aceptar
+//   - "aceptar" (exceso): acepta unidades extras ya en stock, rebaja costo neto por unidad
+//   - "devolucion" (exceso): ÚNICO estado que modifica stock automáticamente (resta qty)
+//   - Todas las demás resoluciones son documentales (no tocan stock)
+//   - reposicion (falta/daniado): las unidades entran vía nuevo Ingresar Mercadería futuro
+// ============================================================
+const ActasAPI = {
+  /**
+   * PENDIENTE: GET /actas?storeID=uuid
+   * Respuesta esperada: Acta[]
+   */
+  listar: (storeID) => apiFetch(`/actas?storeID=${storeID}`),
+
+  /**
+   * PENDIENTE: PATCH /actas/:id/estado
+   * Body: { estado: string, nota?: string }
+   * Efecto automático back: si tipo=exceso y estado=devolucion → restar qty del stock
+   */
+  actualizarEstado: (actaID, estado, nota = '') =>
+    apiFetch(`/actas/${actaID}/estado`, {
+      method: 'PATCH',
+      body: JSON.stringify({ estado, nota }),
+    }),
+};
+
+// ============================================================
 // MÓDULOS PENDIENTES (solo en mock, sin back aún)
 // ============================================================
 /*
@@ -543,18 +660,21 @@ const CategoriasAPI = {
 
 // Exportar para uso global en app.js
 window.API = {
-  Auth:       AuthAPI,
-  Productos:  ProductosAPI,
-  Inventario: InventarioAPI,
-  Tiendas:    TiendasAPI,
-  Usuarios:   UsuariosAPI,
-  Ventas:     VentasAPI,
-  Egresos:    EgresosAPI,
-  Categorias: CategoriasAPI,
+  Auth:               AuthAPI,
+  Productos:          ProductosAPI,
+  Inventario:         InventarioAPI,
+  Tiendas:            TiendasAPI,
+  Usuarios:           UsuariosAPI,
+  Ventas:             VentasAPI,
+  Egresos:            EgresosAPI,
+  Categorias:         CategoriasAPI,
+  Compras:            ComprasAPI,           // ⏳ pendiente OpenFactura
+  IngresarMercaderia: IngresarMercaderiaAPI, // ⏳ pendiente back
+  Actas:              ActasAPI,              // ⏳ pendiente back
 };
 
 window.API_BASE_URL = API_BASE_URL;
 
 console.log('[AraucoPro] API Contracts cargados. Base URL:', API_BASE_URL);
 console.log('[AraucoPro] Módulos listos para conectar:', ['Productos', 'Inventario', 'Tiendas', 'Usuarios', 'Ventas']);
-console.log('[AraucoPro] Módulos pendientes de back:', ['Auth/Multitenant', 'RRHH', 'Diario', 'Estado de Resultados']);
+console.log('[AraucoPro] Módulos pendientes de back:', ['Auth/Multitenant', 'RRHH', 'Diario', 'Estado de Resultados', 'Compras/OpenFactura', 'IngresarMercaderia', 'Actas']);

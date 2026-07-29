@@ -526,7 +526,7 @@
   </div>
   <div class="topbar-cta">
     <div class="tb-badge">🇨🇱 Software chileno</div>
-    <a href="" onclick="Calendly.initPopupWidget({url:'https://calendly.com/araucopro_chile/30min'});return false;" class="btn-wa" style="width:auto;padding:9px 18px;font-size:13px;border-radius:9px;box-shadow:none;background:var(--slate);color:#fff;text-decoration:none;font-weight:700;">📅 Agendar reunión</a>
+    <a href="" onclick="Calendly.initPopupWidget({url:'https://calendly.com/araucopro_chile/reunion-nuevo-software'});return false;" class="btn-wa" style="width:auto;padding:9px 18px;font-size:13px;border-radius:9px;box-shadow:none;background:var(--slate);color:#fff;text-decoration:none;font-weight:700;">📅 Agendar reunión</a>
   </div>
 </div>
 
@@ -543,7 +543,7 @@
       Con AraucoPro, son <strong>1 solo sistema</strong>: POS de cobro + ERP + CRM + Estado de Resultados. Boletas y facturas electrónicas válidas ante SII incluidas. Todo integrado. Un solo cobro mensual.
     </p>
     <div class="cta-group">
-      <a href="" onclick="Calendly.initPopupWidget({url:'https://calendly.com/araucopro_chile/30min'});return false;" class="btn-wa">
+      <a href="" onclick="Calendly.initPopupWidget({url:'https://calendly.com/araucopro_chile/reunion-nuevo-software'});return false;" class="btn-wa">
         📅 Coordinar una reunión
       </a>
       <a href="#conversion" class="btn-form">
@@ -744,7 +744,7 @@
 <section id="conversion">
   <div class="container-wide">
     <h2>Coordina una <span class="accent">reunión de demo</span></h2>
-    <p class="sub">30 minutos. Sin compromiso. Te mostramos el sistema configurado para tu rubro y tamaño de negocio.</p>
+    <p class="sub">45 minutos. Sin compromiso. Te mostramos el sistema configurado para tu rubro y tamaño de negocio.</p>
 
     <div style="max-width:580px;margin:0 auto;">
       <div class="form-card fade-up" style="border:none;box-shadow:0 2px 20px rgba(0,0,0,.08);">
@@ -790,8 +790,13 @@
         </div>
         <div class="fg two-col">
           <div>
-            <label>N° de sucursales</label>
-            <input type="number" placeholder="1" min="1" id="f-sucursales" style="width:100%;">
+            <label>N° de cajas</label>
+            <select id="f-sucursales" style="width:100%;">
+              <option value="">Selecciona...</option>
+              <option value="1">1 caja</option>
+              <option value="2">2 cajas</option>
+              <option value="3">3 cajas</option>
+            </select>
           </div>
           <div>
             <label>Ventas mensuales totales</label>
@@ -804,7 +809,7 @@
             </select>
           </div>
         </div>
-        <button class="form-submit" onclick="Calendly.initPopupWidget({url:'https://calendly.com/araucopro_chile/30min'});return false;">📅 Coordinar una reunión</button>
+        <button class="form-submit" onclick="Calendly.initPopupWidget({url:'https://calendly.com/araucopro_chile/reunion-nuevo-software'});return false;">📅 Coordinar una reunión</button>
         <p style="margin-top:14px;font-size:13px;color:#6B7280;line-height:1.5;text-align:center;">💡 <em>Te sugerimos que estés acompañado por tu equipo o el trabajador que estará encargado de este software. Juntos, le sacaremos el mayor provecho a esta reunión.</em></p>
         <div class="form-ok" id="form-ok">✅ Abriendo tu correo para coordinar... Si no abre, escríbenos a <strong>acontreras@araucopro.com</strong></div>
       </div>
@@ -870,9 +875,9 @@ Teléfono: ${tel}
 Ciudad: ${ciudad}
 Rubro: ${rubro}
 Ventas mensuales: ${ventas}
-Sucursales: ${sucursales}
+Cajas: ${sucursales}
 
-Por favor coordinar disponibilidad para una reunión de 30 minutos.`
+Por favor coordinar disponibilidad para una reunión de 45 minutos.`
     );
     setTimeout(() => {
       window.location.href = `mailto:acontreras@araucopro.com?cc=${encodeURIComponent(email)}&subject=${subject}&body=${body}`;

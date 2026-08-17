@@ -1245,7 +1245,9 @@
       role:'vendedor', sucursales:['T2'], sucursalPrincipal:'T2', activo:true, encendido:true, modulosExtra:[],
       permisos:{ aplicarDescuento:true, solicitarAnulacion:true, crearCotizacion:true,
         ingresarEgreso:true, registrarMerma:true, exportarInformes:false, borrarRegistros:false },
-      descuentoMaxPct:15, historial:[
+      descuentoMaxPct:15,
+      comision:{ activa:true, pct:3, base:'neto_sin_iva', docs:[39,33,41,34], descontarNC:true, topeMensual:0 },
+      historial:[
         {fecha:'2022-06-01T09:00:00', tipo:'inicio', evento:'Incorporación al equipo', detalle:'Inicio contrato indefinido. Rol: Vendedora en tienda física.', por:'Alejandro Contreras'},
         {fecha:'2024-12-10T10:00:00', tipo:'felicitacion', evento:'Empleada del año 2024', detalle:'Reconocimiento por desempeño, puntualidad y trato al cliente durante el año 2024.', por:'Alejandro Contreras'},
       ],
@@ -1295,6 +1297,7 @@
       permisos:{ aplicarDescuento:true, solicitarAnulacion:true, crearCotizacion:true,
         ingresarEgreso:false, registrarMerma:false, exportarInformes:false, borrarRegistros:false },
       descuentoMaxPct:10,
+      comision:{ activa:false, pct:2.5, base:'neto_sin_iva', docs:[39,33,41,34], descontarNC:true, topeMensual:0 },
       historial:[
         {fecha:'2021-08-02T09:00:00', tipo:'inicio',        evento:'Incorporación al equipo', detalle:'Inicio de contrato a plazo fijo. Rol asignado: Vendedor.', por:'Alejandro Contreras'},
         {fecha:'2022-03-15T10:00:00', tipo:'felicitacion',  evento:'Reconocimiento por desempeño', detalle:'Mayor vendedor del mes de febrero 2022. Superó la meta mensual en un 30%.', por:'Alejandro Contreras'},
@@ -2413,12 +2416,13 @@
 
   window.switchUsrTab = function(tab){
     document.querySelectorAll('#modalEditarUsuario .usr-tab').forEach((t,i)=>{
-      const tabs = ['datos','contrato','acceso','permisos','descuentos','historial','rrhh'];
+      const tabs = ['datos','contrato','acceso','permisos','descuentos','comisiones','historial','rrhh'];
       t.classList.toggle('active', tabs[i]===tab);
     });
     document.querySelectorAll('#modalEditarUsuario .usr-tab-panel').forEach(p=>p.classList.remove('active'));
     document.getElementById('usrTab-'+tab).classList.add('active');
     if(tab==='historial') renderUsrHistorial();
+    if(tab==='comisiones') { setTimeout(usrComiUpdate, 20); }
     if(tab==='contrato') { setTimeout(actualizarSueldoLiquido, 30); }
   };
 
@@ -2456,6 +2460,9 @@
     document.querySelectorAll('#modalEditarUsuario .usr-tab').forEach(t=>{
       if(t.textContent.includes('Descuentos'))
         t.style.display = _rolesConDesc.includes(u.role||'') ? '' : 'none';
+      // Comisiones: solo el perfil Vendedor (ampliar ROLES_CON_COMISION si el negocio lo requiere)
+      if(t.textContent.includes('Comisiones'))
+        t.style.display = ROLES_CON_COMISION.includes(u.role||'') ? '' : 'none';
     });
     // Resetear a tab Personal al abrir
     switchUsrTab('datos');
@@ -2578,6 +2585,9 @@
     document.getElementById('usrDescMonto').value  = u.descuentoMaxMonto || 0;
     usrDescUpdate();
 
+    // Tab 5: Comisiones
+    usrComiCargar(u);
+
     switchUsrTab('datos');
     openModal('modalEditarUsuario');
   };
@@ -2662,6 +2672,239 @@
 
   window.usrDescMontoUpdate = function(){};
 
+  // ===================== COMISIONES POR VENTA (perfil Vendedor) =====================
+  // Configuración estándar para todo negocio (supermercado / ferretería / retail).
+  // Regla: el vendedor gana un % sobre la VENTA NETA (sin IVA) de los DTE emitidos con su
+  // usuario y aceptados por el SII, dentro del mes calendario. Rango 0,1% – 20%.
+  // Marco legal: Art. 41, 42 c), 45 y 54 bis del Código del Trabajo.
+  const ROLES_CON_COMISION = ['vendedor'];
+  const COMISION_PCT_MIN   = 0.1;
+  const COMISION_PCT_MAX   = 20;
+  const COMISION_DOCS_DEF  = [39, 33, 41, 34];   // boleta / factura / boleta exenta / factura exenta
+  const IVA_TASA           = 0.19;
+
+  function comiPctDefault(){
+    var v = (CONFIG_EMPRESA.rrhhConfig || {}).comisionPctDefault;
+    return (v === undefined || v === null) ? 3 : v;
+  }
+  function comiPctClamp(p){
+    p = parseFloat(p);
+    if(isNaN(p)) p = comiPctDefault();
+    return Math.min(COMISION_PCT_MAX, Math.max(COMISION_PCT_MIN, Math.round(p*10)/10));
+  }
+  function fmtComiPct(p){ return (Math.round(p*10)/10).toFixed(1).replace('.', ','); }
+  function comiPeriodoActual(){
+    var d = new Date();
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  }
+  // Días del mes para el prorrateo de semana corrida (Art. 45).
+  // Aproximación mensual: domingos del mes vs. días que legalmente debió laborar.
+  // ⚠️ El back debe calcularla SEMANA a SEMANA y sumar los festivos legales del período.
+  function comiDiasPeriodo(per){
+    var p = (per||comiPeriodoActual()).split('-');
+    var y = parseInt(p[0],10), m = parseInt(p[1],10)-1;
+    var dias = new Date(y, m+1, 0).getDate(), dom = 0;
+    for(var d=1; d<=dias; d++){ if(new Date(y, m, d).getDay() === 0) dom++; }
+    return { total:dias, dom:dom, lab:dias-dom };
+  }
+  function comiPeriodoLabel(per){
+    var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+    var p = (per||'').split('-');
+    return (MESES[parseInt(p[1],10)-1] || '') + ' ' + p[0];
+  }
+  // Tipo de DTE de una venta del mock. Si el back ya lo entrega (v.tipoDTE), manda ese valor.
+  function comiTipoDTE(v, idx){
+    if(v && v.tipoDTE) return v.tipoDTE;
+    return (idx % 5 === 0) ? 33 : 39;   // determinístico: ~20% factura, resto boleta
+  }
+  const DTE_LABEL = {39:'Boleta electrónica', 33:'Factura electrónica', 41:'Boleta exenta', 34:'Factura exenta', 61:'Nota de crédito'};
+
+  // Vendedores del tenant que pueden comisionar (orden estable para atribuir ventas mock)
+  function comiVendedores(){
+    return USUARIOS_MOCK.filter(function(x){ return ROLES_CON_COMISION.includes(x.role); });
+  }
+  // Atribuye una venta del diario a un usuario, usando el origen determinístico del mock.
+  // ⚠️ En producción esto lo resuelve el back: cada DTE guarda el userID que lo emitió.
+  function comiUsuarioDeVenta(v, idx){
+    if(v && v.userID) return v.userID;
+    var o = (typeof getOrigenVenta === 'function') ? getOrigenVenta(v, idx) : null;
+    if(!o || !o.vendedorNum) return null;               // Web / Mayorista: sin vendedor
+    var vends = comiVendedores();
+    if(!vends.length) return null;
+    return vends[(o.vendedorNum - 1) % vends.length].id;
+  }
+
+  // Ventas netas del período para un usuario: suma de DTE aceptados − anulados/NC del mismo mes.
+  function comiVentasPeriodo(userId, periodo, docsPermitidos){
+    var res = { neto:0, brutoConIVA:0, docs:[], nDocs:0, netoNC:0, nNC:0 };
+    if(typeof VENTAS_DIARIO === 'undefined') return res;
+    var docs = docsPermitidos || COMISION_DOCS_DEF;
+    VENTAS_DIARIO.forEach(function(v, idx){
+      var f = v.fecha instanceof Date ? v.fecha : new Date(v.fecha);
+      var per = f.getFullYear()+'-'+String(f.getMonth()+1).padStart(2,'0');
+      if(per !== periodo) return;
+      if(comiUsuarioDeVenta(v, idx) !== userId) return;
+      var tipo = comiTipoDTE(v, idx);
+      if(!docs.includes(tipo)) return;
+      var exento = (tipo === 41 || tipo === 34);
+      var neto   = exento ? Math.round(v.total) : Math.round(v.total / (1 + IVA_TASA));
+      if(v.estado === 'anulado'){                       // anulación / nota de crédito del período
+        res.netoNC += neto; res.nNC++;
+        res.docs.push({ id:v.id, fecha:f, tipo:61, neto:-neto, anulado:true, refTipo:tipo });
+        return;
+      }
+      res.neto        += neto;
+      res.brutoConIVA += Math.round(v.total);
+      res.nDocs++;
+      res.docs.push({ id:v.id, fecha:f, tipo:tipo, neto:neto, anulado:false });
+    });
+    res.docs.sort(function(a,b){ return b.fecha - a.fecha; });
+    res.netoComisionable = Math.max(0, res.neto - res.netoNC);
+    return res;
+  }
+
+  // Cálculo puro — misma fórmula que deberá implementar el back
+  function comiCalcular(cfg, ventas){
+    if(!cfg || !cfg.activa) return { base:0, pct:0, bruta:0, monto:0, topeAplicado:false };
+    var base  = ventas.netoComisionable || 0;
+    var pct   = comiPctClamp(cfg.pct);
+    var bruta = Math.round(base * pct / 100);
+    var tope  = parseInt(cfg.topeMensual) || 0;
+    var monto = (tope > 0) ? Math.min(bruta, tope) : bruta;
+    return { base:base, pct:pct, bruta:bruta, monto:monto, topeAplicado:(tope > 0 && bruta > tope) };
+  }
+
+  // Lee la configuración desde los controles del drawer
+  function usrComiLeerForm(){
+    var docs = [];
+    [39,33,41,34].forEach(function(t){
+      var el = document.getElementById('usrComiDoc'+t);
+      if(el && el.checked) docs.push(t);
+    });
+    return {
+      activa:      !!document.getElementById('usrComiActiva')?.checked,
+      pct:         comiPctClamp(document.getElementById('usrComiPctInput')?.value),
+      base:        'neto_sin_iva',
+      docs:        docs,
+      descontarNC: true,
+      topeMensual: parseInt(document.getElementById('usrComiTope')?.value) || 0
+    };
+  }
+
+  var _comiPeriodoSel = null;
+  window.usrComiSetPeriodo = function(per){ _comiPeriodoSel = per; usrComiUpdate(); };
+
+  function usrComiCargar(u){
+    var c = u.comision || {};
+    var pct = comiPctClamp(c.pct !== undefined ? c.pct : comiPctDefault());
+    var act = document.getElementById('usrComiActiva');
+    if(act) act.checked = !!c.activa;
+    var sl = document.getElementById('usrComiSlider');   if(sl) sl.value = pct;
+    var ip = document.getElementById('usrComiPctInput'); if(ip) ip.value = pct;
+    var tp = document.getElementById('usrComiTope');     if(tp) tp.value = c.topeMensual || 0;
+    var docs = c.docs || COMISION_DOCS_DEF;
+    [39,33,41,34].forEach(function(t){
+      var el = document.getElementById('usrComiDoc'+t);
+      if(el) el.checked = docs.includes(t);
+    });
+    _comiPeriodoSel = comiPeriodoActual();
+    usrComiUpdate();
+  }
+
+  window.usrComiUpdate = function(src){
+    var sl = document.getElementById('usrComiSlider');
+    var ip = document.getElementById('usrComiPctInput');
+    if(!sl || !ip) return;
+    var pct = comiPctClamp(src === 'input' ? ip.value : sl.value);
+    sl.value = pct;
+    if(src !== 'input' || document.activeElement !== ip) ip.value = pct;
+
+    var activa = !!document.getElementById('usrComiActiva')?.checked;
+    var lbl = document.getElementById('usrComiActivaLabel');
+    if(lbl) lbl.textContent = activa ? 'Activada' : 'Desactivada';
+    var body = document.getElementById('usrComiBody');
+    if(body){ body.style.opacity = activa ? '1' : '.45'; body.style.pointerEvents = activa ? '' : 'none'; }
+    // el switch nunca se bloquea a sí mismo
+    var pctEl = document.getElementById('usrComiPctDisplay');
+    if(pctEl) pctEl.innerHTML = fmtComiPct(pct)+' <span>%</span>';
+    var eq = document.getElementById('usrComiEquiv');
+    if(eq) eq.innerHTML = 'Equivale a <b>'+fmtPeso(Math.round(1000000 * pct / 100))+'</b> por cada '+fmtPeso(1000000)+' de venta neta';
+
+    renderComiPeriodo();
+  };
+
+  function renderComiPeriodo(){
+    var cont = document.getElementById('usrComiPeriodo');
+    var det  = document.getElementById('usrComiDetalle');
+    if(!cont) return;
+    var u = USUARIOS_MOCK.find(function(x){ return x.id === usrEditandoId; });
+    if(!u){ cont.innerHTML = ''; if(det) det.innerHTML=''; return; }
+
+    var cfg    = usrComiLeerForm();
+    var per    = _comiPeriodoSel || comiPeriodoActual();
+    var ventas = comiVentasPeriodo(u.id, per, cfg.docs);
+    var calc   = comiCalcular(cfg, ventas);
+    window._usrComiMontoPeriodo = calc.monto;   // lo consume la calculadora de liquidación
+
+    var fila = function(label, val, color, bold){
+      return '<div style="display:flex; justify-content:space-between; align-items:baseline; padding:3px 0;">'
+        +'<span style="font-size:11.5px; color:'+(color||'var(--muted)')+';">'+label+'</span>'
+        +'<span style="font-family:var(--mono); font-size:12px; font-weight:'+(bold?'800':'600')+'; color:'+(color||'var(--ink)')+';">'+val+'</span>'
+        +'</div>';
+    };
+
+    cont.innerHTML =
+      '<div style="background:linear-gradient(135deg,#F8FAFC,#F5F3FF); border:1.5px solid var(--border); border-radius:14px; padding:16px 18px;">'
+      + '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">'
+      +   '<div style="font-size:11px; font-weight:800; color:var(--accent); text-transform:uppercase; letter-spacing:.06em;">💰 Comisión del período</div>'
+      +   '<input type="month" value="'+per+'" onchange="usrComiSetPeriodo(this.value)" style="padding:5px 8px; border:1.5px solid var(--border); border-radius:8px; font-size:11.5px; font-family:var(--mono);">'
+      + '</div>'
+      + fila('Documentos válidos emitidos ('+comiPeriodoLabel(per)+')', ventas.nDocs+' doc.')
+      + fila('Venta neta sin IVA', fmtPeso(ventas.neto))
+      + (ventas.nNC ? fila('− Anulaciones y notas de crédito del período ('+ventas.nNC+')', '−'+fmtPeso(ventas.netoNC), '#DC2626') : '')
+      + fila('Base comisionable', fmtPeso(ventas.netoComisionable), 'var(--ink)', true)
+      + '<div style="height:1px; background:var(--border); margin:8px 0;"></div>'
+      + fila('Comisión '+fmtComiPct(calc.pct)+'% sobre la base', fmtPeso(calc.bruta), '#15803D')
+      + (calc.topeAplicado ? fila('Tope mensual pactado', '−'+fmtPeso(calc.bruta - calc.monto), '#B45309') : '')
+      + '<div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; margin-top:6px; border-top:1.5px solid var(--border);">'
+      +   '<span style="font-size:13px; font-weight:800; color:var(--ink);">Comisión a pagar</span>'
+      +   '<span style="font-family:var(--mono); font-size:20px; font-weight:900; color:'+(cfg.activa?'#15803D':'#9CA3AF')+';">'+fmtPeso(calc.monto)+'</span>'
+      + '</div>'
+      + '<div style="font-size:10.5px; color:#9CA3AF; margin-top:6px;">Haber imponible · se paga junto con la remuneración del mes · datos de demostración del diario de ventas</div>'
+      + '</div>';
+
+    if(!det) return;
+    if(!ventas.docs.length){
+      det.innerHTML = '<div style="font-size:12px; color:var(--muted);">Sin documentos emitidos por este usuario en '+comiPeriodoLabel(per)+'.</div>';
+      return;
+    }
+    var filas = ventas.docs.slice(0, 12).map(function(d){
+      var f = d.fecha.toLocaleDateString('es-CL');
+      var comi = d.anulado ? 0 : Math.round(d.neto * calc.pct / 100);
+      return '<tr style="border-bottom:1px solid #F3F4F6;">'
+        +'<td style="padding:5px 6px; font-family:var(--mono); font-size:11px;">'+d.id+'</td>'
+        +'<td style="padding:5px 6px; font-size:11.5px;">'+(DTE_LABEL[d.tipo]||d.tipo)+(d.anulado?' <span style="color:#DC2626; font-size:10px;">(anulada)</span>':'')+'</td>'
+        +'<td style="padding:5px 6px; font-family:var(--mono); font-size:11px; color:var(--muted);">'+f+'</td>'
+        +'<td style="padding:5px 6px; text-align:right; font-family:var(--mono); font-size:11.5px; color:'+(d.anulado?'#DC2626':'var(--ink)')+';">'+fmtPeso(d.neto)+'</td>'
+        +'<td style="padding:5px 6px; text-align:right; font-family:var(--mono); font-size:11.5px; font-weight:700; color:'+(d.anulado?'#9CA3AF':'#15803D')+';">'+(d.anulado?'—':fmtPeso(comi))+'</td>'
+        +'</tr>';
+    }).join('');
+    det.innerHTML =
+      '<div style="background:#fff; border:1.5px solid var(--border); border-radius:12px; padding:14px 16px;">'
+      + '<div class="usr-desc-label" style="margin-bottom:8px;">Detalle por documento — anexo de liquidación (Art. 54 bis)</div>'
+      + '<table style="width:100%; border-collapse:collapse;">'
+      +   '<thead><tr style="border-bottom:1.5px solid var(--border);">'
+      +     '<th style="text-align:left; padding:4px 6px; font-size:10.5px; color:var(--muted); font-weight:700;">DOCUMENTO</th>'
+      +     '<th style="text-align:left; padding:4px 6px; font-size:10.5px; color:var(--muted); font-weight:700;">TIPO</th>'
+      +     '<th style="text-align:left; padding:4px 6px; font-size:10.5px; color:var(--muted); font-weight:700;">FECHA</th>'
+      +     '<th style="text-align:right; padding:4px 6px; font-size:10.5px; color:var(--muted); font-weight:700;">NETO</th>'
+      +     '<th style="text-align:right; padding:4px 6px; font-size:10.5px; color:var(--muted); font-weight:700;">COMISIÓN</th>'
+      +   '</tr></thead><tbody>' + filas + '</tbody></table>'
+      + (ventas.docs.length > 12 ? '<div style="font-size:10.5px; color:#9CA3AF; margin-top:8px;">Mostrando 12 de '+ventas.docs.length+' documentos del período.</div>' : '')
+      + '</div>';
+  }
+  window.renderComiPeriodo = renderComiPeriodo;
+
   window.guardarUsuario = function(){
     const u = USUARIOS_MOCK.find(x=>x.id===usrEditandoId);
     if(!u) return;
@@ -2704,6 +2947,28 @@
     // Descuento
     u.descuentoMaxPct   = parseInt(document.getElementById('usrDescSlider').value)||0;
     u.descuentoMaxMonto = parseFloat(document.getElementById('usrDescMonto').value)||0;
+
+    // Comisiones (solo roles habilitados)
+    if(ROLES_CON_COMISION.includes(u.role) && document.getElementById('usrComiActiva')){
+      var _comiAnt = u.comision || {};
+      u.comision = usrComiLeerForm();
+      // Cambiar el % de comisión es una modificación de remuneración: queda registro en el historial
+      if(_comiAnt.activa !== u.comision.activa || comiPctClamp(_comiAnt.pct) !== u.comision.pct){
+        u.historial.push({
+          fecha: new Date().toISOString(),
+          tipo: 'actualizacion',
+          evento: 'Actualización de comisión por ventas',
+          detalle: !u.comision.activa
+            ? 'Comisión por ventas desactivada.'
+            : 'Comisión fijada en '+fmtComiPct(u.comision.pct)+'% sobre la venta neta del mes'
+              + (u.comision.topeMensual ? ' · tope mensual '+fmtPeso(u.comision.topeMensual) : '')
+              + '. Requiere anexo de contrato firmado (Art. 5 inciso 3° C.T.).',
+          por: CONFIG_EMPRESA.usuarioActual.name
+        });
+      }
+    } else if(!ROLES_CON_COMISION.includes(u.role) && u.comision){
+      u.comision.activa = false;
+    }
 
     u.historial.push({fecha: new Date().toISOString(), tipo:'actualizacion', evento:'Actualización de datos personales', por: CONFIG_EMPRESA.usuarioActual.name});
     closeModal('modalEditarUsuario');
@@ -3197,7 +3462,7 @@
       var u = USUARIOS_MOCK.find(function(x){ return x.name===r.name; });
       var novs = u ? novedadesMes(u) : [];
       var cncs = u ? conceptosMesUsuario(u) : [];
-      var CONCEPTO_ICONS_R = {bono:'⭐',asignacionColacion:'🍽️',asignacionMovilizacion:'🚌',ausencia:'⛔',anticipo:'💸',cuotaSindical:'🤝',embargo:'⚖️',prestamo:'🏦'};
+      var CONCEPTO_ICONS_R = {bono:'⭐',asignacionColacion:'🍽️',asignacionMovilizacion:'🚌',ausencia:'⛔',anticipo:'💸',cuotaSindical:'🤝',embargo:'⚖️',prestamo:'🏦',comision:'💰',semanaCorrida:'📅'};
       var novHtml = '';
       if(novs.length){
         novHtml += novs.map(function(n){
@@ -3438,12 +3703,14 @@
 
   var CONCEPTO_ICONS = {
     bono:'⭐', asignacionColacion:'🍽️', asignacionMovilizacion:'🚌',
-    ausencia:'⛔', anticipo:'💸', cuotaSindical:'🤝', embargo:'⚖️', prestamo:'🏦'
+    ausencia:'⛔', anticipo:'💸', cuotaSindical:'🤝', embargo:'⚖️', prestamo:'🏦',
+    comision:'💰', semanaCorrida:'📅'
   };
   var CONCEPTO_LABELS = {
     bono:'Bono', asignacionColacion:'Asig. colación', asignacionMovilizacion:'Asig. movilización',
     ausencia:'Ausencia injust.', anticipo:'Anticipo sueldo', cuotaSindical:'Cuota sindical',
-    embargo:'Embargo judicial', prestamo:'Préstamo empresa'
+    embargo:'Embargo judicial', prestamo:'Préstamo empresa',
+    comision:'Comisión por ventas', semanaCorrida:'Semana corrida'
   };
 
   window.guardarConceptoLiquidacion = function(){
@@ -3765,6 +4032,12 @@
     document.getElementById('nwTipoContrato').value = 'indefinido';
     document.getElementById('nwDescSlider').value = 0;
     nwDescUpdate();
+    // Comisiones: parte del % estándar definido en Políticas de RRHH
+    var _cp = comiPctDefault();
+    if(document.getElementById('nwComiActiva')) document.getElementById('nwComiActiva').checked = false;
+    if(document.getElementById('nwComiSlider'))   document.getElementById('nwComiSlider').value   = _cp;
+    if(document.getElementById('nwComiPctInput')) document.getElementById('nwComiPctInput').value = _cp;
+    if(document.getElementById('nwComiTope'))     document.getElementById('nwComiTope').value     = 0;
 
     // Admin solo puede crear vendedor/bodeguero; gerente puede crear todos
     const rolesDisponibles = isGerente()
@@ -3794,11 +4067,30 @@
 
   window.switchNwTab = function(tab){
     document.querySelectorAll('.nw-tab').forEach((t,i)=>{
-      const tabs=['datos','acceso','permisos','descuentos','historial'];
+      const tabs=['datos','acceso','permisos','descuentos','comisiones','historial'];
       t.classList.toggle('active', tabs[i]===tab);
     });
     document.querySelectorAll('[id^="nwTab-"]').forEach(p=>p.classList.remove('active'));
     document.getElementById('nwTab-'+tab).classList.add('active');
+    if(tab==='comisiones') nwComiUpdate();
+  };
+
+  window.nwComiUpdate = function(src){
+    const aplica = ROLES_CON_COMISION.includes(nwRolSeleccionado);
+    const wrap   = document.getElementById('nwComiWrap');
+    const aviso  = document.getElementById('nwComiNoAplica');
+    if(wrap)  wrap.style.display  = aplica ? '' : 'none';
+    if(aviso) aviso.style.display = aplica ? 'none' : '';
+    const sl = document.getElementById('nwComiSlider');
+    const ip = document.getElementById('nwComiPctInput');
+    if(!sl || !ip) return;
+    const pct = comiPctClamp(src === 'input' ? ip.value : sl.value);
+    sl.value = pct;
+    if(src !== 'input' || document.activeElement !== ip) ip.value = pct;
+    const d = document.getElementById('nwComiPctDisplay');
+    if(d) d.innerHTML = fmtComiPct(pct)+' <span>%</span>';
+    const eq = document.getElementById('nwComiEquiv');
+    if(eq) eq.innerHTML = 'Equivale a <b>'+fmtPeso(Math.round(1000000*pct/100))+'</b> por cada '+fmtPeso(1000000)+' de venta neta';
   };
 
   window.nwSelRol = function(rol, el){
@@ -3822,7 +4114,10 @@
     document.querySelectorAll('.nw-tab').forEach(t=>{
       if(t.textContent.includes('Descuentos'))
         t.style.display = _rolesConDesc2.includes(rol) ? '' : 'none';
+      if(t.textContent.includes('Comisiones'))
+        t.style.display = ROLES_CON_COMISION.includes(rol) ? '' : 'none';
     });
+    nwComiUpdate();
   };
 
   function nwRenderModulos(){
@@ -3915,6 +4210,14 @@
       permisos,
       descuentoMaxPct:    parseInt(document.getElementById('nwDescSlider').value)||0,
       descuentoMaxMonto:  parseFloat(document.getElementById('nwDescMonto')?.value||0)||0,
+      comision: ROLES_CON_COMISION.includes(nwRolSeleccionado) ? {
+        activa:      !!document.getElementById('nwComiActiva')?.checked,
+        pct:         comiPctClamp(document.getElementById('nwComiPctInput')?.value),
+        base:        'neto_sin_iva',
+        docs:        COMISION_DOCS_DEF.slice(),
+        descontarNC: true,
+        topeMensual: parseInt(document.getElementById('nwComiTope')?.value) || 0
+      } : undefined,
       historial:[{
         fecha:  new Date().toISOString(),
         tipo:   'inicio',
@@ -12200,7 +12503,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
 
   window.abrirSolicitudRRHH = function(){
     // Obtener usuario del modal de edición activo
-    _solicUsuId = _usuarioEditando?.id || null;
+    _solicUsuId = (typeof usrEditandoId !== 'undefined' ? usrEditandoId : null);
     _solicTipo = null;
     document.getElementById('solic-paso1').style.display='block';
     document.getElementById('solic-paso2').style.display='none';
@@ -12211,7 +12514,7 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
   window.cerrarSolicRRHH = function(){
     document.getElementById('modalSolicRRHH').classList.remove('open');
     // Refrescar tab RRHH si está visible
-    if(_usuarioEditando) {
+    if(typeof usrEditandoId !== 'undefined' && usrEditandoId) {
       setTimeout(()=>{ document.querySelector('.usr-tab[onclick*="rrhh"]')?.click(); },100);
     }
   };
@@ -12354,8 +12657,8 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
   };
 
   window.evaluarContratosPlazo = function() {
-    if(!_usuarioEditando) return;
-    var u = _usuarioEditando;
+    var u = USUARIOS_MOCK.find(function(x){ return x.id === usrEditandoId; });
+    if(!u) return;
     var numContratos = u.numContratosPlazoFijo || 0;
     var badge = document.getElementById('usrContratoNumBadge');
     var aviso = document.getElementById('usrAvisoPlazos');
@@ -12429,10 +12732,23 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
     var gratKey  = document.getElementById('usrGratificacion')?.value || 'art50';
     var durKey   = document.getElementById('usrDuracionContrato')?.value || 'indefinido';
 
+    // ── Remuneración variable: comisión por ventas (Art. 41 y 42 c) ──
+    // La comisión es imponible y tributable, y entra en la base de gratificación y horas extra.
+    var comiActiva = !!document.getElementById('usrComiActiva')?.checked;
+    var comiPctAct = (typeof comiPctClamp === 'function') ? comiPctClamp(document.getElementById('usrComiPctInput')?.value) : 0;
+    var comision   = comiActiva ? (window._usrComiMontoPeriodo || 0) : 0;
+    // Semana corrida sobre la parte variable (Art. 45)
+    var semCorrida = 0, _scD = null;
+    if(comision > 0){
+      _scD = comiDiasPeriodo(typeof _comiPeriodoSel !== 'undefined' && _comiPeriodoSel ? _comiPeriodoSel : comiPeriodoActual());
+      semCorrida = _scD.lab ? Math.round(comision / _scD.lab * _scD.dom) : 0;
+    }
+    var variable = comision + semCorrida;
+
     // Gratificación
     var TOPE_GRAT = 219115;
-    var grat = gratKey === 'art50' ? Math.min(Math.round(base * 0.25), TOPE_GRAT) : 0;
-    var imponible = base + grat;
+    var grat = gratKey === 'art50' ? Math.min(Math.round((base + variable) * 0.25), TOPE_GRAT) : 0;
+    var imponible = base + variable + grat;
 
     // Descuentos trabajador
     var afpBase  = Math.round(imponible * 0.10);
@@ -12478,7 +12794,9 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
       // Bruto imponible
       + secHead('Bruto imponible')
       + row('Sueldo base (contrato)', '$'+base.toLocaleString('es-CL'))
-      + (grat > 0 ? row('+ Gratificación Art. 50 (25%, tope $219.115)', '+$'+grat.toLocaleString('es-CL'), '#15803D') : '')
+      + (comision > 0 ? row('+ Comisión por ventas ('+fmtComiPct(comiPctAct)+'% sobre venta neta del mes)', '+$'+comision.toLocaleString('es-CL'), '#15803D') : '')
+      + (semCorrida > 0 ? row('+ Semana corrida sobre comisión (Art. 45 — '+_scD.dom+' domingos / '+_scD.lab+' días)', '+$'+semCorrida.toLocaleString('es-CL'), '#15803D') : '')
+      + (grat > 0 ? row('+ Gratificación Art. 50 (25%'+(variable>0?' de base + variable':'')+', tope $219.115)', '+$'+grat.toLocaleString('es-CL'), '#15803D') : '')
       + row('Total imponible', '$'+imponible.toLocaleString('es-CL'), 'var(--ink)', true)
 
       // Descuentos trabajador
@@ -12638,6 +12956,8 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
       + '<div style="background:#F8FAFC;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;">'      + '<div style="font-size:11.5px;font-weight:700;color:var(--ink);margin-bottom:6px;">💸 Anticipo máximo permitido</div>'      + '<div style="font-size:10.5px;color:var(--muted);margin-bottom:6px;">% del sueldo base bruto.</div>'      + '<div style="display:flex;align-items:center;gap:6px;">'      + '<input id="cfgAnticipoMax" type="number" min="0" max="80" step="5" value="'+(cfg.anticipoMax||40)+'" style="flex:1;padding:6px 8px;border:1.5px solid var(--border);border-radius:7px;font-size:12px;" onchange="guardarPoliticasRRHH()">'      + '<span style="font-size:12px;color:var(--muted);">%</span>'      + '</div></div>'
       // Prestamo cuotas máximo
       + '<div style="background:#F8FAFC;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;">'      + '<div style="font-size:11.5px;font-weight:700;color:var(--ink);margin-bottom:6px;">🏦 Préstamo empresa — cuotas máx.</div>'      + '<div style="font-size:10.5px;color:var(--muted);margin-bottom:6px;">N° máx. cuotas de descuento mensual.</div>'      + '<div style="display:flex;align-items:center;gap:6px;">'      + '<input id="cfgPrestamoCuotas" type="number" min="1" max="36" step="1" value="'+(cfg.prestamoCuotasMax||12)+'" style="flex:1;padding:6px 8px;border:1.5px solid var(--border);border-radius:7px;font-size:12px;" onchange="guardarPoliticasRRHH()">'      + '<span style="font-size:12px;color:var(--muted);">meses</span>'      + '</div></div>'
+      // Comisión vendedores por defecto
+      + '<div style="background:#F5F3FF;border:1.5px solid #DDD6FE;border-radius:10px;padding:12px 14px;">'      + '<div style="font-size:11.5px;font-weight:700;color:var(--ink);margin-bottom:6px;">💰 Comisión vendedores — valor por defecto</div>'      + '<div style="font-size:10.5px;color:var(--muted);margin-bottom:6px;">% sobre venta neta (sin IVA) del mes. Imponible. Rango 0,1% – 20%.</div>'      + '<div style="display:flex;align-items:center;gap:6px;">'      + '<input id="cfgComisionPct" type="number" min="0.1" max="20" step="0.1" value="'+(cfg.comisionPctDefault!==undefined?cfg.comisionPctDefault:3)+'" style="flex:1;padding:6px 8px;border:1.5px solid #DDD6FE;border-radius:7px;font-size:12px;font-family:var(--mono);font-weight:700;background:#fff;" onchange="guardarPoliticasRRHH()">'      + '<span style="font-size:12px;color:var(--muted);">%</span>'      + '</div>'      + '<div style="font-size:10px;color:#9CA3AF;margin-top:5px;">Se propone al crear un vendedor. Cada ficha puede ajustarlo.</div>'      + '</div>'
       + '</div>' // fin mini-grid
       + '<div style="margin-top:10px;font-size:11px;color:#9CA3AF;">⚠️ Estos valores son referencias de política interna. Los montos reales de cada trabajador se registran en su ficha individual → Conceptos de liquidación.</div>'      + '</div>'
       + '</div>' // fin grid
@@ -12652,7 +12972,9 @@ const VENTAS_MES = [6000000, 13000000, 21000000, 34000000, 24000000, 26000000,
     var movilizacion  = parseInt(document.getElementById('cfgMovilizacion')?.value) || 40000;
     var anticipoMax   = parseInt(document.getElementById('cfgAnticipoMax')?.value) || 40;
     var prestamoCuotas= parseInt(document.getElementById('cfgPrestamoCuotas')?.value) || 12;
+    var comisionPct   = Math.min(20, Math.max(0.1, parseFloat(document.getElementById('cfgComisionPct')?.value) || 3));
     if(!CONFIG_EMPRESA.rrhhConfig) CONFIG_EMPRESA.rrhhConfig = {};
+    CONFIG_EMPRESA.rrhhConfig.comisionPctDefault   = comisionPct;
     CONFIG_EMPRESA.rrhhConfig.retencionHonorarios  = ret;
     CONFIG_EMPRESA.rrhhConfig.diasAnticipacionVac  = antVac;
     CONFIG_EMPRESA.rrhhConfig.diasAdminAnio        = admin;

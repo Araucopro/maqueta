@@ -41,6 +41,7 @@
  *
  * MÓDULOS SIN ENDPOINT AÚN (siguen mockeados):
  *  - Remuneraciones / RRHH (nómina, contratos, Previred)
+ *  - Comisiones de venta del vendedor (ver ComisionesAPI más abajo)
  *  - Diario Contable / Estado de Resultados / Pre-Balance
  *  - Descuentos complejos (SpecialOffer existe pero no está expuesto aún)
  *  - Devoluciones
@@ -634,6 +635,114 @@ const ActasAPI = {
 };
 
 // ============================================================
+// MÓDULO: COMISIONES DE VENTA (Remuneración variable del vendedor)
+// Estado: ⏳ pendiente — lógica front completa en index.html (drawer Ficha → tab Comisiones)
+// Aplica a: rol front 'vendedor' (constante ROLES_CON_COMISION en el front)
+//
+// REGLA DE NEGOCIO (estándar para todo tenant y todo rubro: supermercado / ferretería / retail)
+//   comisión_mes = Σ (neto de los DTE aceptados por el SII emitidos con el userID del vendedor
+//                     dentro del mes calendario)
+//                  − Σ (neto de anulaciones y notas de crédito del MISMO período)
+//                  × pct        (0,1% ≤ pct ≤ 20%, paso 0,1)
+//                  acotado por topeMensual si topeMensual > 0
+//
+//   • Base: NETO SIN IVA. Para DTE exentos (41, 34) el neto es el total del documento.
+//   • Devengo: al EMITIR el documento, no al cobrarlo (Art. 54 bis C.T.).
+//   • El corte del período es el mes calendario del tenant (America/Santiago).
+//
+// TRATAMIENTO EN REMUNERACIONES (Chile)
+//   • La comisión es remuneración (Art. 41 y 42 letra c C.T.) → IMPONIBLE y TRIBUTABLE:
+//     entra a la base de AFP, salud, AFC e Impuesto Único de 2ª Categoría.
+//   • Genera SEMANA CORRIDA (Art. 45): comisión / días que debió laborar × domingos y festivos.
+//     El front usa una aproximación mensual; el BACK debe calcularla SEMANA a SEMANA
+//     y considerar los festivos legales del período.
+//   • Entra en la base de la gratificación Art. 50, de las horas extra y de las indemnizaciones.
+//   • ⚠️ Art. 54 bis: la comisión ya devengada NO puede descontarse por hechos ajenos al
+//     trabajador. Regla a implementar: una NC del mismo período rebaja la base; una NC de un
+//     período ya liquidado NO reversa la comisión pagada (dejar traza, no descontar).
+//   • La liquidación debe emitirse con ANEXO detallando cada operación y su cálculo
+//     (Art. 54 bis, inciso final) → endpoint obtenerPeriodo() devuelve ese detalle.
+// ============================================================
+const ComisionesAPI = {
+  /**
+   * PENDIENTE: GET /comisiones/config/:userID
+   * Respuesta esperada: {
+   *   userID: string,
+   *   activa: boolean,
+   *   pct: number,                 // 0.1 – 20 (porcentaje, 1 decimal)
+   *   base: 'neto_sin_iva',
+   *   docs: number[],              // tipos DTE que comisionan: [39, 33, 41, 34]
+   *   descontarNC: boolean,        // true = las NC del mismo período rebajan la base
+   *   topeMensual: number,         // 0 = sin tope
+   *   vigenteDesde: string         // YYYY-MM-DD (fecha del anexo de contrato)
+   * }
+   */
+  obtenerConfig: (userID) => apiFetch(`/comisiones/config/${userID}`),
+
+  /**
+   * PENDIENTE: PUT /comisiones/config/:userID
+   * Body: mismo shape que obtenerConfig (sin userID)
+   * Validaciones back: pct entre 0.1 y 20 · docs ⊆ [39,33,41,34] · topeMensual ≥ 0
+   * Efecto: versiona el cambio (auditoría) — modificar el % es modificar la remuneración pactada.
+   */
+  guardarConfig: (userID, config) =>
+    apiFetch(`/comisiones/config/${userID}`, {
+      method: 'PUT',
+      body: JSON.stringify(config),
+    }),
+
+  /**
+   * PENDIENTE: GET /comisiones/periodo?userID=uuid&periodo=YYYY-MM
+   * Respuesta esperada: {
+   *   userID, periodo,
+   *   nDocs: number,
+   *   ventaNeta: number,           // Σ neto DTE aceptados
+   *   notasCredito: number,        // Σ neto NC / anulaciones del período
+   *   baseComisionable: number,    // ventaNeta − notasCredito (mínimo 0)
+   *   pct: number,
+   *   comisionBruta: number,
+   *   topeAplicado: boolean,
+   *   comision: number,            // monto final del período (haber imponible)
+   *   semanaCorrida: number,       // Art. 45 — calculada semana a semana en el back
+   *   detalle: [{                  // anexo obligatorio Art. 54 bis
+   *     folio: string, tipoDTE: 39|33|41|34|61, fecha: 'YYYY-MM-DD',
+   *     neto: number, comision: number, anulado: boolean
+   *   }]
+   * }
+   * Query real sugerida: sales/DTE WHERE userID = ? AND fecha BETWEEN inicio_mes AND fin_mes
+   *                      AND estadoSII = 'aceptado'
+   */
+  obtenerPeriodo: (userID, periodo) =>
+    apiFetch(`/comisiones/periodo?userID=${userID}&periodo=${periodo}`),
+
+  /**
+   * PENDIENTE: GET /comisiones/resumen?periodo=YYYY-MM
+   * Ranking del período para todos los vendedores del tenant (usado en KPI's y RRHH).
+   */
+  resumenPeriodo: (periodo) => apiFetch(`/comisiones/resumen?periodo=${periodo}`),
+
+  // ── Adaptador: back → front (shape usuario.comision del mock) ──
+  adaptarParaFront: (cfg) => ({
+    activa:      !!cfg.activa,
+    pct:         Number(cfg.pct) || 0,
+    base:        cfg.base || 'neto_sin_iva',
+    docs:        cfg.docs || [39, 33, 41, 34],
+    descontarNC: cfg.descontarNC !== false,
+    topeMensual: Number(cfg.topeMensual) || 0,
+  }),
+
+  // ── Adaptador: front → back ──
+  adaptarParaBack: (comisionMock) => ({
+    activa:      !!comisionMock.activa,
+    pct:         Math.min(20, Math.max(0.1, Number(comisionMock.pct) || 0)),
+    base:        'neto_sin_iva',
+    docs:        comisionMock.docs || [39, 33, 41, 34],
+    descontarNC: comisionMock.descontarNC !== false,
+    topeMensual: Number(comisionMock.topeMensual) || 0,
+  }),
+};
+
+// ============================================================
 // MÓDULOS PENDIENTES (solo en mock, sin back aún)
 // ============================================================
 /*
@@ -671,10 +780,11 @@ window.API = {
   Compras:            ComprasAPI,           // ⏳ pendiente OpenFactura
   IngresarMercaderia: IngresarMercaderiaAPI, // ⏳ pendiente back
   Actas:              ActasAPI,              // ⏳ pendiente back
+  Comisiones:         ComisionesAPI,         // ⏳ pendiente back (remuneración variable vendedor)
 };
 
 window.API_BASE_URL = API_BASE_URL;
 
 console.log('[AraucoPro] API Contracts cargados. Base URL:', API_BASE_URL);
 console.log('[AraucoPro] Módulos listos para conectar:', ['Productos', 'Inventario', 'Tiendas', 'Usuarios', 'Ventas']);
-console.log('[AraucoPro] Módulos pendientes de back:', ['Auth/Multitenant', 'RRHH', 'Diario', 'Estado de Resultados', 'Compras/OpenFactura', 'IngresarMercaderia', 'Actas']);
+console.log('[AraucoPro] Módulos pendientes de back:', ['Auth/Multitenant', 'RRHH', 'Comisiones', 'Diario', 'Estado de Resultados', 'Compras/OpenFactura', 'IngresarMercaderia', 'Actas']);
